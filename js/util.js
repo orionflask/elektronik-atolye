@@ -119,6 +119,7 @@ const ICONS = {
   divider: '<path d="M12 2v4l-3 1 6 2-6 2 6 2-3 1v3M12 17v5M12 12h7"/>',
   cap: '<path d="M2 12h8M14 12h8M10 5v14M14 5v14"/>',
   chip: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 8h3M3 12h3M3 16h3M18 8h3M18 12h3M18 16h3"/>',
+  opamp: '<path d="M7 4v16l13-8z"/><path d="M2 8h5M2 16h5M20 12h3M9 8h2M10 15v2M9 16h2"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
 };

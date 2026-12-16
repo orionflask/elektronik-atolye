@@ -287,3 +287,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8
 .led555 { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #5a1a1a; border: 2px solid #3a0e0e; }
 .led555.on { background: #ff3b30; border-color: #c62828; box-shadow: 0 0 24px 8px rgba(255, 59, 48, .55); }
 .led555.half { background: #e0443a; border-color: #b71c1c; box-shadow: 0 0 14px 4px rgba(255, 59, 48, .35); }
+
+/* Multimetre */
+.meter-wrap { display: flex; flex-direction: column; gap: 12px; }
+.meter { max-width: 230px; margin: 0 auto; width: 100%; }
+.meter svg { width: 100%; height: auto; }
+.meter-info ol { padding-left: 1.2em; }
+@media (min-width: 560px) { .meter-wrap { flex-direction: row; align-items: flex-start; } .meter { flex: none; width: 220px; margin: 0; } .meter-info { flex: 1; } }

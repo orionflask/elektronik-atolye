@@ -10,6 +10,21 @@ const Q = [
   { t: 'temel', q: '4,7 kΩ kaç ohm eder?', a: ['4700 Ω', '470 Ω', '47 000 Ω', '0,0047 Ω'], e: 'Kilo = 1000. 4,7 × 1000 = 4700 Ω.' },
   { t: 'temel', q: '250 mA kaç amperdir?', a: ['0,25 A', '2,5 A', '25 A', '0,025 A'], e: 'Mili = 1/1000. 250 / 1000 = 0,25 A.' },
   { t: 'temel', q: 'Türkiye\'de şebeke geriliminin frekansı kaçtır?', a: ['50 Hz', '60 Hz', '220 Hz', '100 Hz'], e: 'Türkiye\'de şebeke 220–230 V, 50 Hz\'dir.' },
+  // multimetre
+  { t: 'multimetre', q: 'Multimetrede siyah prob hangi sokete takılır?', a: ['COM', 'VΩmA', '10A', 'Fark etmez'], e: 'Siyah prob her ölçümde COM (ortak) soketine takılır.' },
+  { t: 'multimetre', q: 'Bir pilin gerilimini ölçmek için hangi kademe seçilir?', a: ['DCV (V⎓)', 'ACV (V~)', 'Ω', 'mA'], e: 'Pil doğru gerilim verir; DC gerilim kademesi seçilir.' },
+  { t: 'multimetre', q: 'Direnç ölçerken hangisi doğrudur?', a: ['Devrede enerji olmamalıdır', 'Devre çalışırken ölçülmelidir', 'Multimetre seri bağlanır', 'Kırmızı prob 10A soketine takılır'], e: 'Direnç ölçümü multimetrenin kendi pilinin verdiği küçük akımla yapılır; devredeki enerji hem ölçümü bozar hem cihaza zarar verir.' },
+  { t: 'multimetre', q: 'Ekranda "OL" yazısı ne anlama gelir?', a: ['Değer kademeyi aşıyor ya da devre açık', 'Pil zayıf', 'Problar ters bağlı', 'Ölçüm doğru'], e: 'OL (over load) değerin seçili kademeyi aştığını ya da probların arasında yol olmadığını gösterir.' },
+  { t: 'multimetre', q: 'Akım ölçtükten sonra en sık yapılan tehlikeli hata nedir?', a: ['Kırmızı probu akım soketinde unutup gerilim ölçmek', 'Cihazı OFF konumuna almak', 'Siyah probu COM\'da bırakmak', 'Büyük kademeden başlamak'], e: 'Akım soketi çok düşük dirençlidir; bu soketteyken gerilim kaynağına değdirmek kısa devre yapar, sigorta atar.' },
+  { t: 'multimetre', q: 'Diyot testinde silisyum diyot doğru yönde yaklaşık ne gösterir?', a: ['0,5 – 0,7 V', 'OL', '0 V', '5 V'], e: 'Doğru yönde iletim gerilimi (0,5–0,7 V) okunur; ters yönde OL görünür.' },
+  // opamp
+  { t: 'opamp', q: 'Eviren yükselteçte R<sub>giriş</sub> = 10 kΩ, R<sub>f</sub> = 47 kΩ ise kazanç kaçtır?', a: ['−4,7', '4,7', '5,7', '−0,21'], e: 'A<sub>v</sub> = −R<sub>f</sub> / R<sub>giriş</sub> = −47 / 10 = −4,7.' },
+  { t: 'opamp', q: 'Evirmeyen yükselteçte R1 = 10 kΩ, R<sub>f</sub> = 90 kΩ ise kazanç kaçtır?', a: ['10', '9', '−9', '0,9'], e: 'A<sub>v</sub> = 1 + R<sub>f</sub> / R1 = 1 + 9 = 10.' },
+  { t: 'opamp', q: 'İdeal op-amp için hangisi doğrudur?', a: ['Girişlerinden akım akmaz', 'Giriş direnci sıfırdır', 'Kazancı 1\'dir', 'Çıkış direnci sonsuzdur'], e: 'İdeal op-amp: sonsuz kazanç, sonsuz giriş direnci (girişten akım akmaz), sıfır çıkış direnci.' },
+  { t: 'opamp', q: '±12 V ile beslenen op-amp\'ın girişine kazancı −10 olan devrede 2 V uygulanırsa çıkış ne olur?', a: ['Yaklaşık −10,5 V\'ta doyuma gider', '−20 V', '+20 V', '−2 V'], e: 'Hesap −20 V verir ama çıkış beslemeyi aşamaz; yaklaşık −10,5 V\'ta kırpılır.' },
+  { t: 'opamp', q: 'Kazancı 1 olan, gerilimi değiştirmeden kaynağı yükten ayıran devre hangisidir?', a: ['Gerilim izleyici (buffer)', 'Eviren yükselteç', 'Karşılaştırıcı', 'Toplayıcı'], e: 'Çıkış doğrudan − girişe bağlanır: A<sub>v</sub> = 1.' },
+  { t: 'opamp', q: 'Geri beslemesiz op-amp\'ta V<sub>+</sub> > V<sub>−</sub> ise çıkış ne olur?', a: ['Pozitif doyum', 'Negatif doyum', '0 V', 'V<sub>+</sub>\'ya eşit'], e: 'Açık çevrimde kazanç çok büyüktür; küçük bir fark bile çıkışı doyuma götürür. Bu karşılaştırıcı çalışmasıdır.' },
+  { t: 'opamp', q: '741 entegresinde çıkış hangi bacaktır?', a: ['6', '2', '3', '7'], e: '741: 2 eviren giriş, 3 evirmeyen giriş, 4 −V, 6 çıkış, 7 +V.' },
   // ohm
   { t: 'ohm', q: '12 V kaynağa 600 Ω direnç bağlanırsa akım kaç olur?', a: ['20 mA', '2 mA', '200 mA', '7,2 A'], e: 'I = V / R = 12 / 600 = 0,02 A = 20 mA.' },
   { t: 'ohm', q: 'Bir dirençten 3 mA geçiyor ve uçlarında 6 V var. Direnç kaçtır?', a: ['2 kΩ', '18 Ω', '200 Ω', '0,5 kΩ'], e: 'R = V / I = 6 / 0,003 = 2000 Ω = 2 kΩ.' },
