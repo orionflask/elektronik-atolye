@@ -1,6 +1,6 @@
 // Mini test. Her sorunun ilk şıkkı doğru cevaptır; şıklar gösterilirken karıştırılır.
 import { $, $$, store, shuffle } from './util.js';
-import { TOPICS } from './topics.js';
+import { TOPICS, COURSES, courseOf } from './topics.js';
 
 const Q = [
   // temel
@@ -130,34 +130,52 @@ const Q = [
 const COUNT = 10;
 
 export function renderQuiz(el, params) {
-  const topics = [{ id: 'hepsi', title: 'Tümü' }, ...TOPICS];
-  let sel = topics.some((t) => t.id === params.konu) ? params.konu : 'hepsi';
+  // sel: 'hepsi' | 'ders:<id>' | konu id
+  let course = params.konu && courseOf(params.konu) ? courseOf(params.konu).id
+    : COURSES.some((c) => c.id === params.ders) ? params.ders : 'hepsi';
+  let sel = params.konu && courseOf(params.konu) ? params.konu : course === 'hepsi' ? 'hepsi' : 'ders:' + course;
+
+  const matches = (q) => {
+    if (sel === 'hepsi') return true;
+    if (sel.startsWith('ders:')) return COURSES.find((c) => 'ders:' + c.id === sel).ids.includes(q.t);
+    return q.t === sel;
+  };
 
   function start() {
-    const pool = Q.filter((q) => sel === 'hepsi' || q.t === sel);
-    const qs = shuffle(pool).slice(0, COUNT).map((q) => ({ ...q, opts: shuffle(q.a) }));
+    const qs = shuffle(Q.filter(matches)).slice(0, COUNT).map((q) => ({ ...q, opts: shuffle(q.a) }));
     run(qs);
   }
 
   function menu() {
     const best = store.get('quizBest', {});
+    const c = COURSES.find((x) => x.id === course);
     el.innerHTML = `
       <h1 class="page-title">Kendini Dene</h1>
-      <p class="page-sub">Konu seç, ${COUNT} soruluk mini testi çöz. Her sorudan sonra açıklamasını gör.</p>
+      <p class="page-sub">Ders ve konu seç, ${COUNT} soruluk mini testi çöz. Her sorudan sonra açıklamasını gör.</p>
+      <div class="seg" id="qc"><button data-c="hepsi" class="${course === 'hepsi' ? 'on' : ''}">Tümü</button>
+        ${COURSES.map((x) => `<button data-c="${x.id}" class="${x.id === course ? 'on' : ''}">${x.short}</button>`).join('')}</div>
       <div class="card">
-        <div class="lbl" style="font-weight:600;font-size:.9rem;margin-bottom:8px">Konu</div>
-        <div class="chips" id="tp">${topics.map((t) => `<button class="chip ${t.id === sel ? 'on' : ''}" data-t="${t.id}">${t.title}</button>`).join('')}</div>
+        ${c ? `<div class="lbl" style="font-weight:600;font-size:.9rem;margin-bottom:8px">Konu</div>
+        <div class="chips" id="tp">
+          <button class="chip ${sel === 'ders:' + c.id ? 'on' : ''}" data-t="ders:${c.id}">Dersin tamamı</button>
+          ${c.ids.map((id) => TOPICS.find((t) => t.id === id)).map((t) => `<button class="chip ${t.id === sel ? 'on' : ''}" data-t="${t.id}">${t.title}</button>`).join('')}
+        </div>` : '<p class="small muted" style="margin-top:0">İki dersin tüm konularından karışık sorular gelir.</p>'}
         <p class="small muted" id="info"></p>
         <button class="btn block" id="go">Teste başla</button>
       </div>`;
     const info = () => {
-      const n = Q.filter((q) => sel === 'hepsi' || q.t === sel).length;
+      const n = Q.filter(matches).length;
       const b = best[sel];
       $('#info', el).textContent = `${Math.min(n, COUNT)} soru` + (b != null ? ` · En iyi sonucun: %${b}` : '');
     };
-    $$('#tp .chip', el).forEach((c) => c.addEventListener('click', () => {
-      sel = c.dataset.t;
-      $$('#tp .chip', el).forEach((x) => x.classList.toggle('on', x === c));
+    $$('#qc button', el).forEach((btn) => btn.addEventListener('click', () => {
+      course = btn.dataset.c;
+      sel = course === 'hepsi' ? 'hepsi' : 'ders:' + course;
+      menu();
+    }));
+    $$('#tp .chip', el).forEach((ch) => ch.addEventListener('click', () => {
+      sel = ch.dataset.t;
+      $$('#tp .chip', el).forEach((x) => x.classList.toggle('on', x === ch));
       info();
     }));
     $('#go', el).addEventListener('click', start);

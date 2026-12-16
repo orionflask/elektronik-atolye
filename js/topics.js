@@ -144,7 +144,7 @@ function mountOhmDemo(el) {
 }
 
 // ---- Konular ----
-export const TOPICS = [
+const ALL = [
   {
     id: 'temel', title: 'Akım, Gerilim, Direnç', short: 'Elektriğin üç temel büyüklüğü',
     html: `
@@ -357,35 +357,94 @@ export const TOPICS = [
   },
 ];
 
-export function renderTopicList(el) {
+// ---- Dersler ve üniteler ----
+export const COURSES = [
+  {
+    id: 'temel-atolye', title: 'Temel Elektrik Elektronik Atölyesi', short: 'Temel Atölye',
+    desc: 'Devre temelleri, ölçme, devre elemanları ve entegreler',
+    units: [
+      { title: 'Temel kavramlar ve ölçme', ids: ['temel', 'multimetre', 'ohm', 'seri-paralel', 'kirchhoff'] },
+      { title: 'Kondansatör ve alternatif akım', ids: ['kondansator', 'ac', 'trafo'] },
+      { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },
+      { title: 'Entegre devreler ve dijital', ids: ['opamp', '555', 'lojik'] },
+    ],
+  },
+  {
+    id: 'mikro', title: 'Mikrodenetleyiciler', short: 'Mikrodenetleyiciler',
+    desc: 'Arduino ile programlama, sensörler, röle ve motorlar',
+    units: [
+      { title: 'Arduino ile programlama', ids: ['arduino'] },
+      { title: 'Giriş ve çıkış birimleri', ids: ['sensorler', 'role', 'motor'] },
+    ],
+  },
+];
+COURSES.forEach((c) => { c.ids = c.units.flatMap((u) => u.ids); });
+
+const byId = Object.fromEntries(ALL.map((t) => [t.id, t]));
+// Ders sırasına göre dizilmiş konular
+export const TOPICS = COURSES.flatMap((c) => c.ids.map((id) => byId[id]));
+export const courseOf = (id) => COURSES.find((c) => c.ids.includes(id));
+const unitOf = (c, id) => c.units.find((u) => u.ids.includes(id));
+
+function currentCourse(params) {
+  const c = COURSES.find((x) => x.id === params?.ders) || COURSES.find((x) => x.id === store.get('course', '')) || COURSES[0];
+  store.set('course', c.id);
+  return c;
+}
+
+export function renderTopicList(el, params = {}) {
   const read = store.get('readTopics', []);
+  const c = currentCourse(params);
+  const done = c.ids.filter((id) => read.includes(id)).length;
+  let n = 0;
   el.innerHTML = `
     <h1 class="page-title">Konular</h1>
-    <p class="page-sub">Kısa anlatımlar, formüller ve örnek sorular.</p>
-    <div class="list">
-      ${TOPICS.map((t, i) => `
-        <a class="row-link" href="#/konu/${t.id}">
-          <span class="num">${i + 1}</span>
-          <div><b>${t.title}</b><small>${t.short}</small></div>
-          ${read.includes(t.id) ? '<span class="badge">Okundu</span>' : '<span class="chev">›</span>'}
-        </a>`).join('')}
-    </div>`;
+    <p class="page-sub">Dersini seç; konular ünitelere göre sıralı.</p>
+    <div class="seg" id="cs">${COURSES.map((x) => `<button data-c="${x.id}" class="${x.id === c.id ? 'on' : ''}">${x.short}</button>`).join('')}</div>
+    <div class="card course-head">
+      <b>${c.title}</b>
+      <div class="small muted">${c.desc}</div>
+      <div class="progress" style="margin:10px 0 4px"><i style="width:${(done / c.ids.length) * 100}%"></i></div>
+      <div class="small muted">${done} / ${c.ids.length} konu okundu</div>
+    </div>
+    ${c.units.map((u, ui) => `
+      <h2 class="unit-title"><span>${ui + 1}. Ünite</span>${u.title}</h2>
+      <div class="list">
+        ${u.ids.map((id) => {
+          const t = byId[id];
+          n++;
+          return `<a class="row-link" href="#/konu/${t.id}">
+            <span class="num">${n}</span>
+            <div><b>${t.title}</b><small>${t.short}</small></div>
+            ${read.includes(t.id) ? '<span class="badge">Okundu</span>' : '<span class="chev">›</span>'}
+          </a>`;
+        }).join('')}
+      </div>`).join('')}
+    <p style="margin-top:16px"><a class="btn ghost block" href="#/test?ders=${c.id}">${c.short}: tüm dersten test çöz</a></p>`;
+  $$('#cs button', el).forEach((b) => b.addEventListener('click', () => {
+    store.set('course', b.dataset.c);
+    renderTopicList(el, { ders: b.dataset.c });
+  }));
 }
 
 export function renderTopic(el, id) {
-  const i = TOPICS.findIndex((t) => t.id === id);
-  if (i < 0) { renderTopicList(el); return; }
-  const t = TOPICS[i];
-  const next = TOPICS[i + 1];
+  const t = byId[id];
+  if (!t) { renderTopicList(el); return; }
+  const c = courseOf(id);
+  const u = unitOf(c, id);
+  const k = c.ids.indexOf(id);
+  const next = byId[c.ids[k + 1]];
+  store.set('course', c.id);
   el.innerHTML = `
-    <a class="back" href="#/konular">← Konular</a>
+    <a class="back" href="#/konular?ders=${c.id}">← ${c.short}</a>
     <article class="card fade-in">
+      <div class="eyebrow">${c.short} · ${c.units.indexOf(u) + 1}. Ünite · Konu ${k + 1} / ${c.ids.length}</div>
       <h1>${t.title}</h1>
       ${t.html}
     </article>
     <div class="btn-row">
       <a class="btn" href="#/test?konu=${t.id}">Bu konudan test çöz</a>
-      ${next ? `<a class="btn ghost" href="#/konu/${next.id}">Sonraki: ${next.title} ›</a>` : ''}
+      ${next ? `<a class="btn ghost" href="#/konu/${next.id}">Sonraki: ${next.title} ›</a>` : `<a class="btn ghost" href="#/test?ders=${c.id}">Dersin tamamından test ›</a>`}
     </div>`;
   if (t.mount) t.mount(el);
   const read = store.get('readTopics', []);

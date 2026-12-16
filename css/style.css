@@ -321,3 +321,14 @@ td code, p code, .tip code, .small code { font-family: var(--mono); font-size: .
 .rotor.ccw { animation: spin 0.9s linear infinite reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .hsw:active { opacity: .7; }
+
+/* Dersler ve üniteler */
+.unit-title { display: flex; flex-direction: column; gap: 2px; font-size: 1.05rem; margin: 22px 0 10px; }
+.unit-title span { font-size: .75rem; font-weight: 700; color: var(--copper); text-transform: uppercase; letter-spacing: .04em; }
+.course-head b { font-size: 1.05rem; }
+.eyebrow { font-size: .78rem; font-weight: 700; color: var(--copper); margin-bottom: 4px; }
+.course-link .ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.course-link .ico.copper { background: var(--copper-soft); color: var(--copper); }
+.course-link .ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mini-bar { display: block; height: 5px; border-radius: 99px; background: var(--card-2); margin-top: 6px; overflow: hidden; }
+.mini-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }

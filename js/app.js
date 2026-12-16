@@ -1,7 +1,7 @@
 // Uygulama kabuğu: yönlendirme (#/...), ana sayfa, tema
 import { $, $$, store, icon } from './util.js';
 import { CALCS, renderCalcList, renderCalc } from './calc.js';
-import { TOPICS, renderTopicList, renderTopic } from './topics.js';
+import { COURSES, renderTopicList, renderTopic } from './topics.js';
 import { renderQuiz } from './quiz.js';
 
 const view = $('#view');
@@ -43,15 +43,20 @@ function renderHome(el) {
         </a>`).join('')}
     </div>
 
-    <div class="tiles">
-      <a class="tile copper" href="#/konular">
-        <span class="ico">${icon('book')}</span>
-        <b>Konu Anlatımları</b><span>${read.length} / ${TOPICS.length} konu okundu</span>
-      </a>
-      <a class="tile copper" href="#/test">
-        <span class="ico">${icon('check')}</span>
-        <b>Kendini Dene</b><span>${last ? `Son test: ${last.score} / ${last.total}` : '10 soruluk mini test'}</span>
-      </a>
+    <h2>Dersler</h2>
+    <div class="list">
+      ${COURSES.map((c) => {
+        const done = c.ids.filter((id) => read.includes(id)).length;
+        return `<a class="row-link course-link" href="#/konular?ders=${c.id}">
+          <span class="ico">${icon(c.id === 'mikro' ? 'chip' : 'book')}</span>
+          <div><b>${c.title}</b><small>${c.ids.length} konu · ${done} okundu</small>
+            <span class="mini-bar"><i style="width:${(done / c.ids.length) * 100}%"></i></span></div>
+          <span class="chev">›</span></a>`;
+      }).join('')}
+      <a class="row-link course-link" href="#/test">
+        <span class="ico copper">${icon('check')}</span>
+        <div><b>Kendini Dene</b><small>${last ? `Son test: ${last.score} / ${last.total}` : '10 soruluk mini test'}</small></div>
+        <span class="chev">›</span></a>
     </div>
 
     <div class="tip"><b>Günün ipucu</b>${tip}</div>
@@ -122,7 +127,7 @@ function route() {
 
   if (!a) renderHome(view);
   else if (a === 'hesapla') { tab = 'hesapla'; b ? renderCalc(view, b) : renderCalcList(view); }
-  else if (a === 'konular') { tab = 'konular'; renderTopicList(view); }
+  else if (a === 'konular') { tab = 'konular'; renderTopicList(view, params); }
   else if (a === 'konu') { tab = 'konular'; renderTopic(view, b); }
   else if (a === 'test') { tab = 'test'; renderQuiz(view, params); }
   else renderHome(view);
