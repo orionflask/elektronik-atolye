@@ -3,8 +3,8 @@
 // Veritabanını koruyan şey Supabase'deki kurallardır (RLS): supabase/kurulum.sql
 import { store } from './util.js';
 
-export const SUPABASE_URL = '';   // örn. https://abcd1234.supabase.co
-export const SUPABASE_KEY = '';   // sb_publishable_...
+export const SUPABASE_URL = 'https://vzxrxaeddlqznejnevug.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_gNjO-GjNxq-Ufyp6Q3-0GA_eTFzRq4M';
 export const ready = () => Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 // Veritabanının hata kodları → öğrencinin/öğretmenin anlayacağı açıklamalar
