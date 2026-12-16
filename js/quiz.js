@@ -76,6 +76,20 @@ const Q = [
   { t: 'trafo', q: 'Trafo nüvesi neden ince sac plakalardan yapılır?', a: ['Fuko (girdap) akımı kayıplarını azaltmak için', 'Daha hafif olsun diye', 'Sarım sayısını artırmak için', 'Gerilimi yükseltmek için'], e: 'Yalıtılmış ince saclar nüvede dolaşan girdap akımlarını küçültür, ısınmayı ve kaybı azaltır.' },
   { t: 'trafo', q: 'Dönüştürme oranı 10:1 olan ideal trafonun sekonderinden 2 A çekiliyor. Primer akımı kaçtır?', a: ['0,2 A', '20 A', '2 A', '0,02 A'], e: 'Akım sarım oranıyla ters orantılıdır: I<sub>p</sub> = 2 / 10 = 0,2 A.' },
   { t: 'trafo', q: 'Basit DC güç kaynağında trafodan sonra sırasıyla hangi bölümler gelir?', a: ['Doğrultucu → filtre → regülatör', 'Filtre → doğrultucu → regülatör', 'Regülatör → filtre → doğrultucu', 'Doğrultucu → regülatör → trafo'], e: 'Önce AC doğrultulur, sonra kondansatörle filtrelenir, en son regülatör sabit gerilim verir.' },
+  // regulator
+  { t: 'regulator', q: '7812 regülatörün çıkış gerilimi kaçtır?', a: ['+12 V', '+7,8 V', '−12 V', '+78 V'], e: '78xx serisinde son iki rakam çıkış gerilimidir: 7812 → +12 V.' },
+  { t: 'regulator', q: '7805\'in düzgün çalışması için giriş gerilimi en az yaklaşık kaç volt olmalıdır?', a: ['7 V', '5 V', '5,7 V', '12 V'], e: 'Giriş, çıkıştan en az yaklaşık 2 V fazla olmalı: 5 + 2 = 7 V.' },
+  { t: 'regulator', q: '7805, 15 V girişle 0,5 A akım veriyor. Regülatörde ısıya dönüşen güç kaçtır?', a: ['5 W', '2,5 W', '7,5 W', '10 W'], e: 'P = (15 − 5) × 0,5 = 5 W. Soğutucu şarttır.' },
+  { t: 'regulator', q: 'LM317\'de R1 = 240 Ω, R2 = 1,68 kΩ ise çıkış gerilimi kaçtır?', a: ['10 V', '8,75 V', '12 V', '7 V'], e: 'V = 1,25 × (1 + 1680 / 240) = 1,25 × 8 = 10 V.' },
+  { t: 'regulator', q: 'Negatif sabit gerilim veren regülatör serisi hangisidir?', a: ['79xx', '78xx', 'LM317', 'AMS1117'], e: '79xx serisi negatif gerilim verir; örneğin 7905 → −5 V.' },
+  { t: 'regulator', q: 'Verimi en yüksek, en az ısınan regülatör türü hangisidir?', a: ['Anahtarlamalı (buck)', 'Zener diyotlu', '78xx lineer', 'LM317 lineer'], e: 'Anahtarlamalı regülatörlerde verim %80–95\'tir; lineer regülatörler fazla gerilimi ısıya çevirir.' },
+  // sensorler
+  { t: 'sensorler', q: 'LDR\'nin üzerine düşen ışık artarsa direnci ne olur?', a: ['Azalır', 'Artar', 'Değişmez', 'Sonsuz olur'], e: 'LDR ışık arttıkça daha iyi iletir; direnci azalır.' },
+  { t: 'sensorler', q: 'Sıcaklık arttıkça direnci azalan termistör hangisidir?', a: ['NTC', 'PTC', 'LDR', 'VDR'], e: 'NTC: negatif sıcaklık katsayısı. PTC\'de ise direnç artar.' },
+  { t: 'sensorler', q: 'LM35\'in çıkışında 320 mV ölçülüyor. Sıcaklık kaç °C\'dir?', a: ['32 °C', '3,2 °C', '320 °C', '16 °C'], e: 'LM35: 10 mV/°C. 320 / 10 = 32 °C.' },
+  { t: 'sensorler', q: 'İnsan hareketini algılamak için en uygun sensör hangisidir?', a: ['PIR', 'LDR', 'LM35', 'Reed röle'], e: 'PIR, vücudun yaydığı kızılötesi ışınımdaki değişimi algılar.' },
+  { t: 'sensorler', q: 'HC-SR04\'te Echo ucu 1160 µs boyunca 1 kaldı. Mesafe yaklaşık kaç cm\'dir?', a: ['20 cm', '40 cm', '10 cm', '116 cm'], e: 'Mesafe = 1160 × 0,0343 / 2 ≈ 20 cm. Ses gidip döndüğü için 2\'ye bölünür.' },
+  { t: 'sensorler', q: 'Metal cisimleri dokunmadan algılayan endüstriyel sensör hangisidir?', a: ['Endüktif yaklaşım sensörü', 'Kapasitif yaklaşım sensörü', 'LDR', 'DHT11'], e: 'Endüktif sensör yalnız metali algılar; kapasitif sensör plastik ve sıvı gibi her maddeyi algılayabilir.' },
   // 555
   { t: '555', q: '555 entegresinin çıkış bacağı hangisidir?', a: ['3', '2', '6', '7'], e: '1 GND, 2 Tetikleme, 3 Çıkış, 4 Reset, 5 Kontrol, 6 Eşik, 7 Deşarj, 8 V<sub>cc</sub>.' },
   { t: '555', q: '555\'in 4. bacağı (Reset) kullanılmıyorsa nereye bağlanır?', a: ['V<sub>cc</sub>\'ye', 'Toprağa', 'Çıkışa', 'Boşta bırakılır'], e: 'Reset 0 olursa çıkış 0 olur. Kullanılmıyorsa V<sub>cc</sub>\'ye bağlanır.' },

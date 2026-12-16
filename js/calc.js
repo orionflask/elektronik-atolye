@@ -1,6 +1,7 @@
 // Hesaplayıcılar
 import { $, $$, si, num, parseNum, unitField, readUnit, e12Up, e12Near, icon } from './util.js';
 import { mountOpampCalc } from './topics-more.js';
+import { mountRegCalc } from './topics-reg.js';
 
 export const CALCS = [
   { id: 'renk', title: 'Direnç Renk Kodu', desc: 'Bantlardan değeri, değerden rengi bul', icon: 'resistor', render: renderColor },
@@ -10,6 +11,7 @@ export const CALCS = [
   { id: 'bolucu', title: 'Gerilim Bölücü', desc: 'İki dirençle çıkış gerilimi', icon: 'divider', render: renderDivider },
   { id: 'kondansator', title: 'Kondansatör Kodu', desc: '104, 223 gibi kodları çöz', icon: 'cap', render: renderCap },
   { id: '555', title: '555 Zamanlayıcı', desc: 'Frekans, süre ve yanıp sönen LED', icon: 'chip', render: render555 },
+  { id: 'regulator', title: 'Regülatör', desc: 'LM317 ayarı ve 78xx ısınması', icon: 'reg', render: (el) => { el.innerHTML = '<p class="page-sub">LM317 çıkış gerilimini ve regülatörün ısınmasını hesaplar.</p><div class="card" id="rc"></div><p><a class="btn ghost block" href="#/konu/regulator">Regülatör konusunu oku</a></p>'; mountRegCalc($('#rc', el)); } },
   { id: 'opamp', title: 'Op-amp Kazancı', desc: 'Eviren / evirmeyen yükselteç', icon: 'opamp', render: (el) => { el.innerHTML = '<p class="page-sub">Direnç değerlerinden kazancı ve çıkış gerilimini hesaplar; doyumu gösterir.</p><div class="card" id="oc"></div><p><a class="btn ghost block" href="#/konu/opamp">Op-amp konusunu oku</a></p>'; mountOpampCalc($('#oc', el)); } },
 ];
 

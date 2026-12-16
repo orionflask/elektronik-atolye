@@ -294,3 +294,9 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8
 .meter svg { width: 100%; height: auto; }
 .meter-info ol { padding-left: 1.2em; }
 @media (min-width: 560px) { .meter-wrap { flex-direction: row; align-items: flex-start; } .meter { flex: none; width: 220px; margin: 0; } .meter-info { flex: 1; } }
+
+/* Sensör denemeleri */
+.ldr-row { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.sun { flex: none; width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, #fff3b0, #ffc928); transition: opacity .15s; }
+.therm { height: 16px; border-radius: 99px; background: var(--card-2); border: 1px solid var(--line); overflow: hidden; }
+.therm i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4aa3ff, #ffd54a 50%, #ff5a3c); background-size: 300px 100%; }
