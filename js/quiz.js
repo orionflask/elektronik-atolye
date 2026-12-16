@@ -1,0 +1,153 @@
+// Mini test. Her sorunun ilk şıkkı doğru cevaptır; şıklar gösterilirken karıştırılır.
+import { $, $$, store, shuffle } from './util.js';
+import { TOPICS } from './topics.js';
+
+const Q = [
+  // temel
+  { t: 'temel', q: 'Akımın birimi nedir?', a: ['Amper (A)', 'Volt (V)', 'Ohm (Ω)', 'Watt (W)'], e: 'Akım amper ile ölçülür; volt gerilimin, ohm direncin, watt gücün birimidir.' },
+  { t: 'temel', q: 'Voltmetre devreye nasıl bağlanır?', a: ['Ölçülecek elemana paralel', 'Devreye seri', 'Kaynağa seri', 'Fark etmez'], e: 'Voltmetre iki nokta arasındaki farkı ölçtüğü için elemana paralel bağlanır.' },
+  { t: 'temel', q: 'Ampermetre devreye nasıl bağlanır?', a: ['Seri', 'Paralel', 'Kaynağın uçlarına doğrudan', 'Toprağa'], e: 'Akım ölçmek için akımın ampermetrenin içinden geçmesi gerekir: seri bağlanır.' },
+  { t: 'temel', q: '4,7 kΩ kaç ohm eder?', a: ['4700 Ω', '470 Ω', '47 000 Ω', '0,0047 Ω'], e: 'Kilo = 1000. 4,7 × 1000 = 4700 Ω.' },
+  { t: 'temel', q: '250 mA kaç amperdir?', a: ['0,25 A', '2,5 A', '25 A', '0,025 A'], e: 'Mili = 1/1000. 250 / 1000 = 0,25 A.' },
+  { t: 'temel', q: 'Türkiye\'de şebeke geriliminin frekansı kaçtır?', a: ['50 Hz', '60 Hz', '220 Hz', '100 Hz'], e: 'Türkiye\'de şebeke 220–230 V, 50 Hz\'dir.' },
+  // ohm
+  { t: 'ohm', q: '12 V kaynağa 600 Ω direnç bağlanırsa akım kaç olur?', a: ['20 mA', '2 mA', '200 mA', '7,2 A'], e: 'I = V / R = 12 / 600 = 0,02 A = 20 mA.' },
+  { t: 'ohm', q: 'Bir dirençten 3 mA geçiyor ve uçlarında 6 V var. Direnç kaçtır?', a: ['2 kΩ', '18 Ω', '200 Ω', '0,5 kΩ'], e: 'R = V / I = 6 / 0,003 = 2000 Ω = 2 kΩ.' },
+  { t: 'ohm', q: '220 Ω dirençten 0,1 A geçerse uçlarındaki gerilim kaçtır?', a: ['22 V', '2,2 V', '220 V', '2200 V'], e: 'V = I × R = 0,1 × 220 = 22 V.' },
+  { t: 'ohm', q: '100 Ω dirençten 0,2 A geçiyor. Harcanan güç kaçtır?', a: ['4 W', '20 W', '2 W', '0,4 W'], e: 'P = I² × R = 0,2² × 100 = 0,04 × 100 = 4 W.' },
+  { t: 'ohm', q: 'Gerilim sabitken direnç iki katına çıkarsa akım ne olur?', a: ['Yarıya iner', 'İki katına çıkar', 'Değişmez', 'Dört katına çıkar'], e: 'I = V / R. Direnç ile akım ters orantılıdır.' },
+  { t: 'ohm', q: 'Direncin üzerinde 0,2 W harcanıyor. Hangi güçte direnç seçmek uygun olur?', a: ['1/2 W', '1/8 W', '1/4 W', 'Fark etmez'], e: 'Güç değeri harcanan gücün en az 2 katı seçilmeli: 0,4 W → 1/2 W.' },
+  // seri-paralel
+  { t: 'seri-paralel', q: '100 Ω, 220 Ω ve 680 Ω seri bağlanırsa eşdeğer direnç kaçtır?', a: ['1000 Ω', '58 Ω', '680 Ω', '320 Ω'], e: 'Seride dirençler toplanır: 100 + 220 + 680 = 1000 Ω.' },
+  { t: 'seri-paralel', q: 'İki adet 10 kΩ direnç paralel bağlanırsa eşdeğer direnç kaçtır?', a: ['5 kΩ', '20 kΩ', '10 kΩ', '1 kΩ'], e: 'n eşit direnç paralelde R / n: 10 / 2 = 5 kΩ.' },
+  { t: 'seri-paralel', q: '6 Ω ve 3 Ω paralel bağlanırsa eşdeğer direnç kaçtır?', a: ['2 Ω', '9 Ω', '4,5 Ω', '3 Ω'], e: '(6 × 3) / (6 + 3) = 18 / 9 = 2 Ω.' },
+  { t: 'seri-paralel', q: 'Seri bağlı dirençlerde hangisi her dirençte aynıdır?', a: ['Akım', 'Gerilim', 'Güç', 'Hiçbiri'], e: 'Seri devrede tek yol olduğu için akım her yerde aynıdır.' },
+  { t: 'seri-paralel', q: 'Paralel bağlı dirençlerde hangisi her dirençte aynıdır?', a: ['Gerilim', 'Akım', 'Güç', 'Direnç'], e: 'Paralel elemanlar aynı iki noktaya bağlı olduğu için gerilimleri aynıdır.' },
+  { t: 'seri-paralel', q: 'Paralel bağlı dirençlerin eşdeğeri için hangisi doğrudur?', a: ['En küçük dirençten de küçüktür', 'En büyük dirençten büyüktür', 'Dirençlerin toplamına eşittir', 'Ortalamasına eşittir'], e: 'Paralel bağlamak akıma yeni yollar açar; toplam direnç en küçük dirençten de küçük olur.' },
+  // kirchhoff
+  { t: 'kirchhoff', q: 'Bir düğüme 8 A giriyor, bir koldan 5 A çıkıyor. Diğer koldan kaç amper çıkar?', a: ['3 A', '13 A', '5 A', '8 A'], e: 'KAY: giren = çıkan. 8 = 5 + x → x = 3 A.' },
+  { t: 'kirchhoff', q: '12 V kaynağa seri bağlı iki dirençten birinde 5 V düşüyor. Diğerinde kaç volt düşer?', a: ['7 V', '17 V', '5 V', '12 V'], e: 'KGY: 12 = 5 + x → x = 7 V.' },
+  { t: 'kirchhoff', q: '10 V girişli gerilim bölücüde R1 = R2. Çıkış gerilimi kaçtır?', a: ['5 V', '10 V', '2,5 V', '0 V'], e: 'Eşit dirençler gerilimi ikiye böler: 10 × R / 2R = 5 V.' },
+  { t: 'kirchhoff', q: 'Kirchhoff\'un gerilimler yasası neyi söyler?', a: ['Kapalı çevrede gerilim düşümlerinin toplamı kaynak gerilimine eşittir', 'Düğüme giren akım çıkan akıma eşittir', 'Akım dirençle doğru orantılıdır', 'Güç gerilimin karesiyle artar'], e: 'KGY çevre (ilmek) için, KAY düğüm için geçerlidir.' },
+  // kondansator
+  { t: 'kondansator', q: 'Üzerinde "104" yazan kondansatörün değeri nedir?', a: ['100 nF', '104 pF', '10 nF', '1 µF'], e: '10 ve 4 sıfır: 100 000 pF = 100 nF.' },
+  { t: 'kondansator', q: '"222" kodlu kondansatör kaç nF\'tır?', a: ['2,2 nF', '22 nF', '222 nF', '0,22 nF'], e: '22 ve 2 sıfır: 2200 pF = 2,2 nF.' },
+  { t: 'kondansator', q: 'Hangi kondansatör türü kutupludur?', a: ['Elektrolitik', 'Seramik', 'Polyester', 'Mika'], e: 'Elektrolitik kondansatörler kutupludur; ters bağlanırsa zarar görür.' },
+  { t: 'kondansator', q: '10 kΩ ve 100 µF ile kurulan RC devresinde τ kaç saniyedir?', a: ['1 s', '10 s', '0,1 s', '5 s'], e: 'τ = R × C = 10 000 × 0,0001 = 1 s. Tam dolma 5τ = 5 s.' },
+  { t: 'kondansator', q: 'İki adet 10 µF kondansatör paralel bağlanırsa toplam kapasite kaçtır?', a: ['20 µF', '5 µF', '10 µF', '100 µF'], e: 'Kondansatörlerde paralelde kapasiteler toplanır.' },
+  // diyot
+  { t: 'diyot', q: 'Silisyum diyotun iletim yönündeki gerilim düşümü yaklaşık kaçtır?', a: ['0,7 V', '0,3 V', '1,5 V', '5 V'], e: 'Silisyumda ~0,7 V, germanyumda ~0,3 V.' },
+  { t: 'diyot', q: 'Diyot gövdesindeki şerit hangi ucu gösterir?', a: ['Katot', 'Anot', 'Beyz', 'Gate'], e: 'Şeritli uç katottur.' },
+  { t: 'diyot', q: '5 V ile 20 mA\'de çalışan 2 V\'luk kırmızı LED için seri direnç kaç olmalıdır?', a: ['150 Ω', '250 Ω', '100 Ω', '350 Ω'], e: 'R = (5 − 2) / 0,02 = 150 Ω.' },
+  { t: 'diyot', q: 'LED\'in uzun bacağı hangi uçtur?', a: ['Anot (+)', 'Katot (−)', 'Toprak', 'Fark etmez'], e: 'Uzun bacak anot (+), kısa bacak katottur (−).' },
+  { t: 'diyot', q: 'Gerilimi sabit tutmak için ters yönde kullanılan diyot hangisidir?', a: ['Zener diyot', 'LED', 'Doğrultma diyotu', 'Fotodiyot'], e: 'Zener diyot ters polarmada belirli bir gerilimde iletime geçer ve gerilimi sabitler.' },
+  // transistor
+  { t: 'transistor', q: 'BJT transistörün uçları hangileridir?', a: ['Beyz, Kollektör, Emiter', 'Anot, Katot, Gate', 'Drain, Source, Gate', 'Faz, Nötr, Toprak'], e: 'BJT: B, C, E. Drain/Source/Gate MOSFET uçlarıdır.' },
+  { t: 'transistor', q: 'β = 100 ve I<sub>B</sub> = 2 mA ise I<sub>C</sub> kaçtır (aktif bölge)?', a: ['200 mA', '50 mA', '2 mA', '102 mA'], e: 'I<sub>C</sub> = β × I<sub>B</sub> = 100 × 2 mA = 200 mA.' },
+  { t: 'transistor', q: 'Transistör anahtar olarak kullanılırken "kapalı anahtar" gibi tam iletimde olduğu bölge hangisidir?', a: ['Doyum', 'Kesim', 'Aktif', 'Kırılma'], e: 'Doyumda transistör tam iletimdedir; kesimde ise hiç iletmez.' },
+  { t: 'transistor', q: 'Transistörle röle sürerken bobine ters paralel bağlanan eleman nedir?', a: ['Diyot', 'Kondansatör', 'LED', 'Sigorta'], e: 'Serbest geçiş diyotu, bobinin ters gerilimini söndürür ve transistörü korur.' },
+  { t: 'transistor', q: 'NPN transistör sembolünde emiterdeki ok hangi yöndedir?', a: ['Dışarı doğru', 'İçeri doğru', 'Ok yoktur', 'Beyze doğru'], e: 'NPN: "Not Pointing iN" → ok dışarı. PNP\'de içeri.' },
+  // lojik
+  { t: 'lojik', q: 'VE (AND) kapısında A = 1, B = 0 ise çıkış nedir?', a: ['0', '1', 'Belirsiz', 'A\'ya eşit'], e: 'VE kapısı yalnızca tüm girişler 1 iken 1 verir.' },
+  { t: 'lojik', q: 'VEYA (OR) kapısında A = 0, B = 1 ise çıkış nedir?', a: ['1', '0', 'Belirsiz', 'B\'nin tersi'], e: 'VEYA kapısında girişlerden biri 1 ise çıkış 1\'dir.' },
+  { t: 'lojik', q: 'Girişler birbirinden farklıyken 1 veren kapı hangisidir?', a: ['ÖZEL VEYA (XOR)', 'VE (AND)', 'VEYA DEĞİL (NOR)', 'DEĞİL (NOT)'], e: 'XOR: 0-1 ve 1-0 durumlarında çıkış 1.' },
+  { t: 'lojik', q: 'Evrensel kapı olarak bilinen kapı hangisidir?', a: ['VE DEĞİL (NAND)', 'VE (AND)', 'VEYA (OR)', 'ÖZEL VEYA (XOR)'], e: 'NAND (ve NOR) ile diğer tüm kapılar kurulabilir.' },
+  { t: 'lojik', q: '3 girişli bir kapının doğruluk tablosunda kaç satır vardır?', a: ['8', '6', '3', '9'], e: '2³ = 8 satır.' },
+  { t: 'lojik', q: '7400 entegresinin içinde hangi kapılar bulunur?', a: ['VE DEĞİL (NAND)', 'VE (AND)', 'DEĞİL (NOT)', 'VEYA (OR)'], e: '7400 dört adet 2 girişli NAND kapısı içerir.' },
+];
+
+const COUNT = 10;
+
+export function renderQuiz(el, params) {
+  const topics = [{ id: 'hepsi', title: 'Tümü' }, ...TOPICS];
+  let sel = topics.some((t) => t.id === params.konu) ? params.konu : 'hepsi';
+
+  function start() {
+    const pool = Q.filter((q) => sel === 'hepsi' || q.t === sel);
+    const qs = shuffle(pool).slice(0, COUNT).map((q) => ({ ...q, opts: shuffle(q.a) }));
+    run(qs);
+  }
+
+  function menu() {
+    const best = store.get('quizBest', {});
+    el.innerHTML = `
+      <h1 class="page-title">Kendini Dene</h1>
+      <p class="page-sub">Konu seç, ${COUNT} soruluk mini testi çöz. Her sorudan sonra açıklamasını gör.</p>
+      <div class="card">
+        <div class="lbl" style="font-weight:600;font-size:.9rem;margin-bottom:8px">Konu</div>
+        <div class="chips" id="tp">${topics.map((t) => `<button class="chip ${t.id === sel ? 'on' : ''}" data-t="${t.id}">${t.title}</button>`).join('')}</div>
+        <p class="small muted" id="info"></p>
+        <button class="btn block" id="go">Teste başla</button>
+      </div>`;
+    const info = () => {
+      const n = Q.filter((q) => sel === 'hepsi' || q.t === sel).length;
+      const b = best[sel];
+      $('#info', el).textContent = `${Math.min(n, COUNT)} soru` + (b != null ? ` · En iyi sonucun: %${b}` : '');
+    };
+    $$('#tp .chip', el).forEach((c) => c.addEventListener('click', () => {
+      sel = c.dataset.t;
+      $$('#tp .chip', el).forEach((x) => x.classList.toggle('on', x === c));
+      info();
+    }));
+    $('#go', el).addEventListener('click', start);
+    info();
+  }
+
+  function run(qs) {
+    let i = 0, score = 0;
+    const wrong = [];
+    function show() {
+      const q = qs[i];
+      const topic = TOPICS.find((t) => t.id === q.t);
+      el.innerHTML = `
+        <div class="q-meta"><span>Soru ${i + 1} / ${qs.length}</span><span>${topic.title}</span></div>
+        <div class="progress"><i style="width:${(i / qs.length) * 100}%"></i></div>
+        <div class="card fade-in">
+          <div class="q-text">${q.q}</div>
+          <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${o}</span></button>`).join('')}</div>
+          <div id="exp"></div>
+        </div>`;
+      $$('.opt', el).forEach((b) => b.addEventListener('click', () => answer(+b.dataset.k)));
+    }
+    function answer(k) {
+      const q = qs[i];
+      const right = q.opts[k] === q.a[0];
+      if (right) score++; else wrong.push(q);
+      $$('.opt', el).forEach((b, j) => {
+        b.disabled = true;
+        if (q.opts[j] === q.a[0]) b.classList.add('right');
+        else if (j === k) b.classList.add('wrong');
+      });
+      if (navigator.vibrate && !right) navigator.vibrate(60);
+      $('#exp', el).innerHTML = `
+        <div class="explain ${right ? 'note' : 'warn'}"><b>${right ? 'Doğru!' : 'Yanlış'}</b>${q.e}</div>
+        <button class="btn block" id="nx">${i + 1 < qs.length ? 'Sonraki soru' : 'Sonucu gör'}</button>`;
+      $('#nx', el).addEventListener('click', () => { i++; i < qs.length ? show() : finish(); });
+      $('#nx', el).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function finish() {
+      const pct = Math.round((score / qs.length) * 100);
+      const best = store.get('quizBest', {});
+      const isBest = best[sel] == null || pct > best[sel];
+      if (isBest) { best[sel] = pct; store.set('quizBest', best); }
+      store.set('quizLast', { score, total: qs.length, topic: sel, date: Date.now() });
+      const msg = pct === 100 ? 'Mükemmel! Hepsi doğru. 🏆' : pct >= 80 ? 'Çok iyi! Konuya hâkimsin.' : pct >= 50 ? 'Fena değil. Yanlışlarına bir göz at.' : 'Konuyu bir kez daha okumanı öneririm.';
+      const r = 58, c = 2 * Math.PI * r;
+      el.innerHTML = `
+        <div class="card center fade-in">
+          <svg class="score-ring" viewBox="0 0 140 140"><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--card-2)" stroke-width="14"/>
+            <circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(c * pct) / 100} ${c}" transform="rotate(-90 70 70)"/>
+            <text x="70" y="78" text-anchor="middle" font-size="28" font-weight="800" fill="currentColor">${score}/${qs.length}</text></svg>
+          <h2 style="margin-top:0">${msg}</h2>
+          <p class="muted">%${pct} başarı${isBest ? ' · Yeni rekor!' : ''}</p>
+          <div class="btn-row"><button class="btn" id="again">Yeni test</button><button class="btn ghost" id="menu">Konu değiştir</button></div>
+        </div>
+        ${wrong.length ? `<h2>Yanlış yaptıkların</h2>${wrong.map((q) => `<div class="card"><b>${q.q}</b><p style="margin:.4em 0 0">Doğru cevap: <b style="color:var(--good)">${q.a[0]}</b></p><p class="small muted" style="margin:.3em 0 0">${q.e}</p></div>`).join('')}` : ''}`;
+      $('#again', el).addEventListener('click', start);
+      $('#menu', el).addEventListener('click', menu);
+    }
+    show();
+  }
+
+  menu();
+}
