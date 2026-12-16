@@ -32,6 +32,7 @@ function renderHome(el) {
       <h1>Merhaba! ⚡</h1>
       <p>Hesapla, öğren, kendini dene. Elektronik dersinin cep yardımcısı.</p>
     </section>
+    <div id="install"></div>
 
     <h2>Hesaplayıcılar</h2>
     <div class="tiles">
@@ -55,6 +56,53 @@ function renderHome(el) {
 
     <div class="tip"><b>Günün ipucu</b>${tip}</div>
   `;
+  drawInstall();
+}
+
+// ---- Telefona kurulum (PWA) ----
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function drawInstall() {
+  const box = $('#install');
+  if (!box) return;
+  if (isStandalone() || store.get('installHidden', false)) { box.innerHTML = ''; return; }
+  const howTo = isIOS()
+    ? 'Safari\'de alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokun, sonra <b>Ana Ekrana Ekle</b>\'yi seç.'
+    : 'Chrome\'da sağ üstteki <b>⋮</b> menüsüne dokun, sonra <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>\'yi seç.';
+  box.innerHTML = `
+    <div class="card install-card fade-in">
+      <img src="icons/icon-192.png" alt="" width="52" height="52">
+      <div class="grow">
+        <b>Telefonuna uygulama olarak kur</b>
+        <p class="small muted" id="installHow">${installEvt ? 'Ana ekranda simgesi olur, internet olmadan da açılır.' : howTo}</p>
+        <div class="btn-row">
+          ${installEvt ? '<button class="btn" id="installBtn">Yükle</button>' : ''}
+          <button class="btn ghost" id="installHide">Gizle</button>
+        </div>
+      </div>
+    </div>`;
+  $('#installBtn')?.addEventListener('click', async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    const { outcome } = await installEvt.userChoice;
+    installEvt = null;
+    if (outcome === 'accepted') box.innerHTML = '';
+    else drawInstall();
+  });
+  $('#installHide').addEventListener('click', () => { store.set('installHidden', true); box.innerHTML = ''; });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installEvt = e;
+  drawInstall();
+});
+window.addEventListener('appinstalled', () => { installEvt = null; drawInstall(); });
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 // ---- Yönlendirme ----

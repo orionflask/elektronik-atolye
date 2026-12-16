@@ -274,3 +274,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8
   .tiles { grid-template-columns: repeat(3, 1fr); }
   .palette { grid-template-columns: repeat(6, 1fr); }
 }
+
+/* Kurulum kartı */
+.install-card { display: flex; gap: 14px; align-items: flex-start; }
+.install-card img { flex: none; border-radius: 12px; }
+.install-card .grow { flex: 1; min-width: 0; }
+.install-card p { margin: 2px 0 10px; }
+.install-card .btn { min-height: 42px; padding: 8px 14px; }
