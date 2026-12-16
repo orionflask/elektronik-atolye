@@ -97,6 +97,13 @@ const Q = [
   { t: 'role', q: '12 V röle bobininin direnci 240 Ω ise bobin akımı kaçtır?', a: ['50 mA', '20 mA', '2,88 A', '500 mA'], e: 'I = V / R = 12 / 240 = 0,05 A = 50 mA.' },
   { t: 'role', q: 'Mekanik parçası olmayan, sessiz ve hızlı çalışan röle hangisidir?', a: ['Katı hal rölesi (SSR)', 'Kontaktör', 'Reed röle', 'Zaman rölesi'], e: 'SSR yarı iletkenle anahtarlama yapar; kontak aşınması yoktur.' },
   { t: 'role', q: 'Rölenin en önemli faydalarından biri hangisidir?', a: ['Kontrol devresi ile yük devresini elektriksel olarak ayırması', 'Gerilimi yükseltmesi', 'AC\'yi DC\'ye çevirmesi', 'Akımı sınırlaması'], e: 'Bobin ve kontaklar arasında elektriksel bağlantı yoktur: 5 V\'luk devre 220 V\'luk yükü güvenle anahtarlar.' },
+  // motor
+  { t: 'motor', q: 'DC motorun dönüş yönünü değiştirmek için kullanılan devre hangisidir?', a: ['H-köprüsü', 'Gerilim bölücü', 'Köprü doğrultucu', 'Gerilim izleyici'], e: 'H-köprüsü, dört anahtarla motor uçlarındaki gerilimin yönünü çevirir.' },
+  { t: 'motor', q: 'H-köprüsünde aynı koldaki üst ve alt anahtar birlikte kapanırsa ne olur?', a: ['Kaynak kısa devre olur', 'Motor hızlanır', 'Motor fren yapar', 'Motor geri döner'], e: 'Üst ve alt anahtar birlikte iletirse +V doğrudan toprağa bağlanır; anahtarlar yanar.' },
+  { t: 'motor', q: 'L298N\'de IN1 = LOW, IN2 = HIGH ise motor ne yapar?', a: ['Geri döner', 'İleri döner', 'Durur', 'Fren yapar'], e: 'IN1 HIGH, IN2 LOW ileri; tersi geri; ikisi aynıysa durur ya da fren yapar.' },
+  { t: 'motor', q: 'DC motorun hızı Arduino ile en kolay nasıl ayarlanır?', a: ['PWM ile (analogWrite)', 'digitalWrite ile', 'Motora seri direnç takarak', 'delay süresini değiştirerek'], e: 'PWM ile ortalama gerilim, dolayısıyla hız değişir. Seri direnç çok ısınır ve torku düşürür.' },
+  { t: 'motor', q: 'Servo motor 90°\'ye gitmesi için yaklaşık kaç ms genişliğinde darbe ister?', a: ['1,5 ms', '1 ms', '2 ms', '20 ms'], e: 'Yaklaşık 1 ms → 0°, 1,5 ms → 90°, 2 ms → 180°. Darbeler 20 ms\'de bir tekrarlanır.' },
+  { t: 'motor', q: 'Adım açısı 1,8° olan step motor bir turu kaç adımda tamamlar?', a: ['200', '180', '360', '100'], e: '360 / 1,8 = 200 adım.' },
   // arduino
   { t: 'arduino', q: 'Arduino programında yalnızca bir kez, açılışta çalışan fonksiyon hangisidir?', a: ['setup()', 'loop()', 'main()', 'start()'], e: 'setup() bir kez çalışır; loop() sürekli tekrar eder.' },
   { t: 'arduino', q: 'Arduino Uno\'da analogRead() hangi aralıkta değer döndürür?', a: ['0 – 1023', '0 – 255', '0 – 5', '0 – 100'], e: '10 bitlik dönüştürücü: 2¹⁰ = 1024 basamak, 0–1023.' },
