@@ -1,5 +1,6 @@
 // Konu anlatımları
 import { $, $$, si, store } from './util.js';
+import { AC_TOPIC, TRAFO_TOPIC, T555_TOPIC } from './topics-extra.js';
 
 // ---- Küçük devre çizimleri ----
 const zigH = (x, y) => `M${x} ${y} l5 -8 l10 16 l10 -16 l10 16 l10 -16 l10 16 l5 -8`;
@@ -269,6 +270,8 @@ export const TOPICS = [
       <div class="example"><b>Örnek</b>10 kΩ ve 100 µF: τ = 10 000 × 0,0001 = 1 s → tam dolma süresi ≈ <b>5 saniye</b></div>
       <p><a class="btn ghost block" href="#/hesapla/kondansator">Kondansatör kodu çözücüyü aç</a></p>`,
   },
+  AC_TOPIC,
+  TRAFO_TOPIC,
   {
     id: 'diyot', title: 'Diyot ve LED', short: 'Tek yönlü akım, doğrultma, LED bağlantısı',
     html: `
@@ -324,6 +327,7 @@ export const TOPICS = [
       <div class="warn"><b>Röle sürerken</b>Röle bobinine ters yönde paralel bir diyot (örn. 1N4007) bağla. Transistör kapanınca bobinin oluşturduğu yüksek gerilim transistörü bozabilir.</div>
       <div class="tip"><b>Sık kullanılanlar</b>BC547 / BC337 (küçük NPN), BC557 (PNP), 2N2222, TIP120 (yüksek akımlı Darlington). Bacak sırası modele göre değişir; datasheet'e bak.</div>`,
   },
+  T555_TOPIC,
   {
     id: 'lojik', title: 'Lojik Kapılar', short: 'VE, VEYA, DEĞİL ve doğruluk tabloları',
     html: `

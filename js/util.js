@@ -63,6 +63,7 @@ export const UNITS = {
   A: [['µA', 1e-6], ['mA', 1e-3], ['A', 1]],
   R: [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6]],
   W: [['mW', 1e-3], ['W', 1], ['kW', 1e3]],
+  C: [['pF', 1e-12], ['nF', 1e-9], ['µF', 1e-6]],
 };
 
 export function unitField(id, label, kind, defUnit, value = '', placeholder = '') {
@@ -117,6 +118,7 @@ const ICONS = {
   sp: '<path d="M3 7h5l1-2 2 4 2-4 1 2h7M3 17h5l1-2 2 4 2-4 1 2h7M3 7v10M21 7v10"/>',
   divider: '<path d="M12 2v4l-3 1 6 2-6 2 6 2-3 1v3M12 17v5M12 12h7"/>',
   cap: '<path d="M2 12h8M14 12h8M10 5v14M14 5v14"/>',
+  chip: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 8h3M3 12h3M3 16h3M18 8h3M18 12h3M18 16h3"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
 };

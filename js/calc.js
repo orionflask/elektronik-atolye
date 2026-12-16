@@ -8,6 +8,7 @@ export const CALCS = [
   { id: 'seri-paralel', title: 'Seri / Paralel', desc: 'Eşdeğer direnç hesabı', icon: 'sp', render: renderSeriesParallel },
   { id: 'bolucu', title: 'Gerilim Bölücü', desc: 'İki dirençle çıkış gerilimi', icon: 'divider', render: renderDivider },
   { id: 'kondansator', title: 'Kondansatör Kodu', desc: '104, 223 gibi kodları çöz', icon: 'cap', render: renderCap },
+  { id: '555', title: '555 Zamanlayıcı', desc: 'Frekans, süre ve yanıp sönen LED', icon: 'chip', render: render555 },
 ];
 
 export function renderCalcList(el) {
@@ -487,3 +488,120 @@ function renderCap(el) {
   update();
 }
 
+
+/* ===================== 555 zamanlayıcı ===================== */
+function render555(el) {
+  const st = { mode: 'astable', trigEnd: 0 };
+  el.innerHTML = `
+    <p class="page-sub">Direnç ve kondansatör değerlerine göre 555'in frekansını ya da süresini hesaplar.</p>
+    <div class="seg" id="m"><button data-v="astable" class="on">Kararsız (flaşör)</button><button data-v="mono">Tek kararlı (zamanlayıcı)</button></div>
+    <div class="card">
+      <div class="led555-row"><div class="led555" id="led"></div><div class="small muted" id="ledTxt"></div></div>
+      <div id="wave" class="figure" style="margin:12px 0"></div>
+      <div id="f"></div>
+    </div>
+    <div id="out"></div>
+    <div id="formula"></div>`;
+  const f = $('#f', el);
+
+  function form() {
+    $$('#m button', el).forEach((b) => b.classList.toggle('on', b.dataset.v === st.mode));
+    if (st.mode === 'astable') {
+      f.innerHTML = `${unitField('r1', 'R1 (7 ile 8. bacak arası)', 'R', 'kΩ', '1')}
+        ${unitField('r2', 'R2 (6 ile 7. bacak arası)', 'R', 'kΩ', '10')}
+        ${unitField('c', 'C (6. bacaktan toprağa)', 'C', 'µF', '10')}`;
+      $('#formula', el).innerHTML = `<div class="note"><b>Formüller</b>t<sub>1</sub> = 0,693 (R1 + R2) C · t<sub>0</sub> = 0,693 R2 C · f = 1,44 / ((R1 + 2R2) C)</div>
+        <div class="tip"><b>Bilgi</b>R1 en az 1 kΩ olmalı; çok küçük olursa 7. bacaktaki deşarj transistörü zorlanır.</div>`;
+    } else {
+      f.innerHTML = `${unitField('r', 'R (8 ile 6–7. bacak arası)', 'R', 'kΩ', '100')}
+        ${unitField('c', 'C (6–7. bacaktan toprağa)', 'C', 'µF', '10')}
+        <button class="btn block" id="trig">Tetikle (butona bas)</button>`;
+      $('#trig', el).addEventListener('click', () => {
+        const t = calc().t;
+        if (t > 0) st.trigEnd = performance.now() + t * 1000;
+      });
+      $('#formula', el).innerHTML = `<div class="note"><b>Formül</b>t = 1,1 × R × C · Tetikleme (2. bacak) kısa süre 0'a çekilince çıkış t süresince 1 olur.</div>`;
+    }
+    update();
+  }
+
+  function calc() {
+    if (st.mode === 'astable') {
+      const r1 = readUnit(f, 'r1'), r2 = readUnit(f, 'r2'), c = readUnit(f, 'c');
+      if (!ok(r1) || !ok(r2) || !ok(c)) return {};
+      const t1 = 0.693 * (r1 + r2) * c, t0 = 0.693 * r2 * c;
+      return { r1, r2, c, t1, t0, T: t1 + t0, fr: 1 / (t1 + t0), duty: t1 / (t1 + t0) };
+    }
+    const r = readUnit(f, 'r'), c = readUnit(f, 'c');
+    if (!ok(r) || !ok(c)) return {};
+    return { r, c, t: 1.1 * r * c };
+  }
+
+  function update() {
+    const v = calc();
+    const out = $('#out', el);
+    const wave = $('#wave', el);
+    if (st.mode === 'astable') {
+      if (!v.T) { out.innerHTML = '<div class="result empty">Değerleri gir</div>'; wave.innerHTML = ''; return; }
+      const w1 = 130 * v.duty, w0 = 130 - w1;
+      let d = 'M10 70';
+      let x = 10;
+      for (let i = 0; i < 2; i++) { d += `V20H${(x + w1).toFixed(1)}V70H${(x + w1 + w0).toFixed(1)}`; x += 130; }
+      wave.innerHTML = `<svg viewBox="0 0 290 95" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 70H282" stroke="var(--muted)" stroke-width="1"/>
+        <path d="${d}" stroke="var(--accent)" stroke-width="2.6"/>
+        <text x="${10 + w1 / 2}" y="14" font-size="11" text-anchor="middle" fill="currentColor">t₁</text>
+        <text x="${10 + w1 + w0 / 2}" y="86" font-size="11" text-anchor="middle" fill="currentColor">t₀</text></svg>
+        <figcaption>3. bacaktaki çıkış dalgası</figcaption>`;
+      out.innerHTML = `<div class="result"><div class="lbl">Frekans</div><div class="big">${si(v.fr, 'Hz')}</div>
+        <div class="kv" style="margin-top:12px">
+          <div class="calc"><div class="k">Periyot (T)</div><div class="v">${si(v.T, 's')}</div></div>
+          <div class="calc"><div class="k">Doluluk oranı</div><div class="v">%${num(v.duty * 100, 3)}</div></div>
+          <div class="calc"><div class="k">Yanık (t₁)</div><div class="v">${si(v.t1, 's')}</div></div>
+          <div class="calc"><div class="k">Sönük (t₀)</div><div class="v">${si(v.t0, 's')}</div></div></div>
+        <div class="steps"><div>t₁ = 0,693 × (${si(v.r1, 'Ω')} + ${si(v.r2, 'Ω')}) × ${si(v.c, 'F')} = ${si(v.t1, 's')}</div>
+          <div>t₀ = 0,693 × ${si(v.r2, 'Ω')} × ${si(v.c, 'F')} = ${si(v.t0, 's')}</div>
+          <div>f = 1 / (t₁ + t₀) = ${si(v.fr, 'Hz')}</div></div></div>`;
+    } else {
+      wave.innerHTML = `<svg viewBox="0 0 290 95" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 70H282" stroke="var(--muted)" stroke-width="1"/>
+        <path d="M10 70H60V20H200V70H280" stroke="var(--accent)" stroke-width="2.6"/>
+        <path d="M60 80H200" stroke="currentColor" stroke-width="1"/><path d="M60 80l5 -3M60 80l5 3M200 80l-5 -3M200 80l-5 3" stroke="currentColor" stroke-width="1"/>
+        <text x="130" y="92" font-size="11" text-anchor="middle" fill="currentColor">t = 1,1 R C</text>
+        <text x="60" y="14" font-size="10" text-anchor="middle" fill="currentColor">tetik</text></svg>
+        <figcaption>Tetiklenince çıkış t süresince 1 olur</figcaption>`;
+      if (!v.t) { out.innerHTML = '<div class="result empty">Değerleri gir</div>'; return; }
+      out.innerHTML = `<div class="result"><div class="lbl">Çıkışın 1 kalma süresi</div><div class="big">${si(v.t, 's')}</div>
+        ${v.t >= 60 ? `<div>≈ ${num(v.t / 60, 3)} dakika</div>` : ''}
+        <div class="steps"><div>t = 1,1 × ${si(v.r, 'Ω')} × ${si(v.c, 'F')} = ${si(v.t, 's')}</div></div></div>`;
+    }
+  }
+
+  // LED'i gerçek zamanlı yak/söndür
+  const led = $('#led', el), txt = $('#ledTxt', el);
+  function tick(now) {
+    if (!led.isConnected) return;
+    const v = calc();
+    let on = false, msg = '';
+    if (st.mode === 'astable') {
+      if (v.T) {
+        if (v.fr > 25) { on = 'half'; msg = `${si(v.fr, 'Hz')}: göz yanıp sönmeyi ayırt edemez, LED sürekli yanıyor gibi görünür. Hoparlör bağlansaydı ses duyardın.`; }
+        else if (v.T > 30) { on = ((now / 1000) % v.T) / v.T < v.duty; msg = 'Periyot çok uzun; LED çok yavaş yanıp söner.'; }
+        else { on = ((now / 1000) % v.T) / v.T < v.duty; msg = `LED saniyede ${num(v.fr, 3)} kez yanıp söner.`; }
+      }
+    } else {
+      const left = (st.trigEnd - now) / 1000;
+      on = left > 0;
+      msg = on ? `Çıkış 1 · kalan: ${num(left, 2)} s` : 'Tetikle düğmesine bas, LED hesaplanan süre kadar yansın.';
+    }
+    led.classList.toggle('on', on === true);
+    led.classList.toggle('half', on === 'half');
+    if (txt.textContent !== msg) txt.textContent = msg;
+    requestAnimationFrame(tick);
+  }
+
+  $$('#m button', el).forEach((b) => b.addEventListener('click', () => { st.mode = b.dataset.v; st.trigEnd = 0; form(); }));
+  onInput(f, update);
+  form();
+  requestAnimationFrame(tick);
+}

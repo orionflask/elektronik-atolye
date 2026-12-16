@@ -47,6 +47,27 @@ const Q = [
   { t: 'transistor', q: 'Transistör anahtar olarak kullanılırken "kapalı anahtar" gibi tam iletimde olduğu bölge hangisidir?', a: ['Doyum', 'Kesim', 'Aktif', 'Kırılma'], e: 'Doyumda transistör tam iletimdedir; kesimde ise hiç iletmez.' },
   { t: 'transistor', q: 'Transistörle röle sürerken bobine ters paralel bağlanan eleman nedir?', a: ['Diyot', 'Kondansatör', 'LED', 'Sigorta'], e: 'Serbest geçiş diyotu, bobinin ters gerilimini söndürür ve transistörü korur.' },
   { t: 'transistor', q: 'NPN transistör sembolünde emiterdeki ok hangi yöndedir?', a: ['Dışarı doğru', 'İçeri doğru', 'Ok yoktur', 'Beyze doğru'], e: 'NPN: "Not Pointing iN" → ok dışarı. PNP\'de içeri.' },
+  // ac
+  { t: 'ac', q: 'Şebeke geriliminin etkin değeri 230 V ise tepe değeri yaklaşık kaçtır?', a: ['325 V', '230 V', '163 V', '460 V'], e: 'V<sub>tepe</sub> = V<sub>rms</sub> × √2 = 230 × 1,414 ≈ 325 V.' },
+  { t: 'ac', q: 'Frekansı 50 Hz olan bir sinyalin periyodu kaçtır?', a: ['20 ms', '50 ms', '2 ms', '0,5 s'], e: 'T = 1 / f = 1 / 50 = 0,02 s = 20 ms.' },
+  { t: 'ac', q: 'Tepe değeri 10 V olan sinüsün tepeden tepeye değeri kaçtır?', a: ['20 V', '10 V', '7,07 V', '14,1 V'], e: 'V<sub>tt</sub> = 2 × V<sub>tepe</sub> = 20 V.' },
+  { t: 'ac', q: 'Tepe değeri 100 V olan sinüsün etkin değeri yaklaşık kaçtır?', a: ['70,7 V', '63,7 V', '141 V', '50 V'], e: 'V<sub>rms</sub> = 0,707 × V<sub>tepe</sub> = 70,7 V.' },
+  { t: 'ac', q: 'Multimetrenin AC gerilim kademesi hangi değeri gösterir?', a: ['Etkin değer', 'Tepe değeri', 'Tepeden tepeye değer', 'Anlık değer'], e: 'Multimetreler AC\'de etkin (rms) değeri gösterir; osiloskopta ise V<sub>tt</sub> okunur.' },
+  { t: 'ac', q: 'Frekans arttıkça kondansatörün kapasitif reaktansı (X<sub>C</sub>) ne olur?', a: ['Azalır', 'Artar', 'Değişmez', 'Sıfır olur'], e: 'X<sub>C</sub> = 1 / (2πfC). Frekans paydada olduğu için artınca X<sub>C</sub> azalır.' },
+  // trafo
+  { t: 'trafo', q: 'Primeri 1000, sekonderi 50 sarım olan trafoya 220 V uygulanırsa sekonder gerilimi kaçtır?', a: ['11 V', '22 V', '4400 V', '5 V'], e: 'V<sub>s</sub> = 220 × 50 / 1000 = 11 V.' },
+  { t: 'trafo', q: 'Trafo neden doğru akımla (DC) çalışmaz?', a: ['DC\'de manyetik alan değişmediği için sekonderde gerilim indüklenmez', 'DC gerilimi çok yüksek olduğu için', 'Nüve DC\'yi iletmediği için', 'Sargılar DC\'de kısa devre olduğu için sekonder yanar'], e: 'İndüksiyon için değişen manyetik alan gerekir. DC\'de alan sabittir; sekonderde gerilim oluşmaz.' },
+  { t: 'trafo', q: 'Düşürücü trafoda hangisi doğrudur?', a: ['Primer sarım sayısı sekonderden fazladır', 'Sekonder sarım sayısı primerden fazladır', 'Sarım sayıları eşittir', 'Sekonder akımı primerden küçüktür'], e: 'N<sub>p</sub> > N<sub>s</sub> ise gerilim düşer, akım ise artar.' },
+  { t: 'trafo', q: 'Trafo nüvesi neden ince sac plakalardan yapılır?', a: ['Fuko (girdap) akımı kayıplarını azaltmak için', 'Daha hafif olsun diye', 'Sarım sayısını artırmak için', 'Gerilimi yükseltmek için'], e: 'Yalıtılmış ince saclar nüvede dolaşan girdap akımlarını küçültür, ısınmayı ve kaybı azaltır.' },
+  { t: 'trafo', q: 'Dönüştürme oranı 10:1 olan ideal trafonun sekonderinden 2 A çekiliyor. Primer akımı kaçtır?', a: ['0,2 A', '20 A', '2 A', '0,02 A'], e: 'Akım sarım oranıyla ters orantılıdır: I<sub>p</sub> = 2 / 10 = 0,2 A.' },
+  { t: 'trafo', q: 'Basit DC güç kaynağında trafodan sonra sırasıyla hangi bölümler gelir?', a: ['Doğrultucu → filtre → regülatör', 'Filtre → doğrultucu → regülatör', 'Regülatör → filtre → doğrultucu', 'Doğrultucu → regülatör → trafo'], e: 'Önce AC doğrultulur, sonra kondansatörle filtrelenir, en son regülatör sabit gerilim verir.' },
+  // 555
+  { t: '555', q: '555 entegresinin çıkış bacağı hangisidir?', a: ['3', '2', '6', '7'], e: '1 GND, 2 Tetikleme, 3 Çıkış, 4 Reset, 5 Kontrol, 6 Eşik, 7 Deşarj, 8 V<sub>cc</sub>.' },
+  { t: '555', q: '555\'in 4. bacağı (Reset) kullanılmıyorsa nereye bağlanır?', a: ['V<sub>cc</sub>\'ye', 'Toprağa', 'Çıkışa', 'Boşta bırakılır'], e: 'Reset 0 olursa çıkış 0 olur. Kullanılmıyorsa V<sub>cc</sub>\'ye bağlanır.' },
+  { t: '555', q: 'Sürekli kare dalga üreten 555 çalışma biçimi hangisidir?', a: ['Kararsız (astable)', 'Tek kararlı (monostable)', 'Çift kararlı (bistable)', 'Doyum'], e: 'Kararsız çalışmada çıkış kendiliğinden sürekli 1 ve 0 arasında gidip gelir.' },
+  { t: '555', q: 'Tek kararlı 555\'te R = 100 kΩ ve C = 10 µF ise çıkış süresi yaklaşık kaçtır?', a: ['1,1 s', '0,69 s', '11 s', '1 s'], e: 't = 1,1 × R × C = 1,1 × 100 000 × 0,00001 = 1,1 s.' },
+  { t: '555', q: 'Kararsız 555\'te R1 = 1 kΩ, R2 = 10 kΩ, C = 10 µF ise frekans yaklaşık kaçtır?', a: ['6,9 Hz', '13 Hz', '1,4 Hz', '69 Hz'], e: 'f = 1,44 / ((R1 + 2R2) C) = 1,44 / (21 000 × 0,00001) ≈ 6,9 Hz.' },
+  { t: '555', q: '555 içindeki dirençler V<sub>cc</sub>\'yi hangi eşik gerilimlerine böler?', a: ['1/3 ve 2/3 V<sub>cc</sub>', '1/2 ve 1 V<sub>cc</sub>', '1/4 ve 3/4 V<sub>cc</sub>', '0 ve V<sub>cc</sub>'], e: 'Üç eşit 5 kΩ direnç, 1/3 ve 2/3 V<sub>cc</sub> eşiklerini oluşturur. Kondansatör bu iki değer arasında dolup boşalır.' },
   // lojik
   { t: 'lojik', q: 'VE (AND) kapısında A = 1, B = 0 ise çıkış nedir?', a: ['0', '1', 'Belirsiz', 'A\'ya eşit'], e: 'VE kapısı yalnızca tüm girişler 1 iken 1 verir.' },
   { t: 'lojik', q: 'VEYA (OR) kapısında A = 0, B = 1 ise çıkış nedir?', a: ['1', '0', 'Belirsiz', 'B\'nin tersi'], e: 'VEYA kapısında girişlerden biri 1 ise çıkış 1\'dir.' },
