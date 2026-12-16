@@ -1,6 +1,7 @@
 // Mini test. Her sorunun ilk şıkkı doğru cevaptır; şıklar gösterilirken karıştırılır.
 import { $, $$, store, shuffle } from './util.js';
 import { TOPICS, COURSES, courseOf } from './topics.js';
+import { sendResult, student, topicName } from './sinif.js';
 
 const Q = [
   // temel
@@ -135,6 +136,10 @@ export function renderQuiz(el, params) {
     : COURSES.some((c) => c.id === params.ders) ? params.ders : 'hepsi';
   let sel = params.konu && courseOf(params.konu) ? params.konu : course === 'hepsi' ? 'hepsi' : 'ders:' + course;
 
+  // Ödev modu: #/test?odev=<id>&k=<konu>&n=<soru sayısı>
+  const hw = params.odev && /^[a-z0-9:-]{1,40}$/.test(params.k || '') ? { id: params.odev, n: Math.min(20, Math.max(5, +params.n || 10)) } : null;
+  if (hw) sel = params.k;
+
   const matches = (q) => {
     if (sel === 'hepsi') return true;
     if (sel.startsWith('ders:')) return COURSES.find((c) => 'ders:' + c.id === sel).ids.includes(q.t);
@@ -142,7 +147,7 @@ export function renderQuiz(el, params) {
   };
 
   function start() {
-    const qs = shuffle(Q.filter(matches)).slice(0, COUNT).map((q) => ({ ...q, opts: shuffle(q.a) }));
+    const qs = shuffle(Q.filter(matches)).slice(0, hw ? hw.n : COUNT).map((q) => ({ ...q, opts: shuffle(q.a) }));
     run(qs);
   }
 
@@ -220,6 +225,7 @@ export function renderQuiz(el, params) {
       const isBest = best[sel] == null || pct > best[sel];
       if (isBest) { best[sel] = pct; store.set('quizBest', best); }
       store.set('quizLast', { score, total: qs.length, topic: sel, date: Date.now() });
+      const sending = student() ? sendResult({ konu: sel, dogru: score, toplam: qs.length, odev: hw?.id }) : null;
       const msg = pct === 100 ? 'Mükemmel! Hepsi doğru. 🏆' : pct >= 80 ? 'Çok iyi! Konuya hâkimsin.' : pct >= 50 ? 'Fena değil. Yanlışlarına bir göz at.' : 'Konuyu bir kez daha okumanı öneririm.';
       const r = 58, c = 2 * Math.PI * r;
       el.innerHTML = `
@@ -229,14 +235,26 @@ export function renderQuiz(el, params) {
             <text x="70" y="78" text-anchor="middle" font-size="28" font-weight="800" fill="currentColor">${score}/${qs.length}</text></svg>
           <h2 style="margin-top:0">${msg}</h2>
           <p class="muted">%${pct} başarı${isBest ? ' · Yeni rekor!' : ''}</p>
-          <div class="btn-row"><button class="btn" id="again">Yeni test</button><button class="btn ghost" id="menu">Konu değiştir</button></div>
+          ${hw ? `<p class="small muted" style="margin-top:-6px">Ödev: ${topicName(sel)}</p>` : ''}
+          <div id="sent" class="small"></div>
+          <div class="btn-row">${hw ? '<a class="btn" href="#/sinif">Ödevlerime dön</a><button class="btn ghost" id="again">Tekrar çöz</button>'
+            : '<button class="btn" id="again">Yeni test</button><button class="btn ghost" id="menu">Konu değiştir</button>'}</div>
         </div>
         ${wrong.length ? `<h2>Yanlış yaptıkların</h2>${wrong.map((q) => `<div class="card"><b>${q.q}</b><p style="margin:.4em 0 0">Doğru cevap: <b style="color:var(--good)">${q.a[0]}</b></p><p class="small muted" style="margin:.3em 0 0">${q.e}</p></div>`).join('')}` : ''}`;
       $('#again', el).addEventListener('click', start);
-      $('#menu', el).addEventListener('click', menu);
+      $('#menu', el)?.addEventListener('click', menu);
+      if (sending) {
+        $('#sent', el).innerHTML = '<p class="muted">Sonucun öğretmenine gönderiliyor…</p>';
+        sending.then((r) => {
+          const box = $('#sent', el);
+          if (!box || !r) return;
+          box.innerHTML = r.ok ? '<p style="color:var(--good);font-weight:600">✓ Sonucun öğretmenine gönderildi</p>'
+            : `<div class="warn">${r.msg}</div>`;
+        });
+      }
     }
     show();
   }
 
-  menu();
+  if (hw) start(); else menu();
 }

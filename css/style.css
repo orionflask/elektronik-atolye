@@ -140,7 +140,7 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; outline: none; }
 .field { display: block; margin-bottom: 12px; }
 .field .lbl { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 5px; }
 .ui { display: flex; gap: 8px; }
-input[type="text"], input[type="number"], select {
+input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="datetime-local"], select {
   font: inherit; font-size: 16px; color: var(--ink);
   background: var(--card-2); border: 1.5px solid var(--line); border-radius: 12px;
   padding: 11px 12px; min-height: 48px; width: 100%;
@@ -332,3 +332,27 @@ td code, p code, .tip code, .small code { font-family: var(--mono); font-size: .
 .course-link .ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mini-bar { display: block; height: 5px; border-radius: 99px; background: var(--card-2); margin-top: 6px; overflow: hidden; }
 .mini-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+
+/* Sınıf ve öğretmen paneli */
+.class-code { font: 800 2rem/1.2 var(--mono); letter-spacing: .18em; color: var(--accent); margin: 2px 0 12px; }
+.share .btn-row { margin-bottom: 10px; }
+.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+details.st { padding: 0; }
+details.st > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+details.st > summary::-webkit-details-marker { display: none; }
+details.st > summary div { flex: 1; min-width: 0; }
+details.st > summary b { display: block; }
+details.st > summary small { color: var(--muted); }
+details.st > summary .num { flex: none; min-width: 36px; height: 36px; padding: 0 6px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+details.st[open] { padding-bottom: 14px; }
+details.st[open] > :not(summary) { margin-left: 14px; margin-right: 14px; }
+.bad-badge { background: var(--bad-soft); color: var(--bad); }
+.warn-badge { background: var(--warn-soft); color: var(--warn); }
+.tag { font-size: .68rem; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.bar-row { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.bar-row:last-child { border-bottom: 0; }
+.bar-top { display: flex; justify-content: space-between; gap: 10px; font-size: .92rem; }
+.danger-zone { margin-top: 22px; color: var(--muted); }
+.danger-zone summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.btn.danger { color: var(--bad); }

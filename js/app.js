@@ -3,6 +3,9 @@ import { $, $$, store, icon } from './util.js';
 import { CALCS, renderCalcList, renderCalc } from './calc.js';
 import { COURSES, renderTopicList, renderTopic } from './topics.js';
 import { renderQuiz } from './quiz.js';
+import { renderClass, homeRow } from './sinif.js';
+import { renderTeacher } from './ogretmen.js';
+import { ready } from './supa.js';
 
 const view = $('#view');
 
@@ -33,6 +36,7 @@ function renderHome(el) {
       <p>Hesapla, öğren, kendini dene. Elektronik dersinin cep yardımcısı.</p>
     </section>
     <div id="install"></div>
+    ${ready() ? `<div class="list" style="margin-top:14px">${homeRow()}</div>` : ''}
 
     <h2>Hesaplayıcılar</h2>
     <div class="tiles">
@@ -60,6 +64,7 @@ function renderHome(el) {
     </div>
 
     <div class="tip"><b>Günün ipucu</b>${tip}</div>
+    ${ready() ? '<p class="center small" style="margin-top:22px"><a href="#/ogretmen" class="muted">Öğretmen paneli</a></p>' : ''}
   `;
   drawInstall();
 }
@@ -130,6 +135,8 @@ function route() {
   else if (a === 'konular') { tab = 'konular'; renderTopicList(view, params); }
   else if (a === 'konu') { tab = 'konular'; renderTopic(view, b); }
   else if (a === 'test') { tab = 'test'; renderQuiz(view, params); }
+  else if (a === 'sinif') renderClass(view, params);
+  else if (a === 'ogretmen') renderTeacher(view, b, params);
   else renderHome(view);
 
   $$('.tabbar a').forEach((t) => t.classList.toggle('on', t.dataset.tab === tab));
