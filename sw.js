@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: önce ağdan dene (güncel içerik), ağ yoksa önbellekten ver.
 // Dosya eklenince ya da çıkarılınca VERSION'ı artır.
-const VERSION = 'ea-v4';
+const VERSION = 'ea-v5';
 const FILES = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const FILES = [
   './js/topics-extra.js',
   './js/topics-more.js',
   './js/topics-reg.js',
+  './js/topics-ard.js',
   './js/quiz.js',
   './icons/icon-192.png',
   './icons/icon-512.png',

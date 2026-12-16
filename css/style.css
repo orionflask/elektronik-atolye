@@ -300,3 +300,18 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8
 .sun { flex: none; width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, #fff3b0, #ffc928); transition: opacity .15s; }
 .therm { height: 16px; border-radius: 99px; background: var(--card-2); border: 1px solid var(--line); overflow: hidden; }
 .therm i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4aa3ff, #ffd54a 50%, #ff5a3c); background-size: 300px 100%; }
+
+/* Kod blokları */
+pre.code {
+  background: #17201c; color: #d8e6de; border-radius: 12px; padding: 12px 14px; margin: 10px 0 14px;
+  font: 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid #26332d;
+}
+pre.code .k { color: #7cc7ff; }
+pre.code .f { color: #ffcf6e; }
+pre.code .n { color: #ff9e7a; }
+pre.code .c { color: #7f978a; font-style: italic; }
+td code, p code, .tip code, .small code { font-family: var(--mono); font-size: .86em; background: var(--card-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+
+/* Yeşil LED */
+.led555.green { background: #173d26; border-color: #0d2618; }
+.led555.green.on { background: #2ee678; border-color: #13a050; box-shadow: 0 0 24px 8px rgba(46, 230, 120, .5); }

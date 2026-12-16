@@ -90,6 +90,20 @@ const Q = [
   { t: 'sensorler', q: 'İnsan hareketini algılamak için en uygun sensör hangisidir?', a: ['PIR', 'LDR', 'LM35', 'Reed röle'], e: 'PIR, vücudun yaydığı kızılötesi ışınımdaki değişimi algılar.' },
   { t: 'sensorler', q: 'HC-SR04\'te Echo ucu 1160 µs boyunca 1 kaldı. Mesafe yaklaşık kaç cm\'dir?', a: ['20 cm', '40 cm', '10 cm', '116 cm'], e: 'Mesafe = 1160 × 0,0343 / 2 ≈ 20 cm. Ses gidip döndüğü için 2\'ye bölünür.' },
   { t: 'sensorler', q: 'Metal cisimleri dokunmadan algılayan endüstriyel sensör hangisidir?', a: ['Endüktif yaklaşım sensörü', 'Kapasitif yaklaşım sensörü', 'LDR', 'DHT11'], e: 'Endüktif sensör yalnız metali algılar; kapasitif sensör plastik ve sıvı gibi her maddeyi algılayabilir.' },
+  // role
+  { t: 'role', q: 'Röle çekmediği (bobinde akım olmadığı) durumda COM ucu hangi uca bağlıdır?', a: ['NC', 'NO', 'Hiçbirine', 'Bobine'], e: 'NC: normalde kapalı. Röle bırakmışken COM–NC bağlıdır; çekince COM–NO bağlanır.' },
+  { t: 'role', q: 'Röle bobinine ters paralel diyot neden bağlanır?', a: ['Bobin akımı kesilince oluşan ters gerilimden transistörü korumak için', 'Röleyi daha hızlı çekmek için', 'Kontakların ark yapmasını önlemek için', 'Bobin gerilimini yükseltmek için'], e: 'Bobin akımı kesilince yüksek ters gerilim oluşur; diyot bu enerjiyi söndürür.' },
+  { t: 'role', q: '5 V röle bobini 80 mA çekiyor. Arduino pinine doğrudan bağlanabilir mi?', a: ['Hayır, transistörle sürülmeli', 'Evet, sorun olmaz', 'Evet, ama yalnızca PWM pinine', 'Hayır, röle 12 V ister'], e: 'Arduino pini en fazla 20 mA önerir; 80 mA pine ve mikrodenetleyiciye zarar verir.' },
+  { t: 'role', q: '12 V röle bobininin direnci 240 Ω ise bobin akımı kaçtır?', a: ['50 mA', '20 mA', '2,88 A', '500 mA'], e: 'I = V / R = 12 / 240 = 0,05 A = 50 mA.' },
+  { t: 'role', q: 'Mekanik parçası olmayan, sessiz ve hızlı çalışan röle hangisidir?', a: ['Katı hal rölesi (SSR)', 'Kontaktör', 'Reed röle', 'Zaman rölesi'], e: 'SSR yarı iletkenle anahtarlama yapar; kontak aşınması yoktur.' },
+  { t: 'role', q: 'Rölenin en önemli faydalarından biri hangisidir?', a: ['Kontrol devresi ile yük devresini elektriksel olarak ayırması', 'Gerilimi yükseltmesi', 'AC\'yi DC\'ye çevirmesi', 'Akımı sınırlaması'], e: 'Bobin ve kontaklar arasında elektriksel bağlantı yoktur: 5 V\'luk devre 220 V\'luk yükü güvenle anahtarlar.' },
+  // arduino
+  { t: 'arduino', q: 'Arduino programında yalnızca bir kez, açılışta çalışan fonksiyon hangisidir?', a: ['setup()', 'loop()', 'main()', 'start()'], e: 'setup() bir kez çalışır; loop() sürekli tekrar eder.' },
+  { t: 'arduino', q: 'Arduino Uno\'da analogRead() hangi aralıkta değer döndürür?', a: ['0 – 1023', '0 – 255', '0 – 5', '0 – 100'], e: '10 bitlik dönüştürücü: 2¹⁰ = 1024 basamak, 0–1023.' },
+  { t: 'arduino', q: 'analogRead(A0) 614 değerini okudu. Pindeki gerilim yaklaşık kaçtır?', a: ['3 V', '6,1 V', '2,4 V', '1,2 V'], e: 'V = 614 × 5 / 1023 ≈ 3 V.' },
+  { t: 'arduino', q: 'analogWrite(9, 127) komutunda doluluk oranı yaklaşık kaçtır?', a: ['%50', '%12,7', '%25', '%100'], e: '127 / 255 ≈ 0,5 → %50. Ortalama gerilim yaklaşık 2,5 V.' },
+  { t: 'arduino', q: 'pinMode(2, INPUT_PULLUP) ile bağlanan butona basılınca digitalRead(2) ne okur?', a: ['LOW', 'HIGH', '1023', 'Belirsiz'], e: 'Pull-up pini HIGH\'da tutar; buton pini GND\'ye bağladığı için basılınca LOW okunur.' },
+  { t: 'arduino', q: 'Arduino Uno\'da hangisi PWM çıkışı verebilen bir pindir?', a: ['9', '13', '2', '7'], e: 'Uno\'da PWM pinleri: 3, 5, 6, 9, 10, 11 (kartta ~ işaretli).' },
   // 555
   { t: '555', q: '555 entegresinin çıkış bacağı hangisidir?', a: ['3', '2', '6', '7'], e: '1 GND, 2 Tetikleme, 3 Çıkış, 4 Reset, 5 Kontrol, 6 Eşik, 7 Deşarj, 8 V<sub>cc</sub>.' },
   { t: '555', q: '555\'in 4. bacağı (Reset) kullanılmıyorsa nereye bağlanır?', a: ['V<sub>cc</sub>\'ye', 'Toprağa', 'Çıkışa', 'Boşta bırakılır'], e: 'Reset 0 olursa çıkış 0 olur. Kullanılmıyorsa V<sub>cc</sub>\'ye bağlanır.' },
