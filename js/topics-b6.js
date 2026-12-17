@@ -113,7 +113,7 @@ function bcSolve(pins) {
   const fw = chain(A, K);
   if (fw === 'ok') return { k: 'ok', m: '<b>Tebrikler, LED yanıyor!</b>Akım artı hattından direnç ve LED üzerinden eksi hattına dönüyor. 5 V ve 330 Ω ile I ≈ (5 − 2) / 330 ≈ 9 mA.' };
   if (fw === 'burn') return { k: 'burn', m: '<b>LED yandı!</b>LED dirençsiz olarak doğrudan 5 V\'a bağlandı; aşırı akımdan bozulur. Akımı sınırlayan direnci LED\'e seri bağla.' };
-  if (chain(K, A)) return { k: 'rev', m: '<b>LED ters</b>Yol tamam ama LED ters: uzun bacak (anot) artı tarafa, kısa bacak (katot) eksi tarafa gelmeli. LED\'i söküp ters tak.' };
+  if (chain(K, A)) return { k: 'rev', m: '<b>LED ters</b>Yol tamam ama LED ters: uzun bacak (anot) artı tarafa, kısa bacak (katot) eksi tarafa gelmeli. LED\'e dokunarak çevir.' };
   if (pins.r && r1 === r2) return { k: 'open', m: '<b>Direnç kısa devre</b>Direncin iki bacağı aynı sütunda; akım direncin içinden geçmez. Bacakları farklı sütunlara tak.' };
   const used = [A, K, r1, r2];
   if (!used.includes(P)) return { k: 'open', m: '<b>Devre açık</b>Artı (+) hattından devreye giden bir kablo yok.' };
@@ -133,21 +133,27 @@ function drawRes(a, b) {
       <path d="M-15 -5H15" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></g>`;
 }
 
-function drawLedModel(a, k, state = 'off') {
+function drawLedModel(a, k, state = 'off', marks = true) {
   const S = 1.3;
   const cx = (a.x + k.x) / 2, by = Math.min(a.y, k.y) - 13;
+  const flip = k.x < a.x ? -1 : 1;     // katot hangi tarafta
   const body = state === 'on' ? 'url(#ledOn)' : state === 'burn' ? '#6d6d6d' : 'url(#ledOff)';
+  const rim = state === 'burn' ? '#5a5a5a' : '#b3261e';
+  const badge = (p, t, c) => `<g><circle cx="${p.x}" cy="${p.y + 11}" r="6" fill="${c}"/><text x="${p.x}" y="${p.y + 14.5}" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">${t}</text></g>`;
   return `
     ${state === 'on' ? `<circle cx="${cx}" cy="${by - 16}" r="34" fill="url(#ledGlow)" stroke="none"/>` : ''}
-    <path d="M${cx - 5} ${by + 4}V${by + 7}L${cx - 8} ${by + 10}L${a.x} ${a.y}" stroke="#a7adb3" stroke-width="2.2" fill="none"/>
-    <path d="M${cx + 5} ${by + 4}L${k.x} ${k.y}" stroke="#a7adb3" stroke-width="2.2" fill="none"/>
-    <g transform="translate(${cx} ${by}) scale(${S})">
-      <rect x="-11" y="-2" width="22" height="5" rx="1.5" fill="${state === 'burn' ? '#5a5a5a' : '#b3261e'}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>
+    <path d="M${cx - 5 * flip} ${by + 4}V${by + 7}L${cx - 9 * flip} ${by + 10}L${a.x} ${a.y}" stroke="#a7adb3" stroke-width="2.2" fill="none"/>
+    <path d="M${cx + 5 * flip} ${by + 4}L${k.x} ${k.y}" stroke="#a7adb3" stroke-width="2.2" fill="none"/>
+    <g transform="translate(${cx} ${by}) scale(${S * flip} ${S})">
+      <path d="M-11 -2H8V3H-11Z" fill="${rim}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>
       <path d="M-9 -2V-14A9 9 0 0 1 9 -14V-2Z" fill="${body}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>
-      <path d="M-3 -3V-9H0L3 -6V-3" stroke="rgba(60,0,0,.45)" stroke-width="1.2" fill="none"/>
+      <path d="M8 -2V3" stroke="#fff" stroke-width="1.2" stroke-opacity=".9"/>
+      <path d="M-5 -2V-8H-3V-2" fill="rgba(80,0,0,.45)" stroke="none"/>
+      <path d="M1 -2V-9H6L6 -6H3V-2Z" fill="rgba(80,0,0,.55)" stroke="none"/>
       <path d="M-6 -13A6 6 0 0 1 -2 -19" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" fill="none" stroke-linecap="round"/>
       ${state === 'burn' ? '<path d="M-4 -18L1 -12L-2 -8L4 -4" stroke="#222" stroke-width="1.2" fill="none"/>' : ''}
-    </g>`;
+    </g>
+    ${marks ? badge(a, '+', '#c62828') + badge(k, '−', '#1565c0') : ''}`;
 }
 
 function drawWire(a, b, c) {
@@ -190,7 +196,7 @@ function mountBbCircuit(el) {
     const [x, y] = TRAY_CELLS[p.id];
     const used = !!pins[p.id];
     const icon = p.kind === 'r' ? drawRes({ x: x - 26, y: y - 6 }, { x: x + 26, y: y - 6 })
-      : p.kind === 'led' ? drawLedModel({ x: x - 5, y: y + 2 }, { x: x + 5, y: y + 2 }, 'off')
+      : p.kind === 'led' ? drawLedModel({ x: x - 7, y: y + 4 }, { x: x + 7, y: y + 4 }, 'off', false)
       : drawWire({ x: x - 24, y: y - 2 }, { x: x + 24, y: y - 2 }, p.c);
     return `<g ${used ? '' : `data-drag="${p.id}" data-mode="new" class="drag"`} opacity="${used ? 0.3 : 1}">
       <rect x="${x - 46}" y="${y - 24}" width="92" height="44" rx="9" fill="var(--card)" stroke="var(--line)"/>
@@ -543,6 +549,9 @@ export const BREADBOARD_TOPIC = {
     <h2>Dene: Devreyi sen kur</h2>
     <p>Breadboardun üst hatlarına 5 V bağlı. Alttaki parça kutusundan direnci, LED'i ve kabloları <b>sürükleyip</b> istediğin deliklere bırak. <b>Görev:</b> LED'i yak. Takılı bir parçayı sürükleyerek taşıyabilir, bacağından tutup tek bacağını oynatabilir, kutuya geri bırakarak sökebilirsin. LED'e dokunursan ters döner.</p>
     <div id="bbc"></div>
+    <div class="tip"><b>LED'in bacaklarını tanı</b><span style="color:#c62828;font-weight:700">+ Anot:</span> uzun bacak; gövdenin içindeki küçük metal parça bu taraftadır.<br>
+      <span style="color:#1565c0;font-weight:700">− Katot:</span> kısa bacak; gövdenin alt kenarı bu tarafta düz kesiktir, içerideki büyük metal parça da bu taraftadır.<br>
+      Akım anottan katoda doğru akar: anot artıya, katot eksiye bakmalı.</div>
     <h2>Kurarken dikkat</h2>
     <ul>
       <li>Bir elemanın <b>iki bacağını aynı sütuna takma</b>: iki bacak birbirine bağlanır, eleman kısa devre olur.</li>
