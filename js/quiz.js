@@ -2,6 +2,8 @@
 import { $, $$, store, shuffle } from './util.js';
 import { TOPICS, COURSES, courseOf } from './topics.js';
 import { sendResult, student, topicName } from './sinif.js';
+import { Q6 } from './topics-b6.js';
+import { birimById, birimTopics } from './kitap.js';
 
 const Q = [
   // temel
@@ -130,6 +132,8 @@ const Q = [
 
 const COUNT = 10;
 
+Q.push(...Q6);
+
 export function renderQuiz(el, params) {
   // sel: 'hepsi' | 'ders:<id>' | konu id
   let course = params.konu && courseOf(params.konu) ? courseOf(params.konu).id
@@ -139,20 +143,37 @@ export function renderQuiz(el, params) {
   // Ödev modu: #/test?odev=<id>&k=<konu>&n=<soru sayısı>
   const hw = params.odev && /^[a-z0-9:-]{1,40}$/.test(params.k || '') ? { id: params.odev, n: Math.min(20, Math.max(5, +params.n || 10)) } : null;
   if (hw) sel = params.k;
+  if (!hw && birimById(params.birim)) { sel = 'birim:' + params.birim; course = 'hepsi'; }
+  const isBirim = () => sel.startsWith('birim:');
+  const count = () => (isBirim() ? 15 : COUNT);
 
   const matches = (q) => {
     if (sel === 'hepsi') return true;
     if (sel.startsWith('ders:')) return COURSES.find((c) => 'ders:' + c.id === sel).ids.includes(q.t);
+    if (isBirim()) return birimTopics(birimById(sel.slice(6)) || { bolumler: [] }).includes(q.t);
     return q.t === sel;
   };
 
   function start() {
-    const qs = shuffle(Q.filter(matches)).slice(0, hw ? hw.n : COUNT).map((q) => ({ ...q, opts: shuffle(q.a) }));
+    const qs = shuffle(Q.filter(matches)).slice(0, hw ? hw.n : count()).map((q) => ({ ...q, opts: shuffle(q.a) }));
     run(qs);
   }
 
   function menu() {
     const best = store.get('quizBest', {});
+    if (isBirim()) {
+      const b = birimById(sel.slice(6));
+      el.innerHTML = `
+        <a class="back" href="#/birim/${b.id}">← ${b.no}. Öğrenme Birimi</a>
+        <h1 class="page-title">Birim testi</h1>
+        <p class="page-sub">${b.no}. Öğrenme Birimi: ${b.title}</p>
+        <div class="card">
+          <p style="margin-top:0">Birimin bütün konularından karışık <b>${Math.min(count(), Q.filter(matches).length)} soru</b>.${best[sel] != null ? ` En iyi sonucun: %${best[sel]}` : ''}</p>
+          <button class="btn block" id="go">Teste başla</button>
+        </div>`;
+      $('#go', el).addEventListener('click', start);
+      return;
+    }
     const c = COURSES.find((x) => x.id === course);
     el.innerHTML = `
       <h1 class="page-title">Kendini Dene</h1>

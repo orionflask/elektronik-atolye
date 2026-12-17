@@ -1,0 +1,462 @@
+// 9. sınıf 6. öğrenme birimi için yeni konular:
+// breadboard, direnç türleri, renk kodu ve birim dönüşümü, LCR metre, devrede ölçme
+import { $, $$, si, num, shuffle } from './util.js';
+import { COLORS } from './calc.js';
+
+const svg = (vb, body, extra = '') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"${extra}>${body}</svg>`;
+const label = (x, y, t, size = 13, anchor = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="currentColor" stroke="none" text-anchor="${anchor}">${t}</text>`;
+const zigH = (x, y) => `M${x} ${y} l5 -8 l10 16 l10 -16 l10 16 l10 -16 l10 16 l5 -8`;
+
+/* ===================== 6.1 Breadboard ===================== */
+const BB_COLS = 20;
+const BB_ROWS_TOP = ['a', 'b', 'c', 'd', 'e'];
+const BB_ROWS_BOT = ['f', 'g', 'h', 'i', 'j'];
+
+function mountBreadboard(el) {
+  const box = $('#bb', el);
+  const X = (c) => 28 + c * 14.5;
+  const rowsY = {};
+  BB_ROWS_TOP.forEach((r, i) => { rowsY[r] = 78 + i * 15; });
+  BB_ROWS_BOT.forEach((r, i) => { rowsY[r] = 168 + i * 15; });
+  const rails = [['ust+', 22], ['ust-', 38], ['alt+', 262], ['alt-', 278]];
+
+  const holes = [];
+  rails.forEach(([g, y]) => { for (let c = 0; c < BB_COLS; c++) if (c % 5 !== 4) holes.push({ g, x: X(c), y, id: `${g}:${c}` }); });
+  for (let c = 0; c < BB_COLS; c++) {
+    BB_ROWS_TOP.forEach((r) => holes.push({ g: `u${c}`, x: X(c), y: rowsY[r], id: `${r}${c + 1}` }));
+    BB_ROWS_BOT.forEach((r) => holes.push({ g: `d${c}`, x: X(c), y: rowsY[r], id: `${r}${c + 1}` }));
+  }
+
+  const desc = (h) => {
+    if (h.g.startsWith('ust') || h.g.startsWith('alt')) {
+      const plus = h.g.endsWith('+');
+      return `<b>${plus ? 'Artı (+)' : 'Eksi (−)'} besleme hattı</b> seçildi. Bu sıradaki deliklerin <b>hepsi</b> yatay olarak birbirine bağlı. Kaynağın ${plus ? 'artı' : 'eksi'} ucu buraya bağlanır; devrenin her yerine buradan besleme alınır.`;
+    }
+    const col = +h.g.slice(1) + 1;
+    const top = h.g[0] === 'u';
+    return `<b>${h.id}</b> deliği seçildi. Aynı sütundaki <b>${top ? 'a–e' : 'f–j'}</b> delikleri (${col}. sütun, 5 delik) birbirine bağlı. Ortadaki oluk iki yarıyı ayırır: ${top ? 'f–j' : 'a–e'} tarafı bu deliklere <b>bağlı değildir</b>.`;
+  };
+
+  let sel = null;
+  function draw() {
+    const g = sel?.g;
+    box.innerHTML = `
+      <div class="figure bb" style="margin-top:0">
+        <svg viewBox="0 0 320 300" role="img" aria-label="Breadboard: deliğe dokun, bağlı delikleri gör">
+          <rect x="4" y="4" width="312" height="292" rx="10" fill="var(--card)" stroke="var(--line)"/>
+          <rect x="6" y="148" width="308" height="8" fill="var(--card-2)" stroke="none"/>
+          <path d="M18 14H306" stroke="#d32f2f" stroke-width="1.6"/><path d="M18 46H306" stroke="#1565c0" stroke-width="1.6"/>
+          <path d="M18 254H306" stroke="#d32f2f" stroke-width="1.6"/><path d="M18 286H306" stroke="#1565c0" stroke-width="1.6"/>
+          ${label(12, 26, '+', 12)}${label(12, 42, '−', 12)}${label(12, 266, '+', 12)}${label(12, 282, '−', 12)}
+          ${[...BB_ROWS_TOP, ...BB_ROWS_BOT].map((r) => label(13, rowsY[r] + 4, r, 10)).join('')}
+          ${[0, 4, 9, 14, 19].map((c) => label(X(c), 64, c + 1, 9)).join('')}
+          ${g ? (g.length > 3 && /^(ust|alt)/.test(g)
+              ? `<rect x="20" y="${rails.find((r) => r[0] === g)[1] - 6}" width="286" height="12" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>`
+              : `<rect x="${X(+g.slice(1)) - 7}" y="${(g[0] === 'u' ? rowsY.a : rowsY.f) - 8}" width="14" height="76" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>`) : ''}
+          ${holes.map((h) => `<g data-h="${h.id}" style="cursor:pointer"><rect x="${h.x - 7}" y="${h.y - 7}" width="14" height="14" fill="transparent" stroke="none"/>
+            <rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="${h.g === g ? 'var(--accent)' : 'var(--muted)'}" stroke="none"/></g>`).join('')}
+        </svg>
+        <figcaption>Bir deliğe dokun: içeride ona bağlı olan delikler yeşil görünür.</figcaption>
+      </div>
+      <div class="note" id="bbInfo">${sel ? desc(sel) : '<b>Dene</b>Önce üstteki kırmızı çizgili hatta, sonra ortadaki bir deliğe dokun.'}</div>`;
+    $$('[data-h]', box).forEach((n) => n.addEventListener('click', () => { sel = holes.find((h) => h.id === n.dataset.h); draw(); }));
+  }
+  draw();
+}
+
+const FIG_BB_LED = svg('0 0 300 150', `
+  <rect x="10" y="10" width="280" height="130" rx="10" fill="var(--card-2)" stroke="var(--line)"/>
+  <path d="M24 26H276" stroke="#d32f2f"/><path d="M24 124H276" stroke="#1565c0"/>
+  ${label(18, 30, '+', 12)}${label(18, 128, '−', 12)}
+  <path d="M60 26V60" stroke="#d32f2f" stroke-width="3"/>
+  <path d="M60 60H82"/><path d="${zigH(82, 60)}" stroke="var(--copper)"/><path d="M142 60H160"/>
+  ${label(112, 48, '330 Ω', 11)}
+  <path d="M160 60V54M200 60V54" /><circle cx="180" cy="50" r="12" fill="#e53935" stroke="none" opacity=".85"/>
+  <path d="M160 60H168M192 60H200"/>${label(180, 86, 'LED', 11)}
+  <path d="M200 60H230V124" stroke="#1565c0" stroke-width="3"/>
+  ${label(160, 104, 'Her eleman ucu ayrı bir sütunda', 11)}`);
+
+/* ===================== 6.2 Direnç türleri ===================== */
+const KINDS = [
+  ['Karbon direnç', 'sabit'], ['Metal film direnç', 'sabit'], ['Telli direnç', 'sabit'],
+  ['Trimpot', 'ayarli'], ['Potansiyometre', 'ayarli'], ['Reosta', 'ayarli'],
+  ['LDR', 'ortam'], ['NTC', 'ortam'], ['PTC', 'ortam'],
+];
+const KIND_NAME = { sabit: 'Sabit', ayarli: 'Ayarlı', ortam: 'Ortam etkili' };
+
+function mountKinds(el) {
+  const box = $('#kinds', el);
+  const items = shuffle(KINDS);
+  const pick = {};
+  function draw(checked = false) {
+    const right = items.filter(([n, k]) => pick[n] === k).length;
+    box.innerHTML = `
+      <p class="small muted" style="margin-top:0">Her direncin hangi gruba girdiğini seç, sonra kontrol et.</p>
+      ${items.map(([n, k]) => {
+        const st = checked ? (pick[n] === k ? 'right' : 'wrong') : '';
+        return `<div class="sort-row ${st}"><b>${n}</b><div class="chips" style="margin:0">
+          ${Object.entries(KIND_NAME).map(([v, t]) => `<button class="chip ${pick[n] === v ? 'on' : ''}" data-n="${n}" data-v="${v}">${t}</button>`).join('')}
+        </div>${checked && pick[n] !== k ? `<small>Doğrusu: ${KIND_NAME[k]}</small>` : ''}</div>`;
+      }).join('')}
+      <button class="btn block" id="kCheck" style="margin-top:10px">Kontrol et</button>
+      ${checked ? `<div class="result" style="margin-top:10px"><b>${right} / ${items.length} doğru.</b> ${right === items.length ? 'Harika, hepsi yerinde!' : 'Kırmızıyla işaretlenenlere bir daha bak.'}</div>` : ''}`;
+    $$('[data-n]', box).forEach((b) => b.addEventListener('click', () => { pick[b.dataset.n] = b.dataset.v; draw(false); }));
+    $('#kCheck', box).addEventListener('click', () => draw(true));
+  }
+  draw();
+}
+
+function mountEnvRes(el) {
+  const box = $('#envRes', el);
+  box.innerHTML = `
+    <label class="field"><span class="lbl">Işık şiddeti: <b id="lV"></b></span><input id="lS" type="range" min="0" max="100" value="30"></label>
+    <label class="field"><span class="lbl">Sıcaklık: <b id="tV"></b></span><input id="tS" type="range" min="-10" max="130" value="25"></label>
+    <div class="result"><div class="kv">
+      <div class="calc"><div class="k">LDR</div><div class="v" id="ldr"></div></div>
+      <div class="calc"><div class="k">NTC (25 °C'de 10 kΩ)</div><div class="v" id="ntc"></div></div>
+      <div class="calc"><div class="k">PTC (koruma tipi)</div><div class="v" id="ptc"></div></div>
+      <div><div class="k">Ne oldu?</div><div class="small" id="why"></div></div></div></div>`;
+  const upd = () => {
+    const l = +$('#lS', box).value, t = +$('#tS', box).value;
+    const ldr = Math.pow(10, 6 - (3.3 * l) / 100);
+    const ntc = 10000 * Math.exp(3950 * (1 / (t + 273.15) - 1 / 298.15));
+    const ptc = 50 * (1 + 0.004 * (t - 25)) + 2e5 / (1 + Math.exp(-(t - 95) / 4));
+    $('#lV', box).textContent = l < 10 ? 'karanlık' : l > 80 ? 'güneş ışığı' : `%${l}`;
+    $('#tV', box).textContent = `${t} °C`;
+    $('#ldr', box).textContent = si(ldr, 'Ω', 2);
+    $('#ntc', box).textContent = si(ntc, 'Ω', 2);
+    $('#ptc', box).textContent = si(ptc, 'Ω', 2);
+    $('#why', box).innerHTML = `Işık arttı → LDR <b>azaldı</b>.<br>Sıcaklık arttı → NTC <b>azaldı</b>, PTC <b>arttı</b>${t > 85 ? ' (bir eşikten sonra çok hızlı)' : ''}.`;
+  };
+  $('#lS', box).addEventListener('input', upd);
+  $('#tS', box).addEventListener('input', upd);
+  upd();
+}
+
+/* ===================== 6.3 Renk kodu alıştırması ===================== */
+const E12D = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+const byD = (d) => COLORS.find((c) => c.d === d);
+const multColor = (p) => COLORS.find((c) => c.m === Math.pow(10, p));
+
+function resistorSvg(bands) {
+  const xs = [92, 116, 140, 196];
+  return svg('0 0 300 90', `
+    <path d="M10 45H66M234 45H290" stroke="#9aa0a6" stroke-width="5"/>
+    <rect x="66" y="18" width="168" height="54" rx="22" fill="#e8d3a8" stroke="rgba(0,0,0,.25)"/>
+    ${bands.map((c, i) => `<rect x="${xs[i]}" y="18" width="13" height="54" fill="${c.hex}" stroke="rgba(0,0,0,.2)" stroke-width="1"/>`).join('')}`);
+}
+
+const UNIT_STEPS = [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6]];
+
+function newColorQ() {
+  const d = E12D[Math.floor(Math.random() * E12D.length)];
+  const p = Math.floor(Math.random() * 5);
+  const v = d * Math.pow(10, p);
+  const bands = [byD(Math.floor(d / 10)), byD(d % 10), multColor(p), COLORS.find((c) => c.k === 'altin')];
+  const wrongs = new Set([v * 10, v / 10, (d % 10 ? (d % 10) * 10 + Math.floor(d / 10) : d + 1) * Math.pow(10, p), v * 100]);
+  wrongs.delete(v);
+  const opts = shuffle([v, ...shuffle([...wrongs].filter((w) => w >= 1)).slice(0, 3)]);
+  return {
+    html: `<p style="margin-top:0"><b>Bu direncin değeri nedir?</b></p><div class="figure resistor" style="margin:0 0 6px">${resistorSvg(bands)}</div>
+      <p class="small muted center" style="margin:0 0 10px">${bands.map((b) => b.n).join(' · ')}</p>`,
+    opts: opts.map((o) => si(o, 'Ω')),
+    right: si(v, 'Ω'),
+    exp: `${bands[0].n} = ${bands[0].d}, ${bands[1].n} = ${bands[1].d}, ${bands[2].n} = × ${num(bands[2].m)} → ${d} × ${num(bands[2].m)} = <b>${si(v, 'Ω')}</b>. Altın: ±%5 tolerans.`,
+  };
+}
+
+function newUnitQ() {
+  const d = E12D[Math.floor(Math.random() * E12D.length)] / 10;
+  const p = Math.floor(Math.random() * 6) + 1; // 10 Ω .. 820 kΩ
+  const v = +(d * Math.pow(10, p)).toPrecision(2);
+  const from = v >= 1e6 ? 2 : v >= 1e3 ? 1 : 0;
+  const choices = UNIT_STEPS.filter((_, i) => i !== from);
+  const to = choices[Math.floor(Math.random() * choices.length)];
+  const fmt = (x) => num(x, 6);
+  const ans = v / to[1];
+  const opts = shuffle([ans, ans * 10, ans / 10, ans * 1000].map((x) => `${fmt(x)} ${to[0]}`));
+  return {
+    html: `<p style="margin-top:0"><b>${fmt(v / UNIT_STEPS[from][1])} ${UNIT_STEPS[from][0]} kaç ${to[0]} eder?</b></p>`,
+    opts, right: `${fmt(ans)} ${to[0]}`,
+    exp: `1 kΩ = 1000 Ω, 1 MΩ = 1000 kΩ. Büyük birime geçerken 1000'e böl, küçük birime geçerken 1000 ile çarp.`,
+  };
+}
+
+function mountColorPractice(el) {
+  const box = $('#cPrac', el);
+  let score = 0, total = 0;
+  function next() {
+    const q = Math.random() < 0.65 ? newColorQ() : newUnitQ();
+    box.innerHTML = `${q.html}
+      <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${o}</span></button>`).join('')}</div>
+      <div id="cExp"></div>
+      <p class="small muted center" style="margin:8px 0 0">${total ? `Puan: ${score} / ${total}` : 'Renk kodu ve birim dönüşümü soruları karışık gelir.'}</p>`;
+    $$('.opt', box).forEach((b) => b.addEventListener('click', () => {
+      const ok = q.opts[+b.dataset.k] === q.right;
+      total++; if (ok) score++;
+      $$('.opt', box).forEach((x, j) => { x.disabled = true; if (q.opts[j] === q.right) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+      $('#cExp', box).innerHTML = `<div class="explain ${ok ? 'note' : 'warn'}"><b>${ok ? 'Doğru!' : 'Yanlış'}</b>${q.exp}</div><button class="btn block" id="cNext">Yeni soru</button>`;
+      $('#cNext', box).addEventListener('click', next);
+    }));
+  }
+  next();
+}
+
+/* ===================== 6.6 Devrede ölçme deneyi ===================== */
+const MEAS = {
+  vk: { t: 'Kaynak gerilimi', mode: 'DCV (V⎓)', sock: 'Kırmızı: VΩmA · Siyah: COM', how: 'Probları kaynağın iki ucuna değdir (paralel).', power: true },
+  v2: { t: 'R2 gerilimi', mode: 'DCV (V⎓)', sock: 'Kırmızı: VΩmA · Siyah: COM', how: 'Probları R2\'nin iki ucuna değdir (paralel). Kırmızı prob + tarafa.', power: true },
+  i: { t: 'Devre akımı', mode: 'DCA (A⎓), mA kademesi', sock: 'Kırmızı: mA (ya da 10A) · Siyah: COM', how: 'Devreyi bir noktadan aç, multimetreyi araya bağla (seri). Akım cihazın içinden geçsin.', power: true },
+  r1: { t: 'R1 direnci', mode: 'Ω', sock: 'Kırmızı: VΩmA · Siyah: COM', how: 'Enerjiyi kes, kaynağı devreden çıkar. Probları R1\'in iki ucuna değdir.', power: false },
+};
+
+function measFig(m) {
+  const meter = (x, y, s) => `<circle cx="${x}" cy="${y}" r="17" fill="var(--card)" stroke="var(--accent)" stroke-width="2.6"/>${label(x, y + 5, s, 14)}`;
+  const probe = 'stroke="var(--accent)" stroke-dasharray="5 4"';
+  const base = (gap) => `
+    <path d="M40 90V40h40M140 40h40M240 40h30v100H${gap ? '170' : '40'}"/>${gap ? '<path d="M110 140H40v-40"/>' : '<path d="M40 140v-40"/>'}
+    <path d="${zigH(80, 40)}"/><path d="${zigH(180, 40)}"/>${label(110, 26, 'R1 = 1 kΩ', 11)}${label(210, 26, 'R2 = 2,2 kΩ', 11)}`;
+  const bat = (on) => on ? `<path d="M25 90h30M32 100h16" stroke-width="3"/>${label(16, 99, 'E', 12)}`
+    : `<path d="M25 90h30M32 100h16" stroke-width="3" opacity=".25"/>${label(40, 124, 'kaynak çıkarıldı', 10)}`;
+  if (m === 'vk') return svg('0 0 300 170', `${base(false)}${bat(true)}<path d="M40 60H100V75M40 125H100V105" ${probe}/>${meter(100, 90, 'V')}`);
+  if (m === 'v2') return svg('0 0 300 170', `${base(false)}${bat(true)}<path d="M180 40V80H192M240 40V80H228" ${probe}/>${meter(210, 80, 'V')}`);
+  if (m === 'i') return svg('0 0 300 170', `${base(true)}${bat(true)}<path d="M110 140H123M170 140H157"/>${meter(140, 140, 'A')}`);
+  return svg('0 0 300 170', `${base(false).replace('M40 90V40', 'M40 80V40')}${bat(false)}<path d="M80 40V80H92M140 40V80H128" ${probe}/>${meter(110, 80, 'Ω')}`);
+}
+
+function mountMeasure(el) {
+  const box = $('#meas', el);
+  const st = { m: 'v2', e: 9, on: true };
+  function draw() {
+    const m = MEAS[st.m];
+    const R1 = 1000, R2 = 2200, I = st.e / (R1 + R2);
+    const powerOk = m.power === st.on;
+    let read;
+    if (!powerOk && m.power) read = '0.000';
+    else if (!powerOk && !m.power) read = 'HATA';
+    else if (st.m === 'vk') read = st.e.toFixed(2) + ' V';
+    else if (st.m === 'v2') read = (I * R2).toFixed(2) + ' V';
+    else if (st.m === 'i') read = (I * 1000).toFixed(2) + ' mA';
+    else read = '0.998 kΩ';
+    box.innerHTML = `
+      <div class="chips">${Object.entries(MEAS).map(([k, v]) => `<button class="chip ${k === st.m ? 'on' : ''}" data-m="${k}">${v.t}</button>`).join('')}</div>
+      <div class="seg" id="mE">${[5, 9, 12].map((v) => `<button data-v="${v}" class="${v === st.e ? 'on' : ''}">E = ${v} V</button>`).join('')}</div>
+      <div class="figure" style="margin-top:0">${measFig(st.m)}</div>
+      <div class="lcd ${read === 'HATA' ? 'bad' : ''}">${read === 'HATA' ? 'Ölçme! Enerji var' : read}</div>
+      <label class="check"><input type="checkbox" id="mOn" ${st.on ? 'checked' : ''}> Devrede enerji var</label>
+      <table class="tbl"><tr><th>Kademe</th><td>${m.mode}</td></tr><tr><th>Soketler</th><td>${m.sock}</td></tr><tr><th>Bağlantı</th><td>${m.how}</td></tr></table>
+      ${!powerOk ? `<div class="warn small" style="margin:0"><b>${m.power ? 'Enerji yok' : 'Dikkat'}</b>${m.power ? 'Gerilim ve akım ancak devre çalışırken ölçülür. Enerjiyi ver.' : 'Direnç ölçerken devrede enerji olmamalı. Hem ölçüm yanlış çıkar hem multimetre zarar görebilir.'}</div>`
+        : st.m === 'r1' ? '<div class="note small" style="margin:0"><b>Neden 0,998 kΩ?</b>Gerçek direnç, üzerinde yazan değerden toleransı kadar sapabilir. Altın bantlı dirençte ±%5 yani 950–1050 Ω arası normaldir.</div>'
+        : st.m === 'v2' ? `<div class="note small" style="margin:0"><b>Hesapla karşılaştır</b>I = ${st.e} / 3,2 kΩ = ${num(I * 1000)} mA → V2 = ${num(I * 1000)} mA × 2,2 kΩ = ${num(I * R2)} V</div>` : ''}`;
+    $$('[data-m]', box).forEach((b) => b.addEventListener('click', () => { st.m = b.dataset.m; st.on = MEAS[st.m].power; draw(); }));
+    $$('#mE button', box).forEach((b) => b.addEventListener('click', () => { st.e = +b.dataset.v; draw(); }));
+    $('#mOn', box).addEventListener('change', (e) => { st.on = e.target.checked; draw(); });
+  }
+  draw();
+}
+
+/* ===================== Konular ===================== */
+export const BREADBOARD_TOPIC = {
+  id: 'breadboard', title: 'Breadboardun Yapısı', short: 'Delik sıraları, iç bağlantılar, besleme hatları',
+  html: `
+    <p><b>Breadboard</b> (deney tahtası), lehim yapmadan devre kurmaya yarayan delikli bir plakettir. Eleman bacakları deliklere takılır; içerideki metal yaylar bacakları sıkıca tutar ve belirli delikleri birbirine bağlar. Devre bozulunca elemanlar çıkarılıp yeniden kullanılır.</p>
+    <h2>Dene: Hangi delikler bağlı?</h2>
+    <div id="bb"></div>
+    <h2>Bölümleri</h2>
+    <ul>
+      <li><b>Besleme hatları:</b> Kenarlardaki kırmızı (+) ve mavi (−) çizgili uzun sıralar. Bir sıradaki tüm delikler yatay olarak bağlıdır. Bazı uzun breadboardlarda hat ortadan ikiye bölünmüştür; emin değilsen multimetreyle kontrol et.</li>
+      <li><b>Bağlantı alanı:</b> Ortadaki numaralı sütunlar. Her sütunda <b>a–e</b> arasındaki 5 delik birbirine bağlıdır; <b>f–j</b> arasındaki 5 delik de kendi arasında bağlıdır.</li>
+      <li><b>Orta oluk:</b> Üst ve alt yarıyı ayırır. Entegreler (ör. 555, 741) bu oluğun üstüne oturtulur; böylece her bacağı ayrı bir sütuna düşer.</li>
+    </ul>
+    <figure class="figure">${FIG_BB_LED}<figcaption>Direnç ve LED seri bağlı: direncin sağ ucu ile LED'in sol ucu aynı sütunda</figcaption></figure>
+    <h2>Kurarken dikkat</h2>
+    <ul>
+      <li>Bir elemanın <b>iki bacağını aynı sütuna takma</b>: iki bacak birbirine bağlanır, eleman kısa devre olur.</li>
+      <li>Seri bağlanacak iki elemanın birer bacağı <b>aynı sütunda</b> olmalı.</li>
+      <li>Kaynağı bağlamadan önce devreyi kontrol et; artı ve eksi hatları karıştırma.</li>
+      <li>Kısa ve düzgün kablolar kullan. Kırmızıyı artı, siyah ya da maviyi eksi için ayır; hata ararken çok işine yarar.</li>
+      <li>Breadboard küçük akımlı devreler içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
+    </ul>
+    <div class="tip"><b>Hata ararken</b>Devre çalışmıyorsa önce besleme hatlarında gerilim var mı ölç, sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</div>`,
+  mount: mountBreadboard,
+};
+
+export const RES_KINDS_TOPIC = {
+  id: 'direnc-turleri', title: 'Direnç Türleri', short: 'Sabit, ayarlı ve ortam etkili dirençler',
+  html: `
+    <p>Direnç, akımı sınırlamak ve gerilimi bölmek için kullanılan devre elemanıdır. Sembolü <b>R</b>, birimi <b>ohm (Ω)</b>'dur. 1 V gerilim uygulandığında 1 A akım geçiren elemanın direnci 1 Ω'dur.</p>
+    <p>Dirençler <b>kullanım şekline</b> göre üç gruba ayrılır:</p>
+    <h2>Sabit dirençler</h2>
+    <p>Değeri değiştirilemez. Değeri gövdedeki renk bantlarından ya da yazıdan okunur.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Tür</th><th>Yapısı</th><th>Nerede?</th></tr>
+      <tr><td>Karbon</td><td>Karbon karışımından; ucuz, toleransı genelde %5</td><td>Genel amaçlı devreler</td></tr>
+      <tr><td>Metal film</td><td>Seramik üzerine ince metal tabaka; toleransı %1 ve altı</td><td>Hassas ölçüm devreleri</td></tr>
+      <tr><td>Telli</td><td>Yalıtkan gövdeye direnç teli sarılmış</td><td>Yüksek güç ve ısınan devreler</td></tr>
+    </table></div>
+    <p>Dirençler güç değerlerine göre de seçilir: 1/8 W, 1/4 W, 1/2 W, 1 W, 2 W, 5 W… Gövde büyüdükçe güç değeri artar.</p>
+    <h2>Ayarlı dirençler</h2>
+    <ul>
+      <li><b>Trimpot:</b> Devre kurulurken bir kez tornavidayla ayarlanır, sonra dokunulmaz. Küçüktür, kartın üstüne lehimlenir.</li>
+      <li><b>Potansiyometre:</b> Milinden ya da kolundan elle sık sık ayarlanır. Ses ayarı, ışık ayarı gibi.</li>
+      <li><b>Reosta:</b> Büyük gövdeli, yüksek akım ve güç taşıyan ayarlı dirençtir. Laboratuvarda yük olarak kullanılır.</li>
+    </ul>
+    <h2>Ortam etkili dirençler</h2>
+    <ul>
+      <li><b>LDR:</b> Işık arttıkça direnci <b>azalır</b>. Karanlıkta MΩ seviyesine çıkar. Alacakaranlık şalteri, ışığa duyarlı alarm.</li>
+      <li><b>NTC:</b> Sıcaklık arttıkça direnci <b>azalır</b> (Negatif sıcaklık katsayısı). Sıcaklık ölçme.</li>
+      <li><b>PTC:</b> Sıcaklık arttıkça direnci <b>artar</b> (Pozitif sıcaklık katsayısı). Aşırı akım ve ısınmaya karşı koruma.</li>
+    </ul>
+    <h2>Dene: Işık ve sıcaklık</h2>
+    <div class="card" id="envRes"></div>
+    <h2>Alıştırma: Gruplara ayır</h2>
+    <div class="card" id="kinds"></div>
+    <div class="tip"><b>Akılda tut</b>NTC'deki <b>N</b> "negatif"tir: sıcaklık artınca direnç <b>düşer</b>. PTC'deki <b>P</b> "pozitif"tir: sıcaklıkla birlikte direnç de <b>artar</b>.</div>`,
+  mount: (el) => { mountEnvRes(el); mountKinds(el); },
+};
+
+export const COLOR_TOPIC = {
+  id: 'renk-kodu', title: 'Renk Kodu ve Birim Dönüşümü', short: 'Ω, kΩ, MΩ; 4 ve 5 bantlı dirençleri okuma',
+  html: `
+    <h2>Direnç birimleri</h2>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Birim</th><th>Ohm karşılığı</th><th>Örnek</th></tr>
+      <tr><td>1 kΩ (kiloohm)</td><td>1 000 Ω</td><td>4,7 kΩ = 4 700 Ω</td></tr>
+      <tr><td>1 MΩ (megaohm)</td><td>1 000 000 Ω</td><td>2,2 MΩ = 2 200 kΩ</td></tr>
+    </table></div>
+    <div class="formula">Ω → kΩ: 1000'e böl &nbsp;&nbsp; kΩ → Ω: 1000 ile çarp</div>
+    <div class="example"><b>Örnek</b>560 Ω = 0,56 kΩ &nbsp;·&nbsp; 0,47 MΩ = 470 kΩ = 470 000 Ω</div>
+    <h2>Dört bantlı direnç</h2>
+    <p>Gövdeyi, tolerans bandı (altın ya da gümüş) <b>sağda</b> kalacak şekilde tut ve soldan oku:</p>
+    <ol>
+      <li><b>1. bant:</b> birinci rakam</li>
+      <li><b>2. bant:</b> ikinci rakam</li>
+      <li><b>3. bant:</b> çarpan (rakamların arkasına eklenecek sıfır sayısı)</li>
+      <li><b>4. bant:</b> tolerans</li>
+    </ol>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Renk</th><th>Rakam</th><th>Çarpan</th><th>Tolerans</th></tr>
+      ${COLORS.map((c) => `<tr><td><i class="dot" style="background:${c.hex}"></i>${c.n}</td><td>${c.d ?? '—'}</td><td>× ${num(c.m)}</td><td>${c.t != null ? '±%' + num(c.t) : '—'}</td></tr>`).join('')}
+    </table></div>
+    <div class="example"><b>Örnek</b>Sarı – Mor – Kırmızı – Altın<br>4, 7, × 100 → 47 × 100 = 4 700 Ω = <b>4,7 kΩ</b>, ±%5<br>
+      Gerçek değer 4 465 Ω ile 4 935 Ω arasında olabilir.</div>
+    <h2>Beş bantlı direnç</h2>
+    <p>Hassas (metal film) dirençlerde ilk <b>üç</b> bant rakam, 4. bant çarpan, 5. bant toleranstır.</p>
+    <div class="example"><b>Örnek</b>Kahverengi – Siyah – Siyah – Kahverengi – Kahverengi<br>100 × 10 = 1 000 Ω = <b>1 kΩ</b>, ±%1</div>
+    <div class="tip"><b>Ezber cümlesi</b>Renk sırası: <b>Si</b>yah 0, <b>Ka</b>hve 1, <b>Kı</b>rmızı 2, <b>Tu</b>runcu 3, <b>Sa</b>rı 4, <b>Ye</b>şil 5, <b>Ma</b>vi 6, <b>Mo</b>r 7, <b>Gr</b>i 8, <b>Be</b>yaz 9. Kendi cümleni kur: hece başları aklında kalır.</div>
+    <h2>Alıştırma</h2>
+    <div class="card" id="cPrac"></div>
+    <p><a class="btn ghost block" href="#/hesapla/renk">Renk kodu hesaplayıcısını aç</a></p>`,
+  mount: mountColorPractice,
+};
+
+export const LCR_TOPIC = {
+  id: 'lcr', title: 'LCR Metre', short: 'Bobin, kondansatör ve direnç ölçen cihaz',
+  html: `
+    <p><b>LCR metre</b>; bobinin <b>endüktansını (L)</b>, kondansatörün <b>kapasitesini (C)</b> ve direncin <b>değerini (R)</b> ölçen cihazdır. Adı bu üç harften gelir. Multimetrenin ölçemediği ya da kaba ölçtüğü L ve C değerlerini doğru ölçer.</p>
+    <h2>Multimetre ile farkı</h2>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th></th><th>Multimetre</th><th>LCR metre</th></tr>
+      <tr><td>Gerilim, akım</td><td>Ölçer</td><td>Ölçmez</td></tr>
+      <tr><td>Direnç</td><td>Ölçer</td><td>Ölçer</td></tr>
+      <tr><td>Kapasite</td><td>Bazı modeller, sınırlı aralıkta</td><td>pF'den mF'ye kadar</td></tr>
+      <tr><td>Endüktans (H)</td><td>Genelde ölçmez</td><td>µH'den H'ye kadar</td></tr>
+      <tr><td>Ölçme şekli</td><td>Doğru akımla</td><td>Seçilen frekansta küçük bir AC sinyalle</td></tr>
+    </table></div>
+    <h2>Bölümleri</h2>
+    <ul>
+      <li><b>Ekran:</b> Ana değerin yanında çoğu cihaz ikinci bir değer gösterir: kondansatör için kayıp faktörü (D), bobin için kalite faktörü (Q).</li>
+      <li><b>L / C / R seçici:</b> Ölçülecek büyüklük seçilir. Bazı cihazlar elemanı kendisi tanır (otomatik).</li>
+      <li><b>Frekans seçici:</b> Ölçme sinyalinin frekansı (ör. 100 Hz, 1 kHz, 10 kHz). Küçük değerli eleman yüksek, büyük değerli eleman düşük frekansta daha doğru ölçülür.</li>
+      <li><b>Ölçme soketi ya da klipsli kablolar:</b> Eleman bacakları buraya takılır.</li>
+    </ul>
+    <h2>Kullanırken</h2>
+    <ol>
+      <li>Kondansatörü ölçmeden önce <b>mutlaka boşalt</b>. Dolu kondansatör cihaza zarar verebilir.</li>
+      <li>Eleman <b>devreden sökülü</b> olmalı. Devredeki diğer elemanlar ölçümü değiştirir.</li>
+      <li>Büyüklüğü (L, C ya da R) ve uygun frekansı seç.</li>
+      <li>Ölçme kablolarını kısa tut; uzun kablo özellikle küçük kapasite ve endüktans ölçümünü bozar. Cihazda "sıfırlama" (kısa ve açık devre kalibrasyonu) varsa ölçümden önce yap.</li>
+      <li>Okuduğun değeri elemanın üzerindeki değerle ve toleransıyla karşılaştır.</li>
+    </ol>
+    <div class="example"><b>Örnek</b>Üzerinde <b>104</b> yazan kondansatör 100 nF'tır. LCR metre 1 kHz'de 97,8 nF gösterdi. Fark %2,2; ±%10 toleranslı bir kondansatör için <b>sağlam</b> kabul edilir.</div>
+    <div class="tip"><b>Birimler</b>Endüktans birimi <b>henri (H)</b>: 1 mH = 0,001 H, 1 µH = 0,000001 H. Kapasite birimi <b>farad (F)</b>: 1 µF = 1 000 nF = 1 000 000 pF.</div>
+    <p><a class="btn ghost block" href="#/hesapla/kondansator">Kondansatör kodu hesaplayıcısını aç</a></p>`,
+};
+
+export const MEASURE_TOPIC = {
+  id: 'devre-olcme', title: 'Devrede Ölçme', short: 'Multimetreyle direnç, gerilim ve akım ölçme adımları',
+  html: `
+    <p>Kurduğun bir devrede ölçüm yapmak, devrenin doğru çalışıp çalışmadığını anlamanın en kısa yoludur. Her ölçümün bağlantı şekli ve kuralı farklıdır.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Ölçülen</th><th>Bağlantı</th><th>Enerji</th></tr>
+      <tr><td>Direnç</td><td>Elemanın iki ucuna</td><td><b>Kesik</b></td></tr>
+      <tr><td>Gerilim</td><td><b>Paralel</b>: elemanın iki ucuna</td><td>Açık</td></tr>
+      <tr><td>Akım</td><td><b>Seri</b>: devre açılıp araya</td><td>Açık</td></tr>
+    </table></div>
+    <h2>Dene: Sanal ölçüm</h2>
+    <div class="card" id="meas"></div>
+    <h2>Direnç ölçme</h2>
+    <ol>
+      <li>Devrenin enerjisini kes. Ölçülecek direncin en az bir ucunu devreden ayır ya da direnci breadboarddan çıkar; yoksa paralel yollar ölçümü değiştirir.</li>
+      <li>Kademeyi Ω'a al. Değeri bilmiyorsan büyük kademeden başla.</li>
+      <li>Probları direncin uçlarına değdir. Parmaklarınla iki ucu birden tutma; vücut direnci de paralele girer.</li>
+      <li>Okunan değeri renk kodundan bulduğun değer ve toleransla karşılaştır.</li>
+    </ol>
+    <h2>Gerilim ölçme</h2>
+    <ol>
+      <li>DC devrede <b>DCV (V⎓)</b> kademesini seç. Beklenenden büyük bir kademe seç ya da otomatik kademe kullan.</li>
+      <li>Kırmızı prob VΩ, siyah prob COM soketinde olsun.</li>
+      <li>Probları elemana paralel bağla: kırmızı daha artı uca, siyah daha eksi uca. Ters bağlarsan ekranda eksi (−) işareti görürsün.</li>
+    </ol>
+    <h2>Akım ölçme</h2>
+    <ol>
+      <li>Enerjiyi kes ve devreyi ölçmek istediğin noktadan aç.</li>
+      <li>Kırmızı probu <b>mA</b> (büyük akımda <b>10A</b>) soketine tak, kademeyi <b>DCA</b>'ya al.</li>
+      <li>Multimetreyi açtığın noktaya <b>seri</b> bağla, sonra enerjiyi ver.</li>
+      <li>Ölçüm bitince kırmızı probu hemen <b>VΩ</b> soketine geri tak.</li>
+    </ol>
+    <div class="warn"><b>En tehlikeli hata</b>Akım soketindeki probu bir kaynağın uçlarına değdirmek kısa devre yapar: sigorta atar, multimetre ya da kaynak bozulabilir.</div>
+    <h2>Sonuçları yorumlama</h2>
+    <ul>
+      <li>Seri devrede gerilimlerin toplamı kaynak gerilimine eşit çıkmalı (Kirchhoff Gerilimler Kanunu).</li>
+      <li>Paralel devrede kol akımlarının toplamı ana akıma eşit çıkmalı (Kirchhoff Akımlar Kanunu).</li>
+      <li>Hesapla ölçüm arasında küçük farklar normaldir: direnç toleransı, kaynağın tam değerde olmaması, cihazın doğruluğu ve kabloların direnci etkiler.</li>
+    </ul>`,
+  mount: mountMeasure,
+};
+
+/* ===================== Sorular ===================== */
+export const Q6 = [
+  // breadboard
+  { t: 'breadboard', q: 'Breadboardda bir sütundaki a, b, c, d, e delikleri için hangisi doğrudur?', a: ['Hepsi birbirine bağlıdır', 'Hiçbiri birbirine bağlı değildir', 'Yalnızca a ile e bağlıdır', 'f–j delikleriyle de bağlıdır'], e: 'Her sütunda a–e arasındaki 5 delik içeriden bağlıdır; orta oluk bunları f–j tarafından ayırır.' },
+  { t: 'breadboard', q: 'Breadboardun kenarındaki kırmızı ve mavi çizgili uzun sıralar ne için kullanılır?', a: ['Besleme (+ ve −) dağıtmak için', 'Entegre takmak için', 'Lehim yapmak için', 'Süs için'], e: 'Bunlar besleme hatlarıdır; bir sıradaki tüm delikler yatay olarak bağlıdır.' },
+  { t: 'breadboard', q: 'Bir direncin iki bacağı breadboardda aynı sütuna (ör. a5 ve c5) takılırsa ne olur?', a: ['Direncin uçları kısa devre olur, direnç devrede işe yaramaz', 'Direnç değeri iki katına çıkar', 'Direnç yanar', 'Hiçbir şey olmaz, doğru bağlantıdır'], e: 'Aynı sütundaki delikler bağlı olduğundan iki bacak birbirine bağlanır; akım dirençten geçmez.' },
+  { t: 'breadboard', q: 'Entegreler (ör. 555) breadboarda nasıl takılır?', a: ['Orta oluğun üzerine, iki sıra bacak oluğun iki yanına gelecek şekilde', 'Besleme hattına', 'Tüm bacakları aynı sütuna', 'Breadboarda takılamaz'], e: 'Oluk üst ve alt yarıyı ayırdığı için entegrenin karşılıklı bacakları birbirine bağlanmaz; her bacak ayrı bir sütuna düşer.' },
+  { t: 'breadboard', q: 'Breadboard ile hangisi yapılmamalıdır?', a: ['Şebeke gerilimiyle (220 V) devre kurmak', 'LED devresi kurmak', 'Elemanları söküp yeniden kullanmak', '5 V ile entegre beslemek'], e: 'Breadboard küçük gerilim ve akımlı deneyler içindir; şebeke gerilimi hayati tehlike yaratır.' },
+  // direnç türleri
+  { t: 'direnc-turleri', q: 'Işık şiddeti arttıkça direnci azalan eleman hangisidir?', a: ['LDR', 'NTC', 'PTC', 'Trimpot'], e: 'LDR ışığa duyarlı dirençtir: aydınlıkta küçük, karanlıkta çok büyük direnç gösterir.' },
+  { t: 'direnc-turleri', q: 'Sıcaklık arttıkça direnci artan eleman hangisidir?', a: ['PTC', 'NTC', 'LDR', 'Karbon direnç'], e: 'PTC pozitif sıcaklık katsayılıdır; sıcaklıkla direnci artar.' },
+  { t: 'direnc-turleri', q: 'Devre kurulurken bir kez tornavidayla ayarlanıp sonra dokunulmayan direnç hangisidir?', a: ['Trimpot', 'Potansiyometre', 'Reosta', 'NTC'], e: 'Trimpot ayar için kullanılır ve genelde bir kez ayarlanır. Potansiyometre elle sık sık ayarlanır.' },
+  { t: 'direnc-turleri', q: 'Yüksek güçlü ve ısınan devrelerde hangi sabit direnç tercih edilir?', a: ['Telli direnç', 'Karbon direnç', 'LDR', 'Trimpot'], e: 'Telli dirençler direnç teli sarılarak yapılır; yüksek gücü taşıyabilir.' },
+  { t: 'direnc-turleri', q: 'Hassas ölçüm devrelerinde toleransı düşük olduğu için tercih edilen direnç hangisidir?', a: ['Metal film direnç', 'Karbon direnç', 'Reosta', 'PTC'], e: 'Metal film dirençlerin toleransı genelde %1 ve altındadır.' },
+  { t: 'direnc-turleri', q: 'Hangisi ortam etkili direnç değildir?', a: ['Potansiyometre', 'LDR', 'NTC', 'PTC'], e: 'Potansiyometre elle ayarlanan (ayarlı) dirençtir. LDR, NTC, PTC ortamdaki ışık ya da sıcaklıkla değişir.' },
+  // renk kodu
+  { t: 'renk-kodu', q: 'Kahverengi – Siyah – Turuncu – Altın renkli direncin değeri nedir?', a: ['10 kΩ', '1 kΩ', '100 kΩ', '103 Ω'], e: '1, 0, × 1000 → 10 × 1000 = 10 000 Ω = 10 kΩ, ±%5.' },
+  { t: 'renk-kodu', q: 'Kırmızı – Kırmızı – Kahverengi – Altın renkli direncin değeri nedir?', a: ['220 Ω', '22 Ω', '2,2 kΩ', '221 Ω'], e: '2, 2, × 10 → 22 × 10 = 220 Ω.' },
+  { t: 'renk-kodu', q: '4,7 kΩ değerindeki 4 bantlı direncin renkleri hangisidir (tolerans hariç)?', a: ['Sarı – Mor – Kırmızı', 'Sarı – Mor – Turuncu', 'Sarı – Mor – Kahverengi', 'Mor – Sarı – Kırmızı'], e: '4700 = 47 × 100 → Sarı (4), Mor (7), Kırmızı (× 100).' },
+  { t: 'renk-kodu', q: '0,33 MΩ kaç kΩ eder?', a: ['330 kΩ', '33 kΩ', '3,3 kΩ', '3300 kΩ'], e: '1 MΩ = 1000 kΩ → 0,33 × 1000 = 330 kΩ.' },
+  { t: 'renk-kodu', q: '1 kΩ, ±%5 toleranslı bir direnç ölçülünce hangi değer kabul edilebilir aralıktadır?', a: ['980 Ω', '900 Ω', '1100 Ω', '1200 Ω'], e: '±%5 → 950 Ω ile 1050 Ω arası. 980 Ω bu aralıktadır.' },
+  { t: 'renk-kodu', q: 'Dört bantlı dirençte altın renkli 4. bant neyi gösterir?', a: ['±%5 toleransı', '× 10 çarpanı', 'Direncin gücünü', '5 rakamını'], e: 'Altın 4. bantta ±%5 tolerans demektir. (3. bantta olsaydı × 0,1 çarpanı olurdu.)' },
+  { t: 'renk-kodu', q: '5 bantlı dirençte Kahverengi – Siyah – Siyah – Kırmızı – Kahverengi değeri nedir?', a: ['10 kΩ, ±%1', '1 kΩ, ±%1', '100 kΩ, ±%2', '1002 Ω'], e: 'İlk üç bant rakam: 100. Kırmızı çarpan × 100 → 10 000 Ω = 10 kΩ. Kahverengi tolerans ±%1.' },
+  // lcr
+  { t: 'lcr', q: 'LCR metre hangi büyüklükleri ölçer?', a: ['Endüktans, kapasite ve direnç', 'Gerilim, akım ve direnç', 'Güç, frekans ve gerilim', 'Sıcaklık, ışık ve ses'], e: 'L (endüktans), C (kapasite), R (direnç).' },
+  { t: 'lcr', q: 'Kondansatörü LCR metreyle ölçmeden önce ne yapılmalıdır?', a: ['Boşaltılmalıdır', 'Isıtılmalıdır', 'Devreye enerji verilmelidir', 'Ters bağlanmalıdır'], e: 'Dolu kondansatör ölçümü bozar ve cihaza zarar verebilir; önce boşaltılır.' },
+  { t: 'lcr', q: 'Endüktansın birimi nedir?', a: ['Henri (H)', 'Farad (F)', 'Ohm (Ω)', 'Hertz (Hz)'], e: 'Bobinin endüktansı henri ile ölçülür; farad kapasitenin birimidir.' },
+  { t: 'lcr', q: 'LCR metrede ölçüm yaparken eleman için hangisi doğrudur?', a: ['Devreden sökülü olmalıdır', 'Devrede enerji varken ölçülmelidir', 'Diğer elemanlarla paralel kalmalıdır', 'Uzun kablolarla bağlanmalıdır'], e: 'Devredeki diğer elemanlar ölçümü değiştirir; uzun kablolar da küçük değerleri bozar.' },
+  // devrede ölçme
+  { t: 'devre-olcme', q: 'Bir devredeki direncin değerini ölçmeden önce ne yapılmalıdır?', a: ['Devrenin enerjisi kesilmeli, direncin en az bir ucu ayrılmalıdır', 'Devreye enerji verilmelidir', 'Multimetre akım kademesine alınmalıdır', 'Kırmızı prob 10A soketine takılmalıdır'], e: 'Direnç ölçümü enerjisiz yapılır; paralel yollar ölçümü bozmasın diye eleman devreden ayrılır.' },
+  { t: 'devre-olcme', q: 'Seri bağlı iki dirençten R1 üzerinde 4 V, R2 üzerinde 7,9 V ölçüldü. Kaynak gerilimi yaklaşık kaçtır?', a: ['11,9 V', '3,9 V', '7,9 V', '31,6 V'], e: 'Kirchhoff Gerilimler Kanunu: seri devrede gerilimler toplamı kaynağa eşittir: 4 + 7,9 = 11,9 V.' },
+  { t: 'devre-olcme', q: 'Paralel üç kolun akımları 2 mA, 3 mA ve 5 mA ölçüldü. Ana koldan geçen akım kaçtır?', a: ['10 mA', '5 mA', '30 mA', '2 mA'], e: 'Kirchhoff Akımlar Kanunu: kol akımlarının toplamı ana akıma eşittir: 2 + 3 + 5 = 10 mA.' },
+  { t: 'devre-olcme', q: 'Gerilim ölçerken problar ters bağlanırsa dijital multimetre ne gösterir?', a: ['Değeri eksi (−) işaretiyle gösterir', 'Bozulur', 'OL yazar', 'Sıfır gösterir'], e: 'Dijital multimetreler ters bağlantıda değerin önüne eksi işareti koyar.' },
+  { t: 'devre-olcme', q: '9 V kaynağa 1 kΩ ve 2 kΩ seri bağlı. 2 kΩ üzerinde ölçülmesi beklenen gerilim kaçtır?', a: ['6 V', '3 V', '4,5 V', '9 V'], e: 'I = 9 / 3 kΩ = 3 mA → V = 3 mA × 2 kΩ = 6 V.' },
+];

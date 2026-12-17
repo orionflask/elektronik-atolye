@@ -5,6 +5,8 @@ import { OPAMP_TOPIC, METER_TOPIC } from './topics-more.js';
 import { REG_TOPIC, SENSOR_TOPIC } from './topics-reg.js';
 import { ARDUINO_TOPIC, RELAY_TOPIC } from './topics-ard.js';
 import { MOTOR_TOPIC } from './topics-motor.js';
+import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC, LCR_TOPIC, MEASURE_TOPIC } from './topics-b6.js';
+import { birimById, birimTopics } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----
 const zigH = (x, y) => `M${x} ${y} l5 -8 l10 16 l10 -16 l10 16 l10 -16 l10 16 l5 -8`;
@@ -185,6 +187,11 @@ const ALL = [
       <p><b>Doğru akım (DC)</b> hep aynı yönde akar: pil, akü, adaptör çıkışı. <b>Alternatif akım (AC)</b> yönü ve büyüklüğü sürekli değişir: şebeke elektriği (Türkiye'de 220 V, 50 Hz).</p>`,
   },
   METER_TOPIC,
+  BREADBOARD_TOPIC,
+  RES_KINDS_TOPIC,
+  COLOR_TOPIC,
+  LCR_TOPIC,
+  MEASURE_TOPIC,
   {
     id: 'ohm', title: 'Ohm Yasası', short: 'V = I × R ve güç hesapları',
     html: `
@@ -363,7 +370,8 @@ export const COURSES = [
     id: 'temel-atolye', title: 'Temel Elektrik Elektronik Atölyesi', short: 'Temel Atölye',
     desc: 'Devre temelleri, ölçme, devre elemanları ve entegreler',
     units: [
-      { title: 'Temel kavramlar ve ölçme', ids: ['temel', 'multimetre', 'ohm', 'seri-paralel', 'kirchhoff'] },
+      { title: 'Temel kavramlar', ids: ['temel', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
+      { title: 'Ölçme ve devre kurma', ids: ['breadboard', 'multimetre', 'lcr', 'devre-olcme'] },
       { title: 'Kondansatör ve alternatif akım', ids: ['kondansator', 'ac', 'trafo'] },
       { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },
       { title: 'Entegre devreler ve dijital', ids: ['opamp', '555', 'lojik'] },
@@ -427,24 +435,29 @@ export function renderTopicList(el, params = {}) {
   }));
 }
 
-export function renderTopic(el, id) {
+export function renderTopic(el, id, params = {}) {
   const t = byId[id];
   if (!t) { renderTopicList(el); return; }
   const c = courseOf(id);
   const u = unitOf(c, id);
-  const k = c.ids.indexOf(id);
-  const next = byId[c.ids[k + 1]];
-  store.set('course', c.id);
+  const b = birimById(params.birim);
+  const seq = b && birimTopics(b).includes(id) ? birimTopics(b) : null;
+  const k = (seq || c.ids).indexOf(id);
+  const next = byId[(seq || c.ids)[k + 1]];
+  const q = seq ? `?birim=${b.id}` : '';
+  const sec = seq && b.bolumler.find((s) => s.konular.includes(id));
+  if (!seq) store.set('course', c.id);
   el.innerHTML = `
-    <a class="back" href="#/konular?ders=${c.id}">← ${c.short}</a>
+    ${seq ? `<a class="back" href="#/birim/${b.id}">← ${b.no}. Öğrenme Birimi</a>` : `<a class="back" href="#/konular?ders=${c.id}">← ${c.short}</a>`}
     <article class="card fade-in">
-      <div class="eyebrow">${c.short} · ${c.units.indexOf(u) + 1}. Ünite · Konu ${k + 1} / ${c.ids.length}</div>
+      <div class="eyebrow">${seq ? `${b.no}. Öğrenme Birimi · ${sec.no} ${sec.title}` : `${c.short} · ${c.units.indexOf(u) + 1}. Ünite · Konu ${k + 1} / ${c.ids.length}`}</div>
       <h1>${t.title}</h1>
       ${t.html}
     </article>
     <div class="btn-row">
       <a class="btn" href="#/test?konu=${t.id}">Bu konudan test çöz</a>
-      ${next ? `<a class="btn ghost" href="#/konu/${next.id}">Sonraki: ${next.title} ›</a>` : `<a class="btn ghost" href="#/test?ders=${c.id}">Dersin tamamından test ›</a>`}
+      ${next ? `<a class="btn ghost" href="#/konu/${next.id}${q}">Sonraki: ${next.title} ›</a>`
+        : seq ? `<a class="btn ghost" href="#/birim/${b.id}">Uygulamalar ve birim testi ›</a>` : `<a class="btn ghost" href="#/test?ders=${c.id}">Dersin tamamından test ›</a>`}
     </div>`;
   if (t.mount) t.mount(el);
   const read = store.get('readTopics', []);

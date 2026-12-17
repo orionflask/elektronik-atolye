@@ -47,7 +47,7 @@ function markFilled(root) {
 const ok = (x) => isFinite(x) && x > 0;
 
 /* ===================== Direnç renk kodu ===================== */
-const COLORS = [
+export const COLORS = [
   { k: 'siyah', n: 'Siyah', hex: '#1b1b1b', d: 0, m: 1 },
   { k: 'kahve', n: 'Kahverengi', hex: '#7a4522', d: 1, m: 10, t: 1 },
   { k: 'kirmizi', n: 'Kırmızı', hex: '#d32f2f', d: 2, m: 100, t: 2 },
