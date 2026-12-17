@@ -220,7 +220,7 @@ function mountBbCircuit(el) {
   const part = (id) => BC_PARTS.find((p) => p.id === id);
   const pos = (h) => { const o = bcHole(h); return { x: o.x, y: o.y }; };
   const nearest = (p, free, own) => {
-    let best = null, bd = 13;
+    let best = null, bd = 20;
     for (const h of BC_HOLES) {
       const d = Math.hypot(h.x - p.x, h.y - p.y);
       if (d < bd && (!free || !isUsed(h.id, own))) { bd = d; best = h; }
@@ -311,12 +311,29 @@ function mountBbCircuit(el) {
     const s = $('#bbcSvg', box);
     const ghost = $('#bbcGhost', box), snap = $('#bbcSnap', box);
 
-    $$('[data-drag]', s).forEach((g) => g.addEventListener('pointerdown', (e) => {
+    // Parmak parçayı tam tutturamazsa yakınındaki parçayı al
+    const pick = (e) => {
+      const at = (dx, dy) => document.elementFromPoint(e.clientX + dx, e.clientY + dy)?.closest('#bbcSvg [data-drag]');
+      const hit = e.target.closest('[data-drag]');
+      if (hit || e.pointerType === 'mouse') return hit;
+      for (const d of [8, 15]) {
+        for (let k = 0; k < 8; k++) {
+          const g = at(d * Math.cos((k * Math.PI) / 4), d * Math.sin((k * Math.PI) / 4));
+          if (g) return g;
+        }
+      }
+      return null;
+    };
+
+    s.addEventListener('pointerdown', (e) => {
+      if (drag) return;
+      const g = pick(e);
+      if (!g) return;
       e.preventDefault();
-      e.stopPropagation();
       const id = g.dataset.drag, mode = g.dataset.mode, pt = svgPt(s, e);
       const p = part(id);
-      drag = { id, mode, start: pt, moved: false, pointer: e.pointerId };
+      // Dokunmada parça parmağın biraz üstünde durur ki altında kalmasın
+      drag = { id, mode, start: pt, moved: false, pointer: e.pointerId, lift: e.pointerType === 'mouse' ? 0 : 30 };
       if (mode === 'new') drag.offs = NEW_OFFS[p.kind === 'w' ? 'w' : p.kind];
       else {
         const base = pins[id].map(pos);
@@ -325,13 +342,17 @@ function mountBbCircuit(el) {
         drag.offs = base.map((b) => [b.x - pt.x, b.y - pt.y]);
       }
       s.setPointerCapture(e.pointerId);
-    }));
+    });
+    // Parça tutuluyken telefonun sayfayı kaydırmasını engelle (boş yerden kaydırma serbest)
+    ['touchstart', 'touchmove'].forEach((t) => s.addEventListener(t, (e) => { if (drag && e.cancelable) e.preventDefault(); }, { passive: false }));
+    s.addEventListener('contextmenu', (e) => { if (drag) e.preventDefault(); });
 
     s.addEventListener('pointermove', (e) => {
       if (!drag || e.pointerId !== drag.pointer) return;
       const pt = svgPt(s, e);
       if (!drag.moved && Math.hypot(pt.x - drag.start.x, pt.y - drag.start.y) < 4) return;
       if (!drag.moved) { drag.moved = true; if (drag.mode !== 'new') $$(`[data-drag="${drag.id}"]`, s).forEach((x) => { x.style.visibility = 'hidden'; }); }
+      pt.y -= drag.lift;
       bindDragLayer(pt);
     });
 
@@ -343,10 +364,9 @@ function mountBbCircuit(el) {
       const moving = drag.mode === 'pin' ? [drag.pin] : [0, 1];
       $('#bbcGhost', sv).innerHTML = `<g opacity=".85">${partSvg(drag.id, t[0], t[1], 'off')}</g>`;
       $('#bbcSnap', sv).innerHTML = moving.map((i) => {
-        const h = nearest(t[i], false);
+        const h = nearest(t[i], true, own);
         if (!h) return '';
-        const ok = !isUsed(h.id, own);
-        return `<circle cx="${h.x}" cy="${h.y}" r="7" fill="none" stroke="${ok ? 'var(--accent)' : 'var(--bad)'}" stroke-width="2.5"/>`;
+        return `<circle cx="${h.x}" cy="${h.y}" r="7" fill="none" stroke="#13865a" stroke-width="2.5"/>`;
       }).join('');
     }
 
@@ -363,6 +383,7 @@ function mountBbCircuit(el) {
         render();
         return;
       }
+      pt.y -= d.lift;
       if (pt.y > TRAY_Y - 6) {
         if (d.mode !== 'new') { delete pins[d.id]; note = `${p.n} söküldü, kutuya döndü.`; }
         render();
