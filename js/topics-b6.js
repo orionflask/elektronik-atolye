@@ -139,8 +139,7 @@ function drawRes(a, b) {
     </g>`;
 }
 
-function drawLedModel(a, k, state = 'off') {
-  const S = 1.3;
+function drawLedModel(a, k, state = 'off', S = 1.3) {
   const cx = (a.x + k.x) / 2, by = Math.min(a.y, k.y) - 16;
   const flip = k.x < a.x ? -1 : 1;     // katot (büyük iç parça) hangi tarafta
   const C = state === 'on' ? { body: '#ff6f61', in: '#b71c1c' }
@@ -209,7 +208,7 @@ function mountBbCircuit(el) {
     const [x, y] = TRAY_CELLS[p.id];
     const used = !!pins[p.id];
     const icon = p.kind === 'r' ? drawRes({ x: x - 26, y: y - 6 }, { x: x + 26, y: y - 6 })
-      : p.kind === 'led' ? drawLedModel({ x: x - 7, y: y + 4 }, { x: x + 7, y: y + 4 }, 'off')
+      : p.kind === 'led' ? drawLedModel({ x: x - 5, y: y + 9 }, { x: x + 5, y: y + 9 }, 'off', 0.7)
       : drawWire({ x: x - 24, y: y + 6 }, { x: x + 24, y: y + 6 }, p.c, 5);
     return `<g ${used ? '' : `data-drag="${p.id}" data-mode="new" class="drag"`} opacity="${used ? 0.3 : 1}">
       <rect x="${x - 46}" y="${y - 24}" width="92" height="44" rx="9" fill="var(--card)" stroke="var(--line)"/>
@@ -237,17 +236,24 @@ function mountBbCircuit(el) {
             <linearGradient id="ledLead" x1="0" x2="1"><stop offset="0" stop-color="#8d969c"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#9aa3a9"/></linearGradient>
             <linearGradient id="resShade" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".22" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
             <linearGradient id="resGold" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#fff59d" stop-opacity="0"/><stop offset=".3" stop-color="#fff59d" stop-opacity=".8"/><stop offset=".6" stop-color="#fff59d" stop-opacity="0"/></linearGradient>
+            <linearGradient id="bbBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcfbf8"/><stop offset="1" stop-color="#ebe8e1"/></linearGradient>
+            <linearGradient id="bbGroove" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfcabf"/><stop offset="1" stop-color="#e6e2d9"/></linearGradient>
             <radialGradient id="ledGlow"><stop offset="0" stop-color="#ff5a4e" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient>
           </defs>
-          <rect x="4" y="4" width="302" height="316" rx="10" fill="#f4f1ea" stroke="#d8d2c4"/>
-          <rect x="6" y="163" width="298" height="10" fill="#e4dfd3" stroke="none"/>
-          <path d="M14 12H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 52H300" stroke="#1565c0" stroke-width="1.5"/>
-          <path d="M14 278H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 318H300" stroke="#1565c0" stroke-width="1.5"/>
-          <g fill="#5f6b66">${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}${label(9, 292, '+', 12)}${label(9, 312, '−', 12)}
-          ${Object.entries(BC_ROW).map(([r, y]) => label(9, y + 4, r, 9)).join('')}
-          ${[1, 3, 5, 7, 9, 11, 13].map((c) => label(BC_X(c), 66, c, 9)).join('')}</g>
-          <rect x="236" y="5" width="66" height="16" rx="4" fill="#fff" stroke="none"/><text x="269" y="17" font-size="10" font-weight="700" fill="#b3261e" text-anchor="middle">5 V bağlı</text>
-          ${BC_HOLES.map((h) => `<rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="#4b4b4b" opacity=".55"/>`).join('')}
+          <rect x="5" y="7" width="302" height="316" rx="10" fill="#000" opacity=".12"/>
+          <rect x="4" y="4" width="302" height="316" rx="10" fill="url(#bbBody)" stroke="#cbc6bb"/>
+          <rect x="7" y="58" width="296" height="3" rx="1.5" fill="#dedad1"/><rect x="7" y="58" width="296" height="1" fill="#c9c4b9"/>
+          <rect x="7" y="265" width="296" height="3" rx="1.5" fill="#dedad1"/><rect x="7" y="265" width="296" height="1" fill="#c9c4b9"/>
+          <rect x="6" y="162" width="298" height="12" fill="url(#bbGroove)"/>
+          <path d="M6 162H304" stroke="#b9b4a9" stroke-width="1"/><path d="M6 174H304" stroke="#fff" stroke-width="1"/>
+          <path d="M16 12H298" stroke="#d32f2f" stroke-width="1.6"/><path d="M16 52H298" stroke="#1565c0" stroke-width="1.6"/>
+          <path d="M16 278H298" stroke="#d32f2f" stroke-width="1.6"/><path d="M16 316H298" stroke="#1565c0" stroke-width="1.6"/>
+          <g fill="#d32f2f" font-weight="700">${label(10, 26, '+', 12)}${label(10, 292, '+', 12)}</g>
+          <g fill="#1565c0" font-weight="700">${label(10, 46, '−', 12)}${label(10, 312, '−', 12)}</g>
+          <g fill="#8d887d">${Object.entries(BC_ROW).map(([r, y]) => label(10, y + 3.5, r, 8.5)).join('')}
+          ${[1, 5, 10].map((c) => label(BC_X(c), 72, c, 8)).join('')}</g>
+          <rect x="236" y="5" width="66" height="16" rx="4" fill="#fff" stroke="#e0dbd0"/><text x="269" y="17" font-size="10" font-weight="700" fill="#b3261e" text-anchor="middle">5 V bağlı</text>
+          ${BC_HOLES.map((h) => `<rect x="${h.x - 3.4}" y="${h.y - 3.4}" width="6.8" height="6.8" rx="1" fill="#d5d0c4"/><rect x="${h.x - 2.4}" y="${h.y - 2.4}" width="4.8" height="4.8" rx=".6" fill="#3a3a3a"/><rect x="${h.x - 2.4}" y="${h.y - 2.4}" width="4.8" height="1.4" fill="#151515"/>`).join('')}
           ${placed((p) => p.kind !== 'w')}${placed((p) => p.kind === 'w')}
           <rect x="4" y="${TRAY_Y}" width="302" height="116" rx="10" fill="var(--card-2)" stroke="var(--line)" stroke-dasharray="5 4"/>
           <text x="14" y="${TRAY_Y + 14}" font-size="10" font-weight="700" fill="currentColor">PARÇA KUTUSU</text>
