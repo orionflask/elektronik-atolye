@@ -187,6 +187,26 @@ function bbExample({ res, wires, cols, aria }) {
   </svg>`;
 }
 
+// Örneklerin devre şemaları; yeşil noktalar tahtadaki yeşil sütunlardır
+function bbSchema(kind) {
+  const node = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--accent)" stroke="none"/>`;
+  const col = (x, y, t, anchor) => `<g color="var(--accent)">${label(x, y, t, 11, anchor)}</g>`;
+  const src = (y) => `<path d="M18 ${y}H42M24 ${y + 10}H36"/>${label(11, y - 4, '+', 12)}${label(48, y + 10, '5 V', 12, 'start')}`;
+  const S = {
+    seri: ['0 0 310 118', 'Devre şeması: 5 V kaynak, R1 ve R2 seri bağlı', `
+      <path d="M30 62V34H75${zigH(75, 34).replace(/^M\S+ \S+/, '')}H185${zigH(185, 34).replace(/^M\S+ \S+/, '')}H285V106H30V72"/>${src(62)}
+      ${label(105, 18, 'R1')}${label(215, 18, 'R2')}${node(160, 34)}${col(160, 54, '7. sütun')}`],
+    paralel: ['0 0 310 134', 'Devre şeması: 5 V kaynak, R1 ve R2 paralel bağlı', `
+      <path d="M30 82V52H110M110 52V30H135${zigH(135, 30).replace(/^M\S+ \S+/, '')}H220V52M110 52V76H135${zigH(135, 76).replace(/^M\S+ \S+/, '')}H220V52M220 52H285V122H30V92"/>${src(82)}
+      ${label(165, 15, 'R1')}${label(165, 61, 'R2')}${node(110, 52)}${node(220, 52)}${col(102, 44, '4. sütun', 'end')}${col(228, 44, '8. sütun', 'start')}`],
+    karisik: ['0 0 310 134', 'Devre şeması: 5 V kaynak, R1 seri, R2 ve R3 birbirine paralel', `
+      <path d="M30 82V52H48${zigH(48, 52).replace(/^M\S+ \S+/, '')}H130M130 52V30H145${zigH(145, 30).replace(/^M\S+ \S+/, '')}H220V52M130 52V76H145${zigH(145, 76).replace(/^M\S+ \S+/, '')}H220V52M220 52H285V122H30V92"/>${src(82)}
+      ${label(78, 37, 'R1')}${label(175, 15, 'R2')}${label(175, 61, 'R3')}${node(130, 52)}${node(220, 52)}${col(123, 74, '6. sütun', 'end')}${col(228, 44, '10. sütun', 'start')}`],
+  };
+  const [vb, aria, body] = S[kind];
+  return `<div class="figure">${svg(vb, body, ` role="img" aria-label="${aria}"`)}<figcaption>Devre şeması</figcaption></div>`;
+}
+
 const TRAY_Y = 336;
 const TRAY_CELLS = { r: [57, 380], led: [155, 380], w1: [253, 380], w2: [57, 428], w3: [155, 428], w4: [253, 428] };
 // Kutudan alınırken bacakların, tutulan noktaya göre yerleri
@@ -573,19 +593,26 @@ export const BREADBOARD_TOPIC = {
       <li><b>Orta oluk:</b> Üst ve alt yarıyı ayırır. Entegreler (ör. 555, 741) bu oluğun üstüne oturtulur; böylece her bacağı ayrı bir sütuna düşer.</li>
     </ul>
     <h2>Örnek 1: Seri bağlı iki direnç</h2>
+    ${bbSchema('seri')}
     <div class="figure bb">
       ${bbExample({ res: [['b3', 'b7'], ['d7', 'd11']], wires: [['ust+:2', 'a3', '#d32f2f'], ['ust-:9', 'a11', '#263238']], cols: [7], aria: 'Breadboardda seri bağlı iki direnç: R1 3 ile 7, R2 7 ile 11 numaralı sütunlar arasında' })}
       <figcaption>R1: b3–b7 · R2: d7–d11 · Ortak nokta: 7. sütun</figcaption>
     </div>
     <p>R1'in bir bacağı ile R2'nin bir bacağı <b>aynı sütunda</b> (7. sütun, yeşil). Sütundaki delikler içeriden bağlı olduğu için arada kablo gerekmez. Akımın tek yolu vardır: önce R1'den, sonra R2'den geçer.</p>
-    <p class="formula">R<sub>T</sub> = 330 + 330 = 660 Ω<br>I = 5 V / 660 Ω ≈ 7,6 mA</p>
     <h2>Örnek 2: Paralel bağlı iki direnç</h2>
+    ${bbSchema('paralel')}
     <div class="figure bb">
       ${bbExample({ res: [['b4', 'b8'], ['d4', 'd8']], wires: [['ust+:2', 'a4', '#d32f2f'], ['ust-:11', 'a8', '#263238']], cols: [4, 8], aria: 'Breadboardda paralel bağlı iki direnç: R1 ve R2 4 ile 8 numaralı sütunlar arasında' })}
       <figcaption>R1: b4–b8 · R2: d4–d8 · Ortak noktalar: 4. ve 8. sütunlar</figcaption>
     </div>
     <p>İki direncin <b>iki ucu da</b> ortak: sol bacaklar 4. sütunda, sağ bacaklar 8. sütunda. Akım ikiye ayrılır; her dirençte 5 V vardır.</p>
-    <p class="formula">R<sub>T</sub> = 330 / 2 = 165 Ω<br>I = 5 V / 165 Ω ≈ 30 mA</p>
+    <h2>Örnek 3: Karışık bağlantı</h2>
+    ${bbSchema('karisik')}
+    <div class="figure bb">
+      ${bbExample({ res: [['c2', 'c6'], ['b6', 'b10'], ['d6', 'd10']], wires: [['ust+:1', 'a2', '#d32f2f'], ['ust-:8', 'a10', '#263238']], cols: [6, 10], aria: 'Breadboardda karışık bağlantı: R1 2 ile 6, R2 ve R3 6 ile 10 numaralı sütunlar arasında' })}
+      <figcaption>R1: c2–c6 · R2: b6–b10 · R3: d6–d10 · Ortak noktalar: 6. ve 10. sütunlar</figcaption>
+    </div>
+    <p><b>R2 ile R3 paralel</b>: iki uçları da ortak (6. ve 10. sütunlar). <b>R1 ise bu ikiliye seri</b>: bir bacağı 6. sütunda onlarla buluşur. Akım önce R1'den geçer, 6. sütunda ikiye ayrılır, 10. sütunda yeniden birleşir.</p>
     <h2>Dene: Devreyi sen kur</h2>
     <p>Breadboardun üst hatlarına 5 V bağlı. Alttaki parça kutusundan direnci, LED'i ve kabloları <b>sürükleyip</b> istediğin deliklere bırak. <b>Görev:</b> LED'i yak. Takılı bir parçayı sürükleyerek taşıyabilir, bacağından tutup tek bacağını oynatabilir, kutuya geri bırakarak sökebilirsin. LED'e dokunursan ters döner.</p>
     <div id="bbc"></div>
