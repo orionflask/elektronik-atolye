@@ -133,13 +133,12 @@ function drawRes(a, b) {
       <path d="M-15 -5H15" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></g>`;
 }
 
-function drawLedModel(a, k, state = 'off', marks = true) {
+function drawLedModel(a, k, state = 'off') {
   const S = 1.3;
   const cx = (a.x + k.x) / 2, by = Math.min(a.y, k.y) - 13;
   const flip = k.x < a.x ? -1 : 1;     // katot hangi tarafta
   const body = state === 'on' ? 'url(#ledOn)' : state === 'burn' ? '#6d6d6d' : 'url(#ledOff)';
   const rim = state === 'burn' ? '#5a5a5a' : '#b3261e';
-  const badge = (p, t, c) => `<g><circle cx="${p.x}" cy="${p.y + 11}" r="6" fill="${c}"/><text x="${p.x}" y="${p.y + 14.5}" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">${t}</text></g>`;
   return `
     ${state === 'on' ? `<circle cx="${cx}" cy="${by - 16}" r="34" fill="url(#ledGlow)" stroke="none"/>` : ''}
     <path d="M${cx - 5 * flip} ${by + 4}V${by + 7}L${cx - 9 * flip} ${by + 10}L${a.x} ${a.y}" stroke="#a7adb3" stroke-width="2.2" fill="none"/>
@@ -148,12 +147,18 @@ function drawLedModel(a, k, state = 'off', marks = true) {
       <path d="M-11 -2H8V3H-11Z" fill="${rim}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>
       <path d="M-9 -2V-14A9 9 0 0 1 9 -14V-2Z" fill="${body}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>
       <path d="M8 -2V3" stroke="#fff" stroke-width="1.2" stroke-opacity=".9"/>
-      <path d="M-5 -2V-8H-3V-2" fill="rgba(80,0,0,.45)" stroke="none"/>
-      <path d="M1 -2V-9H6L6 -6H3V-2Z" fill="rgba(80,0,0,.55)" stroke="none"/>
+      <g opacity="${state === 'burn' ? 0.5 : 0.92}">
+        <path d="M-5.6 -2V-11.4L-4.6 -12.6H-1.2V-11.2H-3.4V-2Z" fill="url(#ledLead)" stroke="rgba(0,0,0,.4)" stroke-width=".35"/>
+        <path d="M1.2 -2V-9.6L-.2 -13.2H7.4L6.2 -9.6V-7.4H3.6V-2Z" fill="url(#ledLead)" stroke="rgba(0,0,0,.4)" stroke-width=".35"/>
+        <path d="M.6 -13.2H6.8L6 -11.6H1.4Z" fill="rgba(255,255,255,.55)" stroke="none"/>
+        <rect x="2.3" y="-14.6" width="2.4" height="1.6" rx=".3" fill="${state === 'on' ? '#fff59d' : '#ffcdd2'}" stroke="rgba(0,0,0,.35)" stroke-width=".25"/>
+        ${state === 'on' ? '<circle cx="3.5" cy="-13.8" r="3.2" fill="#fff8e1" opacity=".7"/>' : ''}
+        <path d="M3.5 -14.6Q.6 -18.4 -2.2 -12.6" stroke="#eceff1" stroke-width=".45" fill="none"/>
+      </g>
       <path d="M-6 -13A6 6 0 0 1 -2 -19" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" fill="none" stroke-linecap="round"/>
       ${state === 'burn' ? '<path d="M-4 -18L1 -12L-2 -8L4 -4" stroke="#222" stroke-width="1.2" fill="none"/>' : ''}
     </g>
-    ${marks ? badge(a, '+', '#c62828') + badge(k, '−', '#1565c0') : ''}`;
+`;
 }
 
 function drawWire(a, b, c) {
@@ -196,7 +201,7 @@ function mountBbCircuit(el) {
     const [x, y] = TRAY_CELLS[p.id];
     const used = !!pins[p.id];
     const icon = p.kind === 'r' ? drawRes({ x: x - 26, y: y - 6 }, { x: x + 26, y: y - 6 })
-      : p.kind === 'led' ? drawLedModel({ x: x - 7, y: y + 4 }, { x: x + 7, y: y + 4 }, 'off', false)
+      : p.kind === 'led' ? drawLedModel({ x: x - 7, y: y + 4 }, { x: x + 7, y: y + 4 }, 'off')
       : drawWire({ x: x - 24, y: y - 2 }, { x: x + 24, y: y - 2 }, p.c);
     return `<g ${used ? '' : `data-drag="${p.id}" data-mode="new" class="drag"`} opacity="${used ? 0.3 : 1}">
       <rect x="${x - 46}" y="${y - 24}" width="92" height="44" rx="9" fill="var(--card)" stroke="var(--line)"/>
@@ -221,6 +226,7 @@ function mountBbCircuit(el) {
           <defs>
             <radialGradient id="ledOn" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff3e0"/><stop offset=".35" stop-color="#ff5a4e"/><stop offset="1" stop-color="#c62828"/></radialGradient>
             <radialGradient id="ledOff" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e88a84" stop-opacity=".95"/><stop offset="1" stop-color="#8e1b1b" stop-opacity=".95"/></radialGradient>
+            <linearGradient id="ledLead" x1="0" x2="1"><stop offset="0" stop-color="#8d969c"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#9aa3a9"/></linearGradient>
             <radialGradient id="ledGlow"><stop offset="0" stop-color="#ff5a4e" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient>
           </defs>
           <rect x="4" y="4" width="302" height="316" rx="10" fill="#f4f1ea" stroke="#d8d2c4"/>
