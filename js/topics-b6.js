@@ -64,17 +64,153 @@ function mountBreadboard(el) {
   draw();
 }
 
-const FIG_BB_LED = svg('0 0 300 150', `
-  <rect x="10" y="10" width="280" height="130" rx="10" fill="var(--card-2)" stroke="var(--line)"/>
-  <path d="M24 26H276" stroke="#d32f2f"/><path d="M24 124H276" stroke="#1565c0"/>
-  ${label(18, 30, '+', 12)}${label(18, 128, '−', 12)}
-  <path d="M60 26V60" stroke="#d32f2f" stroke-width="3"/>
-  <path d="M60 60H82"/><path d="${zigH(82, 60)}" stroke="var(--copper)"/><path d="M142 60H160"/>
-  ${label(112, 48, '330 Ω', 11)}
-  <path d="M160 60V54M200 60V54" /><circle cx="180" cy="50" r="12" fill="#e53935" stroke="none" opacity=".85"/>
-  <path d="M160 60H168M192 60H200"/>${label(180, 86, 'LED', 11)}
-  <path d="M200 60H230V124" stroke="#1565c0" stroke-width="3"/>
-  ${label(160, 104, 'Her eleman ucu ayrı bir sütunda', 11)}`);
+/* ===================== 6.1 Etkileşimli örnek devre ===================== */
+const BC_COLS = 14;
+const BC_X = (c) => 24 + (c - 1) * 20;              // c: 1..14
+const BC_ROW = { a: 80, b: 98, c: 116, d: 134, e: 152, f: 182, g: 200, h: 218, i: 236, j: 254 };
+const BC_RAIL = { 'ust+': 22, 'ust-': 42, 'alt+': 288, 'alt-': 308 };
+const railCol = (c) => c % 5 !== 0;                  // 5. ve 10. sütunda ray deliği yok
+
+function bcHoles() {
+  const hs = [];
+  Object.entries(BC_RAIL).forEach(([r, y]) => { for (let c = 1; c <= BC_COLS; c++) if (railCol(c)) hs.push({ id: `${r}:${c}`, x: BC_X(c), y }); });
+  Object.entries(BC_ROW).forEach(([r, y]) => { for (let c = 1; c <= BC_COLS; c++) hs.push({ id: `${r}${c}`, x: BC_X(c), y }); });
+  return hs;
+}
+const BC_HOLES = bcHoles();
+const bcHole = (id) => BC_HOLES.find((h) => h.id === id);
+// Deliğin içeriden bağlı olduğu grup
+const bcGroup = (id) => (id.includes(':') ? id.split(':')[0] : ('abcde'.includes(id[0]) ? 'U' : 'D') + id.slice(1));
+
+const BC_TASKS = [
+  { t: 'Artı kablosunu bağla', d: 'Kırmızı kablonun bir ucu artı hattında. Diğer ucu yanlış yerde: ucuna dokun, sonra direncin sol bacağıyla aynı sütundaki bir deliğe dokun.',
+    s: { red: ['ust+:2', 'h3'], black: ['ust-:11', 'a9'], r: ['c3', 'c7'], led: ['d7', 'd9'] } },
+  { t: 'Eksi kablosunu bağla', d: 'Bu kez siyah kablo eksik. Ucunu LED\'in kısa bacağıyla (katot) aynı sütuna taşı.',
+    s: { red: ['ust+:2', 'a3'], black: ['ust-:11', 'g12'], r: ['c3', 'c7'], led: ['d7', 'd9'] } },
+  { t: 'LED ters takılmış', d: 'Kablolar doğru ama LED yanmıyor. LED\'e dokunarak çevir.',
+    s: { red: ['ust+:2', 'a3'], black: ['ust-:11', 'a9'], r: ['c3', 'c7'], led: ['d9', 'd7'] } },
+  { t: 'Direnç yanlış takılmış', d: 'Direncin iki bacağı aynı sütunda. Dirence dokunarak doğru yere al.',
+    s: { red: ['ust+:2', 'a3'], black: ['ust-:11', 'a9'], r: ['b3', 'e3'], led: ['d7', 'd9'] } },
+  { t: 'Serbest deneme', d: 'Devre doğru kurulu. Kabloların uçlarını istediğin deliğe taşı, LED\'i çevir, direnci kaydır: ne olduğunu gör.',
+    s: { red: ['ust+:2', 'a3'], black: ['ust-:11', 'a9'], r: ['c3', 'c7'], led: ['d7', 'd9'] } },
+];
+const R_SPOTS = [['c3', 'c7'], ['b3', 'e3'], ['c2', 'c7'], ['c3', 'c8']];
+
+function bcSolve(st) {
+  const parent = {};
+  const f = (x) => { parent[x] ??= x; return parent[x] === x ? x : (parent[x] = f(parent[x])); };
+  const u = (a, b) => { parent[f(a)] = f(b); };
+  [st.red, st.black].forEach(([a, b]) => u(bcGroup(a), bcGroup(b)));
+  const n = (h) => f(bcGroup(h));
+  const P = f('ust+'), N = f('ust-');
+  const [r1, r2] = st.r.map(n), [A, K] = st.led.map(n);
+  if (P === N) return { k: 'short', m: '<b>Kısa devre!</b>Artı ve eksi hatları doğrudan birleşti. Gerçekte pil ısınır, kaynak korumaya geçer ya da kablo yanar.' };
+  const chain = (a, k) => {
+    if (a === P && k === N) return 'burn';
+    const rOther = (x) => (r1 === x ? r2 : r2 === x ? r1 : null);
+    if (r1 !== r2 && rOther(P) === a && k === N) return 'ok';
+    if (r1 !== r2 && a === P && rOther(N) === k) return 'ok';
+    return null;
+  };
+  const fw = chain(A, K);
+  if (fw === 'ok') return { k: 'ok', m: '<b>LED yanıyor</b>Akım artı hattından direnç ve LED üzerinden eksi hattına dönüyor. 5 V ve 330 Ω ile I ≈ (5 − 2) / 330 ≈ 9 mA.' };
+  if (fw === 'burn') return { k: 'burn', m: '<b>LED yandı!</b>LED dirençsiz olarak doğrudan 5 V\'a bağlandı; aşırı akımdan bozulur. Akımı sınırlayan direnç devrede olmalı.' };
+  if (chain(K, A)) return { k: 'rev', m: '<b>LED ters</b>Yol tamam ama LED ters takılı: uzun bacak (anot) artı tarafa, kısa bacak (katot) eksi tarafa gelmeli.' };
+  if (r1 === r2) return { k: 'open', m: '<b>Direnç kısa devre</b>Direncin iki bacağı aynı sütunda; içeriden birbirine bağlı oldukları için akım direncin içinden geçmez.' };
+  const used = [r1, r2, A, K];
+  if (!used.includes(P)) return { k: 'open', m: '<b>Devre açık</b>Artı hattından devreye giden bir bağlantı yok.' };
+  if (!used.includes(N)) return { k: 'open', m: '<b>Devre açık</b>Devreden eksi hattına dönen bir bağlantı yok.' };
+  return { k: 'open', m: '<b>Devre açık</b>Elemanlar arasında bir bağlantı kopuk: seri bağlı iki bacak aynı sütunda olmalı.' };
+}
+
+function mountBbCircuit(el) {
+  const box = $('#bbc', el);
+  let ti = 0, st, sel = null, done = false;
+  const load = (i) => { ti = i; st = JSON.parse(JSON.stringify(BC_TASKS[i].s)); sel = null; done = false; draw(); };
+
+  function wire(w, color) {
+    const [a, b] = w.map(bcHole);
+    const mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - 18;
+    return `<path d="M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}" stroke="${color}" stroke-width="4" fill="none"/>`;
+  }
+  function end(w, i, name, color) {
+    const h = bcHole(w[i]);
+    const on = sel && sel[0] === name && sel[1] === i;
+    return `<g data-end="${name}:${i}" style="cursor:pointer"><circle cx="${h.x}" cy="${h.y}" r="11" fill="transparent" stroke="none"/>
+      <circle cx="${h.x}" cy="${h.y}" r="${on ? 8 : 6}" fill="${color}" stroke="${on ? 'var(--accent)' : '#fff'}" stroke-width="${on ? 3 : 1.5}"/></g>`;
+  }
+
+  function draw() {
+    const res = bcSolve(st);
+    const task = BC_TASKS[ti];
+    const isFree = ti === BC_TASKS.length - 1;
+    if (res.k === 'ok' && !isFree) done = true;
+    const [ra, rb] = st.r.map(bcHole), [la, lk] = st.led.map(bcHole);
+    const lx = (la.x + lk.x) / 2, ly = Math.min(la.y, lk.y) - 16;
+    const ledFill = res.k === 'ok' ? '#ff3b30' : res.k === 'burn' ? '#5b5b5b' : '#8e2a24';
+    const rMid = { x: (ra.x + rb.x) / 2, y: (ra.y + rb.y) / 2 };
+    const vertical = ra.x === rb.x;
+    box.innerHTML = `
+      <div class="chips">${BC_TASKS.map((x, i) => `<button class="chip ${i === ti ? 'on' : ''}" data-t="${i}">${i < BC_TASKS.length - 1 ? i + 1 + '. ' : ''}${x.t}</button>`).join('')}</div>
+      <p class="small" style="margin-top:0"><b>${task.t}:</b> ${task.d}</p>
+      <div class="figure bb" style="margin-top:0">
+        <svg viewBox="0 0 310 324" role="img" aria-label="Breadboard üzerinde direnç, LED ve iki kablolu devre">
+          <rect x="4" y="4" width="302" height="316" rx="10" fill="var(--card)" stroke="var(--line)"/>
+          <rect x="6" y="163" width="298" height="10" fill="var(--card-2)" stroke="none"/>
+          <path d="M14 12H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 52H300" stroke="#1565c0" stroke-width="1.5"/>
+          <path d="M14 278H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 318H300" stroke="#1565c0" stroke-width="1.5"/>
+          ${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}${label(9, 292, '+', 12)}${label(9, 312, '−', 12)}
+          <rect x="250" y="6" width="54" height="16" rx="4" fill="var(--card-2)" stroke="none"/>${label(277, 18, '5 V', 10)}
+          ${Object.entries(BC_ROW).map(([r, y]) => label(9, y + 4, r, 9)).join('')}
+          ${[1, 3, 5, 7, 9, 11, 13].map((c) => label(BC_X(c), 66, c, 9)).join('')}
+          ${BC_HOLES.map((h) => `<g data-h="${h.id}" style="cursor:pointer"><rect x="${h.x - 10}" y="${h.y - 9}" width="20" height="18" fill="transparent" stroke="none"/>
+            <rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="var(--muted)" opacity=".7" stroke="none"/></g>`).join('')}
+          <g data-r="1" style="cursor:pointer">
+            <path d="M${ra.x} ${ra.y}L${rMid.x - (vertical ? 0 : 20)} ${rMid.y - (vertical ? 20 : 0)}M${rMid.x + (vertical ? 0 : 20)} ${rMid.y + (vertical ? 20 : 0)}L${rb.x} ${rb.y}" stroke="#9aa0a6" stroke-width="2.5"/>
+            <rect x="${rMid.x - (vertical ? 8 : 20)}" y="${rMid.y - (vertical ? 20 : 8)}" width="${vertical ? 16 : 40}" height="${vertical ? 40 : 16}" rx="6" fill="#e8d3a8" stroke="rgba(0,0,0,.3)"/>
+            ${vertical ? '' : `<rect x="${rMid.x - 12}" y="${rMid.y - 8}" width="4" height="16" fill="#f57c00" stroke="none"/><rect x="${rMid.x - 5}" y="${rMid.y - 8}" width="4" height="16" fill="#f57c00" stroke="none"/><rect x="${rMid.x + 2}" y="${rMid.y - 8}" width="4" height="16" fill="#7a4522" stroke="none"/>`}
+          </g>
+          <g data-led="1" style="cursor:pointer">
+            <path d="M${la.x} ${la.y}L${lx - 5} ${ly + 8}M${lk.x} ${lk.y}L${lx + 5} ${ly + 8}" stroke="#9aa0a6" stroke-width="2.5"/>
+            ${res.k === 'ok' ? `<circle cx="${lx}" cy="${ly}" r="22" fill="#ff3b30" opacity=".25" stroke="none"/>` : ''}
+            <circle cx="${lx}" cy="${ly}" r="11" fill="${ledFill}" stroke="rgba(0,0,0,.35)"/>
+            ${label(la.x + (la.x < lk.x ? -4 : 4), la.y + 16, '+', 11)}
+            ${res.k === 'burn' ? label(lx, ly + 4, '✕', 12) : ''}
+          </g>
+          ${wire(st.red, '#d32f2f')}${wire(st.black, '#263238')}
+          ${end(st.red, 0, 'red', '#d32f2f')}${end(st.red, 1, 'red', '#d32f2f')}${end(st.black, 0, 'black', '#263238')}${end(st.black, 1, 'black', '#263238')}
+        </svg>
+        <figcaption>${sel ? 'Şimdi kablonun takılacağı deliğe dokun.' : 'Kablo ucuna dokun ve bir deliğe taşı · LED\'e dokun: çevir · Dirence dokun: başka yere tak'}</figcaption>
+      </div>
+      <div class="${res.k === 'ok' ? 'note' : res.k === 'open' || res.k === 'rev' ? 'tip' : 'warn'}" style="margin:0">${res.m}</div>
+      ${done ? `<div class="btn-row" style="margin-top:10px"><button class="btn" id="bcNext">Görev tamam! Sonraki görev ›</button></div>` : ''}
+      <button class="btn ghost block" id="bcReset" style="margin-top:10px">Görevi baştan başlat</button>`;
+
+    $$('[data-t]', box).forEach((b) => b.addEventListener('click', () => load(+b.dataset.t)));
+    $$('[data-end]', box).forEach((g) => g.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const [n, i] = g.dataset.end.split(':');
+      sel = sel && sel[0] === n && sel[1] === +i ? null : [n, +i];
+      draw();
+    }));
+    $$('[data-h]', box).forEach((g) => g.addEventListener('click', () => {
+      if (!sel) return;
+      st[sel[0]][sel[1]] = g.dataset.h;
+      sel = null;
+      draw();
+    }));
+    $('[data-led]', box).addEventListener('click', () => { st.led.reverse(); sel = null; draw(); });
+    $('[data-r]', box).addEventListener('click', () => {
+      const k = R_SPOTS.findIndex((p) => p[0] === st.r[0] && p[1] === st.r[1]);
+      st.r = [...R_SPOTS[(k + 1) % R_SPOTS.length]];
+      sel = null;
+      draw();
+    });
+    $('#bcNext', box)?.addEventListener('click', () => load(Math.min(ti + 1, BC_TASKS.length - 1)));
+    $('#bcReset', box).addEventListener('click', () => load(ti));
+  }
+  load(0);
+}
 
 /* ===================== 6.2 Direnç türleri ===================== */
 const KINDS = [
@@ -268,7 +404,9 @@ export const BREADBOARD_TOPIC = {
       <li><b>Bağlantı alanı:</b> Ortadaki numaralı sütunlar. Her sütunda <b>a–e</b> arasındaki 5 delik birbirine bağlıdır; <b>f–j</b> arasındaki 5 delik de kendi arasında bağlıdır.</li>
       <li><b>Orta oluk:</b> Üst ve alt yarıyı ayırır. Entegreler (ör. 555, 741) bu oluğun üstüne oturtulur; böylece her bacağı ayrı bir sütuna düşer.</li>
     </ul>
-    <figure class="figure">${FIG_BB_LED}<figcaption>Direnç ve LED seri bağlı: direncin sağ ucu ile LED'in sol ucu aynı sütunda</figcaption></figure>
+    <h2>Dene: Örnek devre</h2>
+    <p>Breadboardda bir direnç ve bir LED seri bağlı; kırmızı kablo artı hattından, siyah kablo eksi hattından geliyor. Görevleri sırayla çöz: hatalı devreyi düzeltip LED'i yak.</p>
+    <div id="bbc"></div>
     <h2>Kurarken dikkat</h2>
     <ul>
       <li>Bir elemanın <b>iki bacağını aynı sütuna takma</b>: iki bacak birbirine bağlanır, eleman kısa devre olur.</li>
@@ -278,7 +416,7 @@ export const BREADBOARD_TOPIC = {
       <li>Breadboard küçük akımlı devreler içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
     </ul>
     <div class="tip"><b>Hata ararken</b>Devre çalışmıyorsa önce besleme hatlarında gerilim var mı ölç, sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</div>`,
-  mount: mountBreadboard,
+  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); },
 };
 
 export const RES_KINDS_TOPIC = {
