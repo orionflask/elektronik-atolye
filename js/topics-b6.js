@@ -125,12 +125,18 @@ function bcSolve(pins) {
 function drawRes(a, b) {
   const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
   const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-  return `<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#a7adb3" stroke-width="2.4"/>
+  const BODY = 'M-20 0C-20 -7 -17.5 -8 -14 -8C-11 -8 -10.5 -6 -8 -6H8C10.5 -6 11 -8 14 -8C17.5 -8 20 -7 20 0C20 7 17.5 8 14 8C11 8 10.5 6 8 6H-8C-10.5 6 -11 8 -14 8C-17.5 8 -20 7 -20 0Z';
+  return `<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#8f979d" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#e3e7ea" stroke-width=".9"/>
     <g transform="translate(${mx} ${my}) rotate(${ang})">
-      <path d="M-18 -6Q-18 -8 -15 -8H-11Q-9 -6 -7 -6H7Q9 -6 11 -8H15Q18 -8 18 -6V6Q18 8 15 8H11Q9 6 7 6H-7Q-9 6 -11 8H-15Q-18 8 -18 6Z" fill="#dcc28f" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
-      <rect x="-13" y="-7.5" width="3" height="15" fill="#f57c00"/><rect x="-6" y="-6" width="3" height="12" fill="#f57c00"/>
-      <rect x="0" y="-6" width="3" height="12" fill="#7a4522"/><rect x="10" y="-7.5" width="3" height="15" fill="#c9a227"/>
-      <path d="M-15 -5H15" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></g>`;
+      <path d="${BODY}" fill="#e0c393"/>
+      <rect x="-15.5" y="-8" width="3" height="16" fill="#ef6c00"/>
+      <rect x="-6.5" y="-6" width="3" height="12" fill="#ef6c00"/>
+      <rect x="-0.5" y="-6" width="3" height="12" fill="#6d3b1d"/>
+      <rect x="11.5" y="-8" width="2.6" height="16" fill="#c9a227"/>
+      <rect x="11.5" y="-8" width="2.6" height="16" fill="url(#resGold)"/>
+      <path d="${BODY}" fill="url(#resShade)" stroke="rgba(60,40,20,.45)" stroke-width=".7"/>
+    </g>`;
 }
 
 function drawLedModel(a, k, state = 'off') {
@@ -220,6 +226,8 @@ function mountBbCircuit(el) {
             <radialGradient id="ledOn" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff3e0"/><stop offset=".35" stop-color="#ff5a4e"/><stop offset="1" stop-color="#c62828"/></radialGradient>
             <radialGradient id="ledOff" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e88a84" stop-opacity=".95"/><stop offset="1" stop-color="#8e1b1b" stop-opacity=".95"/></radialGradient>
             <linearGradient id="ledLead" x1="0" x2="1"><stop offset="0" stop-color="#8d969c"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#9aa3a9"/></linearGradient>
+            <linearGradient id="resShade" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".22" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+            <linearGradient id="resGold" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#fff59d" stop-opacity="0"/><stop offset=".3" stop-color="#fff59d" stop-opacity=".8"/><stop offset=".6" stop-color="#fff59d" stop-opacity="0"/></linearGradient>
             <radialGradient id="ledGlow"><stop offset="0" stop-color="#ff5a4e" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient>
           </defs>
           <rect x="4" y="4" width="302" height="316" rx="10" fill="#f4f1ea" stroke="#d8d2c4"/>
