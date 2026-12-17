@@ -387,3 +387,5 @@ details.st[open] > :not(summary) { margin-left: 14px; margin-right: 14px; }
 .tray-item small { font-size: .7rem; color: var(--muted); }
 .tray-item.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .tray-item.used { opacity: .45; cursor: default; }
+.bb .drag { cursor: grab; touch-action: none; }
+#bbcSvg { touch-action: pan-y; user-select: none; -webkit-user-select: none; }

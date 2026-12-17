@@ -91,19 +91,13 @@ const BC_PARTS = [
   { id: 'w4', kind: 'w', n: 'Yeşil kablo', c: '#2e7d32' },
 ];
 const BC_EXAMPLE = { r: ['c3', 'c7'], led: ['d7', 'd9'], w1: ['ust+:2', 'a3'], w2: ['ust-:11', 'a9'] };
-const BC_STEP = {
-  r: ['Direncin 1. bacağını takacağın deliğe dokun.', 'Şimdi 2. bacağın deliğine dokun.'],
-  led: ['LED\'in <b>uzun bacağını (anot, +)</b> takacağın deliğe dokun.', 'Şimdi <b>kısa bacağın (katot, −)</b> deliğine dokun.'],
-  w: ['Kablonun 1. ucunu takacağın deliğe dokun.', 'Şimdi kablonun 2. ucunu takacağın deliğe dokun.'],
-};
-
 function bcSolve(pins) {
   const parent = {};
   const f = (x) => { parent[x] ??= x; return parent[x] === x ? x : (parent[x] = f(parent[x])); };
   ['w1', 'w2', 'w3', 'w4'].forEach((w) => { if (pins[w]) parent[f(bcGroup(pins[w][0]))] = f(bcGroup(pins[w][1])); });
   const n = (h) => f(bcGroup(h));
   const P = f('ust+'), N = f('ust-');
-  if (!Object.keys(pins).length) return { k: 'idle', m: '<b>Başla</b>Aşağıdaki kutudan bir parça seç, sonra breadboarda tak. Amaç: LED\'i yakmak.' };
+  if (!Object.keys(pins).length) return { k: 'idle', m: '<b>Başla</b>Parça kutusundan direnci, LED\'i ve kabloları sürükleyip breadboarda bırak. Amaç: LED\'i yakmak.' };
   if (P === N) return { k: 'short', m: '<b>Kısa devre!</b>Artı ve eksi hatları doğrudan birleşti. Gerçekte pil ısınır, kaynak korumaya geçer ya da kablo yanar. O kabloyu sök.' };
   if (!pins.led) return { k: 'open', m: '<b>LED takılı değil</b>Kutudan LED\'i seç ve breadboarda tak.' };
   const [A, K] = pins.led.map(n);
@@ -127,113 +121,231 @@ function bcSolve(pins) {
   return { k: 'open', m: '<b>Devre açık</b>Bir bağlantı kopuk. Seri bağlanacak iki bacak aynı sütunda (aynı yarıda) olmalı.' };
 }
 
-function bcIcon(p) {
-  if (p.kind === 'r') return '<svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h14M44 12h14" stroke="#9aa0a6" stroke-width="3"/><rect x="16" y="4" width="28" height="16" rx="6" fill="#e8d3a8" stroke="rgba(0,0,0,.3)"/><rect x="22" y="4" width="3" height="16" fill="#f57c00"/><rect x="28" y="4" width="3" height="16" fill="#f57c00"/><rect x="34" y="4" width="3" height="16" fill="#7a4522"/></svg>';
-  if (p.kind === 'led') return '<svg viewBox="0 0 60 24" aria-hidden="true"><path d="M24 14v10M36 14v6" stroke="#9aa0a6" stroke-width="3"/><circle cx="30" cy="9" r="8" fill="#c62828"/></svg>';
-  return `<svg viewBox="0 0 60 24" aria-hidden="true"><path d="M6 18Q30 -4 54 18" stroke="${p.c}" stroke-width="4" fill="none"/><circle cx="6" cy="18" r="4" fill="${p.c}"/><circle cx="54" cy="18" r="4" fill="${p.c}"/></svg>`;
+// Parça çizimleri (koordinatlarla)
+function drawRes(a, b) {
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+  return `<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#a7adb3" stroke-width="2.4"/>
+    <g transform="translate(${mx} ${my}) rotate(${ang})">
+      <path d="M-18 -6Q-18 -8 -15 -8H-11Q-9 -6 -7 -6H7Q9 -6 11 -8H15Q18 -8 18 -6V6Q18 8 15 8H11Q9 6 7 6H-7Q-9 6 -11 8H-15Q-18 8 -18 6Z" fill="#dcc28f" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+      <rect x="-13" y="-7.5" width="3" height="15" fill="#f57c00"/><rect x="-6" y="-6" width="3" height="12" fill="#f57c00"/>
+      <rect x="0" y="-6" width="3" height="12" fill="#7a4522"/><rect x="10" y="-7.5" width="3" height="15" fill="#c9a227"/>
+      <path d="M-15 -5H15" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></g>`;
 }
+
+function drawLedModel(a, k, state = 'off') {
+  const S = 1.3;
+  const cx = (a.x + k.x) / 2, by = Math.min(a.y, k.y) - 13;
+  const body = state === 'on' ? 'url(#ledOn)' : state === 'burn' ? '#6d6d6d' : 'url(#ledOff)';
+  return `
+    ${state === 'on' ? `<circle cx="${cx}" cy="${by - 16}" r="34" fill="url(#ledGlow)" stroke="none"/>` : ''}
+    <path d="M${cx - 5} ${by + 4}V${by + 7}L${cx - 8} ${by + 10}L${a.x} ${a.y}" stroke="#a7adb3" stroke-width="2.2" fill="none"/>
+    <path d="M${cx + 5} ${by + 4}L${k.x} ${k.y}" stroke="#a7adb3" stroke-width="2.2" fill="none"/>
+    <g transform="translate(${cx} ${by}) scale(${S})">
+      <rect x="-11" y="-2" width="22" height="5" rx="1.5" fill="${state === 'burn' ? '#5a5a5a' : '#b3261e'}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>
+      <path d="M-9 -2V-14A9 9 0 0 1 9 -14V-2Z" fill="${body}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>
+      <path d="M-3 -3V-9H0L3 -6V-3" stroke="rgba(60,0,0,.45)" stroke-width="1.2" fill="none"/>
+      <path d="M-6 -13A6 6 0 0 1 -2 -19" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      ${state === 'burn' ? '<path d="M-4 -18L1 -12L-2 -8L4 -4" stroke="#222" stroke-width="1.2" fill="none"/>' : ''}
+    </g>`;
+}
+
+function drawWire(a, b, c) {
+  const mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - 14 - Math.abs(a.x - b.x) / 8;
+  return `<path d="M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}" stroke="${c}" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+    <path d="M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}" stroke="#fff" stroke-opacity=".25" stroke-width="1.2" fill="none"/>
+    <circle cx="${a.x}" cy="${a.y}" r="4.5" fill="#cfd3d6" stroke="${c}" stroke-width="2"/><circle cx="${b.x}" cy="${b.y}" r="4.5" fill="#cfd3d6" stroke="${c}" stroke-width="2"/>`;
+}
+
+const TRAY_Y = 336;
+const TRAY_CELLS = { r: [57, 380], led: [155, 380], w1: [253, 380], w2: [57, 428], w3: [155, 428], w4: [253, 428] };
+// Kutudan alınırken bacakların, tutulan noktaya göre yerleri
+const NEW_OFFS = { r: [[-40, 0], [40, 0]], led: [[-10, 22], [10, 22]], w: [[0, 0], [60, 0]] };
 
 function mountBbCircuit(el) {
   const box = $('#bbc', el);
-  let pins = {};          // parça id → [delik1, delik2]
-  let placing = null;     // { id, first }
+  let pins = {};
+  let drag = null;
   let note = '';
-
-  const occupied = (h) => Object.entries(pins).find(([, ps]) => ps.includes(h))?.[0] || (placing?.first === h ? placing.id : null);
   const part = (id) => BC_PARTS.find((p) => p.id === id);
+  const pos = (h) => { const o = bcHole(h); return { x: o.x, y: o.y }; };
+  const nearest = (p, free, own) => {
+    let best = null, bd = 13;
+    for (const h of BC_HOLES) {
+      const d = Math.hypot(h.x - p.x, h.y - p.y);
+      if (d < bd && (!free || !isUsed(h.id, own))) { bd = d; best = h; }
+    }
+    return best;
+  };
+  const isUsed = (h, own) => Object.entries(pins).some(([id, ps]) => id !== own && ps.includes(h));
 
-  function drawPart(id) {
-    const p = part(id), [h1, h2] = pins[id].map(bcHole);
-    if (p.kind === 'w') {
-      const mx = (h1.x + h2.x) / 2, my = Math.min(h1.y, h2.y) - 16;
-      return `<g data-p="${id}" style="cursor:pointer"><path d="M${h1.x} ${h1.y}Q${mx} ${my} ${h2.x} ${h2.y}" stroke="transparent" stroke-width="14" fill="none"/>
-        <path d="M${h1.x} ${h1.y}Q${mx} ${my} ${h2.x} ${h2.y}" stroke="${p.c}" stroke-width="4" fill="none"/>
-        <circle cx="${h1.x}" cy="${h1.y}" r="5" fill="${p.c}" stroke="#fff" stroke-width="1.5"/><circle cx="${h2.x}" cy="${h2.y}" r="5" fill="${p.c}" stroke="#fff" stroke-width="1.5"/></g>`;
-    }
-    const mx = (h1.x + h2.x) / 2, my = (h1.y + h2.y) / 2;
-    if (p.kind === 'r') {
-      const ang = (Math.atan2(h2.y - h1.y, h2.x - h1.x) * 180) / Math.PI;
-      return `<g data-p="r" style="cursor:pointer"><path d="M${h1.x} ${h1.y}L${h2.x} ${h2.y}" stroke="#9aa0a6" stroke-width="2.5"/>
-        <g transform="translate(${mx} ${my}) rotate(${ang})"><rect x="-17" y="-7" width="34" height="14" rx="5" fill="#e8d3a8" stroke="rgba(0,0,0,.3)"/>
-        <rect x="-10" y="-7" width="3" height="14" fill="#f57c00" stroke="none"/><rect x="-4" y="-7" width="3" height="14" fill="#f57c00" stroke="none"/><rect x="2" y="-7" width="3" height="14" fill="#7a4522" stroke="none"/></g></g>`;
-    }
-    return '';
+  function partSvg(id, pa, pb, state) {
+    const p = part(id);
+    if (p.kind === 'r') return drawRes(pa, pb);
+    if (p.kind === 'led') return drawLedModel(pa, pb, state);
+    return drawWire(pa, pb, p.c);
   }
 
-  function drawLed(res) {
-    if (!pins.led) return '';
-    const [a, k] = pins.led.map(bcHole);
-    const lx = (a.x + k.x) / 2, ly = Math.min(a.y, k.y) - 15;
-    const fill = res.k === 'ok' ? '#ff3b30' : res.k === 'burn' ? '#5b5b5b' : '#8e2a24';
-    return `<g data-p="led" style="cursor:pointer">
-      <path d="M${a.x} ${a.y}L${lx - 4} ${ly + 8}M${k.x} ${k.y}L${lx + 4} ${ly + 8}" stroke="#9aa0a6" stroke-width="2.5"/>
-      ${res.k === 'ok' ? `<circle cx="${lx}" cy="${ly}" r="22" fill="#ff3b30" opacity=".25" stroke="none"/>` : ''}
-      <circle cx="${lx}" cy="${ly}" r="10" fill="${fill}" stroke="rgba(0,0,0,.35)"/>
-      ${res.k === 'burn' ? label(lx, ly + 4, '✕', 11) : ''}
-      <circle cx="${a.x}" cy="${a.y}" r="3" fill="#ff8a80" stroke="none"/></g>`;
+  function trayItem(p) {
+    const [x, y] = TRAY_CELLS[p.id];
+    const used = !!pins[p.id];
+    const icon = p.kind === 'r' ? drawRes({ x: x - 26, y: y - 6 }, { x: x + 26, y: y - 6 })
+      : p.kind === 'led' ? drawLedModel({ x: x - 5, y: y + 2 }, { x: x + 5, y: y + 2 }, 'off')
+      : drawWire({ x: x - 24, y: y - 2 }, { x: x + 24, y: y - 2 }, p.c);
+    return `<g ${used ? '' : `data-drag="${p.id}" data-mode="new" class="drag"`} opacity="${used ? 0.3 : 1}">
+      <rect x="${x - 46}" y="${y - 24}" width="92" height="44" rx="9" fill="var(--card)" stroke="var(--line)"/>
+      ${icon}${label(x, y + 16, p.n, 9)}</g>`;
   }
 
-  function draw() {
+  function render() {
     const res = bcSolve(pins);
-    const pend = placing?.first ? bcHole(placing.first) : null;
-    const step = placing ? BC_STEP[part(placing.id).kind][placing.first ? 1 : 0] : '';
+    const ledState = res.k === 'ok' ? 'on' : res.k === 'burn' ? 'burn' : 'off';
+    const placed = (filter) => Object.keys(pins).filter((id) => id !== drag?.id && filter(part(id))).map((id) => {
+      const [pa, pb] = pins[id].map(pos);
+      const k = part(id).kind;
+      const pinsHtml = k === 'w'
+        ? `<circle data-drag="${id}" data-mode="pin" data-pin="0" class="drag" cx="${pa.x}" cy="${pa.y}" r="11" fill="transparent"/><circle data-drag="${id}" data-mode="pin" data-pin="1" class="drag" cx="${pb.x}" cy="${pb.y}" r="11" fill="transparent"/>`
+        : `<circle data-drag="${id}" data-mode="pin" data-pin="0" class="drag" cx="${pa.x}" cy="${pa.y}" r="9" fill="transparent"/><circle data-drag="${id}" data-mode="pin" data-pin="1" class="drag" cx="${pb.x}" cy="${pb.y}" r="9" fill="transparent"/>`;
+      return `<g data-drag="${id}" data-mode="move" class="drag">${partSvg(id, pa, pb, ledState)}</g>${pinsHtml}`;
+    }).join('');
+
     box.innerHTML = `
       <div class="figure bb" style="margin-top:0">
-        <svg viewBox="0 0 310 324" role="img" aria-label="Breadboard: parçaları takarak LED devresi kur">
-          <rect x="4" y="4" width="302" height="316" rx="10" fill="var(--card)" stroke="var(--line)"/>
-          <rect x="6" y="163" width="298" height="10" fill="var(--card-2)" stroke="none"/>
+        <svg id="bbcSvg" viewBox="0 0 310 456" role="img" aria-label="Breadboard ve parça kutusu: parçaları sürükleyip breadboarda bırak">
+          <defs>
+            <radialGradient id="ledOn" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff3e0"/><stop offset=".35" stop-color="#ff5a4e"/><stop offset="1" stop-color="#c62828"/></radialGradient>
+            <radialGradient id="ledOff" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e88a84" stop-opacity=".95"/><stop offset="1" stop-color="#8e1b1b" stop-opacity=".95"/></radialGradient>
+            <radialGradient id="ledGlow"><stop offset="0" stop-color="#ff5a4e" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect x="4" y="4" width="302" height="316" rx="10" fill="#f4f1ea" stroke="#d8d2c4"/>
+          <rect x="6" y="163" width="298" height="10" fill="#e4dfd3" stroke="none"/>
           <path d="M14 12H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 52H300" stroke="#1565c0" stroke-width="1.5"/>
           <path d="M14 278H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 318H300" stroke="#1565c0" stroke-width="1.5"/>
-          ${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}${label(9, 292, '+', 12)}${label(9, 312, '−', 12)}
-          <rect x="236" y="5" width="66" height="16" rx="4" fill="var(--card-2)" stroke="none"/>${label(269, 17, '5 V bağlı', 10)}
+          <g fill="#5f6b66">${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}${label(9, 292, '+', 12)}${label(9, 312, '−', 12)}
           ${Object.entries(BC_ROW).map(([r, y]) => label(9, y + 4, r, 9)).join('')}
-          ${[1, 3, 5, 7, 9, 11, 13].map((c) => label(BC_X(c), 66, c, 9)).join('')}
-          ${BC_HOLES.map((h) => `<g data-h="${h.id}" style="cursor:pointer"><rect x="${h.x - 10}" y="${h.y - 9}" width="20" height="18" fill="transparent" stroke="none"/>
-            <rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="var(--muted)" opacity=".7" stroke="none"/></g>`).join('')}
-          ${pend ? `<circle cx="${pend.x}" cy="${pend.y}" r="8" fill="none" stroke="var(--accent)" stroke-width="3"/>` : ''}
-          ${pins.r ? drawPart('r') : ''}${drawLed(res)}
-          ${['w1', 'w2', 'w3', 'w4'].filter((w) => pins[w]).map(drawPart).join('')}
+          ${[1, 3, 5, 7, 9, 11, 13].map((c) => label(BC_X(c), 66, c, 9)).join('')}</g>
+          <rect x="236" y="5" width="66" height="16" rx="4" fill="#fff" stroke="none"/><text x="269" y="17" font-size="10" font-weight="700" fill="#b3261e" text-anchor="middle">5 V bağlı</text>
+          ${BC_HOLES.map((h) => `<rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="#4b4b4b" opacity=".55"/>`).join('')}
+          ${placed((p) => p.kind !== 'w')}${placed((p) => p.kind === 'w')}
+          <rect x="4" y="${TRAY_Y}" width="302" height="116" rx="10" fill="var(--card-2)" stroke="var(--line)" stroke-dasharray="5 4"/>
+          <text x="14" y="${TRAY_Y + 14}" font-size="10" font-weight="700" fill="currentColor">PARÇA KUTUSU</text>
+          ${BC_PARTS.map(trayItem).join('')}
+          <g id="bbcSnap"></g><g id="bbcGhost" style="pointer-events:none"></g>
         </svg>
       </div>
-      <div class="bb-status">${note || step || (Object.keys(pins).length ? 'Takılı bir parçaya dokunursan sökülür ve kutuya döner.' : '')}</div>
-      <div class="${res.k === 'ok' ? 'note' : res.k === 'idle' || res.k === 'open' || res.k === 'rev' ? 'tip' : 'warn'}" style="margin:0 0 12px">${res.m}</div>
-      <div class="lbl" style="font-weight:700;margin-bottom:6px">Parça kutusu</div>
-      <div class="tray">${BC_PARTS.map((p) => `<button class="tray-item ${placing?.id === p.id ? 'on' : ''} ${pins[p.id] ? 'used' : ''}" data-part="${p.id}" ${pins[p.id] ? 'disabled' : ''}>
-          ${bcIcon(p)}<span>${p.n}</span><small>${pins[p.id] ? 'Takılı' : placing?.id === p.id ? 'Seçildi' : 'Seç ve tak'}</small></button>`).join('')}</div>
+      <div class="bb-status">${note || (Object.keys(pins).length ? 'Parçayı sürükleyip taşı · bacağından tutup tek bacağı oynat · kutuya geri bırakıp sök · LED\'e dokun: çevir' : 'Kutudan bir parçayı sürükleyip breadboardun üzerine bırak.')}</div>
+      <div class="${res.k === 'ok' ? 'note' : res.k === 'idle' || res.k === 'open' || res.k === 'rev' ? 'tip' : 'warn'}" style="margin:0">${res.m}</div>
       <div class="btn-row" style="margin-top:10px">
         <button class="btn ghost" id="bcClear">Hepsini sök</button>
         <button class="btn ghost" id="bcEx">Örnek devreyi göster</button>
       </div>`;
     note = '';
-
-    $$('[data-part]', box).forEach((b) => b.addEventListener('click', () => {
-      placing = placing?.id === b.dataset.part ? null : { id: b.dataset.part, first: null };
-      draw();
-    }));
-    $$('[data-p]', box).forEach((g) => g.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (placing) { note = 'Önce elindeki parçayı tak ya da kutudan seçimini kaldır.'; draw(); return; }
-      delete pins[g.dataset.p];
-      note = `${part(g.dataset.p).n} söküldü, kutuya döndü.`;
-      draw();
-    }));
-    $$('[data-h]', box).forEach((g) => g.addEventListener('click', () => {
-      const h = g.dataset.h;
-      if (!placing) { note = 'Önce aşağıdaki kutudan bir parça seç.'; draw(); return; }
-      if (placing.first === h) { placing.first = null; draw(); return; }
-      if (occupied(h)) { note = 'Bu delik dolu; her deliğe tek bacak takılır.'; draw(); return; }
-      if (!placing.first) { placing.first = h; draw(); return; }
-      const p = part(placing.id), a = bcHole(placing.first), b = bcHole(h);
-      const far = Math.hypot(a.x - b.x, a.y - b.y);
-      if (p.kind !== 'w' && far > 90) { note = 'Bacaklar o kadar uzanmaz; ilk bacağa daha yakın bir delik seç.'; draw(); return; }
-      pins[placing.id] = [placing.first, h];
-      placing = null;
-      draw();
-    }));
-    $('#bcClear', box).addEventListener('click', () => { pins = {}; placing = null; draw(); });
-    $('#bcEx', box).addEventListener('click', () => { pins = JSON.parse(JSON.stringify(BC_EXAMPLE)); placing = null; note = 'Örnek devre kuruldu. Parçaları söküp kendin dene.'; draw(); });
+    bind();
   }
-  draw();
+
+  function svgPt(svgEl, e) {
+    const p = svgEl.createSVGPoint();
+    p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(svgEl.getScreenCTM().inverse());
+  }
+
+  // Sürüklerken bacakların hedef noktaları
+  function targets(pt, d = drag) {
+    if (d.mode === 'pin') return d.base.map((b, i) => (i === d.pin ? { x: pt.x, y: pt.y } : b));
+    return d.offs.map(([dx, dy]) => ({ x: pt.x + dx, y: pt.y + dy }));
+  }
+
+  function bind() {
+    const s = $('#bbcSvg', box);
+    const ghost = $('#bbcGhost', box), snap = $('#bbcSnap', box);
+
+    $$('[data-drag]', s).forEach((g) => g.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = g.dataset.drag, mode = g.dataset.mode, pt = svgPt(s, e);
+      const p = part(id);
+      drag = { id, mode, start: pt, moved: false, pointer: e.pointerId };
+      if (mode === 'new') drag.offs = NEW_OFFS[p.kind === 'w' ? 'w' : p.kind];
+      else {
+        const base = pins[id].map(pos);
+        drag.base = base;
+        drag.pin = +g.dataset.pin;
+        drag.offs = base.map((b) => [b.x - pt.x, b.y - pt.y]);
+      }
+      s.setPointerCapture(e.pointerId);
+    }));
+
+    s.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.pointer) return;
+      const pt = svgPt(s, e);
+      if (!drag.moved && Math.hypot(pt.x - drag.start.x, pt.y - drag.start.y) < 4) return;
+      if (!drag.moved) { drag.moved = true; if (drag.mode !== 'new') $$(`[data-drag="${drag.id}"]`, s).forEach((x) => { x.style.visibility = 'hidden'; }); }
+      bindDragLayer(pt);
+    });
+
+    function bindDragLayer(pt) {
+      const sv = $('#bbcSvg', box);
+      if (!pt) return;
+      const t = targets(pt);
+      const own = drag.mode === 'new' ? null : drag.id;
+      const moving = drag.mode === 'pin' ? [drag.pin] : [0, 1];
+      $('#bbcGhost', sv).innerHTML = `<g opacity=".85">${partSvg(drag.id, t[0], t[1], 'off')}</g>`;
+      $('#bbcSnap', sv).innerHTML = moving.map((i) => {
+        const h = nearest(t[i], false);
+        if (!h) return '';
+        const ok = !isUsed(h.id, own);
+        return `<circle cx="${h.x}" cy="${h.y}" r="7" fill="none" stroke="${ok ? 'var(--accent)' : 'var(--bad)'}" stroke-width="2.5"/>`;
+      }).join('');
+    }
+
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.pointer) return;
+      const sv = $('#bbcSvg', box);
+      const pt = svgPt(sv, e);
+      const d = drag;
+      drag = null;
+      const p = part(d.id);
+      if (!d.moved) {
+        if (d.mode === 'new') note = 'Parçayı basılı tutup breadboardun üzerine sürükle.';
+        else if (p.kind === 'led') { pins.led = [pins.led[1], pins.led[0]]; note = 'LED ters çevrildi.'; }
+        render();
+        return;
+      }
+      if (pt.y > TRAY_Y - 6) {
+        if (d.mode !== 'new') { delete pins[d.id]; note = `${p.n} söküldü, kutuya döndü.`; }
+        render();
+        return;
+      }
+      const t = targets(pt, d);
+      const own = d.mode === 'new' ? null : d.id;
+      const moving = d.mode === 'pin' ? [d.pin] : [0, 1];
+      const result = d.mode === 'new' ? [null, null] : [...pins[d.id]];
+      let fail = '';
+      moving.forEach((i) => {
+        let h = nearest(t[i], true, own);
+        if (!h && p.kind === 'w' && i === 1 && d.mode === 'new') {
+          // Kablonun ikinci ucu boşa düştüyse en yakın boş deliğe tak
+          h = BC_HOLES.filter((x) => !isUsed(x.id, own) && x.id !== result[0]).sort((a, b) => Math.hypot(a.x - t[1].x, a.y - t[1].y) - Math.hypot(b.x - t[1].x, b.y - t[1].y))[0];
+        }
+        if (!h) fail = 'Bacak boş bir deliğe denk gelmedi; parçayı bir deliğin üzerine bırak.';
+        else result[i] = h.id;
+      });
+      if (!fail && result[0] === result[1]) fail = 'İki bacak aynı deliğe takılamaz.';
+      if (!fail && p.kind !== 'w') {
+        const [a, b] = result.map(pos);
+        if (Math.hypot(a.x - b.x, a.y - b.y) > 90) fail = 'Bacaklar o kadar uzanmaz.';
+      }
+      if (fail) note = fail;
+      else pins[d.id] = result;
+      render();
+    };
+    s.addEventListener('pointerup', end);
+    s.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.pointer) { drag = null; render(); } });
+
+    $('#bcClear', box).addEventListener('click', () => { pins = {}; render(); });
+    $('#bcEx', box).addEventListener('click', () => { pins = JSON.parse(JSON.stringify(BC_EXAMPLE)); note = 'Örnek devre kuruldu. Parçaları taşıyıp kendin dene.'; render(); });
+  }
+  render();
 }
 
 /* ===================== 6.2 Direnç türleri ===================== */
@@ -429,7 +541,7 @@ export const BREADBOARD_TOPIC = {
       <li><b>Orta oluk:</b> Üst ve alt yarıyı ayırır. Entegreler (ör. 555, 741) bu oluğun üstüne oturtulur; böylece her bacağı ayrı bir sütuna düşer.</li>
     </ul>
     <h2>Dene: Devreyi sen kur</h2>
-    <p>Breadboardun üst hatlarına 5 V bağlı. Parça kutusundan direnci, LED'i ve kabloları alıp istediğin deliklere tak. <b>Görev:</b> LED'i yak. Bir parçayı seç, sonra bacaklarının gireceği iki deliğe sırayla dokun.</p>
+    <p>Breadboardun üst hatlarına 5 V bağlı. Alttaki parça kutusundan direnci, LED'i ve kabloları <b>sürükleyip</b> istediğin deliklere bırak. <b>Görev:</b> LED'i yak. Takılı bir parçayı sürükleyerek taşıyabilir, bacağından tutup tek bacağını oynatabilir, kutuya geri bırakarak sökebilirsin. LED'e dokunursan ters döner.</p>
     <div id="bbc"></div>
     <h2>Kurarken dikkat</h2>
     <ul>
