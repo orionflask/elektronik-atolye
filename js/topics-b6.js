@@ -160,11 +160,20 @@ function drawLedModel(a, k, state = 'off') {
     </g>`;
 }
 
-function drawWire(a, b, c) {
-  const mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - 14 - Math.abs(a.x - b.x) / 8;
-  return `<path d="M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}" stroke="${c}" stroke-width="4.2" fill="none" stroke-linecap="round"/>
-    <path d="M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}" stroke="#fff" stroke-opacity=".25" stroke-width="1.2" fill="none"/>
-    <circle cx="${a.x}" cy="${a.y}" r="4.5" fill="#cfd3d6" stroke="${c}" stroke-width="2"/><circle cx="${b.x}" cy="${b.y}" r="4.5" fill="#cfd3d6" stroke="${c}" stroke-width="2"/>`;
+function drawWire(a, b, c, lift) {
+  const d = Math.hypot(a.x - b.x, a.y - b.y);
+  const h = lift ?? 8 + d / 5;
+  const top = (p) => p.y - 13;
+  const cy = Math.max(lift == null ? 4 : -99, Math.min(top(a), top(b)) - h);
+  const path = `M${a.x} ${top(a)}C${a.x} ${cy} ${b.x} ${cy} ${b.x} ${top(b)}`;
+  const end = (p) => `
+    <rect x="${p.x - 0.8}" y="${p.y - 6}" width="1.6" height="6" fill="#c3c9cd"/>
+    <rect x="${p.x - 2.8}" y="${p.y - 14}" width="5.6" height="9" rx="1" fill="#2b2b2b"/>
+    <rect x="${p.x - 2}" y="${p.y - 13}" width="1.2" height="7" fill="#fff" opacity=".25"/>`;
+  return `<path d="${path}" stroke="#000" stroke-opacity=".4" stroke-width="5.2" fill="none" stroke-linecap="round"/>
+    <path d="${path}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="${path}" stroke="#fff" stroke-opacity=".35" stroke-width="1.1" fill="none" transform="translate(-.9 -.9)"/>
+    ${end(a)}${end(b)}`;
 }
 
 const TRAY_Y = 336;
@@ -201,7 +210,7 @@ function mountBbCircuit(el) {
     const used = !!pins[p.id];
     const icon = p.kind === 'r' ? drawRes({ x: x - 26, y: y - 6 }, { x: x + 26, y: y - 6 })
       : p.kind === 'led' ? drawLedModel({ x: x - 7, y: y + 4 }, { x: x + 7, y: y + 4 }, 'off')
-      : drawWire({ x: x - 24, y: y - 2 }, { x: x + 24, y: y - 2 }, p.c);
+      : drawWire({ x: x - 24, y: y + 6 }, { x: x + 24, y: y + 6 }, p.c, 5);
     return `<g ${used ? '' : `data-drag="${p.id}" data-mode="new" class="drag"`} opacity="${used ? 0.3 : 1}">
       <rect x="${x - 46}" y="${y - 24}" width="92" height="44" rx="9" fill="var(--card)" stroke="var(--line)"/>
       ${icon}${label(x, y + 16, p.n, 9)}</g>`;
