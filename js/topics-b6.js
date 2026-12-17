@@ -305,7 +305,7 @@ function mountFindFault(el) {
         </svg>
         <figcaption>Devre ${at + 1} / ${order.length} · ${found ? (fixed ? 'Doğru kurulmuş hâli' : 'Hatalı parça kırmızı') : 'Hatalı parçaya dokun'}</figcaption>
       </div>
-      <div aria-live="polite">${msg || '<div class="tip"><b>Görev</b>Bu devrede <b style="display:inline">tek bir hata</b> var. Şemayla tahtayı karşılaştır, hatalı parçayı bul ve ona dokun.</div>'}</div>
+      <div aria-live="polite">${msg}</div>
       <div class="btn-row" style="margin-top:10px">
         ${found
           ? `<button class="btn ghost" id="hbFix">${fixed ? 'Hatayı göster' : 'Doğrusunu göster'}</button><button class="btn" id="hbNext">${at + 1 < order.length ? 'Sıradaki devre' : 'Sonucu gör'}</button>`
@@ -406,7 +406,7 @@ function mountBbCircuit(el) {
         </svg>
       </div>
       <div class="bb-status">${note || (Object.keys(pins).length ? 'Parçayı sürükleyip taşı · bacağından tutup tek bacağı oynat · kutuya geri bırakıp sök · LED\'e dokun: çevir' : 'Kutudan bir parçayı sürükleyip breadboardun üzerine bırak.')}</div>
-      <div class="${res.k === 'ok' ? 'note' : res.k === 'idle' || res.k === 'open' || res.k === 'rev' ? 'tip' : 'warn'}" style="margin:0">${res.m}</div>
+      ${Object.keys(pins).length ? `<div class="${res.k === 'ok' ? 'note' : res.k === 'idle' || res.k === 'open' || res.k === 'rev' ? 'tip' : 'warn'}" style="margin:0">${res.m}</div>` : ''}
       <div class="btn-row" style="margin-top:10px">
         <button class="btn ghost" id="bcClear">Hepsini sök</button>
         <button class="btn ghost" id="bcEx">Örnek devreyi göster</button>
@@ -721,59 +721,104 @@ function mountMeasure(el) {
 }
 
 /* ===================== Konular ===================== */
+function mountBbTabs(el) {
+  const tabs = $$('.bb-tabs [data-t]', el);
+  const show = (t, scroll) => {
+    tabs.forEach((b) => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); });
+    $$('section[data-p]', el).forEach((p) => { p.hidden = p.dataset.p !== t; });
+    if (scroll) window.scrollTo({ top: 0 });
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.t)));
+  $$('[data-go]', el).forEach((b) => b.addEventListener('click', () => show(b.dataset.go, true)));
+  const ex = $$('#exTabs [data-x]', el);
+  const showEx = (x) => {
+    ex.forEach((b) => b.classList.toggle('on', b.dataset.x === x));
+    $$('[data-e]', el).forEach((d) => { d.hidden = d.dataset.e !== x; });
+  };
+  ex.forEach((b) => b.addEventListener('click', () => showEx(b.dataset.x)));
+  show('tani');
+  showEx('seri');
+}
+
 export const BREADBOARD_TOPIC = {
   id: 'breadboard', title: 'Breadboardun Yapısı', short: 'Delik sıraları, iç bağlantılar, besleme hatları',
   html: `
-    <p><b>Breadboard</b> (deney tahtası), lehim yapmadan devre kurmaya yarayan delikli bir plakettir. Eleman bacakları deliklere takılır; içerideki metal yaylar bacakları sıkıca tutar ve belirli delikleri birbirine bağlar. Devre bozulunca elemanlar çıkarılıp yeniden kullanılır.</p>
-    <h2>Dene: Hangi delikler bağlı?</h2>
-    <div id="bb"></div>
-    <h2>Bölümleri</h2>
-    <ul>
-      <li><b>Besleme hatları:</b> Kenarlardaki kırmızı (+) ve mavi (−) çizgili uzun sıralar. Bir sıradaki tüm delikler yatay olarak bağlıdır. Bazı uzun breadboardlarda hat ortadan ikiye bölünmüştür; emin değilsen multimetreyle kontrol et.</li>
-      <li><b>Bağlantı alanı:</b> Ortadaki numaralı sütunlar. Her sütunda <b>a–e</b> arasındaki 5 delik birbirine bağlıdır; <b>f–j</b> arasındaki 5 delik de kendi arasında bağlıdır.</li>
-      <li><b>Orta oluk:</b> Üst ve alt yarıyı ayırır. Entegreler (ör. 555, 741) bu oluğun üstüne oturtulur; böylece her bacağı ayrı bir sütuna düşer.</li>
-    </ul>
-    <h2>Örnek 1: Seri bağlı iki direnç</h2>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
+    <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ornek">Örnekler</button><button role="tab" data-t="kur">Devre kur</button><button role="tab" data-t="hata">Hatayı bul</button>
+    </div>
+
+    <section data-p="tani">
+      <p><b>Breadboard</b> (deney tahtası), lehim yapmadan devre kurmaya yarayan delikli bir plakettir. İçindeki metal yaylar bacakları tutar ve belirli delikleri birbirine bağlar. İş bitince elemanlar çıkarılıp yeniden kullanılır.</p>
+      <h2>Hangi delikler bağlı?</h2>
+      <div id="bb"></div>
+      <h2>Bölümleri</h2>
+      <ul>
+        <li><b>Besleme hatları:</b> Kırmızı (+) ve mavi (−) çizgili uzun sıralar. Bir sıradaki bütün delikler bağlıdır. Bazı uzun tahtalarda hat ortadan ikiye bölünür; emin değilsen multimetreyle kontrol et.</li>
+        <li><b>Bağlantı alanı:</b> Numaralı sütunlar. Her sütunda <b>a–e</b> delikleri kendi arasında, <b>f–j</b> delikleri kendi arasında bağlıdır.</li>
+        <li><b>Orta oluk:</b> İki yarıyı ayırır. Entegreler (ör. 555, 741) oluğun üstüne oturtulur; böylece her bacak ayrı sütuna düşer.</li>
+      </ul>
+      <button class="btn block" data-go="ornek">Örneklere geç ›</button>
+    </section>
+
+    <section data-p="ornek">
+      <p>Aynı devrenin önce şeması, sonra tahtadaki hâli. Yeşil nokta ile yeşil sütun <b>aynı bağlantı noktasıdır</b>.</p>
+      <div class="chips" id="exTabs"><button class="chip" data-x="seri">Seri</button><button class="chip" data-x="paralel">Paralel</button><button class="chip" data-x="karisik">Karışık</button></div>
+      <div data-e="seri">
     ${bbSchema('seri')}
     <div class="figure bb">
       ${bbExample({ res: [['b3', 'b7'], ['d7', 'd11']], wires: [['ust+:2', 'a3', '#d32f2f'], ['ust-:9', 'a11', '#263238']], cols: [7], aria: 'Breadboardda seri bağlı iki direnç: R1 3 ile 7, R2 7 ile 11 numaralı sütunlar arasında' })}
       <figcaption>R1: b3–b7 · R2: d7–d11 · Ortak nokta: 7. sütun</figcaption>
     </div>
     <p>R1'in bir bacağı ile R2'nin bir bacağı <b>aynı sütunda</b> (7. sütun, yeşil). Sütundaki delikler içeriden bağlı olduğu için arada kablo gerekmez. Akımın tek yolu vardır: önce R1'den, sonra R2'den geçer.</p>
-    <h2>Örnek 2: Paralel bağlı iki direnç</h2>
+      </div>
+      <div data-e="paralel">
     ${bbSchema('paralel')}
     <div class="figure bb">
       ${bbExample({ res: [['b4', 'b8'], ['d4', 'd8']], wires: [['ust+:2', 'a4', '#d32f2f'], ['ust-:11', 'a8', '#263238']], cols: [4, 8], aria: 'Breadboardda paralel bağlı iki direnç: R1 ve R2 4 ile 8 numaralı sütunlar arasında' })}
       <figcaption>R1: b4–b8 · R2: d4–d8 · Ortak noktalar: 4. ve 8. sütunlar</figcaption>
     </div>
     <p>İki direncin <b>iki ucu da</b> ortak: sol bacaklar 4. sütunda, sağ bacaklar 8. sütunda. Akım ikiye ayrılır; her dirençte 5 V vardır.</p>
-    <h2>Örnek 3: Karışık bağlantı</h2>
+      </div>
+      <div data-e="karisik">
     ${bbSchema('karisik')}
     <div class="figure bb">
       ${bbExample({ res: [['c2', 'c6'], ['b6', 'b10'], ['d6', 'd10']], wires: [['ust+:1', 'a2', '#d32f2f'], ['ust-:8', 'a10', '#263238']], cols: [6, 10], aria: 'Breadboardda karışık bağlantı: R1 2 ile 6, R2 ve R3 6 ile 10 numaralı sütunlar arasında' })}
       <figcaption>R1: c2–c6 · R2: b6–b10 · R3: d6–d10 · Ortak noktalar: 6. ve 10. sütunlar</figcaption>
     </div>
     <p><b>R2 ile R3 paralel</b>: iki uçları da ortak (6. ve 10. sütunlar). <b>R1 ise bu ikiliye seri</b>: bir bacağı 6. sütunda onlarla buluşur. Akım önce R1'den geçer, 6. sütunda ikiye ayrılır, 10. sütunda yeniden birleşir.</p>
-    <h2>Dene: Devreyi sen kur</h2>
-    <p>Breadboardun üst hatlarına 5 V bağlı. Alttaki parça kutusundan direnci, LED'i ve kabloları <b>sürükleyip</b> istediğin deliklere bırak. <b>Görev:</b> LED'i yak. Takılı bir parçayı sürükleyerek taşıyabilir, bacağından tutup tek bacağını oynatabilir, kutuya geri bırakarak sökebilirsin. LED'e dokunursan ters döner.</p>
-    <div id="bbc"></div>
-    <div class="tip"><b>LED'in bacaklarını tanı</b><span style="color:#c62828;font-weight:700">+ Anot:</span> uzun bacak; gövdenin içindeki küçük metal parça bu taraftadır.<br>
-      <span style="color:#1565c0;font-weight:700">− Katot:</span> kısa bacak; gövdenin içindeki büyük metal parça bu taraftadır. Gerçek LED'de gövdenin alt kenarı da bu tarafta düz kesiktir.<br>
-      Akım anottan katoda doğru akar: anot artıya, katot eksiye bakmalı.</div>
-    <h2>Kurarken dikkat</h2>
-    <ul>
-      <li>Bir elemanın <b>iki bacağını aynı sütuna takma</b>: iki bacak birbirine bağlanır, eleman kısa devre olur.</li>
-      <li>Seri bağlanacak iki elemanın birer bacağı <b>aynı sütunda</b> olmalı.</li>
-      <li>Kaynağı bağlamadan önce devreyi kontrol et; artı ve eksi hatları karıştırma.</li>
-      <li>Kısa ve düzgün kablolar kullan. Kırmızıyı artı, siyah ya da maviyi eksi için ayır; hata ararken çok işine yarar.</li>
-      <li>Breadboard küçük akımlı devreler içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
-    </ul>
-    <div class="tip"><b>Hata ararken</b>Devre çalışmıyorsa önce besleme hatlarında gerilim var mı ölç, sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</div>
-    <h2>Dene: Hatayı bul</h2>
-    <p>Beş dirençli bu devre aşağıdaki şemaya göre kurulmak istendi ama her seferinde <b>bir yanlış</b> yapıldı. <b>Görev:</b> Hatalı parçayı bul.</p>
-    ${bbSchema('hata')}
-    <div id="hbul"></div>`,
-  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); mountFindFault(el); },
+      </div>
+      <button class="btn block" data-go="kur">Kendin kur ›</button>
+    </section>
+
+    <section data-p="kur">
+      <p><b>Görev:</b> Kutudaki parçaları tahtaya sürükle ve LED'i yak. Üst hatlara 5 V bağlı.</p>
+      <div id="bbc"></div>
+      <details class="fold"><summary>LED'in bacaklarını tanı</summary>
+        <ul>
+          <li><b style="color:var(--bad)">+ Anot:</b> uzun bacak; gövdenin içindeki küçük metal parça bu taraftadır.</li>
+          <li><b>− Katot:</b> kısa bacak; içerideki büyük metal parça bu taraftadır. Gerçek LED'de gövdenin alt kenarı da bu tarafta düz kesiktir.</li>
+          <li>Akım anottan katoda akar: anot artıya, katot eksiye bakmalı.</li>
+        </ul></details>
+      <details class="fold"><summary>Kurarken dikkat</summary>
+        <ul>
+          <li>Bir elemanın <b>iki bacağını aynı sütuna takma</b>; eleman kısa devre olur.</li>
+          <li>Seri bağlanacak iki elemanın birer bacağı <b>aynı sütunda</b> olmalı.</li>
+          <li>Kaynağı bağlamadan önce devreyi kontrol et; artı ve eksi hatları karıştırma.</li>
+          <li>Kısa ve düzgün kablolar kullan: artı için kırmızı, eksi için siyah ya da mavi.</li>
+          <li>Breadboard küçük akımlar içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
+        </ul></details>
+      <button class="btn block" data-go="hata">Hatayı bul ›</button>
+    </section>
+
+    <section data-p="hata">
+      <p>Devre bu şemaya göre kurulacaktı ama <b>tek bir hata</b> yapıldı. <b>Görev:</b> Tahtada hatalı parçaya dokun.</p>
+      ${bbSchema('hata')}
+      <div id="hbul"></div>
+      <details class="fold"><summary>Gerçek devrede hata ararken</summary>
+        <p>Önce besleme hatlarında gerilim var mı ölç. Sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</p></details>
+    </section>`,
+  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); mountFindFault(el); mountBbTabs(el); },
 };
 
 export const RES_KINDS_TOPIC = {

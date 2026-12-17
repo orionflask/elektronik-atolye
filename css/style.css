@@ -389,3 +389,12 @@ details.st[open] > :not(summary) { margin-left: 14px; margin-right: 14px; }
 .tray-item.used { opacity: .45; cursor: default; }
 .bb .drag { cursor: grab; touch-action: none; }
 #bbcSvg { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+
+/* Breadboard sayfası: sekmeler ve açılır notlar */
+.bb-tabs { margin-top: 14px; }
+.bb-tabs button { font-size: .88rem; padding: 9px 2px; white-space: nowrap; }
+.bb-tabs button.on { color: var(--accent); }
+section[data-p] > p:first-child { margin-top: 0; }
+section[data-p] > .btn.block { margin-top: 16px; }
+.fold { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; padding: 0 14px; background: var(--card-2); }
+.fold > summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height: 44px; }
