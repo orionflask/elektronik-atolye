@@ -27,16 +27,6 @@ function mountBreadboard(el) {
     BB_ROWS_BOT.forEach((r) => holes.push({ g: `d${c}`, x: X(c), y: rowsY[r], id: `${r}${c + 1}` }));
   }
 
-  const desc = (h) => {
-    if (h.g.startsWith('ust') || h.g.startsWith('alt')) {
-      const plus = h.g.endsWith('+');
-      return `<b>${plus ? 'Artı (+)' : 'Eksi (−)'} besleme hattı</b> seçildi. Bu sıradaki deliklerin <b>hepsi</b> yatay olarak birbirine bağlı. Kaynağın ${plus ? 'artı' : 'eksi'} ucu buraya bağlanır; devrenin her yerine buradan besleme alınır.`;
-    }
-    const col = +h.g.slice(1) + 1;
-    const top = h.g[0] === 'u';
-    return `<b>${h.id}</b> deliği seçildi. Aynı sütundaki <b>${top ? 'a–e' : 'f–j'}</b> delikleri (${col}. sütun, 5 delik) birbirine bağlı. Ortadaki oluk iki yarıyı ayırır: ${top ? 'f–j' : 'a–e'} tarafı bu deliklere <b>bağlı değildir</b>.`;
-  };
-
   let sel = null;
   function draw() {
     const g = sel?.g;
@@ -57,8 +47,7 @@ function mountBreadboard(el) {
             <rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="${h.g === g ? 'var(--accent)' : 'var(--muted)'}" stroke="none"/></g>`).join('')}
         </svg>
         <figcaption>Bir deliğe dokun: içeride ona bağlı olan delikler yeşil görünür.</figcaption>
-      </div>
-      <div class="note" id="bbInfo">${sel ? desc(sel) : '<b>Dene</b>Önce üstteki kırmızı çizgili hatta, sonra ortadaki bir deliğe dokun.'}</div>`;
+      </div>`;
     $$('[data-h]', box).forEach((n) => n.addEventListener('click', () => { sel = holes.find((h) => h.id === n.dataset.h); draw(); }));
   }
   draw();
