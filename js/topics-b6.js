@@ -148,7 +148,7 @@ function drawLedModel(a, k, state = 'off') {
       <path d="M-9 -2V-16A9 9 0 0 1 9 -16V-2Z" fill="${C.body}" stroke="none"/>
       <rect x="-10.5" y="-3" width="21" height="6" fill="${C.body}" stroke="none"/>
       <path d="M-6 3V-11H-4V3Z" fill="${C.in}" stroke="none"/>
-      <path d="M-4 -11L0 -15H6V3H1V-6L-4 -9Z" fill="${C.in}" stroke="none"/>
+      <path d="M-1.6 -11.5L1.4 -15H6.5V3H1.8V-6L-1.6 -8.6Z" fill="${C.in}" stroke="none"/>
       ${state === 'on' ? '<path d="M-6 -18A6 6 0 0 1 -1 -23" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" fill="none" stroke-linecap="round"/>' : ''}
       ${state === 'burn' ? '<path d="M-4 -20L1 -14L-2 -10L4 -6" stroke="#222" stroke-width="1.2" fill="none"/>' : ''}
     </g>`;
