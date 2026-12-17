@@ -135,30 +135,23 @@ function drawRes(a, b) {
 
 function drawLedModel(a, k, state = 'off') {
   const S = 1.3;
-  const cx = (a.x + k.x) / 2, by = Math.min(a.y, k.y) - 13;
-  const flip = k.x < a.x ? -1 : 1;     // katot hangi tarafta
-  const body = state === 'on' ? 'url(#ledOn)' : state === 'burn' ? '#6d6d6d' : 'url(#ledOff)';
-  const rim = state === 'burn' ? '#5a5a5a' : '#b3261e';
+  const cx = (a.x + k.x) / 2, by = Math.min(a.y, k.y) - 16;
+  const flip = k.x < a.x ? -1 : 1;     // katot (büyük iç parça) hangi tarafta
+  const C = state === 'on' ? { body: '#ff6f61', in: '#b71c1c' }
+    : state === 'burn' ? { body: '#9e9e9e', in: '#555' }
+    : { body: '#f6928c', in: '#a33a36' };
+  const leg = (x0, p) => `<path d="M${x0} ${by + 3 * S}V${by + 8}L${p.x} ${p.y - 3}V${p.y}" stroke="#1f1f1f" stroke-width="2.6" fill="none" stroke-linejoin="round"/>`;
   return `
-    ${state === 'on' ? `<circle cx="${cx}" cy="${by - 16}" r="34" fill="url(#ledGlow)" stroke="none"/>` : ''}
-    <path d="M${cx - 5 * flip} ${by + 4}V${by + 7}L${cx - 9 * flip} ${by + 10}L${a.x} ${a.y}" stroke="#a7adb3" stroke-width="2.2" fill="none"/>
-    <path d="M${cx + 5 * flip} ${by + 4}L${k.x} ${k.y}" stroke="#a7adb3" stroke-width="2.2" fill="none"/>
+    ${state === 'on' ? `<circle cx="${cx}" cy="${by - 14 * S}" r="34" fill="url(#ledGlow)" stroke="none"/>` : ''}
+    ${leg(cx - 5 * S * flip, a)}${leg(cx + 5 * S * flip, k)}
     <g transform="translate(${cx} ${by}) scale(${S * flip} ${S})">
-      <path d="M-11 -2H8V3H-11Z" fill="${rim}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>
-      <path d="M-9 -2V-14A9 9 0 0 1 9 -14V-2Z" fill="${body}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>
-      <path d="M8 -2V3" stroke="#fff" stroke-width="1.2" stroke-opacity=".9"/>
-      <g opacity="${state === 'burn' ? 0.5 : 0.92}">
-        <path d="M-5.6 -2V-11.4L-4.6 -12.6H-1.2V-11.2H-3.4V-2Z" fill="url(#ledLead)" stroke="rgba(0,0,0,.4)" stroke-width=".35"/>
-        <path d="M1.2 -2V-9.6L-.2 -13.2H7.4L6.2 -9.6V-7.4H3.6V-2Z" fill="url(#ledLead)" stroke="rgba(0,0,0,.4)" stroke-width=".35"/>
-        <path d="M.6 -13.2H6.8L6 -11.6H1.4Z" fill="rgba(255,255,255,.55)" stroke="none"/>
-        <rect x="2.3" y="-14.6" width="2.4" height="1.6" rx=".3" fill="${state === 'on' ? '#fff59d' : '#ffcdd2'}" stroke="rgba(0,0,0,.35)" stroke-width=".25"/>
-        ${state === 'on' ? '<circle cx="3.5" cy="-13.8" r="3.2" fill="#fff8e1" opacity=".7"/>' : ''}
-        <path d="M3.5 -14.6Q.6 -18.4 -2.2 -12.6" stroke="#eceff1" stroke-width=".45" fill="none"/>
-      </g>
-      <path d="M-6 -13A6 6 0 0 1 -2 -19" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      ${state === 'burn' ? '<path d="M-4 -18L1 -12L-2 -8L4 -4" stroke="#222" stroke-width="1.2" fill="none"/>' : ''}
-    </g>
-`;
+      <path d="M-9 -2V-16A9 9 0 0 1 9 -16V-2Z" fill="${C.body}" stroke="none"/>
+      <rect x="-10.5" y="-3" width="21" height="6" fill="${C.body}" stroke="none"/>
+      <path d="M-6 3V-11H-4V3Z" fill="${C.in}" stroke="none"/>
+      <path d="M-4 -11L0 -15H6V3H1V-6L-4 -9Z" fill="${C.in}" stroke="none"/>
+      ${state === 'on' ? '<path d="M-6 -18A6 6 0 0 1 -1 -23" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" fill="none" stroke-linecap="round"/>' : ''}
+      ${state === 'burn' ? '<path d="M-4 -20L1 -14L-2 -10L4 -6" stroke="#222" stroke-width="1.2" fill="none"/>' : ''}
+    </g>`;
 }
 
 function drawWire(a, b, c) {
@@ -556,7 +549,7 @@ export const BREADBOARD_TOPIC = {
     <p>Breadboardun üst hatlarına 5 V bağlı. Alttaki parça kutusundan direnci, LED'i ve kabloları <b>sürükleyip</b> istediğin deliklere bırak. <b>Görev:</b> LED'i yak. Takılı bir parçayı sürükleyerek taşıyabilir, bacağından tutup tek bacağını oynatabilir, kutuya geri bırakarak sökebilirsin. LED'e dokunursan ters döner.</p>
     <div id="bbc"></div>
     <div class="tip"><b>LED'in bacaklarını tanı</b><span style="color:#c62828;font-weight:700">+ Anot:</span> uzun bacak; gövdenin içindeki küçük metal parça bu taraftadır.<br>
-      <span style="color:#1565c0;font-weight:700">− Katot:</span> kısa bacak; gövdenin alt kenarı bu tarafta düz kesiktir, içerideki büyük metal parça da bu taraftadır.<br>
+      <span style="color:#1565c0;font-weight:700">− Katot:</span> kısa bacak; gövdenin içindeki büyük metal parça bu taraftadır. Gerçek LED'de gövdenin alt kenarı da bu tarafta düz kesiktir.<br>
       Akım anottan katoda doğru akar: anot artıya, katot eksiye bakmalı.</div>
     <h2>Kurarken dikkat</h2>
     <ul>
