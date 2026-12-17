@@ -164,6 +164,29 @@ function drawWire(a, b, c, lift) {
     ${end(a)}${end(b)}`;
 }
 
+const RES_DEFS = `<linearGradient id="resShade" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".22" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+            <linearGradient id="resGold" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#fff59d" stop-opacity="0"/><stop offset=".3" stop-color="#fff59d" stop-opacity=".8"/><stop offset=".6" stop-color="#fff59d" stop-opacity="0"/></linearGradient>`;
+
+// Dirençlerle kurulmuş hazır örnek (tahtanın üst yarısı, durağan çizim)
+function bbExample({ res, wires, cols, aria }) {
+  const P = (id) => { const h = bcHole(id); return { x: h.x, y: h.y }; };
+  const tag = (x, y, t) => `<rect x="${x - 11}" y="${y - 7}" width="22" height="14" rx="5" fill="#fff" stroke="#b9b3a5"/><text x="${x}" y="${y + 4}" font-size="10" font-weight="700" fill="#17211d" text-anchor="middle">${t}</text>`;
+  return `<svg viewBox="0 0 310 176" role="img" aria-label="${aria}">
+    <defs>${RES_DEFS}</defs>
+    <rect x="4" y="4" width="302" height="168" rx="10" fill="#f4f1ea" stroke="#d8d2c4"/>
+    <path d="M14 12H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 52H300" stroke="#1565c0" stroke-width="1.5"/>
+    <g color="#17211d">${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}
+      ${['a', 'b', 'c', 'd', 'e'].map((r) => label(9, BC_ROW[r] + 4, r, 9)).join('')}
+      ${[1, 3, 5, 7, 9, 11, 13].map((c) => label(BC_X(c), 66, c, 9)).join('')}</g>
+    ${cols.map((c) => `<rect x="${BC_X(c) - 8}" y="71" width="16" height="90" rx="7" fill="#bfe6d2" stroke="#13865a" stroke-width="1.5"/>`).join('')}
+    ${BC_HOLES.filter((h) => h.y < 160).map((h) => `<rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="#4b4b4b" opacity=".55"/>`).join('')}
+    ${res.map(([a, b]) => drawRes(P(a), P(b))).join('')}
+    ${res.map(([a, b], i) => tag((P(a).x + P(b).x) / 2, P(a).y + 18, `R${i + 1}`)).join('')}
+    ${wires.map(([a, b, c]) => drawWire(P(a), P(b), c)).join('')}
+    <rect x="236" y="5" width="66" height="16" rx="4" fill="#fff"/><text x="269" y="17" font-size="10" font-weight="700" fill="#b3261e" text-anchor="middle">5 V bağlı</text>
+  </svg>`;
+}
+
 const TRAY_Y = 336;
 const TRAY_CELLS = { r: [57, 380], led: [155, 380], w1: [253, 380], w2: [57, 428], w3: [155, 428], w4: [253, 428] };
 // Kutudan alınırken bacakların, tutulan noktaya göre yerleri
@@ -223,15 +246,14 @@ function mountBbCircuit(el) {
             <radialGradient id="ledOn" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff3e0"/><stop offset=".35" stop-color="#ff5a4e"/><stop offset="1" stop-color="#c62828"/></radialGradient>
             <radialGradient id="ledOff" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e88a84" stop-opacity=".95"/><stop offset="1" stop-color="#8e1b1b" stop-opacity=".95"/></radialGradient>
             <linearGradient id="ledLead" x1="0" x2="1"><stop offset="0" stop-color="#8d969c"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#9aa3a9"/></linearGradient>
-            <linearGradient id="resShade" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".22" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
-            <linearGradient id="resGold" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#fff59d" stop-opacity="0"/><stop offset=".3" stop-color="#fff59d" stop-opacity=".8"/><stop offset=".6" stop-color="#fff59d" stop-opacity="0"/></linearGradient>
+            ${RES_DEFS}
             <radialGradient id="ledGlow"><stop offset="0" stop-color="#ff5a4e" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient>
           </defs>
           <rect x="4" y="4" width="302" height="316" rx="10" fill="#f4f1ea" stroke="#d8d2c4"/>
           <rect x="6" y="163" width="298" height="10" fill="#e4dfd3" stroke="none"/>
           <path d="M14 12H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 52H300" stroke="#1565c0" stroke-width="1.5"/>
           <path d="M14 278H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 318H300" stroke="#1565c0" stroke-width="1.5"/>
-          <g fill="#5f6b66">${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}${label(9, 292, '+', 12)}${label(9, 312, '−', 12)}
+          <g color="#17211d">${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}${label(9, 292, '+', 12)}${label(9, 312, '−', 12)}
           ${Object.entries(BC_ROW).map(([r, y]) => label(9, y + 4, r, 9)).join('')}
           ${[1, 3, 5, 7, 9, 11, 13].map((c) => label(BC_X(c), 66, c, 9)).join('')}</g>
           <rect x="236" y="5" width="66" height="16" rx="4" fill="#fff" stroke="none"/><text x="269" y="17" font-size="10" font-weight="700" fill="#b3261e" text-anchor="middle">5 V bağlı</text>
@@ -550,6 +572,20 @@ export const BREADBOARD_TOPIC = {
       <li><b>Bağlantı alanı:</b> Ortadaki numaralı sütunlar. Her sütunda <b>a–e</b> arasındaki 5 delik birbirine bağlıdır; <b>f–j</b> arasındaki 5 delik de kendi arasında bağlıdır.</li>
       <li><b>Orta oluk:</b> Üst ve alt yarıyı ayırır. Entegreler (ör. 555, 741) bu oluğun üstüne oturtulur; böylece her bacağı ayrı bir sütuna düşer.</li>
     </ul>
+    <h2>Örnek 1: Seri bağlı iki direnç</h2>
+    <div class="figure bb">
+      ${bbExample({ res: [['b3', 'b7'], ['d7', 'd11']], wires: [['ust+:2', 'a3', '#d32f2f'], ['ust-:9', 'a11', '#263238']], cols: [7], aria: 'Breadboardda seri bağlı iki direnç: R1 3 ile 7, R2 7 ile 11 numaralı sütunlar arasında' })}
+      <figcaption>R1: b3–b7 · R2: d7–d11 · Ortak nokta: 7. sütun</figcaption>
+    </div>
+    <p>R1'in bir bacağı ile R2'nin bir bacağı <b>aynı sütunda</b> (7. sütun, yeşil). Sütundaki delikler içeriden bağlı olduğu için arada kablo gerekmez. Akımın tek yolu vardır: önce R1'den, sonra R2'den geçer.</p>
+    <p class="formula">R<sub>T</sub> = 330 + 330 = 660 Ω<br>I = 5 V / 660 Ω ≈ 7,6 mA</p>
+    <h2>Örnek 2: Paralel bağlı iki direnç</h2>
+    <div class="figure bb">
+      ${bbExample({ res: [['b4', 'b8'], ['d4', 'd8']], wires: [['ust+:2', 'a4', '#d32f2f'], ['ust-:11', 'a8', '#263238']], cols: [4, 8], aria: 'Breadboardda paralel bağlı iki direnç: R1 ve R2 4 ile 8 numaralı sütunlar arasında' })}
+      <figcaption>R1: b4–b8 · R2: d4–d8 · Ortak noktalar: 4. ve 8. sütunlar</figcaption>
+    </div>
+    <p>İki direncin <b>iki ucu da</b> ortak: sol bacaklar 4. sütunda, sağ bacaklar 8. sütunda. Akım ikiye ayrılır; her dirençte 5 V vardır.</p>
+    <p class="formula">R<sub>T</sub> = 330 / 2 = 165 Ω<br>I = 5 V / 165 Ω ≈ 30 mA</p>
     <h2>Dene: Devreyi sen kur</h2>
     <p>Breadboardun üst hatlarına 5 V bağlı. Alttaki parça kutusundan direnci, LED'i ve kabloları <b>sürükleyip</b> istediğin deliklere bırak. <b>Görev:</b> LED'i yak. Takılı bir parçayı sürükleyerek taşıyabilir, bacağından tutup tek bacağını oynatabilir, kutuya geri bırakarak sökebilirsin. LED'e dokunursan ters döner.</p>
     <div id="bbc"></div>
