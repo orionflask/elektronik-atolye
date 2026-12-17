@@ -148,12 +148,16 @@ function drawLedModel(a, k, state = 'off', S = 1.3) {
     </g>`;
 }
 
-function drawWire(a, b, c, lift) {
+function wirePath(a, b, lift) {
   const d = Math.hypot(a.x - b.x, a.y - b.y);
   const h = lift ?? 8 + d / 5;
   const top = (p) => p.y - 13;
   const cy = Math.max(lift == null ? 4 : -99, Math.min(top(a), top(b)) - h);
-  const path = `M${a.x} ${top(a)}C${a.x} ${cy} ${b.x} ${cy} ${b.x} ${top(b)}`;
+  return `M${a.x} ${top(a)}C${a.x} ${cy} ${b.x} ${cy} ${b.x} ${top(b)}`;
+}
+
+function drawWire(a, b, c, lift) {
+  const path = wirePath(a, b, lift);
   const end = (p) => `
     <rect x="${p.x - 0.8}" y="${p.y - 6}" width="1.6" height="6" fill="#c3c9cd"/>
     <rect x="${p.x - 2.8}" y="${p.y - 14}" width="5.6" height="9" rx="1" fill="#2b2b2b"/>
@@ -202,9 +206,133 @@ function bbSchema(kind) {
     karisik: ['0 0 310 134', 'Devre şeması: 5 V kaynak, R1 seri, R2 ve R3 birbirine paralel', `
       <path d="M30 82V52H48${zigH(48, 52).replace(/^M\S+ \S+/, '')}H130M130 52V30H145${zigH(145, 30).replace(/^M\S+ \S+/, '')}H220V52M130 52V76H145${zigH(145, 76).replace(/^M\S+ \S+/, '')}H220V52M220 52H285V122H30V92"/>${src(82)}
       ${label(78, 37, 'R1')}${label(175, 15, 'R2')}${label(175, 61, 'R3')}${node(130, 52)}${node(220, 52)}${col(123, 74, '6. sütun', 'end')}${col(228, 44, '10. sütun', 'start')}`],
+    hata: ['0 0 310 134', 'Devre şeması: R1 seri, sonra R2 ile R3 paralel, sonra R4 ile R5 paralel', `
+      <path d="M30 82V52H44${zigH(44, 52).replace(/^M\S+ \S+/, '')}H120M120 52V30H130${zigH(130, 30).replace(/^M\S+ \S+/, '')}H200V52M120 52V76H130${zigH(130, 76).replace(/^M\S+ \S+/, '')}H200V52M200 52V30H210${zigH(210, 30).replace(/^M\S+ \S+/, '')}H280V52M200 52V76H210${zigH(210, 76).replace(/^M\S+ \S+/, '')}H280V52M280 52H298V122H30V92"/>${src(82)}
+      ${label(74, 37, 'R1')}${label(160, 15, 'R2')}${label(160, 61, 'R3')}${label(240, 15, 'R4')}${label(240, 61, 'R5')}${node(120, 52)}${node(200, 52)}${node(280, 52)}`],
   };
   const [vb, aria, body] = S[kind];
   return `<div class="figure">${svg(vb, body, ` role="img" aria-label="${aria}"`)}<figcaption>Devre şeması</figcaption></div>`;
+}
+
+function bbBoard(cols = [1, 3, 5, 7, 9, 11, 13]) {
+  return `
+          <rect x="4" y="4" width="302" height="316" rx="10" fill="#f4f1ea" stroke="#d8d2c4"/>
+          <rect x="6" y="163" width="298" height="10" fill="#e4dfd3" stroke="none"/>
+          <path d="M14 12H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 52H300" stroke="#1565c0" stroke-width="1.5"/>
+          <path d="M14 278H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 318H300" stroke="#1565c0" stroke-width="1.5"/>
+          <g color="#17211d">${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}${label(9, 292, '+', 12)}${label(9, 312, '−', 12)}
+          ${Object.entries(BC_ROW).map(([r, y]) => label(9, y + 4, r, 9)).join('')}
+          ${cols.map((c) => label(BC_X(c), 66, c, 9)).join('')}</g>
+          <rect x="236" y="5" width="66" height="16" rx="4" fill="#fff" stroke="none"/><text x="269" y="17" font-size="10" font-weight="700" fill="#b3261e" text-anchor="middle">5 V bağlı</text>
+          ${BC_HOLES.map((h) => `<rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="#4b4b4b" opacity=".55"/>`).join('')}`;
+}
+
+/* ===================== 6.1 Hatayı bul ===================== */
+const HB_OK = {
+  r1: ['c1', 'c4'], r2: ['b4', 'b7'], r3: ['d4', 'd7'], r4: ['c7', 'c10'], r5: ['e7', 'e10'],
+  kr: ['ust+:2', 'a1'], ks: ['ust-:9', 'a10'],
+};
+const HB_NAME = { r1: 'R1', r2: 'R2', r3: 'R3', r4: 'R4', r5: 'R5', kr: 'Kırmızı kablo', ks: 'Siyah kablo', ky: 'Sarı kablo' };
+const HB_COLOR = { kr: '#d32f2f', ks: '#263238', ky: '#f9a825' };
+const HB_FAULTS = [
+  { part: 'r2', pins: ['b4', 'b8'],
+    hint: 'Paralel dirençlerin iki ucu da ortak sütunda olmalı. Bacakları tek tek say.',
+    why: "R2'nin sağ bacağı 8. sütuna takılmış. 8. sütunda başka parça yok, bu yüzden R2'den akım geçmez.",
+    fix: "R2'nin sağ bacağı 7. sütuna, R3'ün bacağıyla aynı sütuna gelmeli." },
+  { part: 'r1', pins: ['b1', 'e1'],
+    hint: 'Bir sütundaki a–e delikleri içeriden birbirine bağlıdır.',
+    why: "R1'in iki bacağı da 1. sütunda. Sütun içeriden bağlı olduğu için R1 kısa devre olur; üstelik akım 4. sütuna hiç ulaşamaz.",
+    fix: "R1'in bir bacağı 1. sütunda kalmalı, öbürü 4. sütuna gelmeli." },
+  { part: 'r5', pins: ['f7', 'f10'],
+    hint: 'Orta oluk tahtayı iki yarıya ayırır.',
+    why: "R5 orta oluğun altına takılmış. a–e ile f–j delikleri birbirine bağlı değildir; R5 devrenin dışında kalır.",
+    fix: "R5 de üst yarıya, 7. ve 10. sütunların a–e deliklerine takılmalı." },
+  { part: 'ks', pins: ['ust-:9', 'a11'],
+    hint: 'Akımın eksi hattına dönüş yolunu izle.',
+    why: "Siyah kablo 11. sütuna takılmış. R4 ve R5 ise 10. sütunda bitiyor; akım eksi hattına dönemez, devre açıktır.",
+    fix: 'Siyah kablonun ucu 10. sütuna gelmeli.' },
+  { part: 'ks', pins: ['ust+:9', 'a10'],
+    hint: 'Kabloların hangi besleme hattından çıktığına bak.',
+    why: "Siyah kablo eksi (−) yerine artı (+) hattına takılmış. Devrenin iki ucu da artıda; arada gerilim farkı olmadığı için akım geçmez.",
+    fix: 'Siyah kablo eksi (−) hattına takılmalı.' },
+  { part: 'ky', pins: ['a4', 'a7'],
+    hint: 'Tahtadaki her parçanın şemada karşılığı var mı?',
+    why: "Şemada olmayan sarı kablo 4. ve 7. sütunları birleştiriyor. Akım dirençsiz yoldan geçer; R2 ile R3 kısa devre olur.",
+    fix: 'Sarı kablo çıkarılmalı.' },
+];
+
+function mountFindFault(el) {
+  const box = $('#hbul', el);
+  let order = shuffle([...HB_FAULTS]);
+  let at = 0, first = 0, tried = false, found = false, fixed = false, msg = '';
+  const P = (id) => { const h = bcHole(id); return { x: h.x, y: h.y }; };
+
+  function layout(f) {
+    if (fixed) return { ...HB_OK };
+    return { ...HB_OK, [f.part]: f.pins };
+  }
+
+  function partSvg(id, pins, f) {
+    const [a, b] = pins.map(P);
+    const wire = id[0] === 'k';
+    const d = wire ? wirePath(a, b) : `M${a.x} ${a.y}L${b.x} ${b.y}`;
+    const mark = found && id === f.part;
+    const vertical = !wire && a.x === b.x;
+    const tx = vertical ? a.x + 22 : (a.x + b.x) / 2, ty = vertical ? (a.y + b.y) / 2 : a.y + 18;
+    return `<g data-f="${id}" role="button" tabindex="0" aria-label="${HB_NAME[id]}" style="cursor:pointer">
+      ${mark ? `<path d="${d}" stroke="${fixed ? '#13865a' : '#d32f2f'}" stroke-opacity=".4" stroke-width="${wire ? 14 : 24}" stroke-linecap="round" fill="none"/>` : ''}
+      ${wire ? drawWire(a, b, HB_COLOR[id]) : drawRes(a, b)}
+      ${wire ? '' : `<rect x="${tx - 11}" y="${ty - 7}" width="22" height="14" rx="5" fill="#fff" stroke="#b9b3a5"/><text x="${tx}" y="${ty + 4}" font-size="10" font-weight="700" fill="#17211d" text-anchor="middle">${HB_NAME[id]}</text>`}
+      <path d="${d}" stroke="transparent" stroke-width="${wire ? 16 : 18}" fill="none" pointer-events="stroke"/></g>`;
+  }
+
+  function render() {
+    if (at >= order.length) {
+      box.innerHTML = `<div class="note"><b>Bitti!</b>${order.length} hatalı devrenin ${first} tanesini ilk dokunuşta buldun.</div>
+        <div class="btn-row"><button class="btn" id="hbAgain">Baştan başla</button></div>`;
+      $('#hbAgain', box).addEventListener('click', () => { order = shuffle([...HB_FAULTS]); at = 0; first = 0; reset(); });
+      return;
+    }
+    const f = order[at];
+    const L = layout(f);
+    const ids = Object.keys(L);
+    box.innerHTML = `
+      <div class="figure bb">
+        <svg viewBox="0 0 310 324" role="group" aria-label="Breadboarda kurulmuş devre: hatalı parçaya dokun">
+          <defs>${RES_DEFS}</defs>${bbBoard(Array.from({ length: BC_COLS }, (_, n) => n + 1))}
+          ${ids.filter((i) => i[0] === 'r').map((i) => partSvg(i, L[i], f)).join('')}
+          ${ids.filter((i) => i[0] === 'k').map((i) => partSvg(i, L[i], f)).join('')}
+        </svg>
+        <figcaption>Devre ${at + 1} / ${order.length} · ${found ? (fixed ? 'Doğru kurulmuş hâli' : 'Hatalı parça kırmızı') : 'Hatalı parçaya dokun'}</figcaption>
+      </div>
+      <div aria-live="polite">${msg || '<div class="tip"><b>Görev</b>Bu devrede <b style="display:inline">tek bir hata</b> var. Şemayla tahtayı karşılaştır, hatalı parçayı bul ve ona dokun.</div>'}</div>
+      <div class="btn-row" style="margin-top:10px">
+        ${found
+          ? `<button class="btn ghost" id="hbFix">${fixed ? 'Hatayı göster' : 'Doğrusunu göster'}</button><button class="btn" id="hbNext">${at + 1 < order.length ? 'Sıradaki devre' : 'Sonucu gör'}</button>`
+          : '<button class="btn ghost" id="hbHint">İpucu</button>'}
+      </div>`;
+    const choose = (id) => {
+      if (found) return;
+      if (id === f.part) {
+        found = true;
+        if (!tried) first++;
+        msg = `<div class="note"><b>Buldun: ${HB_NAME[id]}</b>${f.why}<br>${f.fix}</div>`;
+      } else {
+        tried = true;
+        msg = `<div class="warn"><b>${HB_NAME[id]} doğru takılmış</b>Bacaklarının yeri şemaya uyuyor. Başka bir parçaya bak.</div>`;
+      }
+      render();
+    };
+    $$('[data-f]', box).forEach((g) => {
+      g.addEventListener('click', () => choose(g.dataset.f));
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(g.dataset.f); } });
+    });
+    $('#hbHint', box)?.addEventListener('click', () => { tried = true; msg = `<div class="tip"><b>İpucu</b>${f.hint}</div>`; render(); });
+    $('#hbFix', box)?.addEventListener('click', () => { fixed = !fixed; render(); });
+    $('#hbNext', box)?.addEventListener('click', () => { at++; reset(); });
+  }
+  function reset() { tried = false; found = false; fixed = false; msg = ''; render(); }
+  render();
 }
 
 const TRAY_Y = 336;
@@ -269,15 +397,7 @@ function mountBbCircuit(el) {
             ${RES_DEFS}
             <radialGradient id="ledGlow"><stop offset="0" stop-color="#ff5a4e" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient>
           </defs>
-          <rect x="4" y="4" width="302" height="316" rx="10" fill="#f4f1ea" stroke="#d8d2c4"/>
-          <rect x="6" y="163" width="298" height="10" fill="#e4dfd3" stroke="none"/>
-          <path d="M14 12H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 52H300" stroke="#1565c0" stroke-width="1.5"/>
-          <path d="M14 278H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 318H300" stroke="#1565c0" stroke-width="1.5"/>
-          <g color="#17211d">${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}${label(9, 292, '+', 12)}${label(9, 312, '−', 12)}
-          ${Object.entries(BC_ROW).map(([r, y]) => label(9, y + 4, r, 9)).join('')}
-          ${[1, 3, 5, 7, 9, 11, 13].map((c) => label(BC_X(c), 66, c, 9)).join('')}</g>
-          <rect x="236" y="5" width="66" height="16" rx="4" fill="#fff" stroke="none"/><text x="269" y="17" font-size="10" font-weight="700" fill="#b3261e" text-anchor="middle">5 V bağlı</text>
-          ${BC_HOLES.map((h) => `<rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="#4b4b4b" opacity=".55"/>`).join('')}
+          ${bbBoard()}
           ${placed((p) => p.kind !== 'w')}${placed((p) => p.kind === 'w')}
           <rect x="4" y="${TRAY_Y}" width="302" height="116" rx="10" fill="var(--card-2)" stroke="var(--line)" stroke-dasharray="5 4"/>
           <text x="14" y="${TRAY_Y + 14}" font-size="10" font-weight="700" fill="currentColor">PARÇA KUTUSU</text>
@@ -648,8 +768,12 @@ export const BREADBOARD_TOPIC = {
       <li>Kısa ve düzgün kablolar kullan. Kırmızıyı artı, siyah ya da maviyi eksi için ayır; hata ararken çok işine yarar.</li>
       <li>Breadboard küçük akımlı devreler içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
     </ul>
-    <div class="tip"><b>Hata ararken</b>Devre çalışmıyorsa önce besleme hatlarında gerilim var mı ölç, sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</div>`,
-  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); },
+    <div class="tip"><b>Hata ararken</b>Devre çalışmıyorsa önce besleme hatlarında gerilim var mı ölç, sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</div>
+    <h2>Dene: Hatayı bul</h2>
+    <p>Beş dirençli bu devre aşağıdaki şemaya göre kurulmak istendi ama her seferinde <b>bir yanlış</b> yapıldı. <b>Görev:</b> Hatalı parçayı bul.</p>
+    ${bbSchema('hata')}
+    <div id="hbul"></div>`,
+  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); mountFindFault(el); },
 };
 
 export const RES_KINDS_TOPIC = {
