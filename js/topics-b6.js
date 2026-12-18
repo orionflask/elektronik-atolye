@@ -735,13 +735,25 @@ function mountMeasure(el) {
 /* ===================== Konular ===================== */
 function mountBbTabs(el) {
   const tabs = $$('.bb-tabs [data-t]', el);
+  // Geçiş bağlantısı konu kartının dışında, altta durur; test ve sonraki konu yalnız son bölümde
+  const end = $('article + .btn-row', el);
+  const next = document.createElement('button');
+  next.className = 'bb-next';
+  end.before(next);
   const show = (t, scroll) => {
     tabs.forEach((b) => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); });
     $$('section[data-p]', el).forEach((p) => { p.hidden = p.dataset.p !== t; });
+    const after = tabs[tabs.findIndex((b) => b.dataset.t === t) + 1];
+    next.hidden = !after;
+    end.hidden = !!after;
+    if (after) {
+      next.dataset.go = after.dataset.t;
+      next.innerHTML = `<span><small>Sıradaki bölüm</small><b>${after.textContent}</b></span><i aria-hidden="true">›</i>`;
+    }
     if (scroll) window.scrollTo({ top: 0 });
   };
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.t)));
-  $$('[data-go]', el).forEach((b) => b.addEventListener('click', () => show(b.dataset.go, true)));
+  next.addEventListener('click', () => show(next.dataset.go, true));
   const ex = $$('#exTabs [data-x]', el);
   const showEx = (x) => {
     ex.forEach((b) => b.classList.toggle('on', b.dataset.x === x));
@@ -770,7 +782,6 @@ export const BREADBOARD_TOPIC = {
         <li><b>Bağlantı alanı:</b> Numaralı sütunlar. Her sütunda <b>a–e</b> delikleri kendi arasında, <b>f–j</b> delikleri kendi arasında bağlıdır.</li>
         <li><b>Orta oluk:</b> İki yarıyı ayırır. Entegreler (ör. 555, 741) oluğun üstüne oturtulur; böylece her bacak ayrı sütuna düşer.</li>
       </ul>
-      <button class="btn block" data-go="ornek">Örneklere geç ›</button>
     </section>
 
     <section data-p="ornek">
@@ -800,7 +811,6 @@ export const BREADBOARD_TOPIC = {
     </div>
     <p><b>R2 ile R3 paralel</b>: iki uçları da ortak (6. ve 10. sütunlar). <b>R1 ise bu ikiliye seri</b>: bir bacağı 6. sütunda onlarla buluşur. Akım önce R1'den geçer, 6. sütunda ikiye ayrılır, 10. sütunda yeniden birleşir.</p>
       </div>
-      <button class="btn block" data-go="hata">Hatayı bul ›</button>
     </section>
 
     <section data-p="hata">
@@ -809,7 +819,6 @@ export const BREADBOARD_TOPIC = {
       <div id="hbul"></div>
       <details class="fold"><summary>Gerçek devrede hata ararken</summary>
         <p>Önce besleme hatlarında gerilim var mı ölç. Sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</p></details>
-      <button class="btn block" data-go="kur">Devreni kendin kur ›</button>
     </section>
 
     <section data-p="kur">

@@ -395,6 +395,10 @@ details.st[open] > :not(summary) { margin-left: 14px; margin-right: 14px; }
 .bb-tabs button { font-size: .88rem; padding: 9px 2px; white-space: nowrap; }
 .bb-tabs button.on { color: var(--accent); }
 section[data-p] > p:first-child { margin-top: 0; }
-section[data-p] > .btn.block { margin-top: 16px; }
+.bb-next { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 20px 0 0; padding: 14px 18px; border: 0; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font: inherit; text-align: left; cursor: pointer; }
+.bb-next small { display: block; font-size: .8rem; opacity: .85; }
+.bb-next b { font-size: 1.1rem; }
+.bb-next i { font-style: normal; font-size: 1.6rem; line-height: 1; }
+.bb-next[hidden], .btn-row[hidden] { display: none; }
 .fold { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; padding: 0 14px; background: var(--card-2); }
 .fold > summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height: 44px; }
