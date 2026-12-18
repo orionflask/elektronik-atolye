@@ -214,6 +214,10 @@ function bbSchema(kind, plain) {
     karisik: ['0 0 310 134', 'Devre şeması: 5 V kaynak, R1 seri, R2 ve R3 birbirine paralel', `
       <path d="M30 82V52H48${zigH(48, 52).replace(/^M\S+ \S+/, '')}H130M130 52V30H145${zigH(145, 30).replace(/^M\S+ \S+/, '')}H220V52M130 52V76H145${zigH(145, 76).replace(/^M\S+ \S+/, '')}H220V52M220 52H285V122H30V92"/>${src(82)}
       ${label(78, 37, 'R1')}${label(175, 15, 'R2')}${label(175, 61, 'R3')}${node(130, 52)}${node(220, 52)}${col(123, 74, '6. sütun', 'end')}${col(228, 44, '10. sütun', 'start')}`],
+    led: ['0 0 310 118', 'Devre şeması: 5 V kaynak, 330 ohm direnç ve LED seri bağlı; LED anodu artı tarafta', `
+      <path d="M30 62V34H75${zigH(75, 34).replace(/^M\S+ \S+/, '')}H200M200 22V46L222 34ZM222 22V46M222 34H285V106H30V72"/>${src(62)}
+      <path d="M212 19L221 10M221 10H215M221 10V16M223 21L232 12M232 12H226M232 12V18" stroke-width="1.8"/>
+      ${label(105, 18, '330 Ω')}${label(211, 64, 'LED')}${node(167, 34)}`],
     kol: ['0 0 310 134', 'Devre şeması: R1 ile R2 seri, R3 bu ikiliye paralel', `
       <path d="M30 82V52H75M75 52V30H90${zigH(90, 30).replace(/^M\S+ \S+/, '')}H165${zigH(165, 30).replace(/^M\S+ \S+/, '')}H250V52M75 52V76H132${zigH(132, 76).replace(/^M\S+ \S+/, '')}H250V52M250 52H285V122H30V92"/>${src(82)}
       ${label(120, 15, 'R1')}${label(195, 15, 'R2')}${label(162, 61, 'R3')}${node(75, 52)}${node(250, 52)}${node(157, 30)}`],
@@ -568,7 +572,7 @@ function mountBoard(box, C) {
 
 function mountBbCircuit(el, goNext) {
   mountBoard($('#bbc', el), {
-    parts: BC_PARTS, cells: TRAY_CELLS, solve: bcSolve, help: ' · LED\'e dokun: çevir',
+    half: true, parts: BC_PARTS, cells: TRAY_CELLS, solve: bcSolve, help: ' · LED\'e dokun: çevir',
     buttons: (res) => `<div class="btn-row" style="margin-top:10px">
         <button class="btn ghost" data-b="clear">Hepsini sök</button>
         ${res.k === 'ok' ? '<button class="btn" data-b="next">Sıradaki devre</button>' : '<button class="btn ghost" data-b="ex">Örnek devreyi göster</button>'}
@@ -632,16 +636,16 @@ const SK_CELLS = { r1: [57, 380], r2: [155, 380], r3: [253, 380], w1: [57, 428],
 // Dört kablolu kutu: ikinci sıra dört dar göz
 const SK_CELLS4 = { ...SK_CELLS, w1: [45, 428, 70], w2: [118.5, 428, 70], w3: [192, 428, 70], w4: [265.5, 428, 70] };
 export const SK_TASKS = [
-  { kind: 'seri', n: 'Seri', rs: 2, tree: ['S', 'R1', 'R2'], want: 'R1 ile R2 seri',
+  { kind: 'seri', rs: 2, tree: ['S', 'R1', 'R2'], want: 'R1 ile R2 seri',
     why: 'Dirençlerin birer ucu ortak bir noktada buluşuyor. Akımın tek yolu var.',
     sol: { r1: ['b3', 'b7'], r2: ['d7', 'd11'], w1: ['ust+:2', 'a3'], w2: ['ust-:9', 'a11'] } },
-  { kind: 'paralel', n: 'Paralel', rs: 2, tree: ['P', 'R1', 'R2'], want: 'R1 ile R2 paralel',
+  { kind: 'paralel', rs: 2, tree: ['P', 'R1', 'R2'], want: 'R1 ile R2 paralel',
     why: 'Dirençlerin iki ucu da ortak. Akım iki kola ayrılıyor.',
     sol: { r1: ['b4', 'b8'], r2: ['d4', 'd8'], w1: ['ust+:2', 'a4'], w2: ['ust-:11', 'a8'] } },
-  { kind: 'karisik', n: 'Karışık 1', rs: 3, tree: ['S', 'R1', ['P', 'R2', 'R3']], want: 'R2 ile R3 paralel, R1 bu ikiliye seri',
+  { kind: 'karisik', rs: 3, tree: ['S', 'R1', ['P', 'R2', 'R3']], want: 'R2 ile R3 paralel, R1 bu ikiliye seri',
     why: 'R2 ile R3\'ün iki ucu da ortak. R1 ise bu ikiliye tek noktadan bağlı.',
     sol: { r1: ['c2', 'c6'], r2: ['b6', 'b10'], r3: ['d6', 'd10'], w1: ['ust+:1', 'a2'], w2: ['ust-:8', 'a10'] } },
-  { kind: 'kol', n: 'Karışık 2', rs: 3, w4: true, tree: ['P', 'R3', ['S', 'R1', 'R2']], want: 'R1 ile R2 seri, R3 bu ikiliye paralel',
+  { kind: 'kol', rs: 3, w4: true, tree: ['P', 'R3', ['S', 'R1', 'R2']], want: 'R1 ile R2 seri, R3 bu ikiliye paralel',
     hint: 'R3\'ün bacakları yetişmezse sarı ve yeşil kabloyu kullan.',
     why: 'Bir kolda R1 ile R2 arka arkaya, öbür kolda tek başına R3 var.',
     sol: { r1: ['b2', 'b6'], r2: ['c6', 'c10'], r3: ['d4', 'd8'], w1: ['ust+:1', 'a2'], w2: ['ust-:8', 'a10'], w3: ['e2', 'e4'], w4: ['e8', 'e10'] } },
@@ -1272,9 +1276,10 @@ export const BREADBOARD_TOPIC = {
     </section>
 
     <section data-p="kur">
-      <div class="chips" id="kurSec"><button class="chip" data-k="led">LED</button>${SK_TASKS.map((T) => `<button class="chip" data-k="${T.kind}">${T.n}</button>`).join('')}</div>
+      <div class="chips" id="kurSec"><button class="chip" data-k="led">Devre-1</button>${SK_TASKS.map((T, i) => `<button class="chip" data-k="${T.kind}">Devre-${i + 2}</button>`).join('')}</div>
       <div data-kp="led">
-      <p><b>Görev:</b> Kutudaki parçaları tahtaya sürükle ve LED'i yak. Üst hatlara 5 V bağlı.</p>
+      <p class="ol-task">Bu şemayı tahtaya kur, LED'i yak.</p>
+      ${bbSchema('led', true).replace('<figcaption>Devre şeması</figcaption>', '')}
       <div id="bbc"></div>
       <details class="fold"><summary>LED'in bacaklarını tanı</summary>
         ${ledFigure()}
