@@ -394,13 +394,13 @@ function mountBoard(box, C) {
   }
 
   function trayItem(p) {
-    const [x, y0] = C.cells[p.id], y = y0 + trayY - TRAY_Y;
+    const [x, y0, w = 92] = C.cells[p.id], y = y0 + trayY - TRAY_Y;
     const used = !!pins[p.id];
     const icon = p.kind === 'r' ? partSvg(p.id, { x: x - 26, y: y - 6 }, { x: x + 26, y: y - 6 })
       : p.kind === 'led' ? drawLedModel({ x: x - 5, y: y + 9 }, { x: x + 5, y: y + 9 }, 'off', 0.7)
       : drawWire({ x: x - 24, y: y + 6 }, { x: x + 24, y: y + 6 }, p.c, 5);
     return `<g ${used ? '' : `data-drag="${p.id}" data-mode="new" class="drag"`} opacity="${used ? 0.3 : 1}">
-      <rect x="${x - 46}" y="${y - 24}" width="92" height="44" rx="9" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="${x - w / 2}" y="${y - 24}" width="${w}" height="44" rx="9" fill="var(--card)" stroke="var(--line)"/>
       ${icon}${label(x, y + 16, p.cap || p.n, 9)}</g>`;
   }
 
@@ -625,8 +625,11 @@ const spText = (t) => (Array.isArray(t) ? `${t.slice(1).map((x) => (Array.isArra
 
 const W_ = (id, n, c) => ({ id, kind: 'w', n, c });
 const SK_W = [W_('w1', 'Kırmızı kablo', '#d32f2f'), W_('w2', 'Siyah kablo', '#263238'), W_('w3', 'Sarı kablo', '#f9a825')];
+const SK_W4 = W_('w4', 'Yeşil kablo', '#2e7d32');
 const SK_R = [1, 2, 3].map((i) => ({ id: 'r' + i, kind: 'r', n: 'R' + i, tag: 'R' + i, cap: '330 Ω' }));
 const SK_CELLS = { r1: [57, 380], r2: [155, 380], r3: [253, 380], w1: [57, 428], w2: [155, 428], w3: [253, 428] };
+// Dört kablolu kutu: ikinci sıra dört dar göz
+const SK_CELLS4 = { ...SK_CELLS, w1: [45, 428, 70], w2: [118.5, 428, 70], w3: [192, 428, 70], w4: [265.5, 428, 70] };
 export const SK_TASKS = [
   { kind: 'seri', n: 'Seri', rs: 2, tree: ['S', 'R1', 'R2'], want: 'R1 ile R2 seri',
     why: 'Dirençlerin birer ucu ortak bir noktada buluşuyor. Akımın tek yolu var.',
@@ -637,10 +640,10 @@ export const SK_TASKS = [
   { kind: 'karisik', n: 'Karışık', rs: 3, tree: ['S', 'R1', ['P', 'R2', 'R3']], want: 'R2 ile R3 paralel, R1 bu ikiliye seri',
     why: 'R2 ile R3\'ün iki ucu da ortak. R1 ise bu ikiliye tek noktadan bağlı.',
     sol: { r1: ['c2', 'c6'], r2: ['b6', 'b10'], r3: ['d6', 'd10'], w1: ['ust+:1', 'a2'], w2: ['ust-:8', 'a10'] } },
-  { kind: 'kol', n: 'Karışık 2', rs: 3, tree: ['P', 'R3', ['S', 'R1', 'R2']], want: 'R1 ile R2 seri, R3 bu ikiliye paralel',
-    hint: 'R3\'ün bacakları yetişmezse sarı kabloyu kullan.',
+  { kind: 'kol', n: 'Karışık 2', rs: 3, w4: true, tree: ['P', 'R3', ['S', 'R1', 'R2']], want: 'R1 ile R2 seri, R3 bu ikiliye paralel',
+    hint: 'R3\'ün bacakları yetişmezse sarı ve yeşil kabloyu kullan.',
     why: 'Bir kolda R1 ile R2 arka arkaya, öbür kolda tek başına R3 var.',
-    sol: { r1: ['c2', 'c6'], r2: ['c6', 'c10'], r3: ['d10', 'd14'], w1: ['ust+:1', 'a2'], w2: ['ust-:8', 'a10'], w3: ['ust+:12', 'a14'] } },
+    sol: { r1: ['b2', 'b6'], r2: ['c6', 'c10'], r3: ['d4', 'd8'], w1: ['ust+:1', 'a2'], w2: ['ust-:8', 'a10'], w3: ['e2', 'e4'], w4: ['e8', 'e10'] } },
 ];
 
 export function skCheck(T, pins) {
@@ -675,9 +678,9 @@ function mountSchemaBuild(el) {
     box.innerHTML = `<p class="ol-task"><b>${at + 1} / ${SK_TASKS.length}</b> Bu şemayı tahtaya kur.${T.hint ? ` <small class="muted">${T.hint}</small>` : ''}</p>
       ${bbSchema(T.kind, true).replace('<figcaption>Devre şeması</figcaption>', '')}<div class="sk-board"></div>`;
     let checked = false;
-    const parts = [...SK_R.slice(0, T.rs), ...SK_W];
+    const parts = [...SK_R.slice(0, T.rs), ...SK_W, ...(T.w4 ? [SK_W4] : [])];
     mountBoard($('.sk-board', box), {
-      half: true, parts, cells: SK_CELLS, help: '',
+      half: true, parts, cells: T.w4 ? SK_CELLS4 : SK_CELLS, help: '',
       changed: () => { checked = false; },
       solve: (pins) => (checked ? skCheck(T, pins) : { k: 'idle', m: '' }),
       buttons: (res, pins) => (res.k === 'ok' ? `<button class="btn block" data-b="next">${at < SK_TASKS.length - 1 ? 'Sıradaki şema' : 'Bitir'}</button>`
