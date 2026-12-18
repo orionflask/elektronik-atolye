@@ -289,11 +289,6 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8
 .led555.half { background: #e0443a; border-color: #b71c1c; box-shadow: 0 0 14px 4px rgba(255, 59, 48, .35); }
 
 /* Multimetre */
-.meter-wrap { display: flex; flex-direction: column; gap: 12px; }
-.meter { max-width: 230px; margin: 0 auto; width: 100%; }
-.meter svg { width: 100%; height: auto; }
-.meter-info ol { padding-left: 1.2em; }
-@media (min-width: 560px) { .meter-wrap { flex-direction: row; align-items: flex-start; } .meter { flex: none; width: 220px; margin: 0; } .meter-info { flex: 1; } }
 
 /* Sensör denemeleri */
 .ldr-row { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
@@ -529,3 +524,18 @@ section[data-p] > p:first-child { margin-top: 0; }
 .kr-rows li span:first-child { color: var(--muted); font-weight: 700; }
 .kr-rows li span:last-child { font-size: 1.35rem; font-weight: 700; color: var(--c); }
 .kr-rows li:last-child b { color: var(--accent); }
+
+/* Multimetre */
+.mt-big { display: block; width: 100%; max-width: 310px; margin: 0 auto 14px; -webkit-tap-highlight-color: transparent; }
+.mt-big [data-k] { cursor: pointer; outline: none; }
+.mt-big [data-k]:focus-visible { stroke: #fff; stroke-width: 3; }
+.mt-info { min-height: 92px; }
+.mt-info ul { margin: 6px 0 0; padding-left: 1.2em; }
+.mt-info li b, .mt-tip b { display: inline !important; }
+.mt-info > b:not(:first-child) { display: inline; }
+.mt-fig { padding: 8px; margin: 12px 0; }
+.mt-rows { --c: var(--ink); margin: 8px 0 12px; }
+.mt-rows li { min-height: 44px; grid-template-columns: 5.2em 1fr; }
+.mt-rows li span:last-child { font-size: 1.05rem; }
+.mt-tip { min-height: 4.4em; margin: 0 0 12px; }
+.mt-rows li:nth-child(2) { min-height: 64px; }

@@ -2,7 +2,6 @@
 // breadboard, direnç türleri, renk kodu, LCR metre, devrede ölçme
 import { $, $$, si, num, shuffle } from './util.js';
 import { COLORS } from './calc.js';
-import { METER_TOPIC as METER_INFO } from './topics-more.js';
 
 const svg = (vb, body, extra = '') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"${extra}>${body}</svg>`;
 const label = (x, y, t, size = 13, anchor = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="currentColor" stroke="none" text-anchor="${anchor}">${t}</text>`;
@@ -1612,20 +1611,6 @@ export const BREADBOARD_TOPIC = {
   mount: (el) => { mountBreadboard(el); mountBuild(el); mountFindFault(el); mountTabs(el); },
 };
 
-// Multimetre Kullanımı: bilgi sayfası + breadboard üzerinde ölçme
-export const METER_TOPIC = {
-  ...METER_INFO,
-  html: `
-    <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="bilgi">Multimetreyi tanı</button><button role="tab" data-t="olc">Breadboardda ölç</button>
-    </div>
-    <section data-p="bilgi">${METER_INFO.html}
-    </section>
-    <section data-p="olc">${BOARD_METER_HTML}
-    </section>`,
-  mount: (el) => { METER_INFO.mount(el); mountBoardMeter(el); mountTabs(el); },
-};
-
 /* Mili çevrilen potansiyometre: 10 kΩ, 2-3 uçları LED'e seri. Açı yukarıdan ölçülür: -135° … +135° */
 const PT = { x: 104, y: 88, r: 50, max: 135, R: 10000 };
 const ptAt = (a, r) => [PT.x + r * Math.sin((a * Math.PI) / 180), PT.y - r * Math.cos((a * Math.PI) / 180)];
@@ -1879,4 +1864,4 @@ export const Q6 = [
 ];
 
 // Ohm sayfası da aynı çizimleri kullanır
-export { bigRes, byK, byD, multColor, RES_DEFS, RK_BODY, svg, label, zigH, mountTabs };
+export { bigRes, byK, byD, multColor, RES_DEFS, RK_BODY, svg, label, zigH, mountTabs, mountMcq, mountBoardMeter, BOARD_METER_HTML };
