@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: önce ağdan dene (güncel içerik), ağ yoksa önbellekten ver.
 // Dosya eklenince ya da çıkarılınca VERSION'ı artır.
-const VERSION = 'ea-v36';
+const VERSION = 'ea-v37';
 const FILES = [
   './',
   './index.html',

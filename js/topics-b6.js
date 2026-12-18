@@ -111,7 +111,7 @@ function bcSolve(pins) {
 }
 
 // Parça çizimleri (koordinatlarla)
-function drawRes(a, b) {
+function drawRes(a, b, bands = ['#ef6c00', '#ef6c00', '#6d3b1d']) {
   const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
   const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
   const BODY = 'M-20 0C-20 -7 -17.5 -8 -14 -8C-11 -8 -10.5 -6 -8 -6H8C10.5 -6 11 -8 14 -8C17.5 -8 20 -7 20 0C20 7 17.5 8 14 8C11 8 10.5 6 8 6H-8C-10.5 6 -11 8 -14 8C-17.5 8 -20 7 -20 0Z';
@@ -119,9 +119,9 @@ function drawRes(a, b) {
     <path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#e3e7ea" stroke-width=".9"/>
     <g transform="translate(${mx} ${my}) rotate(${ang})">
       <path d="${BODY}" fill="#e0c393"/>
-      <rect x="-15.5" y="-8" width="3" height="16" fill="#ef6c00"/>
-      <rect x="-6.5" y="-6" width="3" height="12" fill="#ef6c00"/>
-      <rect x="-0.5" y="-6" width="3" height="12" fill="#6d3b1d"/>
+      <rect x="-15.5" y="-8" width="3" height="16" fill="${bands[0]}"/>
+      <rect x="-6.5" y="-6" width="3" height="12" fill="${bands[1]}"/>
+      <rect x="-0.5" y="-6" width="3" height="12" fill="${bands[2]}"/>
       <rect x="11.5" y="-8" width="2.6" height="16" fill="#c9a227"/>
       <rect x="11.5" y="-8" width="2.6" height="16" fill="url(#resGold)"/>
       <path d="${BODY}" fill="url(#resShade)" stroke="rgba(60,40,20,.45)" stroke-width=".7"/>
@@ -735,6 +735,257 @@ function mountMeasure(el) {
 }
 
 /* ===================== Konular ===================== */
+/* ===================== 6.1 Multimetreyle ölçme ===================== */
+// Devre: 5 V → R1 (1 kΩ) → sarı kablo → R2 (1,5 kΩ) → eksi. Sarı kablo akım ölçerken çıkarılır.
+const OL_R = { R1: 1000, R2: 1500 };
+// Doğrusal devre çözümü: el = [düğüm, düğüm, iletkenlik], fixed = gerilimi bilinen düğümler
+function olSolve(el, fixed) {
+  const un = [...new Set(el.flatMap((e) => [e[0], e[1]]))].filter((n) => !(n in fixed));
+  const n = un.length;
+  const A = un.map(() => new Array(n + 1).fill(0));
+  un.forEach((_, i) => { A[i][i] = 1e-12; });
+  el.forEach(([a, b, g]) => [[a, b], [b, a]].forEach(([x, y]) => {
+    const i = un.indexOf(x);
+    if (i < 0) return;
+    A[i][i] += g;
+    if (y in fixed) A[i][n] += g * fixed[y]; else A[i][un.indexOf(y)] -= g;
+  }));
+  for (let c = 0; c < n; c++) {
+    let m = c;
+    for (let k = c + 1; k < n; k++) if (Math.abs(A[k][c]) > Math.abs(A[m][c])) m = k;
+    [A[c], A[m]] = [A[m], A[c]];
+    for (let k = 0; k < n; k++) {
+      if (k === c) continue;
+      const f = A[k][c] / A[c][c];
+      for (let j = c; j <= n; j++) A[k][j] -= f * A[c][j];
+    }
+  }
+  const V = { ...fixed };
+  un.forEach((x, i) => { V[x] = A[i][n] / A[i][i]; });
+  return V;
+}
+
+// mode: 'V' | 'R' | 'A'. Sonuç: volt, ohm ya da amper
+export function olRead({ mode, power, wire, red, black }) {
+  const a = red && bcGroup(red), b = black && bcGroup(black);
+  if (!a || !b) return { v: mode === 'R' ? Infinity : 0 };
+  if (mode === 'R' && power) return { err: true };
+  if (a === b) return { v: 0 };
+  const W = 1e4;
+  const el = [['ust+', 'U2', W], ['U2', 'U6', 1 / OL_R.R1], ['U8', 'U12', 1 / OL_R.R2], ['U12', 'ust-', W]];
+  if (wire) el.push(['U6', 'U8', W]);
+  if (mode === 'R') {
+    const V = olSolve(el, { [a]: 1, [b]: 0 });
+    const i = el.reduce((t, [x, y, g]) => t + (x === a ? g * (1 - V[y]) : y === a ? g * (1 - V[x]) : 0), 0);
+    return { v: i > 5e-8 ? 1 / i : Infinity };
+  }
+  if (!power) return { v: 0 };
+  const g = mode === 'A' ? 20 : 1e-7;
+  const V = olSolve([...el, [a, b, g]], { 'ust+': 5, 'ust-': 0 });
+  const d = V[a] - V[b];
+  return { v: mode === 'A' ? d * g : d };
+}
+
+const OL_TASKS = [
+  { mode: 'V', t: 'Kaynağın gerilimini ölç.', val: 5, at: ['ust+', 'ust-'], sol: ['ust+:4', 'ust-:8'], where: 'artı (+) ve eksi (−) hatlarına',
+    why: 'Kırmızı prob artı hattında, siyah prob eksi hattında. Ekranda kaynağın gerilimi var.' },
+  { mode: 'V', t: "R1'in uçlarındaki gerilimi ölç.", val: 2, at: ['ust+', 'U6'], sol: ['b2', 'b6'], where: "R1'in iki ucuna (2. ve 6. sütun)",
+    why: "Multimetre R1'e paralel bağlandı. Devreyi bozmadan ölçtün." },
+  { mode: 'V', t: "R2'nin uçlarındaki gerilimi ölç.", val: 3, at: ['U6', 'ust-'], sol: ['b8', 'b12'], where: "R2'nin iki ucuna (8. ve 12. sütun)",
+    why: "R1'de 2 V, R2'de 3 V var. İkisinin toplamı kaynağın 5 V'una eşit." },
+  { mode: 'R', t: "R1'in direncini ölç.", val: 1000, at: ['ust+', 'U6'], sol: ['b2', 'b6'], where: "R1'in iki ucuna (2. ve 6. sütun)",
+    why: 'Enerji kesikken ölçtün. Ω kademesinde multimetre kendi pilini kullanır; devrede gerilim varsa sonuç yanlış çıkar, cihaz bozulabilir.' },
+  { mode: 'A', t: 'Devreden geçen akımı ölç.', val: 0.002, sol: ['b6', 'b8'], where: "sarı kablonun çıktığı iki sütuna (6. ve 8.)",
+    why: 'Sarı kabloyu çıkarıp devreyi açtın, multimetreyi araya seri bağladın. Bütün akım artık multimetrenin içinden geçiyor.' },
+];
+const OL_UNIT = { V: 'V', R: 'Ω', A: 'mA' };
+const OL_NAME = { V: 'V (gerilim)', R: 'Ω (direnç)', A: 'mA (akım)' };
+
+function mountMeter(el) {
+  const box = $('#olc', el);
+  const P = (id) => { const h = bcHole(id); return { x: h.x, y: h.y }; };
+  const PARK = { red: { x: 38, y: 196 }, black: { x: 272, y: 196 } };
+  const LEAN = { red: -16, black: 16 };
+  const holes = BC_HOLES.filter((h) => h.y < 160);
+  let at = 0, done = false, st, drag = null, blown = false;
+  const reset = () => { st = { mode: 'V', power: true, wire: true, red: null, black: null }; blown = false; done = false; };
+  reset();
+
+  const tip = (k) => (drag && drag.k === k ? drag.p : st[k] ? P(st[k]) : PARK[k]);
+  const end = (k) => { const t = tip(k); return { x: t.x + LEAN[k], y: t.y + 60 }; };
+
+  function reading() { return blown && st.mode === 'A' ? { v: 0 } : olRead(st); }
+  function lcd(res) {
+    if (blown && st.mode === 'A') return '0.00 mA';
+    if (res.err) return 'Err';
+    const fix = (x) => { const t = x.toFixed(2); return t === '-0.00' ? '0.00' : t; };
+    if (st.mode === 'V') return fix(res.v) + ' V';
+    if (st.mode === 'A') return fix(res.v * 1000) + ' mA';
+    return res.v === Infinity ? 'OL' : res.v < 1 ? '0 Ω' : fix(res.v / 1000) + ' kΩ';
+  }
+
+  function probe(k) {
+    const t = tip(k), e = end(k), c = k === 'red' ? '#d32f2f' : '#2b2f31';
+    const sx = k === 'black' ? 180 : st.mode === 'A' ? 130 : 155, wx = k === 'red' ? 74 : 236;
+    const u = { x: LEAN[k] / 60, y: 1 };
+    const q = (d) => `${t.x + u.x * d} ${t.y + d}`;
+    const lead = `M${e.x} ${e.y}C${e.x} ${e.y + 40} ${wx} 205 ${wx} 252C${wx} 330 ${sx} 345 ${sx} 304`;
+    return `<path d="${lead}" stroke="${k === 'red' ? '#7f1d1d' : '#98a3a8'}" stroke-width="5.4"/><path d="${lead}" stroke="${c}" stroke-width="3.8"/>
+      <circle cx="${sx}" cy="302" r="5.5" fill="${c}" stroke="#111" stroke-width="1"/>
+      <g>
+        <path d="M${q(0)}L${q(16)}" stroke="#7d868c" stroke-width="2.6"/><path d="M${q(0)}L${q(16)}" stroke="#e8ecee" stroke-width="1"/>
+        <path d="M${q(18)}L${q(58)}" stroke="${k === 'red' ? '#7f1d1d' : '#98a3a8'}" stroke-width="13"/>
+        <path d="M${q(18)}L${q(58)}" stroke="${c}" stroke-width="11"/>
+        <path d="M${q(23)}L${q(25)}" stroke="#111" stroke-opacity=".5" stroke-width="15" stroke-linecap="butt"/>
+        <path d="M${q(30)}L${q(54)}" stroke="#fff" stroke-opacity=".3" stroke-width="2.4"/>
+      </g>`;
+  }
+
+  function scene() {
+    const tag = (x, t) => `<rect x="${x - 25}" y="126" width="50" height="14" rx="5" fill="#fff" stroke="#b9b3a5" stroke-width="1"/><text x="${x}" y="137" font-size="9.500" font-weight="700" fill="#17211d" stroke="none" text-anchor="middle">${t}</text>`;
+    const groups = ['red', 'black'].filter((k) => st[k]).map((k) => {
+      const g = bcGroup(st[k]), c = k === 'red' ? '#d32f2f' : '#37474f';
+      return g.startsWith('ust') ? `<rect x="16" y="${P(st[k]).y - 8}" width="286" height="16" rx="7" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="1"/>`
+        : `<rect x="${P(st[k]).x - 8}" y="71" width="16" height="90" rx="7" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-width="1"/>`;
+    }).join('');
+    const ang = { V: -60, R: 0, A: 60 }[st.mode];
+    return `
+      <rect x="4" y="4" width="302" height="168" rx="10" fill="#f4f1ea" stroke="#d8d2c4" stroke-width="1"/>
+      <path d="M14 12H300" stroke="#d32f2f" stroke-width="1.5"/><path d="M14 52H300" stroke="#1565c0" stroke-width="1.5"/>
+      <g color="#17211d">${label(9, 26, '+', 12)}${label(9, 46, '−', 12)}${['a', 'b', 'c', 'd', 'e'].map((x) => label(9, BC_ROW[x] + 4, x, 9)).join('')}
+        ${[2, 4, 6, 8, 10, 12, 14].map((c) => label(BC_X(c), 169.5, c, 9)).join('')}</g>
+      ${groups}
+      ${holes.map((h) => `<rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="#4b4b4b" stroke="none" opacity=".55"/>`).join('')}
+      ${drawRes(P('c2'), P('c6'), ['#6d3b1d', '#1b1b1b', '#c62828'])}${drawRes(P('c8'), P('c12'), ['#6d3b1d', '#2e7d32', '#c62828'])}
+      ${tag(84, 'R1 1 kΩ')}${tag(204, 'R2 1,5 kΩ')}
+      ${drawWire(P('ust+:1'), P('a2'), '#d32f2f')}${drawWire(P('ust-:13'), P('a12'), '#263238')}
+      ${st.wire ? drawWire(P('e6'), P('e8'), '#f9a825') : `<path d="M${BC_X(6)} 152H${BC_X(8)}" stroke="#9a6a00" stroke-width="1.6" stroke-dasharray="3 4"/>`}
+      <rect x="114" y="5" width="80" height="13" rx="4" fill="#fff" stroke="none"/><text x="154" y="15" font-size="10" font-weight="700" fill="${st.power ? '#b3261e' : '#5b6a62'}" stroke="none" text-anchor="middle">${st.power ? '5 V açık' : 'enerji kesik'}</text>
+      ${drag?.snap ? `<circle cx="${drag.snap.x}" cy="${drag.snap.y}" r="8" stroke="#13865a" stroke-width="2.4"/>` : ''}
+      <rect x="95" y="182" width="120" height="134" rx="14" fill="#f2b01e" stroke="#a87708" stroke-width="1.5"/>
+      <rect x="101" y="188" width="108" height="122" rx="10" fill="#2f3538" stroke="none"/>
+      <rect x="108" y="194" width="94" height="30" rx="5" fill="#cfdcc4" stroke="#161a1c" stroke-width="1.5"/>
+      <text x="196" y="215.500" font-size="17" font-weight="700" font-family="var(--mono)" fill="#17211d" stroke="none" text-anchor="end" id="olLcd">${lcd(reading())}</text>
+      <circle cx="155" cy="262" r="17" fill="#14181a" stroke="#70797e" stroke-width="1.5"/>
+      <path d="M155 262L155 248" stroke="#fff" stroke-width="3" transform="rotate(${ang} 155 262)"/>
+      ${[['V', 126, 256], ['R', 155, 240], ['A', 187, 256]].map(([m, x, y]) => `<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="${m === st.mode ? '#ffca3a' : '#c4ccd0'}" stroke="none" text-anchor="middle">${OL_UNIT[m]}</text>`).join('')}
+      ${[['mA', 130], ['VΩ', 155], ['COM', 180]].map(([t, x]) => `<text x="${x}" y="292" font-size="8" font-weight="700" fill="#c4ccd0" stroke="none" text-anchor="middle">${t}</text><circle cx="${x}" cy="302" r="4.500" fill="#0c0e0f" stroke="#70797e" stroke-width="1"/>`).join('')}
+      ${probe('black')}${probe('red')}`;
+  }
+
+  // Durumu göreve göre yorumla: [tür, metin]
+  function status() {
+    const T = OL_TASKS[at];
+    if (blown) return ['warn', '<b>Sigorta attı!</b>mA kademesinde multimetre neredeyse bir tel gibidir. Probları kaynağın iki ucuna değdirince kısa devre oldu. Gerçekte cihaz da bozulabilir.', true];
+    if (done) return ['note', `<b>Doğru: ${lcd(reading())}</b>${T.why}`];
+    if (!st.red || !st.black) return ['', 'Kırmızı ve siyah probu sapından tutup deliklere sürükle.'];
+    const r = reading(), n = { U2: 'ust+', U12: 'ust-', U8: 'U6' };
+    const raw = [bcGroup(st.red), bcGroup(st.black)], g = raw.map((x) => n[x] || x);
+    if (st.mode !== T.mode) return ['tip', `<b>Kademe yanlış</b>Bu ölçüm için kademeyi ${OL_NAME[T.mode]} yap.`];
+    if (r.err) return ['warn', '<b>Enerji açık!</b>Direnç ölçerken devrenin enerjisi kesik olmalı. Enerjiyi kapat.'];
+    if (st.mode !== 'R' && !st.power) return ['tip', '<b>Enerji kesik</b>Gerilim ve akım ölçmek için enerjiyi aç.'];
+    if (raw[0] === raw[1]) return ['tip', '<b>Aynı nokta</b>İki prob da aynı bağlantı noktasında. Aralarında ölçülecek bir şey yok.'];
+    if (g.some((x) => !['ust+', 'ust-', 'U6'].includes(x))) return ['tip', `<b>Boş sütun</b>Problardan biri devreye bağlı olmayan bir sütunda. Probları ${T.where} değdir.`];
+    if (st.mode === 'A') {
+      const gap = raw.includes('U6') && raw.includes('U8');
+      if (st.wire) return ['tip', gap ? '<b>Akım kablodan geçiyor</b>Devre hâlâ kapalı; akım multimetreye uğramıyor. Sarı kabloyu çıkar.' : '<b>Multimetre paralel bağlı</b>Akım ölçerken multimetre devreye seri girer. Önce sarı kabloyu çıkarıp devreyi aç.'];
+      if (!gap) return ['tip', `<b>Yer yanlış</b>Multimetre, devreyi açtığın yere girmeli. Probları ${T.where} değdir.`];
+    } else {
+      if (!st.wire && st.mode === 'V') return ['tip', '<b>Devre açık</b>Sarı kablo çıkık olduğu için akım geçmiyor. Kabloyu geri tak.'];
+      if (!T.at.every((x) => g.includes(x))) return ['tip', `<b>Yer yanlış</b>Bu, başka iki noktanın arası. Probları ${T.where} değdir.`];
+    }
+    if (st.mode !== 'R' && r.v < 0) return ['tip', '<b>Ekranda eksi (−) var</b>Yer doğru ama problar ters. Kırmızı prob artıya yakın uçta olmalı; yerlerini değiştir.'];
+    if (Math.abs(r.v - T.val) < T.val * 0.01) { done = true; return status(); }
+    return ['tip', `<b>Henüz değil</b>Probları ${T.where} değdir.`];
+  }
+
+  function draw() { $('#olScene', box).innerHTML = scene(); }
+
+  function settle() {
+    // Akım kademesinde kısa devre sigortayı attırır
+    if (!blown && st.mode === 'A' && Math.abs(olRead(st).v) > 0.2) blown = true;
+    render();
+  }
+
+  function render() {
+    if (at >= OL_TASKS.length) {
+      box.innerHTML = `<div class="note"><b>Beş ölçümü de yaptın</b>
+        <ul><li>Kaynak 5 V, R1'de 2 V, R2'de 3 V: gerilimler toplandı.</li><li>Seri devrede akım her yerde aynı: 2 mA.</li></ul></div>
+        <button class="btn block" id="olAgain">Baştan başla</button>`;
+      $('#olAgain', box).addEventListener('click', () => { at = 0; reset(); render(); });
+      return;
+    }
+    const [cls, msg, fuse] = status();
+    box.innerHTML = `
+      <p class="ol-task"><b>${at + 1} / ${OL_TASKS.length}</b> ${OL_TASKS[at].t}</p>
+      <div class="figure bb"><svg id="olcSvg" viewBox="0 0 310 336" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Breadboard üzerinde seri R1 ve R2, altında multimetre ve iki prob"><g id="olScene">${scene()}</g><rect width="310" height="336" fill="transparent" stroke="none" style="cursor:grab"/></svg></div>
+      <div class="seg" id="olMode" aria-label="Kademe">${['V', 'R', 'A'].map((m) => `<button data-m="${m}" class="${m === st.mode ? 'on' : ''}">${OL_UNIT[m]}</button>`).join('')}</div>
+      <div class="btn-row ol-sw"><button class="btn ghost" id="olPow">${st.power ? 'Enerjiyi kes' : 'Enerjiyi aç'}</button><button class="btn ghost" id="olWire">${st.wire ? 'Sarı kabloyu çıkar' : 'Sarı kabloyu tak'}</button></div>
+      <div class="${cls || 'small muted'}" id="olMsg" aria-live="polite">${msg}</div>
+      ${fuse ? '<button class="btn block" id="olFuse">Sigortayı değiştir</button>'
+        : done ? `<button class="btn block" id="olNext">${at < OL_TASKS.length - 1 ? 'Sıradaki ölçüm' : 'Bitir'}</button>`
+        : '<button class="btn ghost block" id="olShow">Nasıl ölçülür, göster</button>'}`;
+    $$('#olMode button', box).forEach((b) => b.addEventListener('click', () => { st.mode = b.dataset.m; done = false; settle(); }));
+    $('#olPow', box).addEventListener('click', () => { st.power = !st.power; done = false; settle(); });
+    $('#olWire', box).addEventListener('click', () => { st.wire = !st.wire; done = false; settle(); });
+    $('#olFuse', box)?.addEventListener('click', () => { blown = false; st.red = null; st.black = null; render(); });
+    $('#olNext', box)?.addEventListener('click', () => { at++; done = false; st.red = null; st.black = null; render(); box.scrollIntoView({ block: 'start' }); });
+    $('#olShow', box)?.addEventListener('click', () => {
+      const T = OL_TASKS[at];
+      st = { mode: T.mode, power: T.mode !== 'R', wire: T.mode !== 'A', red: T.sol[0], black: T.sol[1] };
+      render();
+    });
+    bind($('#olcSvg', box));
+  }
+
+  function bind(s) {
+    const pt = (e) => { const m = s.getScreenCTM().inverse(); return { x: e.clientX * m.a + m.e, y: e.clientY * m.d + m.f }; };
+    // Parmağın/farenin en yakın olduğu prob (sapın tamamı tutulabilir)
+    const pick = (p) => {
+      const dist = (k) => {
+        const a = tip(k), b = end(k), dx = b.x - a.x, dy = b.y - a.y;
+        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+        return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+      };
+      const k = dist('red') <= dist('black') ? 'red' : 'black';
+      return dist(k) < 20 ? k : null;
+    };
+    const near = (p) => {
+      const h = holes.reduce((m, x) => (Math.hypot(x.x - p.x, x.y - p.y) < Math.hypot(m.x - p.x, m.y - p.y) ? x : m));
+      return Math.hypot(h.x - p.x, h.y - p.y) < 16 ? h : null;
+    };
+    s.addEventListener('pointerdown', (e) => {
+      if (drag) return;
+      const p = pt(e), k = pick(p);
+      if (!k) return;
+      const t = tip(k);
+      drag = { k, id: e.pointerId, dx: t.x - p.x, dy: t.y - p.y, p: t, snap: null };
+      st[k] = null; done = false;
+      s.setPointerCapture(e.pointerId);
+      draw();
+    });
+    s.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const p = pt(e);
+      drag.p = { x: Math.max(18, Math.min(292, p.x + drag.dx)), y: Math.max(14, Math.min(250, p.y + drag.dy)) };
+      drag.snap = near(drag.p);
+      draw();
+    });
+    const drop = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      st[drag.k] = e.type === 'pointerup' && drag.snap ? drag.snap.id : null;
+      drag = null;
+      settle();
+    };
+    s.addEventListener('pointerup', drop);
+    s.addEventListener('pointercancel', drop);
+    // Telefonda prob tutulunca sayfa kaymasın; boş yerden kaydırma çalışsın
+    s.addEventListener('touchstart', (e) => { if (drag || pick(pt(e.touches[0]))) e.preventDefault(); }, { passive: false });
+    s.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
+  }
+  render();
+}
+
 // Bacakları etiketli büyük LED ve devre sembolü
 function ledFigure() {
   const line = (d) => `<path d="${d}" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" fill="none"/>`;
@@ -772,7 +1023,7 @@ function mountBbTabs(el) {
   let cur = 'tani', curEx = 'seri';
   // Örneklerde yalnız karışık örnekte, hata bulmada yalnız son devreden sonra görünür
   const updateNext = () => {
-    next.hidden = cur === 'kur' || (cur === 'ornek' && curEx !== 'karisik') || (cur === 'hata' && !hb.dataset.son);
+    next.hidden = cur === 'olc' || (cur === 'ornek' && curEx !== 'karisik') || (cur === 'hata' && !hb.dataset.son);
   };
   hb.addEventListener('sondevre', updateNext);
   const show = (t, scroll) => {
@@ -806,7 +1057,7 @@ export const BREADBOARD_TOPIC = {
   html: `
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ornek">Örnekler</button><button role="tab" data-t="hata">Hatayı bul</button><button role="tab" data-t="kur">Devre kur</button>
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ornek">Örnekler</button><button role="tab" data-t="hata">Hatayı bul</button><button role="tab" data-t="kur">Devre kur</button><button role="tab" data-t="olc">Ölç</button>
     </div>
 
     <section data-p="tani">
@@ -876,8 +1127,20 @@ export const BREADBOARD_TOPIC = {
           <li>Kısa ve düzgün kablolar kullan: artı için kırmızı, eksi için siyah ya da mavi.</li>
           <li>Breadboard küçük akımlar içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
         </ul></details>
+    </section>
+
+    <section data-p="olc">
+      <p>R1 ile R2 seri bağlı. Kademeyi seç, probları sürükle, ölç.</p>
+      <div id="olc"></div>
+      <details class="fold"><summary>Ölçerken unutma</summary>
+        <ul>
+          <li><b>Gerilim (V):</b> enerji açık, multimetre elemana <b>paralel</b>.</li>
+          <li><b>Direnç (Ω):</b> enerji <b>kesik</b>. Elemana paralel başka yol varsa bir bacağını tahtadan çıkar.</li>
+          <li><b>Akım (mA):</b> devre açılır, multimetre araya <b>seri</b> girer. Kırmızı kablo mA soketine takılır; iş bitince VΩ soketine geri alınır.</li>
+          <li>Akım kademesindeyken probları <b>asla</b> kaynağın iki ucuna değdirme.</li>
+        </ul></details>
     </section>`,
-  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); mountFindFault(el); mountBbTabs(el); },
+  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); mountFindFault(el); mountMeter(el); mountBbTabs(el); },
 };
 
 export const RES_KINDS_TOPIC = {

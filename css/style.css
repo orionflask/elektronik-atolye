@@ -388,7 +388,7 @@ details.st[open] > :not(summary) { margin-left: 14px; margin-right: 14px; }
 .tray-item.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .tray-item.used { opacity: .45; cursor: default; }
 .bb .drag { cursor: grab; touch-action: none; }
-#bbcSvg { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+#bbcSvg, #olcSvg { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 
 /* Breadboard sayfası: sekmeler ve açılır notlar */
 .bb-tabs { margin-top: 14px; }
@@ -403,3 +403,11 @@ section[data-p] > p:first-child { margin-top: 0; }
 .fold { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; padding: 0 14px; background: var(--card-2); }
 .fold > summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height: 44px; }
 .led-fig { display: block; width: 100%; max-width: 380px; margin: 4px auto 10px; color: var(--ink); }
+.ol-task { font-size: 1.05rem; margin: 10px 0; }
+.ol-task b { color: var(--accent); margin-right: 4px; }
+.ol-sw { margin: 0 0 12px; }
+.ol-sw .btn { font-size: .88rem; padding: 9px 6px; min-height: 44px; }
+#olc .seg { margin: 10px 0; }
+#olc { scroll-margin-top: 76px; }
+@media (max-width: 400px) { .bb-tabs button { font-size: .8rem; flex: auto; } }
+#olMsg { margin: 12px 0; }
