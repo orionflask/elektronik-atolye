@@ -512,3 +512,11 @@ section[data-p] > p:first-child { margin-top: 0; }
 .ev-card [data-r]:focus-visible rect { stroke: var(--accent); stroke-width: 2; }
 .sp-go { min-height: 3.6em; margin: 12px 0; }
 .sp-ol { font-size: 1.05rem; }
+
+/* Kirchhoff */
+.kr-bar { display: flex; height: 34px; border-radius: 10px; overflow: hidden; margin: 4px 0 12px; }
+.kr-bar i { font-style: normal; font-weight: 700; font-size: .85rem; line-height: 34px; text-align: center; white-space: nowrap; overflow: hidden; transition: width .25s; background: var(--card-2); }
+.kr-bar i + i { background: #c0392b; color: #fff; }
+.kr-goal { color: var(--bad); }
+#krG .btn:disabled, #krB .btn:disabled { opacity: .35; }
+#krB [data-a=new][hidden] { display: none; }

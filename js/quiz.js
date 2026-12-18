@@ -43,8 +43,8 @@ const Q = [
   { t: 'seri-paralel', q: 'Paralel bağlı dirençlerde hangisi her dirençte aynıdır?', a: ['Gerilim', 'Akım', 'Güç', 'Direnç'], e: 'Paralel elemanlar aynı iki noktaya bağlı olduğu için gerilimleri aynıdır.' },
   { t: 'seri-paralel', q: 'Paralel bağlı dirençlerin eşdeğeri için hangisi doğrudur?', a: ['En küçük dirençten de küçüktür', 'En büyük dirençten büyüktür', 'Dirençlerin toplamına eşittir', 'Ortalamasına eşittir'], e: 'Paralel bağlamak akıma yeni yollar açar; toplam direnç en küçük dirençten de küçük olur.' },
   // kirchhoff
-  { t: 'kirchhoff', q: 'Bir düğüme 8 A giriyor, bir koldan 5 A çıkıyor. Diğer koldan kaç amper çıkar?', a: ['3 A', '13 A', '5 A', '8 A'], e: 'KAY: giren = çıkan. 8 = 5 + x → x = 3 A.' },
-  { t: 'kirchhoff', q: '12 V kaynağa seri bağlı iki dirençten birinde 5 V düşüyor. Diğerinde kaç volt düşer?', a: ['7 V', '17 V', '5 V', '12 V'], e: 'KGY: 12 = 5 + x → x = 7 V.' },
+  { t: 'kirchhoff', q: 'Bir düğüme 8 A giriyor, bir koldan 5 A çıkıyor. Diğer koldan kaç amper çıkar?', a: ['3 A', '13 A', '5 A', '8 A'], e: 'Akımlar Yasası: giren = çıkan. 8 = 5 + x → x = 3 A.' },
+  { t: 'kirchhoff', q: '12 V kaynağa seri bağlı iki dirençten birinde 5 V düşüyor. Diğerinde kaç volt düşer?', a: ['7 V', '17 V', '5 V', '12 V'], e: 'Gerilimler Yasası: 12 = 5 + x → x = 7 V.' },
   { t: 'kirchhoff', q: '10 V girişli gerilim bölücüde R1 = R2. Çıkış gerilimi kaçtır?', a: ['5 V', '10 V', '2,5 V', '0 V'], e: 'Eşit dirençler gerilimi ikiye böler: 10 × R / 2R = 5 V.' },
   { t: 'kirchhoff', q: 'Kirchhoff\'un gerilimler yasası neyi söyler?', a: ['Kapalı çevrede gerilim düşümlerinin toplamı kaynak gerilimine eşittir', 'Düğüme giren akım çıkan akıma eşittir', 'Akım dirençle doğru orantılıdır', 'Güç gerilimin karesiyle artar'], e: 'KGY çevre (ilmek) için, KAY düğüm için geçerlidir.' },
   // kondansator

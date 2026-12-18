@@ -8,6 +8,7 @@ import { MOTOR_TOPIC } from './topics-motor.js';
 import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC, LCR_TOPIC, MEASURE_TOPIC, METER_TOPIC } from './topics-b6.js';
 import { OHM_TOPIC } from './topics-ohm.js';
 import { SP_TOPIC } from './topics-sp.js';
+import { KIR_TOPIC } from './topics-kir.js';
 import { birimById, birimTopics } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----
@@ -150,24 +151,7 @@ const ALL = [
   MEASURE_TOPIC,
   OHM_TOPIC,
   SP_TOPIC,
-  {
-    id: 'kirchhoff', title: 'Kirchhoff Yasaları', short: 'Düğüm akımları ve çevre gerilimleri',
-    html: `
-      <h2>Kirchhoff'un Akımlar Yasası (KAY)</h2>
-      <p>Bir düğüm noktasına <b>giren akımların toplamı, çıkan akımların toplamına eşittir</b>. Yük kaybolmaz.</p>
-      <div class="formula">ΣI<sub>giren</sub> = ΣI<sub>çıkan</sub></div>
-      <div class="example"><b>Örnek</b>Bir düğüme 5 A giriyor, bir koldan 2 A çıkıyor. Diğer koldan çıkan akım: 5 − 2 = <b>3 A</b></div>
-      <h2>Kirchhoff'un Gerilimler Yasası (KGY)</h2>
-      <p>Kapalı bir çevrede, <b>kaynak gerilimi, dirençler üzerinde düşen gerilimlerin toplamına eşittir</b>.</p>
-      <div class="formula">V<sub>kaynak</sub> = V1 + V2 + V3 + …</div>
-      <div class="example"><b>Örnek</b>12 V kaynağa 1 kΩ ve 2 kΩ seri bağlı.<br>
-        R<sub>T</sub> = 3 kΩ → I = 12 / 3000 = 4 mA<br>
-        V1 = 4 mA × 1 kΩ = 4 V, V2 = 4 mA × 2 kΩ = 8 V<br>
-        Kontrol: 4 + 8 = <b>12 V</b> ✔</div>
-      <p>Bu örnek aslında bir <b>gerilim bölücüdür</b>: seri dirençler, kaynak gerilimini dirençleri oranında böler.</p>
-      <div class="formula">V2 = V<sub>kaynak</sub> × R2 / (R1 + R2)</div>
-      <p><a class="btn ghost block" href="#/hesapla/bolucu">Gerilim bölücü hesaplayıcısını aç</a></p>`,
-  },
+  KIR_TOPIC,
   {
     id: 'kondansator', title: 'Kondansatör', short: 'Yük depolama, kodlar, RC zaman sabiti',
     html: `

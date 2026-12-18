@@ -259,3 +259,5 @@ export const SP_TOPIC = {
       <p><a class="btn ghost block" href="#/hesapla/seri-paralel" style="margin-top:14px">Seri / paralel hesaplayıcısını aç</a></p></section>`,
   mount: (el) => { mountLive($('#spS', el), LIVE.seri); mountLive($('#spP', el), LIVE.par); mountMix($('#spM', el)); mountSolve($('#spC', el)); mountTabs(el); },
 };
+
+export { wire, flow, tx, fr };
