@@ -388,7 +388,7 @@ details.st[open] > :not(summary) { margin-left: 14px; margin-right: 14px; }
 .tray-item.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .tray-item.used { opacity: .45; cursor: default; }
 .bb .drag { cursor: grab; touch-action: none; }
-#bbcSvg, #olcSvg { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.bbcSvg, #olcSvg { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 
 /* Breadboard sayfası: sekmeler ve açılır notlar */
 .bb-tabs { margin-top: 14px; }
@@ -411,3 +411,6 @@ section[data-p] > p:first-child { margin-top: 0; }
 #olc { scroll-margin-top: 76px; }
 @media (max-width: 400px) { .bb-tabs button { font-size: .8rem; flex: auto; } }
 #olMsg { margin: 12px 0; }
+#skur { scroll-margin-top: 76px; }
+#skur .btn:disabled { opacity: .45; }
+#skur .note + .btn { margin-top: 12px; }
