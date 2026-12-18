@@ -501,3 +501,14 @@ section[data-p] > p:first-child { margin-top: 0; }
 .oh-smoke circle { fill: #8a8a8a; opacity: 0; animation: ohSmoke 2.5s linear infinite; }
 @keyframes ohSmoke { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .55; } 100% { transform: translateY(-62px); opacity: 0; } }
 #pwN[hidden] { display: none; }
+
+/* Seri ve paralel */
+.sp-st { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 10px; }
+.sp-st small { font-weight: 700; color: var(--muted); }
+.sp-st span { display: flex; gap: 4px; }
+.sp-st .btn { flex: 1; min-width: 0; padding: 0; min-height: 42px; font-size: 1.3rem; justify-content: center; }
+.sp-st .btn:disabled, #spM .btn:disabled { opacity: .35; }
+.ev-card [data-r] { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.ev-card [data-r]:focus-visible rect { stroke: var(--accent); stroke-width: 2; }
+.sp-go { min-height: 3.6em; margin: 12px 0; }
+.sp-ol { font-size: 1.05rem; }

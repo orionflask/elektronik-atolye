@@ -7,6 +7,7 @@ import { ARDUINO_TOPIC, RELAY_TOPIC } from './topics-ard.js';
 import { MOTOR_TOPIC } from './topics-motor.js';
 import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC, LCR_TOPIC, MEASURE_TOPIC, METER_TOPIC } from './topics-b6.js';
 import { OHM_TOPIC } from './topics-ohm.js';
+import { SP_TOPIC } from './topics-sp.js';
 import { birimById, birimTopics } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----
@@ -16,18 +17,6 @@ const battery = (x, cy) => `<path d="M${x - 15} ${cy - 5}h30M${x - 8} ${cy + 5}h
   <text x="${x + 20}" y="${cy - 4}" font-size="13" font-weight="700" fill="currentColor" stroke="none">+</text>`;
 const svg = (vb, body) => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const label = (x, y, t, size = 13) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">${t}</text>`;
-
-const FIG_SERIES = svg('0 0 300 140', `
-  <path d="M30 70V20h20M110 20h10M180 20h10M250 20h20v105H30V80"/>${battery(30, 75)}
-  <path d="${zigH(50, 20)}"/><path d="${zigH(120, 20)}"/><path d="${zigH(190, 20)}"/>
-  ${label(80, 46, 'R1')}${label(150, 46, 'R2')}${label(220, 46, 'R3')}
-  <path d="M160 125l8 -5M160 125l8 5" stroke="var(--accent)"/><path d="M190 125h-30" stroke="var(--accent)"/>${label(175, 115, 'I', 12)}`);
-
-const FIG_PARALLEL = svg('0 0 300 160', `
-  <path d="M30 70V20h220M30 80v60h220"/>${battery(30, 75)}
-  ${[110, 180, 250].map((x, i) => `<path d="M${x} 20v30M${x} 110v30"/><path d="${zigV(x, 50)}"/>${label(x + 24, 85, 'R' + (i + 1))}`).join('')}
-  <circle cx="110" cy="20" r="3" fill="currentColor"/><circle cx="180" cy="20" r="3" fill="currentColor"/>
-  <circle cx="110" cy="140" r="3" fill="currentColor"/><circle cx="180" cy="140" r="3" fill="currentColor"/>`);
 
 const FIG_DIODE = svg('0 0 260 95', `
   <path d="M20 50h80M140 50h100"/><path d="M100 25l40 25-40 25z" fill="var(--accent-soft)"/><path d="M140 25v50" stroke-width="3"/>
@@ -160,32 +149,7 @@ const ALL = [
   LCR_TOPIC,
   MEASURE_TOPIC,
   OHM_TOPIC,
-  {
-    id: 'seri-paralel', title: 'Seri ve Paralel Devreler', short: 'Eşdeğer direnç, akım ve gerilim dağılımı',
-    html: `
-      <h2>Seri bağlantı</h2>
-      <p>Elemanlar uç uca, <b>tek bir yol</b> oluşturacak şekilde bağlanır.</p>
-      <figure class="figure">${FIG_SERIES}<figcaption>Seri bağlı üç direnç</figcaption></figure>
-      <div class="formula">R<sub>T</sub> = R1 + R2 + R3</div>
-      <ul>
-        <li>Tüm dirençlerden <b>aynı akım</b> geçer.</li>
-        <li>Kaynak gerilimi dirençler arasında <b>paylaşılır</b>: büyük dirençte büyük gerilim düşer.</li>
-        <li>Bir eleman koparsa <b>tüm devre</b> durur (eski tip yılbaşı ampulleri gibi).</li>
-      </ul>
-      <div class="example"><b>Örnek</b>1 kΩ, 2,2 kΩ ve 4,7 kΩ seri bağlanırsa: R<sub>T</sub> = 1 + 2,2 + 4,7 = <b>7,9 kΩ</b></div>
-      <h2>Paralel bağlantı</h2>
-      <p>Elemanların uçları <b>aynı iki noktaya</b> bağlanır; akım kollara ayrılır.</p>
-      <figure class="figure">${FIG_PARALLEL}<figcaption>Paralel bağlı üç direnç</figcaption></figure>
-      <div class="formula">1 / R<sub>T</sub> = 1/R1 + 1/R2 + 1/R3</div>
-      <ul>
-        <li>Tüm dirençlerin uçlarında <b>aynı gerilim</b> vardır.</li>
-        <li>Akım kollara <b>paylaşılır</b>: küçük dirençten büyük akım geçer.</li>
-        <li>Bir kol koparsa diğerleri çalışmaya devam eder (evdeki prizler gibi).</li>
-      </ul>
-      <div class="tip"><b>Kısa yollar</b>İki direnç için: R<sub>T</sub> = (R1 × R2) / (R1 + R2)<br>n tane eşit direnç için: R<sub>T</sub> = R / n</div>
-      <div class="example"><b>Örnek</b>6 Ω ve 3 Ω paralel: (6 × 3) / (6 + 3) = 18 / 9 = <b>2 Ω</b><br>Dikkat: sonuç en küçük direnç olan 3 Ω'dan da küçük.</div>
-      <p><a class="btn ghost block" href="#/hesapla/seri-paralel">Seri / paralel hesaplayıcısını aç</a></p>`,
-  },
+  SP_TOPIC,
   {
     id: 'kirchhoff', title: 'Kirchhoff Yasaları', short: 'Düğüm akımları ve çevre gerilimleri',
     html: `

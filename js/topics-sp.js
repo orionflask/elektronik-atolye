@@ -1,0 +1,261 @@
+// Seri ve paralel devreler: koparılabilen canlı devreler, sadeleştirme ve sorular
+import { $, $$, si, num, shuffle } from './util.js';
+import { RES_DEFS, svg, label, zigH, mountTabs } from './topics-b6.js';
+import { resAt, box, readAns } from './topics-ohm.js';
+
+const CV = 'var(--bad)', CI = '#3a8bd0', CR = 'var(--copper)';
+const E = 12;                                   // kaynak gerilimi
+const RT = 'R<sub>T</sub>';
+const fr = (a, b) => `<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const par = (a, b) => (a * b) / (a + b);
+const ohm = (r) => si(r, 'Ω');
+
+/* ---------- Canlı devreler ---------- */
+const wire = (d) => `<path d="${d}" stroke="#59646b" stroke-width="9" stroke-linejoin="round"/>`;
+const flow = (d, k) => `<path data-f="${k}" d="${d}" stroke="#ffd54a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 18"/>`;
+const SRC = (y) => `${box(46, y, 80, 66, 'Güç kaynağı', 'x', '#e8edef').replace('id="x"', '').replace('></text>', `>${E} V</text>`)}
+  <circle cx="46" cy="${y - 36}" r="6" fill="#d93025"/><text x="62" y="${y - 38}" font-size="15" font-weight="800" fill="${CV}" text-anchor="middle">+</text>
+  <circle cx="46" cy="${y + 36}" r="6" fill="#2b2b2b" stroke="#8b979d"/><text x="62" y="${y + 50}" font-size="15" font-weight="800" fill="currentColor" text-anchor="middle">−</text>`;
+const tx = (x, y, s, c, an = 'middle', z = 15) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="800" fill="${c}" text-anchor="${an}">${s}</text>`;
+const cut = (x, y, v) => `<path d="${v ? `M${x} ${y - 17}V${y + 17}` : `M${x - 17} ${y}H${x + 17}`}" stroke="var(--card)" stroke-width="13"/><path d="M${x - 9} ${y - 9}L${x + 9} ${y + 9}M${x + 9} ${y - 9}L${x - 9} ${y + 9}" stroke="${CV}" stroke-width="5" stroke-linecap="round"/>`;
+
+const LIVE = {
+  seri: {
+    steps: [100, 200, 300, 400, 500, 600], r: [100, 200, 300], k: 1700,
+    ask: 'Dirençleri değiştir, gerilimin nasıl paylaşıldığını izle. Bir dirence <b>dokunup kopar</b>.',
+    solve(r, off) {
+      const open = off.some(Boolean), sum = r[0] + r[1] + r[2], i = open ? 0 : E / sum;
+      return { open, i: [i], sum, v: r.map((x) => i * x) };
+    },
+    draw(r, off, s) {
+      const X = [108, 182, 256], d = 'M46 98V40H296V186H46V134';
+      return `<svg class="oh-sc" viewBox="0 0 310 224" fill="none">${wire(d)}${flow(d, 0)}${SRC(116)}${box(178, 186, 84, 66, 'Ampermetre', 'x', '#e8edef').replace('id="x"', '').replace('></text>', `>${si(s.i[0], 'A')}</text>`)}
+        ${X.map((x, i) => `<g data-r="${i}" role="button" tabindex="0" aria-label="R${i + 1} ${off[i] ? 'kopuk, bağla' : 'kopar'}">${off[i] ? cut(x, 40) : resAt(r[i], x, 40, 74)}
+          ${tx(x, 18, ohm(r[i]), CR)}${tx(x, 74, off[i] ? 'kopuk' : `${num(s.v[i])} V`, CV)}${tx(x, 92, `R${i + 1}`, 'var(--muted)', 'middle', 12)}<rect x="${x - 36}" y="2" width="72" height="96" fill="transparent"/></g>`).join('')}</svg>`;
+    },
+    out: (r, s) => (s.open ? '<div class="oh-f">I = <b>0 A</b></div>' : `<div class="oh-f">${RT} = ${r.join(' + ')} = <b>${ohm(s.sum)}</b></div>
+      <div class="oh-f">${s.v.map((v) => num(v)).join(' + ')} = <b>${E} V</b></div>`),
+    msg: (s) => (s.open ? '<b>Tek yol koptu</b> → akım duruyor → bütün devre <b>çalışmaz</b>.' : 'Hepsinden <b>aynı akım</b> geçer. Büyük dirençte <b>büyük gerilim</b> düşer.'),
+  },
+  par: {
+    steps: [100, 200, 300, 400, 600, 1200], r: [200, 300, 600], k: 900,
+    ask: 'Dirençleri değiştir, akımın kollara nasıl ayrıldığını izle. Bir dirence <b>dokunup kopar</b>.',
+    solve(r, off) {
+      const i = r.map((x, k) => (off[k] ? 0 : E / x)), t = i[0] + i[1] + i[2];
+      return { open: off.some(Boolean), all: t === 0, t, c: i, i: [t, i[1] + i[2], i[2], ...i, i[1] + i[2], i[2]], sum: t ? E / t : 0 };
+    },
+    draw(r, off, s) {
+      const X = [112, 190, 268], T = 34, B = 206;
+      const p = [`M${X[0]} ${B}H46V156M46 84V${T}H${X[0]}`, `M${X[0]} ${T}H${X[1]}`, `M${X[1]} ${T}H${X[2]}`, ...X.map((x) => `M${x} ${T}V${B}`), `M${X[1]} ${B}H${X[0]}`, `M${X[2]} ${B}H${X[1]}`];
+      return `<svg class="oh-sc" viewBox="0 0 336 220" fill="none">${p.map(wire).join('')}${p.map((d, k) => flow(d, k)).join('')}${SRC(120)}
+        ${X.map((x) => [T, B].map((y) => `<circle cx="${x}" cy="${y}" r="7" fill="#59646b"/>`).join('')).join('')}
+        ${tx(80, 20, si(s.t, 'A'), CI, 'middle', 14)}
+        ${X.map((x, i) => `<g data-r="${i}" role="button" tabindex="0" aria-label="R${i + 1} ${off[i] ? 'kopuk, bağla' : 'kopar'}">${off[i] ? cut(x, 120, true) : `<g transform="rotate(90 ${x} 120)">${resAt(r[i], x, 120, 88)}</g>`}
+          ${tx(x + 16, 108, ohm(r[i]), CR, 'start', 12.5)}${tx(x + 16, 126, off[i] ? 'kopuk' : si(s.c[i], 'A'), off[i] ? CV : CI, 'start', 12.5)}${tx(x + 16, 142, `R${i + 1}`, 'var(--muted)', 'start', 11.5)}<rect x="${x - 18}" y="60" width="70" height="120" fill="transparent"/></g>`).join('')}</svg>`;
+    },
+    out: (r, s, off) => (s.all ? '<div class="oh-f">I = <b>0 A</b></div>' : `<div class="oh-f">${s.c.filter((_, i) => !off[i]).map((x) => num(x * 1000)).join(' + ')} = <b>${num(s.t * 1000)} mA</b></div>
+      <div class="oh-f">${fr(1, RT)} = ${r.filter((_, i) => !off[i]).map((x) => fr(1, num(x, 4))).join(' + ')}</div><div class="oh-f">${RT} = <b>${ohm(s.sum)}</b></div>`),
+    msg: (s) => (s.all ? 'Bütün kollar koptu, akım yok.' : s.open ? 'Yalnız <b>o kol durdu</b>, öbürleri aynı akımla çalışıyor.' : `Hepsinin uçlarında <b>${E} V</b> var. Küçük dirençten <b>büyük akım</b> geçer.`),
+  },
+};
+
+function mountLive(P, L) {
+  const r = [...L.r], off = [false, false, false];
+  let s;
+  P.innerHTML = `<p>${L.ask}</p><div class="card ev-card"><div data-o="d"></div>
+    <div class="sp-st">${r.map((_, i) => `<div><small>R${i + 1}</small><span><button class="btn ghost" data-s="${i}" data-d="-1" aria-label="R${i + 1} azalt">−</button><button class="btn ghost" data-s="${i}" data-d="1" aria-label="R${i + 1} artır">+</button></span></div>`).join('')}</div>
+    <div data-o="f"></div><div class="note ev-msg" data-o="m" aria-live="polite"></div></div>`;
+  const o = (k) => $(`[data-o=${k}]`, P);
+  const at = {};
+  const place = (p) => p.setAttribute('stroke-dashoffset', (-(at[p.dataset.f] || 0)).toFixed(2));
+  const upd = (focus) => {
+    s = L.solve(r, off);
+    o('d').innerHTML = L.draw(r, off, s);
+    o('f').innerHTML = L.out(r, s, off);
+    const m = L.msg(s);
+    if (o('m').innerHTML !== m) o('m').innerHTML = m;
+    $$('[data-f]', P).forEach((p) => { place(p); p.style.opacity = s.i[+p.dataset.f] ? 1 : 0; });
+    $$('[data-s]', P).forEach((b) => { b.disabled = L.steps[L.steps.indexOf(r[+b.dataset.s]) + +b.dataset.d] === undefined; });
+    $$('[data-r]', P).forEach((g) => {
+      const flip = (key) => { off[+g.dataset.r] = !off[+g.dataset.r]; upd(key ? g.dataset.r : null); };
+      g.addEventListener('click', () => flip());
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(true); } });
+    });
+    if (focus != null) $(`[data-r="${focus}"]`, P).focus();
+  };
+  $$('[data-s]', P).forEach((b) => b.addEventListener('click', () => {
+    const i = +b.dataset.s;
+    r[i] = L.steps[L.steps.indexOf(r[i]) + +b.dataset.d];
+    upd();
+  }));
+  upd();
+  let last = performance.now();
+  const tick = (now) => {
+    if (!P.isConnected) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (P.offsetParent) {
+      $$('[data-f]', P).forEach((p) => {
+        const k = p.dataset.f, i = s.i[+k];
+        if (i) { at[k] = ((at[k] || 0) + (4 + i * L.k) * dt) % 18; place(p); }
+      });
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ---------- Şema: seri dizilen parçalar; parça = {t, n} direnç ya da {p: [[..],[..]]} paralel ---------- */
+const W1 = 60, GAP = 16;
+function sch(blocks, aria) {
+  const chain = (a) => a.length * W1 + (a.length - 1) * GAP;
+  const wid = (b) => (b.p ? Math.max(...b.p.map(chain)) + 36 : W1);
+  const gap = (244 - blocks.reduce((a, b) => a + wid(b), 0)) / (blocks.length + 1);
+  let x = 46, d = 'M46 78V50', out = '';
+  const dash = (x0, y0, w, h) => `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="10" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 6"/>`;
+  const res = (a, x0, y, up) => {
+    out += `<g style="color:${a.n ? 'var(--accent)' : 'inherit'}"><path d="${zigH(x0, y)}" stroke-width="${a.n ? 3.2 : 2.2}"/></g><g style="color:${a.n ? 'var(--accent)' : CR}">${label(x0 + 30, up ? y - 14 : y + 24, a.t, 13)}</g>`;
+  };
+  blocks.forEach((b) => {
+    x += gap;
+    const w = wid(b);
+    d += `H${x}`;
+    if (b.p) {
+      b.p.forEach((a, k) => {
+        const y = k ? 76 : 24, c = chain(a);
+        let q = x + (w - c) / 2;
+        d += `M${x} 50V${y}H${q}`;
+        a.forEach((e, i) => { res(e, q, y, !k); q += W1; d += `M${q} ${y}`; if (i < a.length - 1) { q += GAP; d += `H${q}`; } });
+        d += `H${x + w}V50`;
+        if (a.hi) out += dash(x + (w - c) / 2 - 7, y - 31, c + 14, 43);
+      });
+      out += [x, x + w].map((c) => `<circle cx="${c}" cy="50" r="3.600" fill="currentColor" stroke="none"/>`).join('');
+      if (b.hi) out += dash(x - 8, -6, w + 16, 112);
+    } else { res(b, x, 50, true); }
+    x += w;
+    d += `M${x} 50`;
+  });
+  if (blocks.hi) out += dash(58, 22, 220, 44);
+  d += 'H290V132H46V88';
+  return `<div class="figure">${svg('0 -10 310 150', `<path d="${d}"/><path d="M30 78H62M38 88H54" stroke-width="3"/>${label(24, 74, '+', 14)}${out}`, ` role="img" aria-label="${aria}"`)}</div>`;
+}
+const hi = (a) => Object.assign(a, { hi: true });
+
+/* ---------- Karışık ---------- */
+const MIX = [
+  {
+    t: 'Karışık 1', go: 'Önce kesik çizginin içi: R2 ile R3 paralel.', end: '300 Ω',
+    steps: [
+      { s: () => [{ t: 'R1 100 Ω' }, { hi: true, p: [[{ t: 'R2 300 Ω' }], [{ t: 'R3 600 Ω' }]] }] },
+      { s: () => hi([{ t: 'R1 100 Ω' }, { t: '200 Ω', n: true }]), c: `<b>Paralel:</b> ${fr('300 × 600', '300 + 600')} = <b>200 Ω</b>`, go: 'Şimdi kalan ikisi seri.' },
+      { s: () => [{ t: '300 Ω', n: true }], c: '<b>Seri:</b> 100 + 200 = <b>300 Ω</b>' },
+    ],
+  },
+  {
+    t: 'Karışık 2', go: 'Önce kesik çizginin içi: R1 ile R2 seri.', end: '200 Ω',
+    steps: [
+      { s: () => [{ p: [hi([{ t: 'R1 100 Ω' }, { t: 'R2 200 Ω' }]), [{ t: 'R3 600 Ω' }]] }] },
+      { s: () => [{ hi: true, p: [[{ t: '300 Ω', n: true }], [{ t: 'R3 600 Ω' }]] }], c: '<b>Seri:</b> 100 + 200 = <b>300 Ω</b>', go: 'Şimdi kalan ikisi paralel.' },
+      { s: () => [{ t: '200 Ω', n: true }], c: `<b>Paralel:</b> ${fr('300 × 600', '300 + 600')} = <b>200 Ω</b>` },
+    ],
+  },
+];
+function mountMix(P) {
+  let m = 0, k = 0;
+  const draw = () => {
+    const M = MIX[m], S = M.steps, end = k === S.length - 1;
+    P.innerHTML = `<p>Karışık devrede dirençler <b>adım adım</b> tek dirence iner.</p>
+      <div class="chips">${MIX.map((x, i) => `<button class="chip ${i === m ? 'on' : ''}" data-m="${i}">${x.t}</button>`).join('')}</div>
+      ${sch(S[k].s(), `${M.t}, adım ${k + 1}`)}
+      ${k ? `<ol class="oh-st sp-ol">${S.slice(1, k + 1).map((x) => `<li>${x.c}</li>`).join('')}</ol>` : ''}
+      <div class="note ev-msg sp-go" aria-live="polite">${end ? `Bitti. Kaynak artık tek bir <b>${M.end}</b> direnç görüyor.` : S[k].go || M.go}</div>
+      <div class="btn-row"><button class="btn ghost" data-a="back" ${k ? '' : 'disabled'}>Geri</button>${end ? `<button class="btn" data-a="other">${m ? 'Karışık 1' : 'Karışık 2'}</button>` : '<button class="btn" data-a="go">Sadeleştir</button>'}</div>`;
+    $$('[data-m]', P).forEach((b) => b.addEventListener('click', () => { m = +b.dataset.m; k = 0; draw(); }));
+    const on = (a, f) => $(`[data-a=${a}]`, P)?.addEventListener('click', () => { f(); draw(); });
+    on('back', () => { k--; });
+    on('go', () => { k++; });
+    on('other', () => { m = 1 - m; k = 0; });
+  };
+  draw();
+}
+
+/* ---------- Çöz ---------- */
+const VALS = [100, 120, 150, 180, 200, 220, 300, 330, 400, 470, 600, 900, 1000, 1200];
+const PAIRS = VALS.flatMap((a) => VALS.filter((b) => b >= a && par(a, b) % 10 === 0).map((b) => [a, b]));
+const any = (a) => a[Math.floor(Math.random() * a.length)];
+const R = (n, v) => ({ t: `R${n} ${ohm(v)}` });
+const sumS = (a) => `${a.map((x) => num(x, 5)).join(' + ')} = <b>${num(a.reduce((x, y) => x + y, 0), 5)} Ω</b>`;
+const parS = (a, b) => (a === b ? `${fr(num(a, 5), 2)} = <b>${num(a / 2, 5)} Ω</b>` : `${fr(`${num(a, 5)} × ${num(b, 5)}`, `${num(a, 5)} + ${num(b, 5)}`)} = <b>${num(par(a, b), 5)} Ω</b>`);
+const ASK = {
+  seri() {
+    const v = shuffle(VALS).slice(0, Math.random() < 0.5 ? 2 : 3);
+    return { v, a: v.reduce((x, y) => x + y, 0), s: v.map((x, i) => R(i + 1, x)), st: [`Seri: ${sumS(v)}`], h: 'Tek yol var, dirençler <b>seri</b>: topla.' };
+  },
+  par() {
+    const [x, y] = shuffle(any(PAIRS));
+    return { v: [x, y], a: par(x, y), s: [{ p: [[R(1, x)], [R(2, y)]] }], st: [`${x === y ? 'Eşit iki direnç' : 'Paralel'}: ${parS(x, y)}`], h: 'Akım iki kola ayrılıyor, dirençler <b>paralel</b>: çarpım bölü toplam.' };
+  },
+  k1() {
+    const r1 = any(VALS), [x, y] = shuffle(any(PAIRS)), p = par(x, y);
+    return { v: [r1, x, y], a: r1 + p, s: [R(1, r1), { p: [[R(2, x)], [R(3, y)]] }], st: [`R2 ile R3 paralel: ${parS(x, y)}`, `R1 ile seri: ${sumS([r1, p])}`], h: 'Önce <b>R2 ile R3 paralel</b>, sonra R1 ile topla.' };
+  },
+  k2() {
+    let q, t;
+    do { q = any(PAIRS); t = shuffle(VALS).flatMap((a) => VALS.filter((b) => a + b === q[1]).map((b) => [a, b])); } while (!t.length);
+    const [x, y] = any(t), r3 = q[0];
+    return { v: [x, y, r3], a: par(x + y, r3), s: [{ p: [[R(1, x), R(2, y)], [R(3, r3)]] }], st: [`R1 ile R2 seri: ${sumS([x, y])}`, `R3 ile paralel: ${parS(x + y, r3)}`], h: 'Önce <b>R1 ile R2 seri</b>, sonra R3 ile paralel.' };
+  },
+};
+function mountSolve(P) {
+  let total = 0, right = 0, n = 0, last = '', kind = '';
+  const next = () => {
+    // İlk dört soru kolaydan zora; sonrası karışık
+    const order = ['seri', 'par', 'k1', 'k2'];
+    let q;
+    const k = n < 4 ? order[n] : any(order.filter((x) => x !== kind));
+    kind = k; n++;
+    do { q = ASK[k](); } while (String(q.v) === last);
+    last = String(q.v);
+    P.innerHTML = `<div class="q-meta"><span>Eşdeğer direnci bul</span><span>${total ? `${total} sorudan ${right} doğru` : ''}</span></div>
+      ${sch(q.s, `${{ seri: 'Seri', par: 'Paralel', k1: 'R1, R2 ve R3 paralelinin önünde seri', k2: 'R1 ve R2 seri, R3 onlara paralel' }[k]}: ${q.v.map((v, i) => `R${i + 1} ${ohm(v)}`).join(', ')}`)}
+      <form class="oh-form"><label class="lbl" for="spIn"><b>${RT}</b> = ?</label><span class="ui"><input id="spIn" type="text" inputmode="decimal" autocomplete="off" placeholder="Sonucu yaz"><select aria-label="Birim"><option>Ω</option><option>kΩ</option></select></span>
+        <div class="btn-row" style="margin-top:10px"><button type="button" class="btn ghost" data-a="sol">Çözümü göster</button><button class="btn">Kontrol et</button></div></form><div data-fb aria-live="polite"></div>`;
+    const fb = $('[data-fb]', P);
+    const end = (ok) => {
+      total++; if (ok) right++;
+      $('form', P).remove();
+      fb.innerHTML = `<div class="${ok ? 'note' : 'example'} oh-end"><b>${ok ? `Doğru! ${ohm(q.a)}` : `Çözüm: ${si(q.a, 'Ω', 4)}`}</b><ol class="oh-st">${q.st.map((x) => `<li>${x}</li>`).join('')}</ol></div><button class="btn block" data-a="next">Yeni soru</button>`;
+      $('[data-a=next]', fb).addEventListener('click', next);
+      $('button', fb).scrollIntoView({ block: 'nearest' });
+    };
+    $('[data-a=sol]', P).addEventListener('click', () => end(false));
+    $('form', P).addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = $('select', P).value === 'kΩ' ? 1e3 : 1, a = readAns($('input', P).value).map((x) => x * u);
+      const is = (v) => a.some((x) => Math.abs(x - v) <= v * 0.006);
+      if (!a.length) { fb.innerHTML = '<div class="warn"><b>Bir sayı yaz</b>Örnek: 470</div>'; return; }
+      if (is(q.a)) { document.activeElement?.blur(); end(true); return; }
+      const all = q.v.reduce((x, y) => x + y, 0);
+      fb.innerHTML = `<div class="warn hs-fb"><b>Olmadı</b><span>${is(q.a * 1e3) || is(q.a / 1e3) ? 'Rakamlar doğru, <b>birimi</b> kontrol et: 1 kΩ = 1000 Ω.' : k !== 'seri' && is(all) ? `Hepsini topladın, bu yalnız seri devrede olur. ${q.h}` : q.h}</span></div>`;
+    });
+  };
+  next();
+}
+
+export const SP_TOPIC = {
+  id: 'seri-paralel', title: 'Seri ve Paralel Devreler', short: 'Eşdeğer direnç, akım ve gerilim dağılımı',
+  html: `
+    <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
+      <button role="tab" data-t="seri">Seri</button><button role="tab" data-t="paralel">Paralel</button><button role="tab" data-t="mix">Karışık</button><button role="tab" data-t="coz">Çöz</button>
+    </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
+    <section data-p="seri"><div id="spS"></div>
+      <div class="result oh-res"><div class="oh-f">${RT} = R1 + R2 + R3</div><small>Seri bağlantı: tek yol</small></div>
+      <div class="tip"><b>Evden örnek</b>Eski yılbaşı ampulleri seriydi: biri yanınca hepsi sönerdi.</div></section>
+    <section data-p="paralel"><div id="spP"></div>
+      <div class="result oh-res"><div class="oh-f">İki direnç: ${RT} = ${fr('R1 × R2', 'R1 + R2')}</div><div class="oh-f">n eşit direnç: ${RT} = ${fr('R', 'n')}</div><small>Sonuç, en küçük dirençten de küçüktür</small></div>
+      <div class="tip"><b>Evden örnek</b>Prizler paraleldir: birini çekince öbürleri çalışır.</div></section>
+    <section data-p="mix"><div id="spM"></div></section>
+    <section data-p="coz"><div id="spC"></div>
+      <p><a class="btn ghost block" href="#/hesapla/seri-paralel" style="margin-top:14px">Seri / paralel hesaplayıcısını aç</a></p></section>`,
+  mount: (el) => { mountLive($('#spS', el), LIVE.seri); mountLive($('#spP', el), LIVE.par); mountMix($('#spM', el)); mountSolve($('#spC', el)); mountTabs(el); },
+};

@@ -239,3 +239,5 @@ export const OHM_TOPIC = {
     <section data-p="guc"><div id="ohPow"></div></section>`,
   mount: (el) => { mountLive(el); mountTri(el); mountSolve(el); mountPower(el); mountTabs(el); },
 };
+
+export { resAt, box, readAns };
