@@ -715,6 +715,103 @@ const KINDS = [
 ];
 const KIND_NAME = { sabit: 'Sabit', ayarli: 'Ayarlı', ortam: 'Ortam etkili' };
 
+// Gerçek görünüşler (140 x 92), semboller (100 x 60)
+const RK_LEG = (x, y1, y2, c = '#9aa3a9') => `<path d="M${x} ${y1}V${y2}" stroke="#5e666b" stroke-width="3.6"/><path d="M${x} ${y1}V${y2}" stroke="${c}" stroke-width="2.4"/>`;
+const RK_DEFS = `
+  <linearGradient id="rkMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".5" stop-color="#b9c1c6"/><stop offset="1" stop-color="#7f898f"/></linearGradient>
+  <linearGradient id="rkBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8fe0"/><stop offset="1" stop-color="#1d4f9c"/></linearGradient>
+  <linearGradient id="rkTube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+  <radialGradient id="rkDisc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>`;
+const RK_BODY = 'M-20 0C-20 -7 -17.5 -8 -14 -8C-11 -8 -10.5 -6 -8 -6H8C10.5 -6 11 -8 14 -8C17.5 -8 20 -7 20 0C20 7 17.5 8 14 8C11 8 10.5 6 8 6H-8C-10.5 6 -11 8 -14 8C-17.5 8 -20 7 -20 0Z';
+// Bantlı gövde: bands = [x, renk, uçtaysa 1]
+const rkRes = (body, bands, k = 2.3, cx = 70, cy = 46, half = 27) => `<g transform="translate(${cx} ${cy}) scale(${k})">
+  <path d="M${-half} 0H${half}" stroke="#8f979d" stroke-width="1.8"/><path d="M${-half} -.3H${half}" stroke="#e3e7ea" stroke-width=".6"/>
+  <path d="${RK_BODY}" fill="${body}"/>${bands.map(([x, c, e]) => `<rect x="${x}" y="${e ? -8 : -6}" width="2.8" height="${e ? 16 : 12}" fill="${c}"/>`).join('')}
+  <path d="${RK_BODY}" fill="url(#resShade)" stroke="rgba(40,40,40,.5)" stroke-width=".5"/></g>`;
+const RK_CARBON = [[-15.5, '#fbc02d', 1], [-6.5, '#7b1fa2'], [-.5, '#c62828'], [11.8, '#c9a227', 1]];
+const RK_PIC = {
+  karbon: rkRes('#e0c393', RK_CARBON),
+  metal: rkRes('#5aa6cf', [[-15.5, '#6d3b1d', 1], [-7.5, '#1b1b1b'], [-2.8, '#1b1b1b'], [1.9, '#6d3b1d'], [11.8, '#6d3b1d', 1]]),
+  telli: `<path d="M6 48H134" stroke="#6f787d" stroke-width="4"/><path d="M6 47.5H134" stroke="#dfe4e7" stroke-width="1.6"/>
+    <path d="M24 32L30 26H120L114 32Z" fill="#fffdf6" stroke="#a39d8d" stroke-width="1"/><path d="M114 32L120 26V58L114 64Z" fill="#c9c3b3" stroke="#a39d8d" stroke-width="1"/>
+    <rect x="24" y="32" width="90" height="32" fill="#eeeadd" stroke="#a39d8d" stroke-width="1"/><text x="69" y="53.5" font-size="15" font-weight="700" fill="#33312b" text-anchor="middle">5W10ΩJ</text>`,
+  trimpot: `${RK_LEG(54, 62, 86)}${RK_LEG(70, 62, 86)}${RK_LEG(86, 62, 86)}
+    <rect x="42" y="10" width="56" height="54" rx="4" fill="url(#rkBlue)" stroke="#163a73" stroke-width="1.2"/>
+    <circle cx="70" cy="37" r="20" fill="#163f80"/><circle cx="70" cy="37" r="17" fill="#f5f3ec" stroke="#b5b0a2" stroke-width="1"/>
+    <path d="M70 26V48M59 37H81" stroke="#4a473f" stroke-width="5" stroke-linecap="butt"/>
+    <text x="48" y="20" font-size="6.500" font-weight="700" fill="#dce9ff">103</text>`,
+  pot: `${[50, 70, 90].map((x) => `<path d="M${x - 4} 58H${x + 4}V82A4 4 0 0 1 ${x - 4} 82Z" fill="url(#rkMetal)" stroke="#646d72" stroke-width="1"/><circle cx="${x}" cy="79" r="1.8" fill="#4a5257"/>`).join('')}
+    <rect x="44" y="54" width="52" height="11" rx="2" fill="#8a5a33" stroke="#5c3a1e" stroke-width="1"/>
+    <circle cx="70" cy="36" r="28" fill="url(#rkMetal)" stroke="#646d72" stroke-width="1.2"/><circle cx="70" cy="36" r="23" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>
+    <circle cx="70" cy="36" r="13" fill="#c8a24a" stroke="#7d6224" stroke-width="1"/><circle cx="70" cy="36" r="10.500" fill="none" stroke="#7d6224" stroke-width=".8"/>
+    <circle cx="70" cy="36" r="8" fill="#eceff1" stroke="#69737a" stroke-width="1"/><path d="M70 36L76 30" stroke="#333" stroke-width="2.400" stroke-linecap="round"/>`,
+  reosta: `<path d="M12 22H128" stroke="#646d72" stroke-width="5"/><path d="M12 21H128" stroke="#e8ecee" stroke-width="1.800"/>
+    <rect x="12" y="14" width="8" height="66" rx="2" fill="#3a4145"/><rect x="120" y="14" width="8" height="66" rx="2" fill="#3a4145"/>
+    <rect x="20" y="42" width="100" height="28" fill="#b5713a"/>${Array.from({ length: 24 }, (_, i) => `<path d="M${22.5 + i * 4.15} 42V70" stroke="#6f3f18" stroke-width="1.200"/>`).join('')}
+    <rect x="20" y="42" width="100" height="28" fill="url(#rkTube)"/>
+    <path d="M78 28V43" stroke="#c8a24a" stroke-width="5"/><rect x="66" y="12" width="24" height="19" rx="3" fill="#b3261e" stroke="#6d1410" stroke-width="1"/><rect x="70" y="6" width="16" height="7" rx="2" fill="#22272a"/>
+    <circle cx="16" cy="74" r="3.200" fill="#c8a24a"/><circle cx="124" cy="74" r="3.200" fill="#c8a24a"/><circle cx="124" cy="22" r="3.200" fill="#c8a24a"/>`,
+  ldr: `${RK_LEG(60, 56, 88)}${RK_LEG(80, 56, 88)}
+    <circle cx="70" cy="36" r="28" fill="#f0dcc0" stroke="#b58a5c" stroke-width="1.400"/>
+    <path d="M52 22H88V28H52V34H88V40H52V46H88V52H56" stroke="#c4502c" stroke-width="3.200" fill="none" stroke-linejoin="round"/>
+    <circle cx="70" cy="36" r="28" fill="url(#rkDisc)" opacity=".35"/><circle cx="48" cy="36" r="2.600" fill="#aab3b8"/><circle cx="92" cy="36" r="2.600" fill="#aab3b8"/>`,
+  ntc: `<path d="M62 50C62 60 58 62 58 70V88M78 50C78 60 82 62 82 70V88" stroke="#5e666b" stroke-width="3.600" fill="none"/><path d="M62 50C62 60 58 62 58 70V88M78 50C78 60 82 62 82 70V88" stroke="#b9c1c6" stroke-width="2.200" fill="none"/>
+    <circle cx="70" cy="34" r="22" fill="#2f3437"/><circle cx="70" cy="34" r="22" fill="url(#rkDisc)"/><text x="70" y="39" font-size="13" font-weight="700" fill="#eef1f2" text-anchor="middle">103</text>`,
+  ptc: `<path d="M60 50V88M80 50V88" stroke="#5e666b" stroke-width="3.600" fill="none"/><path d="M60 50V88M80 50V88" stroke="#b9c1c6" stroke-width="2.200" fill="none"/>
+    <path d="M55 52H65L63 62H57ZM75 52H85L83 62H77Z" fill="#e0a11c"/><circle cx="70" cy="34" r="24" fill="#f2b92d"/><circle cx="70" cy="34" r="24" fill="url(#rkDisc)"/>`,
+};
+const RK_SYM = (() => {
+  const z = `<path d="M6 34H20${zigH(20, 34).replace(/^M\S+ \S+/, '')}H94"/>`;
+  const t = (x) => `<path d="M24 52H34L66 14"/>${label(80, 16, x, 13)}`;
+  return {
+    sabit: z,
+    trimpot: `${z}<path d="M30 54L68 14M62 8L75 20"/>`,
+    pot: `<path d="M6 40H20${zigH(20, 40).replace(/^M\S+ \S+/, '')}H94M50 6V28M44.500 21L50 29L55.500 21"/>`,
+    reosta: `${z}<path d="M30 54L70 12M70 12L59 15M70 12L68 23"/>`,
+    ldr: `${z}<circle cx="50" cy="34" r="24" transform="translate(50 34) scale(1.400 .85) translate(-50 -34)"/><path d="M10 2L22 13M22 13L14.500 11.500M22 13L20.500 5.500M22 0L34 11M34 11L26.500 9.500M34 11L32.500 3.500" stroke-width="1.800"/>`,
+    ntc: z + t('−t°'), ptc: z + t('+t°'),
+  };
+})();
+const RK_GROUPS = {
+  sabit: ['Sabit', 'Değeri değişmez. Renk bantlarından ya da üstündeki yazıdan okunur.', [
+    ['karbon', 'Karbon direnç', 'sabit', 'Ucuz ve en yaygın olanı. Toleransı genelde ±%5.', 'Genel amaçlı devreler'],
+    ['metal', 'Metal film direnç', 'sabit', 'Daha hassas: toleransı ±%1 ve altı. Çoğu 5 bantlıdır.', 'Ölçü aletleri'],
+    ['telli', 'Telli (taş) direnç', 'sabit', 'Seramik gövdenin içinde direnç teli sarılıdır. Yüksek güce dayanır, ısınır.', 'Güç kaynakları']]],
+  ayarli: ['Ayarlı', 'Değerini biz ayarlarız. Üç uçludur; ortadaki uç hareketlidir.', [
+    ['trimpot', 'Trimpot', 'trimpot', 'Devre kurulurken tornavidayla bir kez ayarlanır, sonra dokunulmaz.', 'Elektronik kartlar'],
+    ['pot', 'Potansiyometre', 'pot', 'Mili elle çevrilir, sık sık ayarlanır.', 'Ses ve ışık ayarı'],
+    ['reosta', 'Reosta', 'reosta', 'Büyük gövdelidir, yüksek akım taşır. Sürgüsü kaydırılır.', 'Laboratuvarda yük']]],
+  ortam: ['Ortam etkili', 'Değerini ışık ya da sıcaklık değiştirir.', [
+    ['ldr', 'LDR', 'ldr', 'Işık <b>artınca</b> direnci <b>azalır</b>. Karanlıkta MΩ olur.', 'Sokak lambası'],
+    ['ntc', 'NTC', 'ntc', 'Sıcaklık <b>artınca</b> direnci <b>azalır</b>. N: negatif.', 'Sıcaklık ölçme'],
+    ['ptc', 'PTC', 'ptc', 'Sıcaklık <b>artınca</b> direnci <b>artar</b>. P: pozitif.', 'Aşırı akım koruması']]],
+};
+const rkPic = (k, n) => `<svg viewBox="0 0 140 92" fill="none" role="img" aria-label="${n}">${RK_PIC[k]}</svg>`;
+const rkSym = (k, n) => svg('0 -2 100 62', RK_SYM[k], ` role="img" aria-label="${n} sembolü"`);
+
+const RK_HTML = `
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}${RK_DEFS}</defs></svg>
+      <p><b>Direnç</b>, akımı sınırlayan devre elemanıdır. Harfi <b>R</b>, birimi <b>ohm (Ω)</b>.</p>
+      <div class="chips">${Object.entries(RK_GROUPS).map(([g, [t]]) => `<button class="chip" data-g="${g}">${t}</button>`).join('')}</div>
+      ${Object.entries(RK_GROUPS).map(([g, [, note, list]]) => `<div data-gp="${g}"><p>${note}</p>
+        ${list.map(([k, n, sy, d, w]) => `<div class="rk"><div class="rk-fig"><div class="rk-pic">${rkPic(k, n)}</div><div class="rk-sym">${rkSym(sy, n)}<small>sembolü</small></div></div>
+          <b class="rk-n">${n}</b><p>${d}</p><small class="rk-w">${w}</small></div>`).join('')}
+        ${g === 'sabit' ? `<div class="rk"><div class="rk-pic rk-pow"><svg viewBox="0 0 300 78" fill="none" role="img" aria-label="Gövde büyüdükçe güç artar: çeyrek, yarım ve bir watt dirençler">
+            ${rkRes('#e0c393', RK_CARBON, 1, 45, 34, 30)}${rkRes('#e0c393', RK_CARBON, 1.6, 132, 34, 25)}${rkRes('#e0c393', RK_CARBON, 2.3, 239, 34, 23)}
+            ${[['1/4 W', 45], ["1/2 W", 132], ['1 W', 239]].map(([t, x]) => `<text x="${x}" y="72" font-size="13" font-weight="700" fill="#17211d" text-anchor="middle">${t}</text>`).join('')}</svg></div>
+          <b class="rk-n">Güç</b><p>Gövde büyüdükçe dayandığı güç artar.</p></div>
+          <p class="small muted">Bazı şemalarda direnç, zikzak yerine dikdörtgenle çizilir: <svg viewBox="0 0 70 20" width="70" height="20" style="vertical-align:middle" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 10H17M53 10H68"/><rect x="17" y="4" width="36" height="12"/></svg></p>` : ''}</div>`).join('')}`;
+
+function mountGroups(el) {
+  const ch = $$('[data-g]', el);
+  const show = (g) => {
+    ch.forEach((c) => c.classList.toggle('on', c.dataset.g === g));
+    $$('[data-gp]', el).forEach((d) => { d.hidden = d.dataset.gp !== g; });
+  };
+  ch.forEach((c) => c.addEventListener('click', () => show(c.dataset.g)));
+  show('sabit');
+}
+
 function mountKinds(el) {
   const box = $('#kinds', el);
   const items = shuffle(KINDS);
@@ -1320,35 +1417,17 @@ export const METER_TOPIC = {
 export const RES_KINDS_TOPIC = {
   id: 'direnc-turleri', title: 'Direnç Türleri', short: 'Sabit, ayarlı ve ortam etkili dirençler',
   html: `
-    <p>Direnç, akımı sınırlamak ve gerilimi bölmek için kullanılan devre elemanıdır. Sembolü <b>R</b>, birimi <b>ohm (Ω)</b>'dur. 1 V gerilim uygulandığında 1 A akım geçiren elemanın direnci 1 Ω'dur.</p>
-    <p>Dirençler <b>kullanım şekline</b> göre üç gruba ayrılır:</p>
-    <h2>Sabit dirençler</h2>
-    <p>Değeri değiştirilemez. Değeri gövdedeki renk bantlarından ya da yazıdan okunur.</p>
-    <div class="tbl-wrap"><table class="tbl">
-      <tr><th>Tür</th><th>Yapısı</th><th>Nerede?</th></tr>
-      <tr><td>Karbon</td><td>Karbon karışımından; ucuz, toleransı genelde %5</td><td>Genel amaçlı devreler</td></tr>
-      <tr><td>Metal film</td><td>Seramik üzerine ince metal tabaka; toleransı %1 ve altı</td><td>Hassas ölçüm devreleri</td></tr>
-      <tr><td>Telli</td><td>Yalıtkan gövdeye direnç teli sarılmış</td><td>Yüksek güç ve ısınan devreler</td></tr>
-    </table></div>
-    <p>Dirençler güç değerlerine göre de seçilir: 1/8 W, 1/4 W, 1/2 W, 1 W, 2 W, 5 W… Gövde büyüdükçe güç değeri artar.</p>
-    <h2>Ayarlı dirençler</h2>
-    <ul>
-      <li><b>Trimpot:</b> Devre kurulurken bir kez tornavidayla ayarlanır, sonra dokunulmaz. Küçüktür, kartın üstüne lehimlenir.</li>
-      <li><b>Potansiyometre:</b> Milinden ya da kolundan elle sık sık ayarlanır. Ses ayarı, ışık ayarı gibi.</li>
-      <li><b>Reosta:</b> Büyük gövdeli, yüksek akım ve güç taşıyan ayarlı dirençtir. Laboratuvarda yük olarak kullanılır.</li>
-    </ul>
-    <h2>Ortam etkili dirençler</h2>
-    <ul>
-      <li><b>LDR:</b> Işık arttıkça direnci <b>azalır</b>. Karanlıkta MΩ seviyesine çıkar. Alacakaranlık şalteri, ışığa duyarlı alarm.</li>
-      <li><b>NTC:</b> Sıcaklık arttıkça direnci <b>azalır</b> (Negatif sıcaklık katsayısı). Sıcaklık ölçme.</li>
-      <li><b>PTC:</b> Sıcaklık arttıkça direnci <b>artar</b> (Pozitif sıcaklık katsayısı). Aşırı akım ve ısınmaya karşı koruma.</li>
-    </ul>
-    <h2>Dene: Işık ve sıcaklık</h2>
-    <div class="card" id="envRes"></div>
-    <h2>Alıştırma: Gruplara ayır</h2>
-    <div class="card" id="kinds"></div>
-    <div class="tip"><b>Akılda tut</b>NTC'deki <b>N</b> "negatif"tir: sıcaklık artınca direnç <b>düşer</b>. PTC'deki <b>P</b> "pozitif"tir: sıcaklıkla birlikte direnç de <b>artar</b>.</div>`,
-  mount: (el) => { mountEnvRes(el); mountKinds(el); },
+    <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="isi">Işık ve ısı</button><button role="tab" data-t="grup">Alıştırma</button>
+    </div>
+    <section data-p="tani">${RK_HTML}
+    </section>
+    <section data-p="isi">
+      <p>Işığı ve sıcaklığı değiştir, dirençlerin nasıl değiştiğini izle.</p>
+      <div id="envRes"></div>
+    </section>
+    <section data-p="grup"><div id="kinds"></div></section>`,
+  mount: (el) => { mountGroups(el); mountEnvRes(el); mountKinds(el); mountTabs(el); },
 };
 
 export const COLOR_TOPIC = {

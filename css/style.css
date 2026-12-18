@@ -414,3 +414,16 @@ section[data-p] > p:first-child { margin-top: 0; }
 #kurSec { scroll-margin-top: 76px; }
 .sk-board .btn:disabled { opacity: .45; }
 .sk-board .note + .btn { margin-top: 12px; }
+
+/* Direnç türleri kartları */
+.rk { border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); padding: 10px 12px 12px; margin: 12px 0; }
+.rk-fig { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; align-items: center; margin-bottom: 10px; }
+.rk-pic { background: #f7f5ef; border-radius: 10px; padding: 8px; }
+.rk-pic svg { display: block; width: 100%; height: auto; max-height: 170px; }
+.rk-pow { margin-bottom: 10px; }
+.rk-sym { text-align: center; color: var(--ink); }
+.rk-sym svg { display: block; width: 100%; height: auto; max-height: 110px; }
+.rk-sym small { color: var(--muted); font-size: .75rem; }
+.rk-n { font-size: 1.08rem; }
+.rk p { margin: 2px 0 6px; }
+.rk-w { display: inline-block; font-weight: 600; color: var(--accent); }
