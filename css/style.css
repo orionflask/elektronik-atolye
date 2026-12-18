@@ -550,3 +550,7 @@ section[data-p] > p:first-child { margin-top: 0; }
 .lc-rows li { grid-template-columns: 6.4em 1fr; }
 .lc-rows li:nth-child(2) { min-height: 44px; }
 .lc-rows li:last-child b { color: inherit; }
+
+/* Devrede ölçme */
+.ms-key { list-style: none; margin: 0 0 14px; padding: 0; }
+.ms-key li { display: grid; grid-template-columns: 6.4em 1fr; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--line); }

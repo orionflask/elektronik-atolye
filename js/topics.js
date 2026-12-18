@@ -5,12 +5,13 @@ import { OPAMP_TOPIC } from './topics-more.js';
 import { REG_TOPIC, SENSOR_TOPIC } from './topics-reg.js';
 import { ARDUINO_TOPIC, RELAY_TOPIC } from './topics-ard.js';
 import { MOTOR_TOPIC } from './topics-motor.js';
-import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC, MEASURE_TOPIC } from './topics-b6.js';
+import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC } from './topics-b6.js';
 import { OHM_TOPIC } from './topics-ohm.js';
 import { SP_TOPIC } from './topics-sp.js';
 import { KIR_TOPIC } from './topics-kir.js';
 import { METER_TOPIC } from './topics-meter.js';
 import { LCR_TOPIC } from './topics-lcr.js';
+import { MEASURE_TOPIC } from './topics-measure.js';
 import { birimById, birimTopics } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----

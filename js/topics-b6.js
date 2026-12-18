@@ -1141,59 +1141,6 @@ function mountColorTopic(el) {
   mountTabs(el);
 }
 
-/* ===================== 6.6 Devrede ölçme deneyi ===================== */
-const MEAS = {
-  vk: { t: 'Kaynak gerilimi', mode: 'DCV (V⎓)', sock: 'Kırmızı: VΩmA · Siyah: COM', how: 'Probları kaynağın iki ucuna değdir (paralel).', power: true },
-  v2: { t: 'R2 gerilimi', mode: 'DCV (V⎓)', sock: 'Kırmızı: VΩmA · Siyah: COM', how: 'Probları R2\'nin iki ucuna değdir (paralel). Kırmızı prob + tarafa.', power: true },
-  i: { t: 'Devre akımı', mode: 'DCA (A⎓), mA kademesi', sock: 'Kırmızı: mA (ya da 10A) · Siyah: COM', how: 'Devreyi bir noktadan aç, multimetreyi araya bağla (seri). Akım cihazın içinden geçsin.', power: true },
-  r1: { t: 'R1 direnci', mode: 'Ω', sock: 'Kırmızı: VΩmA · Siyah: COM', how: 'Enerjiyi kes, kaynağı devreden çıkar. Probları R1\'in iki ucuna değdir.', power: false },
-};
-
-function measFig(m) {
-  const meter = (x, y, s) => `<circle cx="${x}" cy="${y}" r="17" fill="var(--card)" stroke="var(--accent)" stroke-width="2.6"/>${label(x, y + 5, s, 14)}`;
-  const probe = 'stroke="var(--accent)" stroke-dasharray="5 4"';
-  const base = (gap) => `
-    <path d="M40 90V40h40M140 40h40M240 40h30v100H${gap ? '170' : '40'}"/>${gap ? '<path d="M110 140H40v-40"/>' : '<path d="M40 140v-40"/>'}
-    <path d="${zigH(80, 40)}"/><path d="${zigH(180, 40)}"/>${label(110, 26, 'R1 = 1 kΩ', 11)}${label(210, 26, 'R2 = 2,2 kΩ', 11)}`;
-  const bat = (on) => on ? `<path d="M25 90h30M32 100h16" stroke-width="3"/>${label(16, 99, 'E', 12)}`
-    : `<path d="M25 90h30M32 100h16" stroke-width="3" opacity=".25"/>${label(40, 124, 'kaynak çıkarıldı', 10)}`;
-  if (m === 'vk') return svg('0 0 300 170', `${base(false)}${bat(true)}<path d="M40 60H100V75M40 125H100V105" ${probe}/>${meter(100, 90, 'V')}`);
-  if (m === 'v2') return svg('0 0 300 170', `${base(false)}${bat(true)}<path d="M180 40V80H192M240 40V80H228" ${probe}/>${meter(210, 80, 'V')}`);
-  if (m === 'i') return svg('0 0 300 170', `${base(true)}${bat(true)}<path d="M110 140H123M170 140H157"/>${meter(140, 140, 'A')}`);
-  return svg('0 0 300 170', `${base(false).replace('M40 90V40', 'M40 80V40')}${bat(false)}<path d="M80 40V80H92M140 40V80H128" ${probe}/>${meter(110, 80, 'Ω')}`);
-}
-
-function mountMeasure(el) {
-  const box = $('#meas', el);
-  const st = { m: 'v2', e: 9, on: true };
-  function draw() {
-    const m = MEAS[st.m];
-    const R1 = 1000, R2 = 2200, I = st.e / (R1 + R2);
-    const powerOk = m.power === st.on;
-    let read;
-    if (!powerOk && m.power) read = '0.000';
-    else if (!powerOk && !m.power) read = 'HATA';
-    else if (st.m === 'vk') read = st.e.toFixed(2) + ' V';
-    else if (st.m === 'v2') read = (I * R2).toFixed(2) + ' V';
-    else if (st.m === 'i') read = (I * 1000).toFixed(2) + ' mA';
-    else read = '0.998 kΩ';
-    box.innerHTML = `
-      <div class="chips">${Object.entries(MEAS).map(([k, v]) => `<button class="chip ${k === st.m ? 'on' : ''}" data-m="${k}">${v.t}</button>`).join('')}</div>
-      <div class="seg" id="mE">${[5, 9, 12].map((v) => `<button data-v="${v}" class="${v === st.e ? 'on' : ''}">E = ${v} V</button>`).join('')}</div>
-      <div class="figure" style="margin-top:0">${measFig(st.m)}</div>
-      <div class="lcd ${read === 'HATA' ? 'bad' : ''}">${read === 'HATA' ? 'Ölçme! Enerji var' : read}</div>
-      <label class="check"><input type="checkbox" id="mOn" ${st.on ? 'checked' : ''}> Devrede enerji var</label>
-      <table class="tbl"><tr><th>Kademe</th><td>${m.mode}</td></tr><tr><th>Soketler</th><td>${m.sock}</td></tr><tr><th>Bağlantı</th><td>${m.how}</td></tr></table>
-      ${!powerOk ? `<div class="warn small" style="margin:0"><b>${m.power ? 'Enerji yok' : 'Dikkat'}</b>${m.power ? 'Gerilim ve akım ancak devre çalışırken ölçülür. Enerjiyi ver.' : 'Direnç ölçerken devrede enerji olmamalı. Hem ölçüm yanlış çıkar hem multimetre zarar görebilir.'}</div>`
-        : st.m === 'r1' ? '<div class="note small" style="margin:0"><b>Neden 0,998 kΩ?</b>Gerçek direnç, üzerinde yazan değerden toleransı kadar sapabilir. Altın bantlı dirençte ±%5 yani 950–1050 Ω arası normaldir.</div>'
-        : st.m === 'v2' ? `<div class="note small" style="margin:0"><b>Hesapla karşılaştır</b>I = ${st.e} / 3,2 kΩ = ${num(I * 1000)} mA → V2 = ${num(I * 1000)} mA × 2,2 kΩ = ${num(I * R2)} V</div>` : ''}`;
-    $$('[data-m]', box).forEach((b) => b.addEventListener('click', () => { st.m = b.dataset.m; st.on = MEAS[st.m].power; draw(); }));
-    $$('#mE button', box).forEach((b) => b.addEventListener('click', () => { st.e = +b.dataset.v; draw(); }));
-    $('#mOn', box).addEventListener('change', (e) => { st.on = e.target.checked; draw(); });
-  }
-  draw();
-}
-
 /* ===================== Konular ===================== */
 /* ===================== Breadboard üzerinde multimetreyle ölçme (Multimetre Kullanımı konusunda) ===================== */
 // Devre: 5 V → R1 (1 kΩ) → sarı kablo → R2 (1,5 kΩ) → eksi. Sarı kablo akım ölçerken çıkarılır.
@@ -1286,7 +1233,7 @@ function mountBoardMeter(el) {
 
   function probe(k) {
     const t = tip(k), e = end(k), c = k === 'red' ? '#d32f2f' : '#2b2f31';
-    const sx = k === 'black' ? 180 : st.mode === 'A' ? 130 : 155, wx = k === 'red' ? 74 : 236;
+    const sx = k === 'black' ? 186 : 155, wx = k === 'red' ? 74 : 236;
     const u = { x: LEAN[k] / 60, y: 1 };
     const q = (d) => `${t.x + u.x * d} ${t.y + d}`;
     const lead = `M${e.x} ${e.y}C${e.x} ${e.y + 40} ${wx} 205 ${wx} 252C${wx} 330 ${sx} 345 ${sx} 304`;
@@ -1329,7 +1276,7 @@ function mountBoardMeter(el) {
       <circle cx="155" cy="262" r="17" fill="#14181a" stroke="#70797e" stroke-width="1.5"/>
       <path d="M155 262L155 248" stroke="#fff" stroke-width="3" transform="rotate(${ang} 155 262)"/>
       ${[['V', 126, 256], ['R', 155, 240], ['A', 187, 256]].map(([m, x, y]) => `<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="${m === st.mode ? '#ffca3a' : '#c4ccd0'}" stroke="none" text-anchor="middle">${OL_UNIT[m]}</text>`).join('')}
-      ${[['mA', 130], ['VΩ', 155], ['COM', 180]].map(([t, x]) => `<text x="${x}" y="292" font-size="8" font-weight="700" fill="#c4ccd0" stroke="none" text-anchor="middle">${t}</text><circle cx="${x}" cy="302" r="4.500" fill="#0c0e0f" stroke="#70797e" stroke-width="1"/>`).join('')}
+      ${[['10A', 124], ['VΩmA', 155], ['COM', 186]].map(([t, x]) => `<text x="${x}" y="292" font-size="8" font-weight="700" fill="#c4ccd0" stroke="none" text-anchor="middle">${t}</text><circle cx="${x}" cy="302" r="4.500" fill="#0c0e0f" stroke="#70797e" stroke-width="1"/>`).join('')}
       ${probe('black')}${probe('red')}`;
   }
 
@@ -1454,7 +1401,7 @@ const BOARD_METER_HTML = `
         <ul>
           <li><b>Gerilim (V):</b> enerji açık, multimetre elemana <b>paralel</b>.</li>
           <li><b>Direnç (Ω):</b> enerji <b>kesik</b>. Elemana paralel başka yol varsa bir bacağını tahtadan çıkar.</li>
-          <li><b>Akım (mA):</b> devre açılır, multimetre araya <b>seri</b> girer. Kırmızı kablo mA soketine takılır; iş bitince VΩ soketine geri alınır. (Bazı cihazlarda ikisi tek sokettir: VΩmA.)</li>
+          <li><b>Akım (mA):</b> devre açılır, multimetre araya <b>seri</b> girer. Bitince kademeyi akımda bırakma.</li>
           <li>Akım kademesindeyken probları <b>asla</b> kaynağın iki ucuna değdirme.</li>
         </ul></details>`;
 
@@ -1753,48 +1700,6 @@ export const COLOR_TOPIC = {
   mount: mountColorTopic,
 };
 
-export const MEASURE_TOPIC = {
-  id: 'devre-olcme', title: 'Devrede Ölçme', short: 'Multimetreyle direnç, gerilim ve akım ölçme adımları',
-  html: `
-    <p>Kurduğun bir devrede ölçüm yapmak, devrenin doğru çalışıp çalışmadığını anlamanın en kısa yoludur. Her ölçümün bağlantı şekli ve kuralı farklıdır.</p>
-    <div class="tbl-wrap"><table class="tbl">
-      <tr><th>Ölçülen</th><th>Bağlantı</th><th>Enerji</th></tr>
-      <tr><td>Direnç</td><td>Elemanın iki ucuna</td><td><b>Kesik</b></td></tr>
-      <tr><td>Gerilim</td><td><b>Paralel</b>: elemanın iki ucuna</td><td>Açık</td></tr>
-      <tr><td>Akım</td><td><b>Seri</b>: devre açılıp araya</td><td>Açık</td></tr>
-    </table></div>
-    <h2>Dene: Sanal ölçüm</h2>
-    <div class="card" id="meas"></div>
-    <h2>Direnç ölçme</h2>
-    <ol>
-      <li>Devrenin enerjisini kes. Ölçülecek direncin en az bir ucunu devreden ayır ya da direnci breadboarddan çıkar; yoksa paralel yollar ölçümü değiştirir.</li>
-      <li>Kademeyi Ω'a al. Değeri bilmiyorsan büyük kademeden başla.</li>
-      <li>Probları direncin uçlarına değdir. Parmaklarınla iki ucu birden tutma; vücut direnci de paralele girer.</li>
-      <li>Okunan değeri renk kodundan bulduğun değer ve toleransla karşılaştır.</li>
-    </ol>
-    <h2>Gerilim ölçme</h2>
-    <ol>
-      <li>DC devrede <b>DCV (V⎓)</b> kademesini seç. Beklenenden büyük bir kademe seç ya da otomatik kademe kullan.</li>
-      <li>Kırmızı prob VΩ, siyah prob COM soketinde olsun.</li>
-      <li>Probları elemana paralel bağla: kırmızı daha artı uca, siyah daha eksi uca. Ters bağlarsan ekranda eksi (−) işareti görürsün.</li>
-    </ol>
-    <h2>Akım ölçme</h2>
-    <ol>
-      <li>Enerjiyi kes ve devreyi ölçmek istediğin noktadan aç.</li>
-      <li>Kırmızı probu <b>mA</b> (büyük akımda <b>10A</b>) soketine tak, kademeyi <b>DCA</b>'ya al.</li>
-      <li>Multimetreyi açtığın noktaya <b>seri</b> bağla, sonra enerjiyi ver.</li>
-      <li>Ölçüm bitince kırmızı probu hemen <b>VΩ</b> soketine geri tak.</li>
-    </ol>
-    <div class="warn"><b>En tehlikeli hata</b>Akım soketindeki probu bir kaynağın uçlarına değdirmek kısa devre yapar: sigorta atar, multimetre ya da kaynak bozulabilir.</div>
-    <h2>Sonuçları yorumlama</h2>
-    <ul>
-      <li>Seri devrede gerilimlerin toplamı kaynak gerilimine eşit çıkmalı (Kirchhoff Gerilimler Kanunu).</li>
-      <li>Paralel devrede kol akımlarının toplamı ana akıma eşit çıkmalı (Kirchhoff Akımlar Kanunu).</li>
-      <li>Hesapla ölçüm arasında küçük farklar normaldir: direnç toleransı, kaynağın tam değerde olmaması, cihazın doğruluğu ve kabloların direnci etkiler.</li>
-    </ul>`,
-  mount: mountMeasure,
-};
-
 /* ===================== Sorular ===================== */
 export const Q6 = [
   // breadboard
@@ -1824,8 +1729,8 @@ export const Q6 = [
   { t: 'lcr', q: 'LCR metrede ölçüm yaparken eleman için hangisi doğrudur?', a: ['Devreden sökülü olmalıdır', 'Devrede enerji varken ölçülmelidir', 'Diğer elemanlarla paralel kalmalıdır', 'Uzun kablolarla bağlanmalıdır'], e: 'Devredeki diğer elemanlar ölçümü değiştirir; uzun kablolar da küçük değerleri bozar.' },
   // devrede ölçme
   { t: 'devre-olcme', q: 'Bir devredeki direncin değerini ölçmeden önce ne yapılmalıdır?', a: ['Devrenin enerjisi kesilmeli, direncin en az bir ucu ayrılmalıdır', 'Devreye enerji verilmelidir', 'Multimetre akım kademesine alınmalıdır', 'Kırmızı prob 10A soketine takılmalıdır'], e: 'Direnç ölçümü enerjisiz yapılır; paralel yollar ölçümü bozmasın diye eleman devreden ayrılır.' },
-  { t: 'devre-olcme', q: 'Seri bağlı iki dirençten R1 üzerinde 4 V, R2 üzerinde 7,9 V ölçüldü. Kaynak gerilimi yaklaşık kaçtır?', a: ['11,9 V', '3,9 V', '7,9 V', '31,6 V'], e: 'Kirchhoff Gerilimler Kanunu: seri devrede gerilimler toplamı kaynağa eşittir: 4 + 7,9 = 11,9 V.' },
-  { t: 'devre-olcme', q: 'Paralel üç kolun akımları 2 mA, 3 mA ve 5 mA ölçüldü. Ana koldan geçen akım kaçtır?', a: ['10 mA', '5 mA', '30 mA', '2 mA'], e: 'Kirchhoff Akımlar Kanunu: kol akımlarının toplamı ana akıma eşittir: 2 + 3 + 5 = 10 mA.' },
+  { t: 'devre-olcme', q: 'Seri bağlı iki dirençten R1 üzerinde 4 V, R2 üzerinde 7,9 V ölçüldü. Kaynak gerilimi yaklaşık kaçtır?', a: ['11,9 V', '3,9 V', '7,9 V', '31,6 V'], e: 'Kirchhoff Gerilimler Yasası: seri devrede gerilimler toplamı kaynağa eşittir: 4 + 7,9 = 11,9 V.' },
+  { t: 'devre-olcme', q: 'Paralel üç kolun akımları 2 mA, 3 mA ve 5 mA ölçüldü. Ana koldan geçen akım kaçtır?', a: ['10 mA', '5 mA', '30 mA', '2 mA'], e: 'Kirchhoff Akımlar Yasası: kol akımlarının toplamı ana akıma eşittir: 2 + 3 + 5 = 10 mA.' },
   { t: 'devre-olcme', q: 'Gerilim ölçerken problar ters bağlanırsa dijital multimetre ne gösterir?', a: ['Değeri eksi (−) işaretiyle gösterir', 'Bozulur', 'OL yazar', 'Sıfır gösterir'], e: 'Dijital multimetreler ters bağlantıda değerin önüne eksi işareti koyar.' },
   { t: 'devre-olcme', q: '9 V kaynağa 1 kΩ ve 2 kΩ seri bağlı. 2 kΩ üzerinde ölçülmesi beklenen gerilim kaçtır?', a: ['6 V', '3 V', '4,5 V', '9 V'], e: 'I = 9 / 3 kΩ = 3 mA → V = 3 mA × 2 kΩ = 6 V.' },
 ];
