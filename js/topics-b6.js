@@ -2,6 +2,7 @@
 // breadboard, direnç türleri, renk kodu ve birim dönüşümü, LCR metre, devrede ölçme
 import { $, $$, si, num, shuffle } from './util.js';
 import { COLORS } from './calc.js';
+import { METER_TOPIC as METER_INFO } from './topics-more.js';
 
 const svg = (vb, body, extra = '') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"${extra}>${body}</svg>`;
 const label = (x, y, t, size = 13, anchor = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="currentColor" stroke="none" text-anchor="${anchor}">${t}</text>`;
@@ -735,7 +736,7 @@ function mountMeasure(el) {
 }
 
 /* ===================== Konular ===================== */
-/* ===================== 6.1 Multimetreyle ölçme ===================== */
+/* ===================== Breadboard üzerinde multimetreyle ölçme (Multimetre Kullanımı konusunda) ===================== */
 // Devre: 5 V → R1 (1 kΩ) → sarı kablo → R2 (1,5 kΩ) → eksi. Sarı kablo akım ölçerken çıkarılır.
 const OL_R = { R1: 1000, R2: 1500 };
 // Doğrusal devre çözümü: el = [düğüm, düğüm, iletkenlik], fixed = gerilimi bilinen düğümler
@@ -801,7 +802,7 @@ const OL_TASKS = [
 const OL_UNIT = { V: 'V', R: 'Ω', A: 'mA' };
 const OL_NAME = { V: 'V (gerilim)', R: 'Ω (direnç)', A: 'mA (akım)' };
 
-function mountMeter(el) {
+function mountBoardMeter(el) {
   const box = $('#olc', el);
   const P = (id) => { const h = bcHole(id); return { x: h.x, y: h.y }; };
   const PARK = { red: { x: 38, y: 196 }, black: { x: 272, y: 196 } };
@@ -986,6 +987,18 @@ function mountMeter(el) {
   render();
 }
 
+const BOARD_METER_HTML = `
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
+      <p>R1 ile R2 seri bağlı. Kademeyi seç, probları sürükle, ölç.</p>
+      <div id="olc"></div>
+      <details class="fold"><summary>Ölçerken unutma</summary>
+        <ul>
+          <li><b>Gerilim (V):</b> enerji açık, multimetre elemana <b>paralel</b>.</li>
+          <li><b>Direnç (Ω):</b> enerji <b>kesik</b>. Elemana paralel başka yol varsa bir bacağını tahtadan çıkar.</li>
+          <li><b>Akım (mA):</b> devre açılır, multimetre araya <b>seri</b> girer. Kırmızı kablo mA soketine takılır; iş bitince VΩ soketine geri alınır. (Bazı cihazlarda ikisi tek sokettir: VΩmA.)</li>
+          <li>Akım kademesindeyken probları <b>asla</b> kaynağın iki ucuna değdirme.</li>
+        </ul></details>`;
+
 // Bacakları etiketli büyük LED ve devre sembolü
 function ledFigure() {
   const line = (d) => `<path d="${d}" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" fill="none"/>`;
@@ -1012,7 +1025,8 @@ function ledFigure() {
   </svg>`;
 }
 
-function mountBbTabs(el) {
+// Sekmeli konu sayfası: üstte sekmeler, kartın altında "Sıradaki bölüm"
+function mountTabs(el) {
   const tabs = $$('.bb-tabs [data-t]', el);
   // Geçiş bağlantısı konu kartının dışında, altta durur; test ve sonraki konu yalnız son bölümde
   const end = $('article + .btn-row', el);
@@ -1020,12 +1034,13 @@ function mountBbTabs(el) {
   next.className = 'bb-next';
   end.before(next);
   const hb = $('#hbul', el);
-  let cur = 'tani', curEx = 'seri';
+  const first = tabs[0].dataset.t, last = tabs.at(-1).dataset.t;
+  let cur = first, curEx = 'seri';
   // Örneklerde yalnız karışık örnekte, hata bulmada yalnız son devreden sonra görünür
   const updateNext = () => {
-    next.hidden = cur === 'olc' || (cur === 'ornek' && curEx !== 'karisik') || (cur === 'hata' && !hb.dataset.son);
+    next.hidden = cur === last || (cur === 'ornek' && curEx !== 'karisik') || (cur === 'hata' && !hb?.dataset.son);
   };
-  hb.addEventListener('sondevre', updateNext);
+  hb?.addEventListener('sondevre', updateNext);
   const show = (t, scroll) => {
     tabs.forEach((b) => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); });
     $$('section[data-p]', el).forEach((p) => { p.hidden = p.dataset.p !== t; });
@@ -1048,7 +1063,7 @@ function mountBbTabs(el) {
     $$('[data-e]', el).forEach((d) => { d.hidden = d.dataset.e !== x; });
   };
   ex.forEach((b) => b.addEventListener('click', () => { showEx(b.dataset.x); updateNext(); }));
-  show('tani');
+  show(first);
   showEx('seri');
 }
 
@@ -1057,7 +1072,7 @@ export const BREADBOARD_TOPIC = {
   html: `
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ornek">Örnekler</button><button role="tab" data-t="hata">Hatayı bul</button><button role="tab" data-t="kur">Devre kur</button><button role="tab" data-t="olc">Ölç</button>
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ornek">Örnekler</button><button role="tab" data-t="hata">Hatayı bul</button><button role="tab" data-t="kur">Devre kur</button>
     </div>
 
     <section data-p="tani">
@@ -1127,20 +1142,22 @@ export const BREADBOARD_TOPIC = {
           <li>Kısa ve düzgün kablolar kullan: artı için kırmızı, eksi için siyah ya da mavi.</li>
           <li>Breadboard küçük akımlar içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
         </ul></details>
-    </section>
-
-    <section data-p="olc">
-      <p>R1 ile R2 seri bağlı. Kademeyi seç, probları sürükle, ölç.</p>
-      <div id="olc"></div>
-      <details class="fold"><summary>Ölçerken unutma</summary>
-        <ul>
-          <li><b>Gerilim (V):</b> enerji açık, multimetre elemana <b>paralel</b>.</li>
-          <li><b>Direnç (Ω):</b> enerji <b>kesik</b>. Elemana paralel başka yol varsa bir bacağını tahtadan çıkar.</li>
-          <li><b>Akım (mA):</b> devre açılır, multimetre araya <b>seri</b> girer. Kırmızı kablo mA soketine takılır; iş bitince VΩ soketine geri alınır.</li>
-          <li>Akım kademesindeyken probları <b>asla</b> kaynağın iki ucuna değdirme.</li>
-        </ul></details>
     </section>`,
-  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); mountFindFault(el); mountMeter(el); mountBbTabs(el); },
+  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); mountFindFault(el); mountTabs(el); },
+};
+
+// Multimetre Kullanımı: bilgi sayfası + breadboard üzerinde ölçme
+export const METER_TOPIC = {
+  ...METER_INFO,
+  html: `
+    <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
+      <button role="tab" data-t="bilgi">Multimetreyi tanı</button><button role="tab" data-t="olc">Breadboardda ölç</button>
+    </div>
+    <section data-p="bilgi">${METER_INFO.html}
+    </section>
+    <section data-p="olc">${BOARD_METER_HTML}
+    </section>`,
+  mount: (el) => { METER_INFO.mount(el); mountBoardMeter(el); mountTabs(el); },
 };
 
 export const RES_KINDS_TOPIC = {
