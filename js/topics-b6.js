@@ -228,37 +228,47 @@ function bbBoard(cols = [1, 3, 5, 7, 9, 11, 13]) {
 }
 
 /* ===================== 6.1 Hatayı bul ===================== */
-const HB_OK = {
-  r1: ['c1', 'c4'], r2: ['b4', 'b7'], r3: ['d4', 'd7'], r4: ['c7', 'c10'], r5: ['e7', 'e10'],
-  kr: ['ust+:2', 'a1'], ks: ['ust-:9', 'a10'],
-};
 const HB_NAME = { r1: 'R1', r2: 'R2', r3: 'R3', r4: 'R4', r5: 'R5', kr: 'Kırmızı kablo', ks: 'Siyah kablo', ky: 'Sarı kablo' };
 const HB_COLOR = { kr: '#d32f2f', ks: '#263238', ky: '#f9a825' };
+// Hepsi aynı şema (R1 + R2||R3 + R4||R5), her biri tahtada farklı kurulmuş
 const HB_FAULTS = [
-  { part: 'r2', pins: ['b4', 'b8'],
-    hint: 'Paralel dirençlerin iki ucu da ortak sütunda olmalı. Bacakları tek tek say.',
-    why: "R2'nin sağ bacağı 8. sütuna takılmış. 8. sütunda başka parça yok, bu yüzden R2'den akım geçmez.",
-    fix: "R2'nin sağ bacağı 7. sütuna, R3'ün bacağıyla aynı sütuna gelmeli." },
-  { part: 'r1', pins: ['b1', 'e1'],
-    hint: 'Bir sütundaki a–e delikleri içeriden birbirine bağlıdır.',
-    why: "R1'in iki bacağı da 1. sütunda. Sütun içeriden bağlı olduğu için R1 kısa devre olur; üstelik akım 4. sütuna hiç ulaşamaz.",
-    fix: "R1'in bir bacağı 1. sütunda kalmalı, öbürü 4. sütuna gelmeli." },
-  { part: 'r5', pins: ['f7', 'f10'],
-    hint: 'Orta oluk tahtayı iki yarıya ayırır.',
-    why: "R5 orta oluğun altına takılmış. a–e ile f–j delikleri birbirine bağlı değildir; R5 devrenin dışında kalır.",
-    fix: "R5 de üst yarıya, 7. ve 10. sütunların a–e deliklerine takılmalı." },
-  { part: 'ks', pins: ['ust-:9', 'a11'],
-    hint: 'Akımın eksi hattına dönüş yolunu izle.',
-    why: "Siyah kablo 11. sütuna takılmış. R4 ve R5 ise 10. sütunda bitiyor; akım eksi hattına dönemez, devre açıktır.",
-    fix: 'Siyah kablonun ucu 10. sütuna gelmeli.' },
-  { part: 'ks', pins: ['ust+:9', 'a10'],
-    hint: 'Kabloların hangi besleme hattından çıktığına bak.',
-    why: "Siyah kablo eksi (−) yerine artı (+) hattına takılmış. Devrenin iki ucu da artıda; arada gerilim farkı olmadığı için akım geçmez.",
-    fix: 'Siyah kablo eksi (−) hattına takılmalı.' },
-  { part: 'ky', pins: ['a4', 'a7'],
+  { // soldan sağa, üst yarı
+    ok: { r1: ['c1', 'c4'], r2: ['b4', 'b7'], r3: ['d4', 'd7'], r4: ['c7', 'c10'], r5: ['e7', 'e10'], kr: ['ust+:2', 'a1'], ks: ['ust-:9', 'a10'] },
+    part: 'ky', pins: ['a4', 'a7'],
     hint: 'Tahtadaki her parçanın şemada karşılığı var mı?',
-    why: "Şemada olmayan sarı kablo 4. ve 7. sütunları birleştiriyor. Akım dirençsiz yoldan geçer; R2 ile R3 kısa devre olur.",
+    why: 'Şemada olmayan sarı kablo 4. ve 7. sütunları birleştiriyor. Akım dirençsiz yoldan geçer; R2 ile R3 kısa devre olur.',
     fix: 'Sarı kablo çıkarılmalı.' },
+  { // sağdan sola, üst yarı
+    ok: { r1: ['c9', 'c12'], r2: ['b6', 'b9'], r3: ['d6', 'd9'], r4: ['c3', 'c6'], r5: ['e3', 'e6'], kr: ['ust+:11', 'a12'], ks: ['ust-:4', 'a3'] },
+    part: 'r1', pins: ['b12', 'e12'],
+    hint: 'Bir sütundaki a–e delikleri içeriden birbirine bağlıdır.',
+    why: "R1'in iki bacağı da 12. sütunda. Sütun içeriden bağlı olduğu için R1 kısa devre olur; üstelik akım 9. sütuna hiç ulaşamaz.",
+    fix: "R1'in bir bacağı 12. sütunda kalmalı, öbürü 9. sütuna gelmeli." },
+  { // alt yarı
+    ok: { r1: ['h1', 'h4'], r2: ['g4', 'g8'], r3: ['i4', 'i8'], r4: ['h8', 'h12'], r5: ['j8', 'j12'], kr: ['ust+:2', 'f1'], ks: ['ust-:11', 'f12'] },
+    part: 'r3', pins: ['d4', 'd8'],
+    hint: 'Orta oluk tahtayı iki yarıya ayırır.',
+    why: "R3 orta oluğun üstüne, devrenin geri kalanı altına takılmış. a–e ile f–j delikleri birbirine bağlı değildir; R3 devrenin dışında kalır.",
+    fix: "R3 de alt yarıya, 4. ve 8. sütunların f–j deliklerine takılmalı." },
+  { // R1 oluğun üstünden aşağı iniyor
+    ok: { r1: ['d3', 'g3'], r2: ['h3', 'h7'], r3: ['j3', 'j7'], r4: ['g7', 'g11'], r5: ['i7', 'i11'], kr: ['ust+:2', 'a3'], ks: ['ust-:11', 'f11'] },
+    part: 'ks', pins: ['ust-:11', 'f12'],
+    hint: 'Akımın eksi hattına dönüş yolunu izle.',
+    why: 'Siyah kablo 12. sütuna takılmış. R4 ve R5 ise 11. sütunda bitiyor; akım eksi hattına dönemez, devre açıktır.',
+    fix: 'Siyah kablonun ucu 11. sütuna gelmeli.' },
+  { // R1 sağda oluğu geçiyor, devre sola doğru
+    ok: { r1: ['c12', 'f12'], r2: ['g9', 'g12'], r3: ['i9', 'i12'], r4: ['h5', 'h9'], r5: ['j5', 'j9'], kr: ['ust+:11', 'a12'], ks: ['ust-:4', 'f5'] },
+    part: 'ks', pins: ['ust+:4', 'f5'],
+    hint: 'Kabloların hangi besleme hattından çıktığına bak.',
+    why: 'Siyah kablo eksi (−) yerine artı (+) hattına takılmış. Devrenin iki ucu da artıda; arada gerilim farkı olmadığı için akım geçmez.',
+    fix: 'Siyah kablo eksi (−) hattına takılmalı.' },
+  { // R1 doğrudan artı hattından, kırmızı kablo yok
+    ok: { r1: ['ust+:4', 'b4'], r2: ['c4', 'c8'], r3: ['e4', 'e8'], r4: ['b8', 'b12'], r5: ['d8', 'd12'], ks: ['ust-:11', 'a12'] },
+    tag: { r1: [106, 32] },
+    part: 'r2', pins: ['c4', 'c9'],
+    hint: 'Paralel dirençlerin iki ucu da ortak sütunda olmalı. Bacakları tek tek say.',
+    why: "R2'nin sağ bacağı 9. sütuna takılmış. 9. sütunda başka bacak yok, bu yüzden R2'den akım geçmez. (R1'in doğrudan artı hattına takılması hata değildir.)",
+    fix: "R2'nin sağ bacağı 8. sütuna, R3'ün bacağıyla aynı sütuna gelmeli." },
 ];
 
 function mountFindFault(el) {
@@ -268,8 +278,7 @@ function mountFindFault(el) {
   const P = (id) => { const h = bcHole(id); return { x: h.x, y: h.y }; };
 
   function layout(f) {
-    if (fixed) return { ...HB_OK };
-    return { ...HB_OK, [f.part]: f.pins };
+    return fixed ? f.ok : { ...f.ok, [f.part]: f.pins };
   }
 
   function partSvg(id, pins, f) {
@@ -278,7 +287,7 @@ function mountFindFault(el) {
     const d = wire ? wirePath(a, b) : `M${a.x} ${a.y}L${b.x} ${b.y}`;
     const mark = found && id === f.part;
     const vertical = !wire && a.x === b.x;
-    const tx = vertical ? a.x + 22 : (a.x + b.x) / 2, ty = vertical ? (a.y + b.y) / 2 : a.y + 18;
+    const [tx, ty] = f.tag?.[id] || (vertical ? [a.x + 22, (a.y + b.y) / 2] : [(a.x + b.x) / 2, a.y + 18]);
     return `<g data-f="${id}" role="button" tabindex="0" aria-label="${HB_NAME[id]}" style="cursor:pointer">
       ${mark ? `<path d="${d}" stroke="${fixed ? '#13865a' : '#d32f2f'}" stroke-opacity=".4" stroke-width="${wire ? 14 : 24}" stroke-linecap="round" fill="none"/>` : ''}
       ${wire ? drawWire(a, b, HB_COLOR[id]) : drawRes(a, b)}
@@ -745,7 +754,7 @@ export const BREADBOARD_TOPIC = {
   html: `
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ornek">Örnekler</button><button role="tab" data-t="kur">Devre kur</button><button role="tab" data-t="hata">Hatayı bul</button>
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ornek">Örnekler</button><button role="tab" data-t="hata">Hatayı bul</button><button role="tab" data-t="kur">Devre kur</button>
     </div>
 
     <section data-p="tani">
@@ -788,7 +797,16 @@ export const BREADBOARD_TOPIC = {
     </div>
     <p><b>R2 ile R3 paralel</b>: iki uçları da ortak (6. ve 10. sütunlar). <b>R1 ise bu ikiliye seri</b>: bir bacağı 6. sütunda onlarla buluşur. Akım önce R1'den geçer, 6. sütunda ikiye ayrılır, 10. sütunda yeniden birleşir.</p>
       </div>
-      <button class="btn block" data-go="kur">Kendin kur ›</button>
+      <button class="btn block" data-go="hata">Hatayı bul ›</button>
+    </section>
+
+    <section data-p="hata">
+      <p>Bu devre tahtaya altı farklı biçimde kuruldu; her birinde <b>tek bir hata</b> var. <b>Görev:</b> Hatalı parçaya dokun.</p>
+      ${bbSchema('hata')}
+      <div id="hbul"></div>
+      <details class="fold"><summary>Gerçek devrede hata ararken</summary>
+        <p>Önce besleme hatlarında gerilim var mı ölç. Sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</p></details>
+      <button class="btn block" data-go="kur">Devreni kendin kur ›</button>
     </section>
 
     <section data-p="kur">
@@ -808,15 +826,6 @@ export const BREADBOARD_TOPIC = {
           <li>Kısa ve düzgün kablolar kullan: artı için kırmızı, eksi için siyah ya da mavi.</li>
           <li>Breadboard küçük akımlar içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
         </ul></details>
-      <button class="btn block" data-go="hata">Hatayı bul ›</button>
-    </section>
-
-    <section data-p="hata">
-      <p>Devre bu şemaya göre kurulacaktı ama <b>tek bir hata</b> yapıldı. <b>Görev:</b> Tahtada hatalı parçaya dokun.</p>
-      ${bbSchema('hata')}
-      <div id="hbul"></div>
-      <details class="fold"><summary>Gerçek devrede hata ararken</summary>
-        <p>Önce besleme hatlarında gerilim var mı ölç. Sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</p></details>
     </section>`,
   mount: (el) => { mountBreadboard(el); mountBbCircuit(el); mountFindFault(el); mountBbTabs(el); },
 };
