@@ -436,3 +436,8 @@ section[data-p] > p:first-child { margin-top: 0; }
 .pt-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #e8871e; margin-right: 6px; }
 #ptMsg { min-height: 5.6em; }
 #ptMsg b { display: inline; }
+
+/* Işık ve ısı sahneleri */
+.ev-sc { display: block; width: 100%; max-width: 480px; margin: 0 auto 12px; border-radius: 12px; }
+.ev-msg { min-height: 5.6em; }
+.ev-msg b { display: inline !important; }

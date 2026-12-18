@@ -833,31 +833,135 @@ function mountKinds(el) {
   draw();
 }
 
+/* Işık ve ısı: LDR'li gece lambası, NTC'li fan, PTC'li motor koruması */
+const zigV = (x, y) => `M${x} ${y} l-8 5 l16 10 l-16 10 l16 10 l-16 10 l16 10 l-8 5`;
+const EV_SRC = (y0, y1, v) => `<path d="M30 ${y0}V82M30 92V${y1}"/><path d="M20 82H40M25 92H35" stroke-width="2.600"/>${label(13, 78, '+', 12)}${label(46, 92, v, 13, 'start')}`;
+// Gerilim bölücü + NPN transistör; yalnız bölücünün elemanları ve yük değişir
+const evNpn = (parts, load, aria) => `<div class="figure">${svg('0 0 310 186', `
+  <path d="M30 28H105${zigV(105, 34).replace(/^M/, 'V34M')}V97${zigV(105, 103).replace(/^M/, 'V103M')}V168M30 168H190M105 97H165M165 80V114M165 89L190 76V70M165 105L190 120V168M181 119L190 120L186 112"/>
+  <circle cx="176" cy="97" r="27"/><circle cx="105" cy="97" r="3" fill="currentColor"/><circle cx="105" cy="168" r="3" fill="currentColor"/><circle cx="105" cy="28" r="3" fill="currentColor"/>
+  ${EV_SRC(28, 168, '5 V')}${label(209, 102, 'NPN', 12, 'start')}${parts}${load}`, ` role="img" aria-label="${aria}"`)}<figcaption>Devre şeması</figcaption></div>`;
+const evThermo = (x) => `<rect x="${x - 7}" y="22" width="14" height="112" rx="7" fill="#fff" stroke="#8b979d" stroke-width="1.500"/><circle cx="${x}" cy="140" r="13" fill="#d93025" stroke="#8b979d" stroke-width="1.500"/>
+  <rect data-v="mer" x="${x - 3.5}" width="7" rx="3" fill="#d93025"/>${[0, 1, 2, 3, 4].map((k) => `<path d="M${x + 8} ${32 + k * 22}H${x + 13}" stroke="#8b979d" stroke-width="1.500"/>`).join('')}`;
+const evTag = (x, y, t) => `<rect x="${x - 20}" y="${y - 12}" width="40" height="17" rx="8.500" fill="#fff" stroke="#b8c2c7"/><text x="${x}" y="${y + 1}" font-size="11" font-weight="700" fill="#17211d" text-anchor="middle">${t}</text>`;
+const evPic = (k, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${RK_PIC[k]}</g>`;
+const evClamp = (v) => Math.max(0, Math.min(1, v));
+
+const ENV = [
+  {
+    k: 'ldr', tab: 'Gece lambası', ask: 'Işığı azalt, hava kararınca lambaya bak.', lbl: 'Işık', min: 0, max: 100, v: 85, rn: 'LDR direnci', wn: 'Lamba',
+    show: (v) => (v < 20 ? 'karanlık' : v < 56 ? 'alacakaranlık' : v < 75 ? 'bulutlu' : 'güneşli'),
+    res: (v) => Math.pow(10, 6 - (3.3 * v) / 100),
+    // Taban akımı = 100 kΩ'dan gelen − LDR'den kaçan; kazanç 200, LED en fazla 9 mA
+    out: (r) => evClamp((200 * (4.3 / 1e5 - 0.7 / r)) / 8.6e-3),
+    word: (o) => (o > 0.02 ? (o > 0.7 ? 'yanıyor' : 'yanmaya başladı') : 'sönük'),
+    msg: (o) => (o > 0.02 ? 'Karanlık → LDR direnci <b>arttı</b> → transistör iletimde → lamba <b>yanıyor</b>.' : 'Aydınlık → LDR direnci <b>az</b> → transistör kesimde → lamba <b>sönük</b>.'),
+    scene: `<defs><linearGradient id="evSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ee"/><stop offset="1" stop-color="#dff1fb"/></linearGradient>
+        <linearGradient id="evCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe27a" stop-opacity=".15"/></linearGradient>
+        <radialGradient id="evHalo"><stop offset="0" stop-color="#fff3b8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+      <rect width="310" height="176" fill="url(#evSky)"/><circle data-v="sun" cx="78" r="17" fill="#ffc83d"/>
+      <path d="M0 150H310V176H0Z" fill="#6f9a62"/><path d="M30 150V104L62 80L94 104V150Z" fill="#e9d9bf"/><path d="M24 107L62 77L100 107" stroke="#a4492f" stroke-width="6" stroke-linejoin="round"/>
+      <rect x="54" y="112" width="18" height="18" fill="#8fa9b8"/><path d="M63 112V130M54 121H72" stroke="#fff" stroke-width="1.500"/>
+      <rect data-v="night" width="310" height="176" fill="#0b1636"/>
+      <g data-v="stars" fill="#fff">${[[20, 24], [52, 48], [104, 20], [128, 58], [160, 26], [262, 34], [290, 66], [280, 18], [244, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.600"/>`).join('')}</g>
+      <g data-v="lit"><path d="M160 66L118 164H222L180 66Z" fill="url(#evCone)"/><circle cx="170" cy="64" r="34" fill="url(#evHalo)"/></g>
+      <path d="M228 158V52Q228 44 220 44H176" stroke="#59646b" stroke-width="6"/><path d="M155 62L161 46H179L185 62Z" fill="#59646b"/><ellipse data-v="bulb" cx="170" cy="63" rx="13" ry="5"/>
+      ${evPic('ldr', 203, 10, 0.36)}${evTag(268, 46, 'LDR')}`,
+    paint: (g, v, o) => {
+      g('sun').setAttribute('cy', 165 - 1.3 * v);
+      g('night').setAttribute('opacity', (0.86 * (1 - v / 100)).toFixed(2));
+      g('stars').setAttribute('opacity', evClamp((35 - v) / 35).toFixed(2));
+      g('lit').setAttribute('opacity', Math.sqrt(o).toFixed(2));
+      g('bulb').setAttribute('fill', o > 0.02 ? '#fff3b8' : '#c9d0d4');
+    },
+    sema: evNpn(`${label(88, 68, '100 kΩ', 13, 'end')}<ellipse cx="105" cy="133" rx="18" ry="34"/><path d="M66 112L80 122M80 122L73 121.500M80 122L77.500 115.500M64 124L78 134M78 134L71 133.500M78 134L75.500 127.500" stroke-width="1.800"/>${label(128, 144, 'LDR', 13, 'start')}`,
+      `<path d="M105 28H120${zigH(120, 28).replace(/^M\S+ \S+/, '')}H190V42M180 42H200L190 58ZM180 58H200M190 58V76M204 46L213 37M213 37H207M213 37V43M206 56L215 47M215 47H209M215 47V53"/>${label(150, 14, '330 Ω')}${label(220, 58, 'LED', 13, 'start')}`,
+      'Gece lambası şeması: 100 kilohm direnç ile LDR gerilim bölücü; orta nokta NPN transistörün beyzine, LED ve 330 ohm kolektöre bağlı'),
+  },
+  {
+    k: 'ntc', tab: 'Fan', ask: 'Sıcaklığı artır, fanın ne zaman döndüğünü bul.', lbl: 'Sıcaklık', min: 10, max: 80, v: 25, rn: 'NTC direnci', wn: 'Fan', spin: 620,
+    show: (v) => `${v} °C`,
+    res: (v) => 10000 * Math.exp(3950 * (1 / (v + 273.15) - 1 / 298.15)),
+    out: (r) => evClamp((100 * (4.3 / r - 0.7 / 1000)) / 0.1),
+    word: (o) => (o > 0.02 ? (o > 0.7 ? 'hızlı' : 'yavaş') : 'duruyor'),
+    msg: (o) => (o > 0.02 ? 'Isındı → NTC direnci <b>azaldı</b> → transistör iletimde → fan <b>dönüyor</b>.' : 'Serin → NTC direnci <b>çok</b> → transistör kesimde → fan <b>duruyor</b>.'),
+    scene: `<rect width="310" height="176" fill="#eaf2f6"/><rect data-v="warm" width="310" height="176" fill="#ff9a4d"/>${evThermo(38)}${evPic('ntc', 62, 44, 0.8)}${evTag(118, 138, 'NTC')}
+      <path d="M223 148L216 166H254L247 148Z" fill="#4c575d"/><rect x="200" y="162" width="70" height="8" rx="4" fill="#39434a"/>
+      <circle cx="235" cy="80" r="66" fill="#f8fbfc" stroke="#59646b" stroke-width="4"/>
+      <g data-v="rot">${[0, 90, 180, 270].map((a) => `<path transform="rotate(${a} 235 80)" d="M235 80C222 62 220 36 236 22C254 28 256 58 235 80Z" fill="#2f80c2" stroke="#1d5688"/>`).join('')}</g>
+      <circle cx="235" cy="80" r="10" fill="#39434a"/><circle cx="235" cy="80" r="33" stroke="#59646b" stroke-opacity=".4" stroke-width="1.500"/><circle cx="235" cy="80" r="50" stroke="#59646b" stroke-opacity=".4" stroke-width="1.500"/>`,
+    paint: (g, v) => { g('warm').setAttribute('opacity', (0.5 * (v - 10) / 70).toFixed(2)); evMer(g, (v - 10) / 70); },
+    sema: evNpn(`<path d="M84 84H92L118 44"/>${label(84, 58, 'NTC', 13, 'end')}${label(122, 46, '−t°', 13, 'start')}${label(88, 138, '1 kΩ', 13, 'end')}`,
+      `<path d="M105 28H190V36M190 64V76M190 32H232V42M222 58H242L232 42ZM222 42H242M232 58V70H190"/><circle cx="190" cy="50" r="14"/>${label(190, 55, 'M', 14)}${label(170, 55, 'Fan', 13, 'end')}${label(248, 55, 'diyot', 12, 'start')}`,
+      'Fan şeması: NTC ile 1 kilohm direnç gerilim bölücü; orta nokta NPN transistörün beyzine, fan motoru kolektöre bağlı, motora ters paralel diyot'),
+  },
+  {
+    k: 'ptc', tab: 'Motor koruması', ask: 'Motor zorlanınca PTC ısınır. Sıcaklığı artır.', lbl: 'PTC sıcaklığı', min: 20, max: 120, v: 25, rn: 'PTC direnci', wn: 'Motor', spin: 520,
+    show: (v) => `${v} °C`,
+    res: (v) => 50 * (1 + 0.004 * (v - 25)) + 2e5 / (1 + Math.exp(-(v - 95) / 4)),
+    out: (r) => { const o = 150 / (100 + r); return o < 0.2 ? 0 : evClamp(o); },   // 100 Ω motorla seri
+    word: (o) => (o > 0.7 ? 'dönüyor' : o > 0 ? 'yavaşladı' : 'durdu'),
+    msg: (o) => (o > 0.7 ? 'PTC serin → direnci <b>az</b> → akım rahat geçiyor → motor <b>dönüyor</b>.' : o > 0 ? 'PTC ısınıyor → direnci <b>artıyor</b> → akım azalıyor → motor <b>yavaşlıyor</b>.' : 'PTC ısındı → direnci <b>hızla arttı</b> → akım kesildi → motor <b>korundu</b>.'),
+    scene: `<rect width="310" height="176" fill="#eaf2f6"/>${evThermo(38)}<path d="M0 160H112V106M128 106V148H228V130M248 130V168H0" stroke="#b3261e" stroke-width="3"/>
+      <circle data-v="warm" cx="120" cy="70" r="42" fill="#ff6a2b"/>${evPic('ptc', 64, 36, 0.8)}${evTag(120, 28, 'PTC')}
+      <path d="M196 122H280V134H196Z" fill="#39434a"/><rect x="190" y="42" width="96" height="82" rx="14" fill="url(#rkMetal)" stroke="#59646b" stroke-width="2"/>${[206, 218, 258, 270].map((x) => `<path d="M${x} 50V116" stroke="#59646b" stroke-opacity=".45" stroke-width="2"/>`).join('')}
+      <circle cx="238" cy="83" r="33" fill="#39434a"/><g data-v="rot"><circle cx="238" cy="83" r="27" fill="#d8b04c" stroke="#7d6224" stroke-width="1.500"/>${[0, 120, 240].map((a) => `<circle transform="rotate(${a} 238 83)" cx="238" cy="68" r="7.500" fill="#39434a"/>`).join('')}</g><circle cx="238" cy="83" r="5" fill="#39434a"/>`,
+    paint: (g, v) => { g('warm').setAttribute('opacity', (0.75 * evClamp((v - 40) / 60)).toFixed(2)); evMer(g, (v - 20) / 100); },
+    sema: `<div class="figure">${svg('0 0 310 140', `<path d="M30 82V34H80${zigH(80, 34).replace(/^M\S+ \S+/, '')}H196M228 34H285V122H30V92M84 56H92L128 12"/><path d="M20 82H40M25 92H35" stroke-width="2.600"/><circle cx="212" cy="34" r="16"/>
+      ${label(13, 78, '+', 12)}${label(46, 92, '12 V', 13, 'start')}${label(146, 16, '+t°')}${label(112, 64, 'PTC')}${label(212, 39, 'M', 15)}${label(212, 68, 'Motor')}`, ' role="img" aria-label="Motor koruma şeması: 12 V kaynak, PTC ve motor seri bağlı"')}<figcaption>Devre şeması</figcaption></div>`,
+  },
+];
+function evMer(g, t) {
+  const m = g('mer'), h = 14 + 92 * t;
+  m.setAttribute('y', (134 - h).toFixed(1)); m.setAttribute('height', h.toFixed(1));
+}
+
 function mountEnvRes(el) {
   const box = $('#envRes', el);
-  box.innerHTML = `
-    <label class="field"><span class="lbl">Işık şiddeti: <b id="lV"></b></span><input id="lS" type="range" min="0" max="100" value="30"></label>
-    <label class="field"><span class="lbl">Sıcaklık: <b id="tV"></b></span><input id="tS" type="range" min="-10" max="130" value="25"></label>
-    <div class="result"><div class="kv">
-      <div class="calc"><div class="k">LDR</div><div class="v" id="ldr"></div></div>
-      <div class="calc"><div class="k">NTC (25 °C'de 10 kΩ)</div><div class="v" id="ntc"></div></div>
-      <div class="calc"><div class="k">PTC (koruma tipi)</div><div class="v" id="ptc"></div></div>
-      <div><div class="k">Ne oldu?</div><div class="small" id="why"></div></div></div></div>`;
-  const upd = () => {
-    const l = +$('#lS', box).value, t = +$('#tS', box).value;
-    const ldr = Math.pow(10, 6 - (3.3 * l) / 100);
-    const ntc = 10000 * Math.exp(3950 * (1 / (t + 273.15) - 1 / 298.15));
-    const ptc = 50 * (1 + 0.004 * (t - 25)) + 2e5 / (1 + Math.exp(-(t - 95) / 4));
-    $('#lV', box).textContent = l < 10 ? 'karanlık' : l > 80 ? 'güneş ışığı' : `%${l}`;
-    $('#tV', box).textContent = `${t} °C`;
-    $('#ldr', box).textContent = si(ldr, 'Ω', 2);
-    $('#ntc', box).textContent = si(ntc, 'Ω', 2);
-    $('#ptc', box).textContent = si(ptc, 'Ω', 2);
-    $('#why', box).innerHTML = `Işık arttı → LDR <b>azaldı</b>.<br>Sıcaklık arttı → NTC <b>azaldı</b>, PTC <b>arttı</b>${t > 85 ? ' (bir eşikten sonra çok hızlı)' : ''}.`;
+  box.innerHTML = `<div class="chips">${ENV.map((E) => `<button class="chip" data-ev="${E.k}">${E.tab}</button>`).join('')}</div>
+    ${ENV.map((E) => `<div data-evp="${E.k}"><p>${E.ask}</p><div class="card ev-card">
+        <svg class="ev-sc" viewBox="0 0 310 176" fill="none" aria-hidden="true">${E.scene}</svg>
+        <label class="field"><span class="lbl">${E.lbl}: <b data-o="in"></b></span><input type="range" min="${E.min}" max="${E.max}" value="${E.v}"></label>
+        <div class="kv"><div class="calc"><div class="k">${E.rn}</div><div class="v" data-o="r"></div></div><div class="calc"><div class="k">${E.wn}</div><div class="v" data-o="w"></div></div></div>
+        <div class="note ev-msg" data-o="m" aria-live="polite"></div></div>${E.sema}</div>`).join('')}`;
+  let cur = ENV[0].k;
+  const speed = {};
+  ENV.forEach((E) => {
+    const P = $(`[data-evp=${E.k}]`, box), g = (n) => $(`[data-v=${n}]`, P), o = (n) => $(`[data-o=${n}]`, P);
+    const upd = () => {
+      const v = +$('input', P).value, r = E.res(v), y = E.out(r), m = E.msg(y);
+      o('in').textContent = E.show(v); o('r').textContent = si(r, 'Ω', 2); o('w').textContent = E.word(y);
+      if (o('m').innerHTML !== m) o('m').innerHTML = m;
+      speed[E.k] = y > 0.02 ? (0.25 + 0.75 * y) * (E.spin || 0) : 0;
+      E.paint(g, v, y);
+    };
+    $('input', P).addEventListener('input', upd);
+    upd();
+  });
+  const show = (k) => {
+    cur = k;
+    $$('[data-ev]', box).forEach((c) => c.classList.toggle('on', c.dataset.ev === k));
+    $$('[data-evp]', box).forEach((d) => { d.hidden = d.dataset.evp !== k; });
   };
-  $('#lS', box).addEventListener('input', upd);
-  $('#tS', box).addEventListener('input', upd);
-  upd();
+  $$('[data-ev]', box).forEach((c) => c.addEventListener('click', () => show(c.dataset.ev)));
+  show(cur);
+  // Dönen parçalar: yalnız görünen sahne, sayfadan çıkınca durur
+  const at = { ntc: 0, ptc: 0 }, now = { ntc: 0, ptc: 0 };
+  let last = performance.now();
+  const tick = (t) => {
+    if (!box.isConnected) return;
+    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    const rot = cur in at && box.offsetParent ? $(`[data-evp=${cur}] [data-v=rot]`, box) : null;
+    if (rot) {
+      now[cur] += (speed[cur] - now[cur]) * Math.min(1, dt * 3);
+      if (now[cur] > 1) {
+        at[cur] = (at[cur] + now[cur] * dt) % 360;
+        rot.setAttribute('transform', `rotate(${at[cur].toFixed(1)} ${cur === 'ntc' ? '235 80' : '238 83'})`);
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 /* ===================== 6.3 Renk kodu alıştırması ===================== */
@@ -1527,7 +1631,6 @@ export const RES_KINDS_TOPIC = {
     <section data-p="pot">${POT_HTML}
     </section>
     <section data-p="isi">
-      <p>Işığı ve sıcaklığı değiştir, dirençlerin nasıl değiştiğini izle.</p>
       <div id="envRes"></div>
     </section>
     <section data-p="grup"><div id="kinds"></div></section>`,
