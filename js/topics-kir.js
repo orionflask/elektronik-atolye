@@ -14,78 +14,103 @@ const meter = (x, y, name, val) => box(x, y, 80, 66, name, 'x', '#e8edef').repla
 const source = (y, v) => `${meter(46, y, 'Güç kaynağı', `${v} V`)}<circle cx="46" cy="${y - 36}" r="6" fill="#d93025"/>${tx(62, y - 38, '+', CV)}
   <circle cx="46" cy="${y + 36}" r="6" fill="#2b2b2b" stroke="#8b979d"/>${tx(62, y + 48, '−', 'currentColor')}`;
 
-/* ---------- Akım ---------- */
+const tap = (g, f) => {
+  g.addEventListener('click', () => f(false));
+  g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(true); } });
+};
+
+/* ---------- Akım: lambalar ve düğümler ---------- */
+const LX = [128, 206, 284], LA = [1, 2, 3];       // lambaların yeri ve çektiği akım
 function mountNode(P) {
-  const D = ['M4 92H150', 'M150 92L206 36H306', 'M150 92L206 148H306'];
-  P.innerHTML = `<p>Kabloların birleştiği noktaya <b>düğüm</b> denir. Akımı değiştir, kollara nasıl ayrıldığını izle.</p>
-    <div class="card ev-card"><svg class="oh-sc" viewBox="0 0 310 184" fill="none" role="img" aria-label="Bir düğüme giren akım iki kola ayrılıyor">
-      ${D.map(wire).join('')}${D.map((d, i) => flow(d, i)).join('')}<circle cx="150" cy="92" r="13" fill="${OK}" stroke="var(--card)" stroke-width="3"/>
-      ${tx(112, 122, 'Düğüm', OK, 'middle', 13)}${tx(64, 54, 'Giren', 'var(--muted)', 'middle', 13)}${tx(64, 76, '<tspan data-i="0"></tspan>', CI, 'middle', 20)}
-      ${tx(256, 22, 'Kol 1: <tspan data-i="1"></tspan>', CI, 'middle', 16)}${tx(256, 174, 'Kol 2: <tspan data-i="2"></tspan>', CI, 'middle', 16)}</svg>
-      <label class="field"><span class="lbl">Giren akım: <b data-l="0"></b></span><input data-s="0" type="range" min="1" max="10" step="1" value="5"></label>
-      <label class="field"><span class="lbl">Kol 1 akımı: <b data-l="1"></b></span><input data-s="1" type="range" min="0" max="5" step="1" value="2"></label>
-      <div class="oh-f big" data-f></div><div class="note ev-msg" data-m aria-live="polite"></div></div>
+  const on = [true, true, true], at = {};
+  let node = 0, I;
+  const T = 48, B = 208;
+  // Yol parçaları: gidiş hattı, lamba kolları, dönüş hattı
+  const D = [`M46 ${B}V${T}H${LX[0]}`, `M${LX[0]} ${T}H${LX[1]}`, `M${LX[1]} ${T}H${LX[2]}`, ...LX.map((x) => `M${x} ${T}V${B}`), `M${LX[0]} ${B}H46`, `M${LX[1]} ${B}H${LX[0]}`, `M${LX[2]} ${B}H${LX[1]}`];
+  P.innerHTML = `<p>Lambalara dokun, yak söndür. Sonra <b>1</b> ve <b>2</b> numaralı düğümlere dokun.</p>
+    <div class="card ev-card"><div data-o="d"></div>
+      <div class="oh-f big" data-o="f" style="color:${CI}"></div><div class="oh-f kr-cap" data-o="c"></div>
+      <div class="note ev-msg" data-o="m" aria-live="polite"></div></div>
     <div class="result oh-res"><div class="oh-f"><b>Giren akımlar = Çıkan akımlar</b></div><small>Kirchhoff'un Akımlar Yasası</small></div>`;
-  const a = $('[data-s="0"]', P), b = $('[data-s="1"]', P), at = [0, 0, 0];
-  let I;
-  const upd = () => {
-    b.max = a.value;                              // kol, girenden büyük olamaz
-    if (+b.value > +a.value) b.value = a.value;
-    I = [+a.value, +b.value, a.value - b.value];
-    I.forEach((x, i) => { $(`[data-i="${i}"]`, P).textContent = `${x} A`; $(`[data-f="${i}"]`, P).style.opacity = x ? 1 : 0; });
-    $('[data-l="0"]', P).textContent = `${I[0]} A`; $('[data-l="1"]', P).textContent = `${I[1]} A`;
-    $('div[data-f]', P).innerHTML = `<span style="color:${CI}">${I[0]} = ${I[1]} + ${I[2]}</span>`;
-    const m = I[1] && I[2] ? `Kalan <b>${I[2]} A</b> kol 2'den geçiyor. Akım düğümde kaybolmaz, birikmez.` : `Akımın <b>tamamı</b> tek koldan geçiyor.`;
-    if ($('[data-m]', P).innerHTML !== m) $('[data-m]', P).innerHTML = m;
+  const o = (k) => $(`[data-o=${k}]`, P);
+  const lamp = (x, i) => `<g data-k="l${i}" role="button" tabindex="0" aria-pressed="${on[i]}" aria-label="Lamba ${i + 1}, ${LA[i]} amper, ${on[i] ? 'yanıyor' : 'sönük'}">
+    ${on[i] ? `<circle cx="${x}" cy="128" r="${30 + i * 4}" fill="url(#krGlow)"/>` : ''}
+    <path d="M${x - 9} 143h18v15h-18z" fill="#9aa4aa" stroke="#59646b"/><path d="M${x - 9} 148h18M${x - 9} 153h18" stroke="#59646b" stroke-width="1.500"/>
+    <circle cx="${x}" cy="126" r="19" fill="${on[i] ? '#ffe27a' : '#cfd6da'}" stroke="${on[i] ? '#d99a00' : '#7d888e'}" stroke-width="2"/>
+    <path d="M${x - 6} 142V130l3 -6 3 5 3 -5 3 6V142" stroke="${on[i] ? '#d9540b' : '#7d888e'}" stroke-width="2" stroke-linejoin="round"/>
+    ${tx(x + 12, 90, `${on[i] ? LA[i] : 0} A`, CI, 'start', 15)}<rect x="${x - 34}" y="76" width="70" height="108" fill="transparent"/></g>`;
+  const upd = (key) => {
+    const b = LA.map((a, i) => (on[i] ? a : 0));
+    I = [sum(b), b[1] + b[2], b[2], ...b, sum(b), b[1] + b[2], b[2]];
+    const hot = node ? { in: 1, out: [4, 2], x: LX[1] } : { in: 0, out: [3, 1], x: LX[0] };
+    o('d').innerHTML = `<svg class="oh-sc" viewBox="0 0 326 226" fill="none"><defs><radialGradient id="krGlow"><stop offset=".4" stop-color="#ffd54a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient></defs>
+      ${D.map(wire).join('')}${D.map((d, i) => flow(d, i)).join('')}${source(130, 12)}${LX.map(lamp).join('')}
+      ${[0, 1, 2].map((i) => tx([87, 167, 245][i], 28, `${I[i]} A`, CI, 'middle', 17)).join('')}
+      ${LX.slice(0, 2).map((x) => `<circle cx="${x}" cy="${B}" r="7" fill="#59646b"/>`).join('')}
+      ${[0, 1].map((i) => `<g data-k="n${i}" role="button" tabindex="0" aria-pressed="${i === node}" aria-label="${i + 1}. düğüm"><circle cx="${LX[i]}" cy="${T}" r="22" fill="transparent"/>${i === node ? `<circle cx="${LX[i]}" cy="${T}" r="17" stroke="${OK}" stroke-width="3"/>` : ''}<circle cx="${LX[i]}" cy="${T}" r="12" fill="${i === node ? OK : '#59646b'}"/>${tx(LX[i], T + 5, i + 1, '#fff', 'middle', 14)}</g>`).join('')}</svg>`;
+    $$('path[data-f]', P).forEach((q) => { q.style.opacity = I[+q.dataset.f] ? 1 : 0; place(q); });
+    const [g, l, d] = [I[hot.in], I[hot.out[0]], I[hot.out[1]]];
+    o('f').textContent = `${g} = ${l} + ${d}`;
+    o('c').innerHTML = `<b>${node + 1}. düğüm:</b> giren = lamba + devam eden`;
+    const m = !I[0] ? 'Bütün lambalar sönük, akım yok.' : !g ? 'Bu düğüme akım gelmiyor.' : `<b>${g} A</b> geldi: ${l ? `<b>${l} A</b> lambaya indi` : 'lamba sönük, oraya inmedi'}, ${d ? `<b>${d} A</b> yoluna devam etti` : 'devam eden kalmadı'}.`;
+    if (o('m').innerHTML !== m) o('m').innerHTML = m;
+    $$('[data-k]', P).forEach((e) => tap(e, (k) => {
+      const i = +e.dataset.k[1];
+      if (e.dataset.k[0] === 'l') on[i] = !on[i]; else node = i;
+      upd(k ? e.dataset.k : null);
+    }));
+    if (key) $(`[data-k=${key}]`, P).focus();
   };
-  a.addEventListener('input', upd); b.addEventListener('input', upd);
+  const place = (q) => q.setAttribute('stroke-dashoffset', (-(at[q.dataset.f] || 0)).toFixed(2));
   upd();
   let last = performance.now();
   const tick = (now) => {
     if (!P.isConnected) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (P.offsetParent) I.forEach((x, i) => { if (x) { at[i] = (at[i] + (6 + x * 14) * dt) % 18; $(`path[data-f="${i}"]`, P).setAttribute('stroke-dashoffset', (-at[i]).toFixed(2)); } });
+    if (P.offsetParent) $$('path[data-f]', P).forEach((q) => { const k = q.dataset.f, x = I[+k]; if (x) { at[k] = ((at[k] || 0) + (6 + x * 18) * dt) % 18; place(q); } });
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
 
-/* ---------- Gerilim: çevreyi dolaş ---------- */
-const LOOPS = [{ V: 12, r: [100, 200], v: [4, 8] }, { V: 9, r: [200, 300, 400], v: [2, 3, 4] }];
-const CORNER = [[46, 174], [46, 34], [262, 34], [262, 174], [46, 174]];
+/* ---------- Gerilim: voltmetreyi gezdir ---------- */
+const SETS = [[12, 2, 4, 6], [10, 3, 2, 5], [9, 2, 4, 3], [12, 5, 3, 4], [15, 4, 5, 6]];
 function mountLoop(P) {
-  let c = 0, k = 0;
-  const draw = () => {
-    const L = LOOPS[c], n = L.r.length, end = k === n + 1;
-    const lev = [0, L.V]; L.v.forEach((v) => lev.push(lev[lev.length - 1] - v));
-    const path = CORNER.slice(0, end ? 5 : k + 1);
-    const R = (i, x, y, rot) => `${rot ? `<g transform="rotate(90 ${x} ${y})">${resAt(L.r[i], x, y, 92)}</g>` : resAt(L.r[i], x, y, 92)}
-      ${[[`R${i + 1}  ${ohm(L.r[i])}`, CR], [`−${L.v[i]} V`, k > i + 1 ? CV : 'transparent']].map(([s, col], j) => (rot ? tx(x - 19, y - 4 + j * 19, s, col, 'end', 14) : tx(x, y < 100 ? 62 + j * 19 : 134 + j * 19, s, col, 'middle', 14))).join('')}`;
-    const [mx, my] = CORNER[end ? 4 : k];
-    const X = (i) => 14 + i * (282 / (n + 2)), W = 282 / (n + 2), Y = (v) => 122 - (v * 88) / L.V;
-    let st = '';
-    for (let i = 0; i <= k; i++) {
-      const up = i === 1;
-      if (i) st += `<path d="M${X(i)} ${Y(lev[i - 1])}V${Y(lev[i])}" stroke="${up ? OK : CV}" stroke-width="5"/>`;
-      st += `<path d="M${X(i)} ${Y(lev[i])}H${X(i + 1)}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>${tx(X(i) + W / 2, Y(lev[i]) - 9, `${lev[i]} V`, i === k ? OK : 'currentColor', 'middle', 14)}`;
+  const X = [108, 182, 256], W = { s: [[46, 70], [46, 154]] };
+  X.forEach((x, i) => { W[i] = [[x - 34, 40], [x + 34, 40]]; });
+  let c = 0, pos = null, seen = [];
+  const draw = (key) => {
+    const [V, ...v] = SETS[c], done = seen.length === 3, left = V - sum(seen.map((i) => v[i]));
+    const lead = (from, to, ctl, col) => `<path d="M${from.join(' ')}Q${ctl.join(' ')} ${to.join(' ')}" stroke="var(--card)" stroke-width="8"/><path d="M${from.join(' ')}Q${ctl.join(' ')} ${to.join(' ')}" stroke="${col}" stroke-width="4" stroke-linecap="round"/><circle cx="${to[0]}" cy="${to[1]}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+    let probes = '';
+    if (pos !== null) {
+      const [a, b] = W[pos], s = pos === 's';
+      probes = lead([170, 92], a, s ? [112, 48] : [a[0], 74], '#d93025') + lead(s ? [170, 150] : [194, 92], b, s ? [112, 184] : [b[0], 74], '#4a5358');
     }
-    const msg = k === 0 ? 'Kaynağın − ucundan başla: <b>0 V</b>.' : k === 1 ? `Kaynak gerilimi <b>${L.V} V yükseltti</b>.`
-      : end ? `Başladığın yere döndün: <b>0 V</b>. Çıktığın kadar indin.` : `R${k - 1} üzerinde <b>${L.v[k - 2]} V düştü</b>, ${lev[k]} V kaldı.`;
-    P.innerHTML = `<p>Devrenin çevresini dolaş. Gerilim kaynakta <b>çıkar</b>, dirençlerde <b>iner</b>.</p>
-      <div class="chips">${LOOPS.map((x, i) => `<button class="chip ${i === c ? 'on' : ''}" data-c="${i}">${x.r.length} direnç</button>`).join('')}</div>
-      <div class="card ev-card"><svg class="oh-sc" viewBox="0 0 310 192" fill="none" role="img" aria-label="Kaynak ve ${n} direnç, çevrede ${k}. adım">
-        ${wire('M46 110V34H262V174H46Z')}${k ? `<path d="M${path.map((p) => p.join(' ')).join('L')}" stroke="${OK}" stroke-width="5" stroke-linejoin="round"/>` : ''}
-        ${source(106, L.V)}${R(0, 154, 34)}${R(1, 262, 104, true)}${n > 2 ? R(2, 154, 174) : ''}
-        <circle cx="${mx}" cy="${my}" r="10" fill="${OK}" stroke="var(--card)" stroke-width="3"/></svg>
-      <svg class="oh-sc" viewBox="0 0 310 152" fill="none" role="img" aria-label="Gerilim merdiveni: ${lev.slice(0, k + 1).join(', ')} volt">
-        <path d="M10 122H300" stroke="var(--muted)" stroke-width="1.500" stroke-dasharray="4 5"/>${st}
-        ${['Başla', 'Kaynak', ...L.r.map((_, i) => `R${i + 1}`)].map((s, i) => tx(X(i) + W / 2, 144, s, i <= k ? 'currentColor' : 'var(--muted)', 'middle', 12)).join('')}</svg>
+    const msg = pos === null ? 'Bir dirence <b>dokun</b>, voltmetreyi uçlarına bağla.'
+      : pos === 's' ? `Kaynağın uçlarında <b>${V} V</b> var.`
+        : done ? `<b>Tam doldu!</b> Üç parçanın toplamı kaynak gerilimi kadar.` : `R${+pos + 1} uçlarında <b>${v[pos]} V</b> var. Geriye ${left} V kaldı.`;
+    P.innerHTML = `<p>Voltmetreyle her direnci ölç. Ölçtüğün parçalar kaynağın altına dizilir.</p>
+      <div class="card ev-card"><svg class="oh-sc" viewBox="0 0 310 216" fill="none">
+        ${wire('M46 112V40H300V200H46Z')}${source(112, V).replace('x="62"', 'x="28"')}
+        ${X.map((x, i) => `${resAt(v[i] * 100, x, 40, 74)}${tx(x, 18, `R${i + 1}`, CR, 'middle', 15)}`).join('')}
+        ${probes}${meter(182, 122, 'Voltmetre', pos === null ? '- - -' : `${pos === 's' ? V : v[pos]} V`)}
+        ${X.map((x, i) => `<rect data-k="${i}" role="button" tabindex="0" aria-label="R${i + 1} uçlarını ölç" x="${x - 34}" y="2" width="68" height="64" rx="8" fill="transparent" ${seen.includes(i) ? '' : `stroke="${OK}" stroke-width="2" stroke-dasharray="5 5"`}/>`).join('')}
+        <rect data-k="s" role="button" tabindex="0" aria-label="Kaynağın uçlarını ölç" x="4" y="64" width="84" height="98" fill="transparent"/></svg>
+      <div class="kr-st"><small>Kaynak</small><div><i class="src" style="width:100%">${V} V</i></div>
+        <small>Dirençler</small><div>${seen.map((i) => `<i style="width:${(v[i] / V) * 100}%">R${i + 1}<br>${v[i]} V</i>`).join('')}</div></div>
+      <div class="oh-f big" style="color:${CV}">${V} = ${[0, 1, 2].map((k) => (k < seen.length ? v[seen[k]] : '?')).join(' + ')}</div>
       <div class="note ev-msg" aria-live="polite">${msg}</div>
-      <div class="btn-row"><button class="btn ghost" data-a="b" ${k ? '' : 'disabled'}>Geri</button><button class="btn" data-a="g">${end ? 'Baştan' : 'İlerle'}</button></div></div>
-      <div class="result oh-res"><div class="oh-f big" style="color:${CV}">${L.V} = ${L.v.join(' + ')}</div><div class="oh-f"><b>Kaynak gerilimi = Düşen gerilimlerin toplamı</b></div><small>Kirchhoff'un Gerilimler Yasası</small></div>`;
-    $$('[data-c]', P).forEach((b) => b.addEventListener('click', () => { c = +b.dataset.c; k = 0; draw(); }));
-    $('[data-a=b]', P).addEventListener('click', () => { k--; draw(); });
-    $('[data-a=g]', P).addEventListener('click', () => { k = end ? 0 : k + 1; draw(); $('[data-a=g]', P).focus({ preventScroll: true }); });
+      ${done ? '<button class="btn block" data-a="n">Yeni devre</button>' : ''}</div>
+      <div class="result oh-res"><div class="oh-f"><b>Kaynak gerilimi = Düşen gerilimlerin toplamı</b></div><small>Kirchhoff'un Gerilimler Yasası</small></div>`;
+    $$('[data-k]', P).forEach((e) => tap(e, (kb) => {
+      const k = e.dataset.k;
+      pos = k === 's' ? k : +k;
+      if (k !== 's' && !seen.includes(pos)) seen.push(pos);
+      draw(kb ? k : null);
+    }));
+    $('[data-a=n]', P)?.addEventListener('click', () => { c = (c + 1) % SETS.length; pos = null; seen = []; draw(); });
+    if (key) $(`[data-k="${key}"]`, P).focus();
   };
   draw();
 }
