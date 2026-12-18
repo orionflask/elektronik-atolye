@@ -427,3 +427,12 @@ section[data-p] > p:first-child { margin-top: 0; }
 .rk-n { font-size: 1.08rem; }
 .rk p { margin: 2px 0 6px; }
 .rk-w { display: inline-block; font-weight: 600; color: var(--accent); }
+
+/* Çevrilen potansiyometre */
+#potSvg { display: block; width: 100%; max-width: 440px; margin: 0 auto 10px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#ptHit { touch-action: none; cursor: grab; outline: none; }
+#ptHit:active { cursor: grabbing; }
+#ptHit:focus-visible { stroke: var(--accent); stroke-width: 3; }
+.pt-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #e8871e; margin-right: 6px; }
+#ptMsg { min-height: 5.6em; }
+#ptMsg b { display: inline; }

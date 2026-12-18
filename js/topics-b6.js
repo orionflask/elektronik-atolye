@@ -790,7 +790,6 @@ const rkPic = (k, n) => `<svg viewBox="0 0 140 92" fill="none" role="img" aria-l
 const rkSym = (k, n) => svg('0 -2 100 62', RK_SYM[k], ` role="img" aria-label="${n} sembolü"`);
 
 const RK_HTML = `
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}${RK_DEFS}</defs></svg>
       <p><b>Direnç</b>, akımı sınırlayan devre elemanıdır. Harfi <b>R</b>, birimi <b>ohm (Ω)</b>.</p>
       <div class="chips">${Object.entries(RK_GROUPS).map(([g, [t]]) => `<button class="chip" data-g="${g}">${t}</button>`).join('')}</div>
       ${Object.entries(RK_GROUPS).map(([g, [, note, list]]) => `<div data-gp="${g}"><p>${note}</p>
@@ -1298,7 +1297,7 @@ function mountTabs(el) {
     end.hidden = !!after;
     if (after) {
       next.dataset.go = after.dataset.t;
-      next.innerHTML = `<span><small>Sıradaki bölüm</small><b>${after.textContent}</b></span><i aria-hidden="true">›</i>`;
+      next.innerHTML = `<span><small>Sıradaki bölüm</small><b>${after.dataset.full || after.textContent}</b></span><i aria-hidden="true">›</i>`;
     }
     if (scroll) window.scrollTo({ top: 0 });
   };
@@ -1414,20 +1413,125 @@ export const METER_TOPIC = {
   mount: (el) => { METER_INFO.mount(el); mountBoardMeter(el); mountTabs(el); },
 };
 
+/* Mili çevrilen potansiyometre: 10 kΩ, 2-3 uçları LED'e seri. Açı yukarıdan ölçülür: -135° … +135° */
+const PT = { x: 104, y: 88, r: 50, max: 135, R: 10000 };
+const ptAt = (a, r) => [PT.x + r * Math.sin((a * Math.PI) / 180), PT.y - r * Math.cos((a * Math.PI) / 180)];
+const ptArc = (a, b) => {
+  const [x1, y1] = ptAt(a, PT.r), [x2, y2] = ptAt(b, PT.r);
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${PT.r} ${PT.r} 0 ${b - a > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+};
+const POT_HTML = (() => {
+  const [lx, ly] = ptAt(-PT.max, PT.r), [rx, ry] = ptAt(PT.max, PT.r);
+  const led = (c, d) => `<path d="M-9 -2V-16A9 9 0 0 1 9 -16V-2Z" fill="${c}"/><path d="M-10.5 -3H9V3H-10.5A.8 .8 0 0 1 -11.3 2.2V-2.2A.8 .8 0 0 1 -10.5 -3Z" fill="${c}"/>
+    <path d="M-6 3V-11H-4V3Z" fill="${d}"/><path d="M-1.6 -11.5L1.4 -15H6.5V3H1.8V-6L-1.6 -8.6Z" fill="${d}"/>`;
+  return `
+      <p>Mili parmağınla çevir, LED'i izle.</p>
+      <div class="card pt-card">
+        <svg id="potSvg" viewBox="0 0 310 206" fill="none" role="group" aria-label="İçi görünen potansiyometre ve ona bağlı LED">
+          <defs><radialGradient id="ptGlow"><stop offset="0" stop-color="#ff4a3d" stop-opacity=".85"/><stop offset=".5" stop-color="#ff5a4e" stop-opacity=".3"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient></defs>
+          ${[[68, '1'], [104, '2'], [140, '3']].map(([x, t]) => `<path d="M${x - 6} 150H${x + 6}V176A6 6 0 0 1 ${x - 6} 176Z" fill="url(#rkMetal)" stroke="#646d72"/><circle cx="${x}" cy="173" r="2.600" fill="#4a5257"/>${label(x, 201, t, 14)}`).join('')}
+          <circle cx="${PT.x}" cy="${PT.y}" r="72" fill="url(#rkMetal)" stroke="#646d72" stroke-width="1.500"/>
+          <circle cx="${PT.x}" cy="${PT.y}" r="65" fill="#efe6d2" stroke="#b9ab8c"/>
+          <path d="M${lx} ${ly}L68 ${PT.y + 58}V154M${rx} ${ry}L140 ${PT.y + 58}V154M104 ${PT.y + 20}V154" stroke="#8b9297" stroke-width="5"/>
+          <path d="${ptArc(-PT.max, PT.max)}" stroke="#2b2b2b" stroke-width="15"/>
+          <path id="ptUse" stroke="#e8871e" stroke-width="8"/>
+          <g id="ptArm"><path d="M${PT.x - 5} ${PT.y}L${PT.x - 3} ${PT.y - 44}H${PT.x + 3}L${PT.x + 5} ${PT.y}Z" fill="#d8b04c" stroke="#7d6224"/><circle cx="${PT.x}" cy="${PT.y - 49}" r="7" fill="#d8b04c" stroke="#7d6224"/>
+            <circle cx="${PT.x}" cy="${PT.y}" r="24" fill="url(#rkMetal)" stroke="#59626a" stroke-width="1.400"/><path d="M${PT.x} ${PT.y - 6}V${PT.y - 20}" stroke="#222" stroke-width="4.500" stroke-linecap="round"/></g>
+          <circle id="ptHit" cx="${PT.x}" cy="${PT.y}" r="74" fill="transparent" role="slider" tabindex="0" aria-label="Potansiyometre mili" aria-valuemin="0" aria-valuemax="100"/>
+          <path d="M240 112V196M264 112V180" stroke="#8a9299" stroke-width="4" stroke-linecap="round"/>
+          <circle id="ptGl" cx="250" cy="80" r="62" fill="url(#ptGlow)"/>
+          <g transform="translate(252 108) scale(2.500)">${led('#b9807c', '#7d3d39')}<g id="ptOn">${led('#ff4b40', '#b3201a')}</g>
+            <path d="M-6 -18A6 6 0 0 1 -1 -23" stroke="#fff" stroke-opacity=".6" stroke-width="1.200" stroke-linecap="round"/></g>
+        </svg>
+        <div class="kv">
+          <div class="calc"><div class="k">1–2 arası</div><div class="v" id="pt12"></div></div>
+          <div class="calc"><div class="k"><i class="pt-dot"></i>2–3 arası</div><div class="v" id="pt23"></div></div>
+        </div>
+        <div class="note" id="ptMsg" aria-live="polite"></div>
+      </div>
+      <div class="figure">${svg('0 0 310 132', `
+        <path d="M30 66V30H48${zigH(48, 30).replace(/^M\S+ \S+/, '')}H136M136 18V42L158 30ZM158 18V42M158 30H185M260 84H288V118H30V76"/>
+        <path d="M20 66H40" stroke-width="2.600"/><path d="M25 76H35" stroke-width="2.600"/>
+        <path d="M148 14L157 5M157 5H151M157 5V11M159 16L168 7M168 7H162M168 7V13" stroke-width="1.800"/>
+        <path d="M176 84H190${zigH(190, 84).replace(/^M\S+ \S+/, '')}H262"/><circle cx="173" cy="84" r="3"/>
+        <path id="ptW" stroke="#e8871e" stroke-width="2.600"/>
+        ${label(78, 14, '330 Ω')}${label(147, 60, 'LED')}${label(13, 62, '+', 12)}${label(46, 76, '5 V', 13, 'start')}${label(172, 104, '1 (boş)', 12)}${label(268, 104, '3', 12)}${label(227, 108, '10 kΩ')}<g id="ptW2"></g>`, ' role="img" aria-label="Devre şeması: 5 V kaynak, 330 ohm direnç, LED ve potansiyometrenin 2 ile 3 numaralı uçları seri bağlı; 1 numaralı uç boş"')}<figcaption>Devre şeması</figcaption></div>
+      <ul>
+        <li><b>1–3 arası</b> hep aynıdır: burada 10 kΩ. Üstündeki yazı bu değerdir.</li>
+        <li><b>2 numara</b> (orta uç) mille birlikte kayar.</li>
+        <li>330 Ω direnç, pot sonuna kadar çevrilince LED'i <b>korur</b>.</li>
+      </ul>`;
+})();
+
+function mountPot(el) {
+  const root = $('#potSvg', el), hit = $('#ptHit', el);
+  let a = -60, dir = 0;
+  const draw = () => {
+    const t = (a + PT.max) / (2 * PT.max);      // 0: 1 numaralı uçta, 1: 3 numaralı uçta
+    const r23 = Math.round((PT.R * (1 - t)) / 100) * 100;
+    const lum = Math.max(0.12, 1 + 0.58 * Math.log10(330 / (330 + r23)));  // göz parlaklığı logaritmik algılar
+    $('#ptUse', el).setAttribute('d', a < PT.max - 0.5 ? ptArc(a, PT.max) : '');
+    $('#ptArm', el).setAttribute('transform', `rotate(${a.toFixed(1)} ${PT.x} ${PT.y})`);
+    $('#ptOn', el).setAttribute('opacity', lum.toFixed(2));
+    $('#ptGl', el).setAttribute('opacity', Math.max(0, (lum - 0.15) / 0.85).toFixed(2));
+    $('#pt12', el).textContent = si(PT.R - r23, 'Ω', 2);
+    $('#pt23', el).textContent = si(r23, 'Ω', 2);
+    const x = 192 + 56 * t;
+    $('#ptW', el).setAttribute('d', `M185 30H${x.toFixed(1)}V72M${(x - 5).toFixed(1)} 65L${x.toFixed(1)} 73L${(x + 5).toFixed(1)} 65`);
+    $('#ptW2', el).innerHTML = label(x + 9, 50, '2', 12, 'start');
+    hit.setAttribute('aria-valuenow', Math.round(t * 100));
+    hit.setAttribute('aria-valuetext', `2-3 arası ${si(r23, 'Ω', 2)}`);
+    const msg = t >= 0.995 ? 'Sona geldi: 2–3 arası <b>0 Ω</b>, LED en parlak.'
+      : t <= 0.005 ? 'Sona geldi: 2–3 arası <b>10 kΩ</b>, LED en sönük.'
+        : dir > 0 ? '2–3 arası direnç <b>azalıyor</b> → akım artıyor → LED <b>parlıyor</b>.'
+          : dir < 0 ? '2–3 arası direnç <b>artıyor</b> → akım azalıyor → LED <b>sönüyor</b>.'
+            : 'Turuncu kısım, akımın geçtiği dirençtir.';
+    const m = $('#ptMsg', el);
+    if (m.innerHTML !== msg) m.innerHTML = msg;
+  };
+  const turn = (d) => {
+    const n = Math.max(-PT.max, Math.min(PT.max, a + d));
+    if (n === a) return;
+    dir = Math.sign(n - a); a = n; draw();
+  };
+  const angle = (e) => {
+    const b = root.getBoundingClientRect(), k = b.width / 310;
+    return (Math.atan2(e.clientX - b.left - PT.x * k, -(e.clientY - b.top - PT.y * k)) * 180) / Math.PI;
+  };
+  let last = null;
+  hit.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  hit.addEventListener('pointerdown', (e) => { hit.setPointerCapture(e.pointerId); last = angle(e); });
+  hit.addEventListener('pointermove', (e) => {
+    if (last === null) return;
+    const n = angle(e);
+    turn(((n - last + 540) % 360) - 180);
+    last = n;
+  });
+  ['pointerup', 'pointercancel'].forEach((k) => hit.addEventListener(k, () => { last = null; }));
+  hit.addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 9, ArrowUp: 9, ArrowLeft: -9, ArrowDown: -9 }[e.key];
+    if (d) { e.preventDefault(); turn(d); }
+  });
+  draw();
+}
+
 export const RES_KINDS_TOPIC = {
   id: 'direnc-turleri', title: 'Direnç Türleri', short: 'Sabit, ayarlı ve ortam etkili dirençler',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="isi">Işık ve ısı</button><button role="tab" data-t="grup">Alıştırma</button>
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="pot" data-full="Potansiyometre" aria-label="Potansiyometre">Pot</button><button role="tab" data-t="isi">Işık ve ısı</button><button role="tab" data-t="grup">Alıştırma</button>
     </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}${RK_DEFS}</defs></svg>
     <section data-p="tani">${RK_HTML}
+    </section>
+    <section data-p="pot">${POT_HTML}
     </section>
     <section data-p="isi">
       <p>Işığı ve sıcaklığı değiştir, dirençlerin nasıl değiştiğini izle.</p>
       <div id="envRes"></div>
     </section>
     <section data-p="grup"><div id="kinds"></div></section>`,
-  mount: (el) => { mountGroups(el); mountEnvRes(el); mountKinds(el); mountTabs(el); },
+  mount: (el) => { mountGroups(el); mountPot(el); mountEnvRes(el); mountKinds(el); mountTabs(el); },
 };
 
 export const COLOR_TOPIC = {
