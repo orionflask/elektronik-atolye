@@ -708,13 +708,6 @@ function mountBuild(el) {
 }
 
 /* ===================== 6.2 Direnç türleri ===================== */
-const KINDS = [
-  ['Karbon direnç', 'sabit'], ['Metal film direnç', 'sabit'], ['Telli direnç', 'sabit'],
-  ['Trimpot', 'ayarli'], ['Potansiyometre', 'ayarli'], ['Reosta', 'ayarli'],
-  ['LDR', 'ortam'], ['NTC', 'ortam'], ['PTC', 'ortam'],
-];
-const KIND_NAME = { sabit: 'Sabit', ayarli: 'Ayarlı', ortam: 'Ortam etkili' };
-
 // Gerçek görünüşler (140 x 92), semboller (100 x 60)
 const RK_LEG = (x, y1, y2, c = '#9aa3a9') => `<path d="M${x} ${y1}V${y2}" stroke="#5e666b" stroke-width="3.6"/><path d="M${x} ${y1}V${y2}" stroke="${c}" stroke-width="2.4"/>`;
 const RK_DEFS = `
@@ -811,26 +804,55 @@ function mountGroups(el) {
   show('sabit');
 }
 
+// Hangisi? Dokuz direnç birer kez sorulur: üçü resimden, üçü sembolden, üçü addan resme
+const RK_ALL = Object.entries(RK_GROUPS).flatMap(([g, [gn, , list]]) => list.map(([k, n, sy, d]) => ({ k, n, sy, d, g, gn })));
+function rkQuestions() {
+  const syms = shuffle(RK_ALL.filter((r) => r.sy !== 'sabit')).slice(0, 3);
+  const rest = shuffle(RK_ALL.filter((r) => !syms.includes(r)));
+  const make = (t) => (r) => {
+    // Sembol sorusunda sabit dirençler seçenek olmaz (hepsinin sembolü aynı)
+    const pool = shuffle(RK_ALL.filter((x) => x !== r && (t !== 'sym' || x.sy !== 'sabit')));
+    return { t, r, opts: shuffle([r, ...pool.slice(0, 3)]) };
+  };
+  return shuffle([...syms.map(make('sym')), ...rest.slice(0, 3).map(make('pic')), ...rest.slice(3).map(make('ad'))]);
+}
+
 function mountKinds(el) {
   const box = $('#kinds', el);
-  const items = shuffle(KINDS);
-  const pick = {};
-  function draw(checked = false) {
-    const right = items.filter(([n, k]) => pick[n] === k).length;
-    box.innerHTML = `
-      <p class="small muted" style="margin-top:0">Her direncin hangi gruba girdiğini seç, sonra kontrol et.</p>
-      ${items.map(([n, k]) => {
-        const st = checked ? (pick[n] === k ? 'right' : 'wrong') : '';
-        return `<div class="sort-row ${st}"><b>${n}</b><div class="chips" style="margin:0">
-          ${Object.entries(KIND_NAME).map(([v, t]) => `<button class="chip ${pick[n] === v ? 'on' : ''}" data-n="${n}" data-v="${v}">${t}</button>`).join('')}
-        </div>${checked && pick[n] !== k ? `<small>Doğrusu: ${KIND_NAME[k]}</small>` : ''}</div>`;
-      }).join('')}
-      <button class="btn block" id="kCheck" style="margin-top:10px">Kontrol et</button>
-      ${checked ? `<div class="result" style="margin-top:10px"><b>${right} / ${items.length} doğru.</b> ${right === items.length ? 'Harika, hepsi yerinde!' : 'Kırmızıyla işaretlenenlere bir daha bak.'}</div>` : ''}`;
-    $$('[data-n]', box).forEach((b) => b.addEventListener('click', () => { pick[b.dataset.n] = b.dataset.v; draw(false); }));
-    $('#kCheck', box).addEventListener('click', () => draw(true));
-  }
-  draw();
+  let qs, at, right, wrong;
+  const start = () => { qs = rkQuestions(); at = 0; right = 0; wrong = []; ask(); };
+  const ask = (scroll) => {
+    const { t, r, opts } = qs[at];
+    box.innerHTML = `<div class="q-meta"><span>Soru ${at + 1} / ${qs.length}</span><span>${right} doğru</span></div>
+      <div class="q-text">${t === 'ad' ? `Hangisi <span class="hs-ad">${r.n}</span>?` : t === 'pic' ? 'Bu hangi direnç?' : 'Bu hangi direncin sembolü?'}</div>
+      ${t === 'pic' ? `<div class="rk-pic hs-q">${rkPic(r.k, 'Sorulan direnç')}</div>` : t === 'sym' ? `<div class="hs-q hs-sym">${rkSym(r.sy, 'Sorulan direnç')}</div>` : ''}
+      ${t === 'ad' ? `<div class="hs-grid">${opts.map((o, k) => `<button class="opt hs-opt" data-i="${k}"><span class="rk-pic">${rkPic(o.k, `${k + 1}. resim`)}</span><small></small></button>`).join('')}</div>`
+        : `<div class="opts">${opts.map((o, k) => `<button class="opt" data-i="${k}"><span class="l">${'ABCD'[k]}</span><span>${o.n}</span></button>`).join('')}</div>`}
+      <div data-fb aria-live="polite"></div>`;
+    if (scroll && box.getBoundingClientRect().top < 0) window.scrollTo({ top: 0 });
+    $$('[data-i]', box).forEach((b) => b.addEventListener('click', () => {
+      const ok = opts[+b.dataset.i] === r;
+      if (ok) right++; else wrong.push(r);
+      $$('[data-i]', box).forEach((x, k) => {
+        x.disabled = true;
+        if (opts[k] === r) x.classList.add('right'); else if (x === b) x.classList.add('wrong');
+        if (t === 'ad') $('small', x).textContent = opts[k].n;
+      });
+      const fb = $('[data-fb]', box), end = at === qs.length - 1;
+      fb.innerHTML = `<div class="${ok ? 'note' : 'warn'} hs-fb"><b>${ok ? 'Doğru!' : `Doğrusu: ${r.n}`}</b><span>${r.gn} direnç. ${r.d}</span></div>
+        <button class="btn block" data-next>${end ? 'Sonucu gör' : 'Sıradaki soru'}</button>`;
+      $('[data-next]', fb).addEventListener('click', () => { at++; if (end) done(); else ask(true); });
+      fb.scrollIntoView({ block: 'nearest' });
+    }));
+  };
+  const done = () => {
+    box.innerHTML = `<div class="result"><b>${right} / ${qs.length} doğru.</b> ${wrong.length ? 'Şunlara bir daha bak:' : 'Harika, hepsini tanıdın!'}</div>
+      ${wrong.map((r) => `<div class="hs-rev"><span class="rk-pic">${rkPic(r.k, r.n)}</span><span><b>${r.n}</b><small>${r.gn}</small></span></div>`).join('')}
+      <button class="btn block" data-again style="margin-top:12px">Yeniden dene</button>`;
+    $('[data-again]', box).addEventListener('click', start);
+    window.scrollTo({ top: 0 });
+  };
+  start();
 }
 
 /* Işık ve ısı: LDR'li gece lambası, NTC'li fan, PTC'li motor koruması */
