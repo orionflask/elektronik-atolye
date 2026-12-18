@@ -402,5 +402,3 @@ section[data-p] > p:first-child { margin-top: 0; }
 .bb-next[hidden], .btn-row[hidden] { display: none; }
 .fold { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; padding: 0 14px; background: var(--card-2); }
 .fold > summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height: 44px; }
-.ex-tabs { scroll-margin-top: 76px; }
-.ex-bottom { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }

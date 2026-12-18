@@ -743,12 +743,18 @@ function mountBbTabs(el) {
   next.className = 'bb-next';
   end.before(next);
   const hb = $('#hbul', el);
-  hb.addEventListener('sondevre', () => { next.hidden = false; });
+  let cur = 'tani', curEx = 'seri';
+  // Örneklerde yalnız karışık örnekte, hata bulmada yalnız son devreden sonra görünür
+  const updateNext = () => {
+    next.hidden = cur === 'kur' || (cur === 'ornek' && curEx !== 'karisik') || (cur === 'hata' && !hb.dataset.son);
+  };
+  hb.addEventListener('sondevre', updateNext);
   const show = (t, scroll) => {
     tabs.forEach((b) => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); });
     $$('section[data-p]', el).forEach((p) => { p.hidden = p.dataset.p !== t; });
     const after = tabs[tabs.findIndex((b) => b.dataset.t === t) + 1];
-    next.hidden = !after || (t === 'hata' && !hb.dataset.son);
+    cur = t;
+    updateNext();
     end.hidden = !!after;
     if (after) {
       next.dataset.go = after.dataset.t;
@@ -760,14 +766,11 @@ function mountBbTabs(el) {
   next.addEventListener('click', () => show(next.dataset.go, true));
   const ex = $$('.ex-tabs [data-x]', el);
   const showEx = (x) => {
+    curEx = x;
     ex.forEach((b) => b.classList.toggle('on', b.dataset.x === x));
     $$('[data-e]', el).forEach((d) => { d.hidden = d.dataset.e !== x; });
   };
-  ex.forEach((b) => b.addEventListener('click', () => {
-    showEx(b.dataset.x);
-    // Alttaki düğmeden geçince yeni örneğin başına dön
-    if (b.closest('.ex-bottom')) $('.ex-tabs', el).scrollIntoView({ block: 'start' });
-  }));
+  ex.forEach((b) => b.addEventListener('click', () => { showEx(b.dataset.x); updateNext(); }));
   show('tani');
   showEx('seri');
 }
@@ -819,7 +822,6 @@ export const BREADBOARD_TOPIC = {
     </div>
     <p><b>R2 ile R3 paralel</b>: iki uçları da ortak (6. ve 10. sütunlar). <b>R1 ise bu ikiliye seri</b>: bir bacağı 6. sütunda onlarla buluşur. Akım önce R1'den geçer, 6. sütunda ikiye ayrılır, 10. sütunda yeniden birleşir.</p>
       </div>
-      <div class="chips ex-tabs ex-bottom"><button class="chip" data-x="seri">Seri</button><button class="chip" data-x="paralel">Paralel</button><button class="chip" data-x="karisik">Karışık</button></div>
     </section>
 
     <section data-p="hata">
