@@ -3,6 +3,7 @@ import { $, $$, store, shuffle } from './util.js';
 import { TOPICS, COURSES, courseOf } from './topics.js';
 import { sendResult, student, topicName } from './sinif.js';
 import { Q6 } from './topics-b6.js';
+import { QF } from './quiz-fig.js';
 import { birimById, birimTopics } from './kitap.js';
 
 const Q = [
@@ -46,7 +47,7 @@ const Q = [
   { t: 'kirchhoff', q: 'Bir düğüme 8 A giriyor, bir koldan 5 A çıkıyor. Diğer koldan kaç amper çıkar?', a: ['3 A', '13 A', '5 A', '8 A'], e: 'Akımlar Yasası: giren = çıkan. 8 = 5 + x → x = 3 A.' },
   { t: 'kirchhoff', q: '12 V kaynağa seri bağlı iki dirençten birinde 5 V düşüyor. Diğerinde kaç volt düşer?', a: ['7 V', '17 V', '5 V', '12 V'], e: 'Gerilimler Yasası: 12 = 5 + x → x = 7 V.' },
   { t: 'kirchhoff', q: '10 V girişli gerilim bölücüde R1 = R2. Çıkış gerilimi kaçtır?', a: ['5 V', '10 V', '2,5 V', '0 V'], e: 'Eşit dirençler gerilimi ikiye böler: 10 × R / 2R = 5 V.' },
-  { t: 'kirchhoff', q: 'Kirchhoff\'un gerilimler yasası neyi söyler?', a: ['Kapalı çevrede gerilim düşümlerinin toplamı kaynak gerilimine eşittir', 'Düğüme giren akım çıkan akıma eşittir', 'Akım dirençle doğru orantılıdır', 'Güç gerilimin karesiyle artar'], e: 'KGY çevre (ilmek) için, KAY düğüm için geçerlidir.' },
+  { t: 'kirchhoff', q: 'Kirchhoff\'un gerilimler yasası neyi söyler?', a: ['Kapalı çevrede gerilim düşümlerinin toplamı kaynak gerilimine eşittir', 'Düğüme giren akım çıkan akıma eşittir', 'Akım dirençle doğru orantılıdır', 'Güç gerilimin karesiyle artar'], e: 'Gerilimler Yasası kapalı çevre için, Akımlar Yasası düğüm için geçerlidir.' },
   // kondansator
   { t: 'kondansator', q: 'Üzerinde "104" yazan kondansatörün değeri nedir?', a: ['100 nF', '104 pF', '10 nF', '1 µF'], e: '10 ve 4 sıfır: 100 000 pF = 100 nF.' },
   { t: 'kondansator', q: '"222" kodlu kondansatör kaç nF\'tır?', a: ['2,2 nF', '22 nF', '222 nF', '0,22 nF'], e: '22 ve 2 sıfır: 2200 pF = 2,2 nF.' },
@@ -132,7 +133,7 @@ const Q = [
 
 const COUNT = 10;
 
-Q.push(...Q6);
+Q.push(...Q6, ...QF);
 
 export function renderQuiz(el, params) {
   // sel: 'hepsi' | 'ders:<id>' | konu id
@@ -154,8 +155,18 @@ export function renderQuiz(el, params) {
     return q.t === sel;
   };
 
+  // Birim testinde sorular konulara eşit dağıtılır, böylece hiçbir konu atlanmaz
+  const pick = (n) => {
+    const all = shuffle(Q.filter(matches));
+    if (!isBirim()) return all.slice(0, n);
+    const by = shuffle([...new Set(all.map((q) => q.t))]).map((t) => all.filter((q) => q.t === t));
+    const out = [];
+    for (let k = 0; out.length < n && by.some((a) => a[k]); k++) by.forEach((a) => { if (a[k] && out.length < n) out.push(a[k]); });
+    return shuffle(out);
+  };
+
   function start() {
-    const qs = shuffle(Q.filter(matches)).slice(0, hw ? hw.n : count()).map((q) => ({ ...q, opts: shuffle(q.a) }));
+    const qs = pick(hw ? hw.n : count()).map((q) => ({ ...q, opts: shuffle(q.a) }));
     run(qs);
   }
 
@@ -168,7 +179,7 @@ export function renderQuiz(el, params) {
         <h1 class="page-title">Birim testi</h1>
         <p class="page-sub">${b.no}. Öğrenme Birimi: ${b.title}</p>
         <div class="card">
-          <p style="margin-top:0">Birimin bütün konularından karışık <b>${Math.min(count(), Q.filter(matches).length)} soru</b>.${best[sel] != null ? ` En iyi sonucun: %${best[sel]}` : ''}</p>
+          <p style="margin-top:0">Her konudan en az bir soru, toplam <b>${Math.min(count(), Q.filter(matches).length)} soru</b>.${best[sel] != null ? ` En iyi sonucun: %${best[sel]}` : ''}</p>
           <button class="btn block" id="go">Teste başla</button>
         </div>`;
       $('#go', el).addEventListener('click', start);
@@ -218,7 +229,7 @@ export function renderQuiz(el, params) {
         <div class="q-meta"><span>Soru ${i + 1} / ${qs.length}</span><span>${topic.title}</span></div>
         <div class="progress"><i style="width:${(i / qs.length) * 100}%"></i></div>
         <div class="card fade-in">
-          <div class="q-text">${q.q}</div>
+          <div class="q-text">${q.q}</div>${q.f ? `<div class="figure q-fig">${q.f()}</div>` : ''}
           <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${o}</span></button>`).join('')}</div>
           <div id="exp"></div>
         </div>`;
@@ -261,7 +272,12 @@ export function renderQuiz(el, params) {
           <div class="btn-row">${hw ? '<a class="btn" href="#/sinif">Ödevlerime dön</a><button class="btn ghost" id="again">Tekrar çöz</button>'
             : '<button class="btn" id="again">Yeni test</button><button class="btn ghost" id="menu">Konu değiştir</button>'}</div>
         </div>
-        ${wrong.length ? `<h2>Yanlış yaptıkların</h2>${wrong.map((q) => `<div class="card"><b>${q.q}</b><p style="margin:.4em 0 0">Doğru cevap: <b style="color:var(--good)">${q.a[0]}</b></p><p class="small muted" style="margin:.3em 0 0">${q.e}</p></div>`).join('')}` : ''}`;
+        ${isBirim() ? `<h2>Konu konu durumun</h2><div class="list">${birimTopics(birimById(sel.slice(6))).map((id) => {
+          const n = qs.filter((q) => q.t === id).length, ok = n - wrong.filter((q) => q.t === id).length;
+          return n ? `<a class="row-link" href="#/konu/${id}?birim=${sel.slice(6)}"><div><b>${TOPICS.find((t) => t.id === id).title}</b><small>${n} sorudan ${ok} doğru</small></div>
+            <span class="badge ${ok === n ? '' : 'bad'}">${ok === n ? 'Tamam' : 'Tekrar et'}</span></a>` : '';
+        }).join('')}</div>` : ''}
+        ${wrong.length ? `<h2>Yanlış yaptıkların</h2>${wrong.map((q) => `<div class="card"><b>${q.q}</b>${q.f ? `<div class="figure q-fig">${q.f()}</div>` : ''}<p style="margin:.4em 0 0">Doğru cevap: <b style="color:var(--good)">${q.a[0]}</b></p><p class="small muted" style="margin:.3em 0 0">${q.e}</p></div>`).join('')}` : ''}`;
       $('#again', el).addEventListener('click', start);
       $('#menu', el)?.addEventListener('click', menu);
       if (sending) {

@@ -163,3 +163,6 @@ export const LCR_TOPIC = {
     <section data-p="soru"><div id="lcQ"></div></section>`,
   mount: (el) => { mountParts($('#lcA', el)); mountHow($('#lcB', el)); mountMcq($('#lcQ', el), nextQ); mountTabs(el); },
 };
+
+// Test soruları da kullanır
+export { lcr };

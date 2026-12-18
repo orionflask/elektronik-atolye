@@ -161,3 +161,6 @@ export const MEASURE_TOPIC = {
       <div id="msC"></div></section>`,
   mount: (el) => { mountPlace($('#msA', el)); mountCompare($('#msB', el)); mountMcq($('#msC', el), nextFault); mountTabs(el); },
 };
+
+// Uygulama föyleri ve test soruları da bu çizimleri kullanır
+export { fig, dmm, lead, dot, RED };

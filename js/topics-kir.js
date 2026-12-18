@@ -205,3 +205,6 @@ export const KIR_TOPIC = {
     <section data-p="coz"><div id="krC"></div></section>`,
   mount: (el) => { mountEx($('#krA', el), EX.node); mountEx($('#krG', el), EX.loop); mountDiv($('#krB', el)); mountSolve($('#krC', el)); mountTabs(el); },
 };
+
+// Test soruları da kullanır
+export { figNode, figLoop };

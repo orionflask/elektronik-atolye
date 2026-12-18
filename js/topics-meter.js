@@ -201,3 +201,6 @@ export const METER_TOPIC = {
     <section data-p="soru"><div id="mtQ"></div></section>`,
   mount: (el) => { mountParts($('#mtA', el)); mountHow($('#mtB', el)); mountBoardMeter(el); mountMcq($('#mtQ', el), nextQ); mountTabs(el); },
 };
+
+// Test soruları da kullanır
+export { meter };
