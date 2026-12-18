@@ -37,6 +37,7 @@ export const KITAP = {
   ],
 };
 
-export const birimById = (id) => KITAP.birimler.find((b) => b.id === id);
+// Hazır olmayan birimlerin id'si yok; id verilmeden arama hiçbir birimle eşleşmemeli
+export const birimById = (id) => (id ? KITAP.birimler.find((b) => b.id === id) : undefined);
 export const birimTopics = (b) => b.bolumler.flatMap((x) => x.konular);
 export const birimName = (b) => `${b.no}. Öğrenme Birimi: ${b.title}`;
