@@ -228,8 +228,8 @@ function bbBoard(cols = [1, 3, 5, 7, 9, 11, 13]) {
 }
 
 /* ===================== 6.1 Hatayı bul ===================== */
-const HB_NAME = { r1: 'R1', r2: 'R2', r3: 'R3', r4: 'R4', r5: 'R5', kr: 'Kırmızı kablo', ks: 'Siyah kablo', ky: 'Sarı kablo' };
-const HB_COLOR = { kr: '#d32f2f', ks: '#263238', ky: '#f9a825' };
+const HB_NAME = { r1: 'R1', r2: 'R2', r3: 'R3', r4: 'R4', r5: 'R5', kr: 'Kırmızı kablo', ks: 'Siyah kablo', ky: 'Sarı kablo', kg: 'Yeşil kablo', km: 'Mavi kablo' };
+const HB_COLOR = { kr: '#d32f2f', ks: '#263238', ky: '#f9a825', kg: '#2e7d32', km: '#1565c0' };
 // Hepsi aynı şema (R1 + R2||R3 + R4||R5), her biri tahtada farklı kurulmuş
 const HB_FAULTS = [
   { // soldan sağa, üst yarı
@@ -244,12 +244,15 @@ const HB_FAULTS = [
     hint: 'Bir sütundaki a–e delikleri içeriden birbirine bağlıdır.',
     why: "R1'in iki bacağı da 12. sütunda. Sütun içeriden bağlı olduğu için R1 kısa devre olur; üstelik akım 9. sütuna hiç ulaşamaz.",
     fix: "R1'in bir bacağı 12. sütunda kalmalı, öbürü 9. sütuna gelmeli." },
-  { // alt yarı
-    ok: { r1: ['h1', 'h4'], r2: ['g4', 'g8'], r3: ['i4', 'i8'], r4: ['h8', 'h12'], r5: ['j8', 'j12'], kr: ['ust+:2', 'f1'], ks: ['ust-:11', 'f12'] },
-    part: 'r3', pins: ['d4', 'd8'],
-    hint: 'Orta oluk tahtayı iki yarıya ayırır.',
-    why: "R3 orta oluğun üstüne, devrenin geri kalanı altına takılmış. a–e ile f–j delikleri birbirine bağlı değildir; R3 devrenin dışında kalır.",
-    fix: "R3 de alt yarıya, 4. ve 8. sütunların f–j deliklerine takılmalı." },
+  { // en zoru: paralel kollar iki yarıya dağılmış, üç atlama kablosuyla bağlı
+    ok: {
+      r1: ['c1', 'c4'], r2: ['b4', 'b8'], r3: ['h3', 'h7'], r4: ['c8', 'c12'], r5: ['i7', 'i11'],
+      kr: ['ust+:2', 'a1'], ks: ['ust-:11', 'a12'], kg: ['e4', 'f3'], ky: ['e8', 'f7'], km: ['e12', 'f11'],
+    },
+    part: 'ky', pins: ['e8', 'f6'],
+    hint: 'Üst ve alt yarıyı birleştiren üç kabloyu tek tek izle. Her biri iki yarıda da bir direncin bacağıyla buluşmalı.',
+    why: "Sarı kablonun alt ucu 6. sütunda boşta kalmış; R3 ile R5 ise 7. sütunda birleşiyor. Şemadaki orta nokta kurulamamış: R2–R4 ve R3–R5 iki ayrı seri kol olmuş. Akım yine geçer; dirençler eşit olduğu için toplam direnç bile değişmez. Bu hatayı bağlantıları izleyerek bulursun.",
+    fix: 'Sarı kablonun alt ucu 7. sütuna gelmeli.' },
   { // R1 oluğun üstünden aşağı iniyor
     ok: { r1: ['d3', 'g3'], r2: ['h3', 'h7'], r3: ['j3', 'j7'], r4: ['g7', 'g11'], r5: ['i7', 'i11'], kr: ['ust+:2', 'a3'], ks: ['ust-:11', 'f11'] },
     part: 'ks', pins: ['ust-:11', 'f12'],
