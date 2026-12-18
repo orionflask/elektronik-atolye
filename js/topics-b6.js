@@ -1753,39 +1753,6 @@ export const COLOR_TOPIC = {
   mount: mountColorTopic,
 };
 
-export const LCR_TOPIC = {
-  id: 'lcr', title: 'LCR Metre', short: 'Bobin, kondansatör ve direnç ölçen cihaz',
-  html: `
-    <p><b>LCR metre</b>; bobinin <b>endüktansını (L)</b>, kondansatörün <b>kapasitesini (C)</b> ve direncin <b>değerini (R)</b> ölçen cihazdır. Adı bu üç harften gelir. Multimetrenin ölçemediği ya da kaba ölçtüğü L ve C değerlerini doğru ölçer.</p>
-    <h2>Multimetre ile farkı</h2>
-    <div class="tbl-wrap"><table class="tbl">
-      <tr><th></th><th>Multimetre</th><th>LCR metre</th></tr>
-      <tr><td>Gerilim, akım</td><td>Ölçer</td><td>Ölçmez</td></tr>
-      <tr><td>Direnç</td><td>Ölçer</td><td>Ölçer</td></tr>
-      <tr><td>Kapasite</td><td>Bazı modeller, sınırlı aralıkta</td><td>pF'den mF'ye kadar</td></tr>
-      <tr><td>Endüktans (H)</td><td>Genelde ölçmez</td><td>µH'den H'ye kadar</td></tr>
-      <tr><td>Ölçme şekli</td><td>Doğru akımla</td><td>Seçilen frekansta küçük bir AC sinyalle</td></tr>
-    </table></div>
-    <h2>Bölümleri</h2>
-    <ul>
-      <li><b>Ekran:</b> Ana değerin yanında çoğu cihaz ikinci bir değer gösterir: kondansatör için kayıp faktörü (D), bobin için kalite faktörü (Q).</li>
-      <li><b>L / C / R seçici:</b> Ölçülecek büyüklük seçilir. Bazı cihazlar elemanı kendisi tanır (otomatik).</li>
-      <li><b>Frekans seçici:</b> Ölçme sinyalinin frekansı (ör. 100 Hz, 1 kHz, 10 kHz). Küçük değerli eleman yüksek, büyük değerli eleman düşük frekansta daha doğru ölçülür.</li>
-      <li><b>Ölçme soketi ya da klipsli kablolar:</b> Eleman bacakları buraya takılır.</li>
-    </ul>
-    <h2>Kullanırken</h2>
-    <ol>
-      <li>Kondansatörü ölçmeden önce <b>mutlaka boşalt</b>. Dolu kondansatör cihaza zarar verebilir.</li>
-      <li>Eleman <b>devreden sökülü</b> olmalı. Devredeki diğer elemanlar ölçümü değiştirir.</li>
-      <li>Büyüklüğü (L, C ya da R) ve uygun frekansı seç.</li>
-      <li>Ölçme kablolarını kısa tut; uzun kablo özellikle küçük kapasite ve endüktans ölçümünü bozar. Cihazda "sıfırlama" (kısa ve açık devre kalibrasyonu) varsa ölçümden önce yap.</li>
-      <li>Okuduğun değeri elemanın üzerindeki değerle ve toleransıyla karşılaştır.</li>
-    </ol>
-    <div class="example"><b>Örnek</b>Üzerinde <b>104</b> yazan kondansatör 100 nF'tır. LCR metre 1 kHz'de 97,8 nF gösterdi. Fark %2,2; ±%10 toleranslı bir kondansatör için <b>sağlam</b> kabul edilir.</div>
-    <div class="tip"><b>Birimler</b>Endüktans birimi <b>henri (H)</b>: 1 mH = 0,001 H, 1 µH = 0,000001 H. Kapasite birimi <b>farad (F)</b>: 1 µF = 1 000 nF = 1 000 000 pF.</div>
-    <p><a class="btn ghost block" href="#/hesapla/kondansator">Kondansatör kodu hesaplayıcısını aç</a></p>`,
-};
-
 export const MEASURE_TOPIC = {
   id: 'devre-olcme', title: 'Devrede Ölçme', short: 'Multimetreyle direnç, gerilim ve akım ölçme adımları',
   html: `

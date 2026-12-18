@@ -539,3 +539,14 @@ section[data-p] > p:first-child { margin-top: 0; }
 .mt-rows li span:last-child { font-size: 1.05rem; }
 .mt-tip { min-height: 4.4em; margin: 0 0 12px; }
 .mt-rows li:nth-child(2) { min-height: 64px; }
+
+/* LCR metre */
+.lc-kind { list-style: none; margin: 0 0 18px; padding: 0; }
+.lc-kind li { display: grid; grid-template-columns: 20px 22% minmax(0, 1fr) 42px; gap: 8px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.lc-kind .k { font-size: 1.6rem; color: var(--accent); }
+.lc-kind span b, .lc-kind small { display: block; line-height: 1.3; }
+.lc-kind small { color: var(--muted); font-size: .82rem; }
+.lc-kind svg { display: block; width: 100%; height: auto; }
+.lc-rows li { grid-template-columns: 6.4em 1fr; }
+.lc-rows li:nth-child(2) { min-height: 44px; }
+.lc-rows li:last-child b { color: inherit; }
