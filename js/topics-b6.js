@@ -566,16 +566,17 @@ function mountBoard(box, C) {
   render();
 }
 
-function mountBbCircuit(el) {
+function mountBbCircuit(el, goNext) {
   mountBoard($('#bbc', el), {
     parts: BC_PARTS, cells: TRAY_CELLS, solve: bcSolve, help: ' · LED\'e dokun: çevir',
-    buttons: () => `<div class="btn-row" style="margin-top:10px">
+    buttons: (res) => `<div class="btn-row" style="margin-top:10px">
         <button class="btn ghost" data-b="clear">Hepsini sök</button>
-        <button class="btn ghost" data-b="ex">Örnek devreyi göster</button>
+        ${res.k === 'ok' ? '<button class="btn" data-b="next">Sıradaki devre</button>' : '<button class="btn ghost" data-b="ex">Örnek devreyi göster</button>'}
       </div>`,
     bind: (box, B) => {
       $('[data-b=clear]', box).addEventListener('click', () => B.set({}));
-      $('[data-b=ex]', box).addEventListener('click', () => B.set(BC_EXAMPLE, 'Örnek devre kuruldu. Parçaları taşıyıp kendin dene.'));
+      $('[data-b=next]', box)?.addEventListener('click', goNext);
+      $('[data-b=ex]', box)?.addEventListener('click', () => B.set(BC_EXAMPLE, 'Örnek devre kuruldu. Parçaları taşıyıp kendin dene.'));
     },
   });
 }
@@ -637,7 +638,7 @@ export const SK_TASKS = [
   { kind: 'paralel', n: 'Paralel', rs: 2, tree: ['P', 'R1', 'R2'], want: 'R1 ile R2 paralel',
     why: 'Dirençlerin iki ucu da ortak. Akım iki kola ayrılıyor.',
     sol: { r1: ['b4', 'b8'], r2: ['d4', 'd8'], w1: ['ust+:2', 'a4'], w2: ['ust-:11', 'a8'] } },
-  { kind: 'karisik', n: 'Karışık', rs: 3, tree: ['S', 'R1', ['P', 'R2', 'R3']], want: 'R2 ile R3 paralel, R1 bu ikiliye seri',
+  { kind: 'karisik', n: 'Karışık 1', rs: 3, tree: ['S', 'R1', ['P', 'R2', 'R3']], want: 'R2 ile R3 paralel, R1 bu ikiliye seri',
     why: 'R2 ile R3\'ün iki ucu da ortak. R1 ise bu ikiliye tek noktadan bağlı.',
     sol: { r1: ['c2', 'c6'], r2: ['b6', 'b10'], r3: ['d6', 'd10'], w1: ['ust+:1', 'a2'], w2: ['ust-:8', 'a10'] } },
   { kind: 'kol', n: 'Karışık 2', rs: 3, w4: true, tree: ['P', 'R3', ['S', 'R1', 'R2']], want: 'R1 ile R2 seri, R3 bu ikiliye paralel',
@@ -664,45 +665,41 @@ export function skCheck(T, pins) {
   return tip(`<b>Devre çalışır ama şemadaki değil</b>Senin kurduğun: ${spText(x.tree)}. Şemadaki: ${T.want}.`);
 }
 
-function mountSchemaBuild(el) {
-  const box = $('#skur', el);
-  let at = 0;
-  function task() {
-    const T = SK_TASKS[at];
-    if (!T) {
-      box.innerHTML = `<div class="note"><b>Dört şemayı da kurdun</b>Şemadaki her bağlantı noktası tahtada bir sütun ya da hat oldu. Parçaların yeri değişse de bağlantılar aynıysa devre aynıdır.</div>
-        <button class="btn block" data-b="again">Baştan başla</button>`;
-      $('[data-b=again]', box).addEventListener('click', () => { at = 0; task(); });
-      return;
-    }
-    box.innerHTML = `<p class="ol-task"><b>${at + 1} / ${SK_TASKS.length}</b> Bu şemayı tahtaya kur.${T.hint ? ` <small class="muted">${T.hint}</small>` : ''}</p>
-      ${bbSchema(T.kind, true).replace('<figcaption>Devre şeması</figcaption>', '')}<div class="sk-board"></div>`;
-    let checked = false;
-    const parts = [...SK_R.slice(0, T.rs), ...SK_W, ...(T.w4 ? [SK_W4] : [])];
-    mountBoard($('.sk-board', box), {
-      half: true, parts, cells: T.w4 ? SK_CELLS4 : SK_CELLS, help: '',
-      changed: () => { checked = false; },
-      solve: (pins) => (checked ? skCheck(T, pins) : { k: 'idle', m: '' }),
-      buttons: (res, pins) => (res.k === 'ok' ? `<button class="btn block" data-b="next">${at < SK_TASKS.length - 1 ? 'Sıradaki şema' : 'Bitir'}</button>`
-        : `<div class="btn-row" style="margin-top:10px"><button class="btn ghost" data-b="clear">Hepsini sök</button><button class="btn" data-b="check" ${Object.keys(pins).length ? '' : 'disabled'}>Kontrol et</button></div>
-        <button class="btn ghost block" data-b="sol" style="margin-top:10px">Bir çözümü göster</button>`),
-      bind: (b, B) => {
-        const on = (k, fn) => $(`[data-b=${k}]`, b)?.addEventListener('click', fn);
-        on('clear', () => { checked = false; B.set({}); });
-        on('check', () => { checked = true; B.render(); });
-        on('sol', () => { checked = true; B.set(T.sol, 'Bu, doğru kurulumlardan yalnız biri.'); });
-        on('next', () => { at++; task(); box.scrollIntoView({ block: 'start' }); });
-      },
-    });
-  }
-  task();
+function mountSchemaBuild(box, T, goNext) {
+  box.innerHTML = `<p class="ol-task">Bu şemayı tahtaya kur.${T.hint ? ` <small class="muted">${T.hint}</small>` : ''}</p>
+    ${bbSchema(T.kind, true).replace('<figcaption>Devre şeması</figcaption>', '')}<div class="sk-board"></div>`;
+  let checked = false;
+  mountBoard($('.sk-board', box), {
+    half: true, help: '', cells: T.w4 ? SK_CELLS4 : SK_CELLS,
+    parts: [...SK_R.slice(0, T.rs), ...SK_W, ...(T.w4 ? [SK_W4] : [])],
+    changed: () => { checked = false; },
+    solve: (pins) => (checked ? skCheck(T, pins) : { k: 'idle', m: '' }),
+    buttons: (res, pins) => (res.k === 'ok'
+      ? `<div class="btn-row" style="margin-top:10px"><button class="btn ghost" data-b="clear">Hepsini sök</button>${goNext ? '<button class="btn" data-b="next">Sıradaki devre</button>' : ''}</div>`
+      : `<div class="btn-row" style="margin-top:10px"><button class="btn ghost" data-b="clear">Hepsini sök</button><button class="btn" data-b="check" ${Object.keys(pins).length ? '' : 'disabled'}>Kontrol et</button></div>
+      <button class="btn ghost block" data-b="sol" style="margin-top:10px">Bir çözümü göster</button>`),
+    bind: (b, B) => {
+      const on = (k, fn) => $(`[data-b=${k}]`, b)?.addEventListener('click', fn);
+      on('clear', () => { checked = false; B.set({}); });
+      on('check', () => { checked = true; B.render(); });
+      on('sol', () => { checked = true; B.set(T.sol, 'Bu, doğru kurulumlardan yalnız biri.'); });
+      on('next', goNext);
+    },
+  });
+}
 
+// Devre kur sekmesi: LED ve dört şema, her biri kendi tahtasında (geçince kurulan devre kaybolmaz)
+function mountBuild(el) {
   const ch = $$('[data-k]', el);
-  const show = (k) => {
+  const show = (k, scroll) => {
     ch.forEach((c) => c.classList.toggle('on', c.dataset.k === k));
     $$('[data-kp]', el).forEach((d) => { d.hidden = d.dataset.kp !== k; });
+    if (scroll) $('#kurSec', el).scrollIntoView({ block: 'start' });
   };
   ch.forEach((c) => c.addEventListener('click', () => show(c.dataset.k)));
+  const go = (i) => (SK_TASKS[i] ? () => show(SK_TASKS[i].kind, true) : null);
+  mountBbCircuit(el, go(0));
+  SK_TASKS.forEach((T, i) => mountSchemaBuild($(`[data-kp=${T.kind}]`, el), T, go(i + 1)));
   show('led');
 }
 
@@ -1275,7 +1272,7 @@ export const BREADBOARD_TOPIC = {
     </section>
 
     <section data-p="kur">
-      <div class="chips"><button class="chip" data-k="led">LED'i yak</button><button class="chip" data-k="sema">Şemadan kur</button></div>
+      <div class="chips" id="kurSec"><button class="chip" data-k="led">LED</button>${SK_TASKS.map((T) => `<button class="chip" data-k="${T.kind}">${T.n}</button>`).join('')}</div>
       <div data-kp="led">
       <p><b>Görev:</b> Kutudaki parçaları tahtaya sürükle ve LED'i yak. Üst hatlara 5 V bağlı.</p>
       <div id="bbc"></div>
@@ -1287,17 +1284,18 @@ export const BREADBOARD_TOPIC = {
           <li>Akım anottan katoda akar: anot artıya, katot eksiye bakmalı.</li>
         </ul></details>
       </div>
-      <div data-kp="sema"><div id="skur"></div></div>
+      ${SK_TASKS.map((T) => `<div data-kp="${T.kind}"></div>`).join('')}
       <details class="fold"><summary>Kurarken dikkat</summary>
         <ul>
           <li>Bir elemanın <b>iki bacağını aynı sütuna takma</b>; eleman kısa devre olur.</li>
+          <li>Parçaların yeri değişse de <b>bağlantılar aynıysa devre aynıdır</b>.</li>
           <li>Seri bağlanacak iki elemanın birer bacağı <b>aynı sütunda</b> olmalı.</li>
           <li>Kaynağı bağlamadan önce devreyi kontrol et; artı ve eksi hatları karıştırma.</li>
           <li>Kısa ve düzgün kablolar kullan: artı için kırmızı, eksi için siyah ya da mavi.</li>
           <li>Breadboard küçük akımlar içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
         </ul></details>
     </section>`,
-  mount: (el) => { mountBreadboard(el); mountBbCircuit(el); mountSchemaBuild(el); mountFindFault(el); mountTabs(el); },
+  mount: (el) => { mountBreadboard(el); mountBuild(el); mountFindFault(el); mountTabs(el); },
 };
 
 // Multimetre Kullanımı: bilgi sayfası + breadboard üzerinde ölçme

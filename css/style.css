@@ -411,6 +411,6 @@ section[data-p] > p:first-child { margin-top: 0; }
 #olc { scroll-margin-top: 76px; }
 @media (max-width: 400px) { .bb-tabs button { font-size: .8rem; flex: auto; } }
 #olMsg { margin: 12px 0; }
-#skur { scroll-margin-top: 76px; }
-#skur .btn:disabled { opacity: .45; }
-#skur .note + .btn { margin-top: 12px; }
+#kurSec { scroll-margin-top: 76px; }
+.sk-board .btn:disabled { opacity: .45; }
+.sk-board .note + .btn { margin-top: 12px; }
