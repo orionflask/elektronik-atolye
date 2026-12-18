@@ -457,10 +457,24 @@ section[data-p] > p:first-child { margin-top: 0; }
 .rb { display: block; width: 100%; max-width: 460px; margin: 4px auto 10px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .rb .rb-ok { fill: var(--good); }
 .rb .rb-no { fill: var(--bad); }
-.rb-out { text-align: center; }
-.rb-out b { font-size: 1.6rem; color: var(--accent); }
-.rb-out small { display: block; color: var(--muted); }
 .rb-pick { margin: 14px 0 8px; }
 .rb-want { font-size: 1.1rem; margin-top: 0; }
 .rb-want b { color: var(--accent); font-size: 1.35rem; }
 #rkPaint .btn:disabled { opacity: .45; }
+
+/* Renk tablosu: direncin bantları sütunlara bağlanır */
+#rkBuild { max-width: 460px; margin: 0 auto; }
+.rt-top { position: sticky; top: 61px; z-index: 2; background: var(--card); padding-top: 6px; }
+.rt-val { text-align: center; color: var(--muted); font-weight: 600; }
+.rt-val b { font-size: 1.6rem; color: var(--accent); margin: 0 2px; }
+.rt-res .rb { margin: 0 auto; }
+.rt-ln { display: block; width: 100%; margin-top: -3px; }
+.rt { display: grid; grid-template-columns: 24.516% repeat(var(--n), minmax(0, 1fr)); align-items: stretch; }
+.rt-h { font-size: clamp(.62rem, 3.1vw, .78rem); line-height: 1.2; text-align: center; padding: 2px 0 6px; align-self: end; color: var(--muted); }
+.rt-n { font-size: clamp(.74rem, 3.5vw, .9rem); font-weight: 600; align-self: center; }
+.rt button { font: inherit; white-space: nowrap; font-size: clamp(.7rem, 3.4vw, .9rem); font-weight: 800; min-height: 36px; margin: 2px; padding: 0; border: 1px solid rgba(0,0,0,.22); border-radius: 8px; color: #fff; cursor: pointer; }
+.rt button.dk { color: #17211d; }
+.rt button.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--accent); position: relative; z-index: 1; }
+.rt i { margin: 2px; border-radius: 8px; background: var(--card-2); }
+.rt-rng { margin-top: 12px; }
+.rt[style*="--n:5"] button { font-size: clamp(.58rem, 2.85vw, .88rem); letter-spacing: -.02em; }

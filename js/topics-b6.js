@@ -1,5 +1,5 @@
 // 9. sınıf 6. öğrenme birimi için yeni konular:
-// breadboard, direnç türleri, renk kodu ve birim dönüşümü, LCR metre, devrede ölçme
+// breadboard, direnç türleri, renk kodu, LCR metre, devrede ölçme
 import { $, $$, si, num, shuffle } from './util.js';
 import { COLORS } from './calc.js';
 import { METER_TOPIC as METER_INFO } from './topics-more.js';
@@ -1001,7 +1001,7 @@ const byD = (d) => COLORS.find((c) => c.d === d);
 const multColor = (p) => COLORS.find((c) => c.m === Math.pow(10, p));
 
 const byK = (k) => COLORS.find((c) => c.k === k);
-const multTxt = (m) => (m >= 1e9 ? '×1G' : m >= 1e6 ? `×${m / 1e6}M` : m >= 1e4 ? `×${m / 1e3}k` : `×${num(m)}`);
+const multTxt = (m) => (m >= 1e9 ? '×1G' : m >= 1e6 ? `×${m / 1e6}M` : m >= 1e3 ? `×${m / 1e3}k` : `×${num(m)}`);
 const bandRole = (i, n) => (i === n - 1 ? 't' : i === n - 2 ? 'm' : 'd');
 const bandTxt = (c, r) => (r === 'd' ? c.d : r === 'm' ? multTxt(c.m) : `±%${num(c.t)}`);
 // Banda konabilecek renkler: ilk rakam 0 olmaz, toleransı olmayan renk son banda gelmez
@@ -1025,21 +1025,38 @@ function bigRes(bands, o = {}) {
     ${o.tap ? bands.map((c, i) => `<rect data-band="${i}" x="${X(i) - 14.5}" y="0" width="29" height="128" fill="transparent" style="cursor:pointer"/>`).join('') : ''}</svg>`;
 }
 const rbNames = { 4: ['1. rakam', '2. rakam', 'Çarpan', 'Tolerans'], 5: ['1. rakam', '2. rakam', '3. rakam', 'Çarpan', 'Tolerans'] };
-const rbPalette = (i, n, cur, hint) => `<div class="palette">${COLORS.filter((c) => bandOk(c, i, n)).map((c) => `<button class="swatch ${cur === c ? 'on' : ''}" data-c="${c.k}"><i style="background:${c.hex}"></i>${c.n}${hint ? `<small>${bandTxt(c, bandRole(i, n))}</small>` : ''}</button>`).join('')}</div>`;
+const rbPalette = (i, n, cur) => `<div class="palette">${COLORS.filter((c) => bandOk(c, i, n)).map((c) => `<button class="swatch ${cur === c ? 'on' : ''}" data-c="${c.k}"><i style="background:${c.hex}"></i>${c.n}</button>`).join('')}</div>`;
 
-// Renkler: banda dokun, rengini değiştir, değeri gör
+// Renkler: her bant tabloda kendi sütununa iner; hücreye dokununca bant o renge boyanır
+const darkText = { sari: 1, beyaz: 1, altin: 1, gumus: 1, turuncu: 1 };
+const RT_NAME = 76;          // 310 birimlik genişlikte renk adı sütunu
 function mountColorBuild(el) {
   const box = $('#rkBuild', el);
-  const st = { n: 4, sel: 0, b: { 4: ['sari', 'mor', 'kirmizi', 'altin'].map(byK), 5: ['sari', 'mor', 'siyah', 'kahve', 'kahve'].map(byK) } };
+  const st = { n: 4, b: { 4: ['sari', 'mor', 'kirmizi', 'altin'].map(byK), 5: ['sari', 'mor', 'siyah', 'kahve', 'kahve'].map(byK) } };
+  const head = () => {
+    const b = st.b[st.n], n = st.n, v = bandsVal(b), t = b.at(-1).t / 100, w = (310 - RT_NAME) / n;
+    $('.rt-val', box).innerHTML = `<span>${b.slice(0, -2).map((c) => c.d).join('')} ${multTxt(b.at(-2).m).replace('×', '× ')} =</span> <b>${si(v, 'Ω', 4)}</b> <span>±%${num(b.at(-1).t)}</span>`;
+    $('.rt-res', box).innerHTML = bigRes(b) + `<svg class="rt-ln" viewBox="0 0 310 26" fill="none" aria-hidden="true">${b.map((c, i) => {
+      const x = 155 + (RB_X[n][i] + 1.4) * 6.6, y = RT_NAME + w * (i + 0.5);
+      return ['var(--muted)', c.hex].map((col, k) => `<path d="M${x} 0C${x} 15 ${y} 9 ${y} 26" stroke="${col}" stroke-width="${k ? 4 : 6}"/>`).join('');
+    }).join('')}</svg>`;
+    $('.rt-rng', box).innerHTML = `Gerçek değer <b>${si(v * (1 - t), 'Ω', 4)}</b> ile <b>${si(v * (1 + t), 'Ω', 4)}</b> arasında olabilir.`;
+    $$('[data-c]', box).forEach((x) => {
+      const on = b[+x.dataset.i].k === x.dataset.c;
+      x.classList.toggle('on', on); x.setAttribute('aria-pressed', on);
+    });
+  };
   const draw = () => {
-    const b = st.b[st.n], v = bandsVal(b), t = b.at(-1).t / 100, dg = b.slice(0, -2).map((c) => c.d).join('');
-    box.innerHTML = `<div class="chips">${[4, 5].map((n) => `<button class="chip ${st.n === n ? 'on' : ''}" data-n="${n}">${n} bantlı</button>`).join('')}</div>
-      ${bigRes(b, { sel: st.sel, tap: true, txt: (i) => bandTxt(b[i], bandRole(i, st.n)) })}
-      <div class="result rb-out"><small>${dg} ${multTxt(b.at(-2).m).replace('×', '× ')}</small><b>${si(v, 'Ω', 4)}</b> ±%${num(b.at(-1).t)}<small>Gerçek değer ${si(v * (1 - t), 'Ω', 4)} ile ${si(v * (1 + t), 'Ω', 4)} arasında</small></div>
-      <p class="rb-pick"><b>${rbNames[st.n][st.sel]}</b> bandının rengini seç:</p>${rbPalette(st.sel, st.n, b[st.sel], true)}`;
-    $$('[data-n]', box).forEach((x) => x.addEventListener('click', () => { st.n = +x.dataset.n; st.sel = 0; draw(); }));
-    $$('[data-band]', box).forEach((x) => x.addEventListener('click', () => { st.sel = +x.dataset.band; draw(); }));
-    $$('[data-c]', box).forEach((x) => x.addEventListener('click', () => { b[st.sel] = byK(x.dataset.c); draw(); }));
+    const n = st.n;
+    box.innerHTML = `<div class="chips">${[4, 5].map((k) => `<button class="chip ${n === k ? 'on' : ''}" data-n="${k}">${k} bantlı</button>`).join('')}</div>
+      <div class="rt-top"><div class="rt-val" aria-live="polite"></div><div class="rt-res"></div></div>
+      <div class="rt" style="--n:${n}"><span></span>${rbNames[n].map((t) => `<b class="rt-h">${t.replace('. ', '.<br>').replace('Tolerans', 'Tolerans<br>±')}</b>`).join('')}
+        ${COLORS.map((c) => `<span class="rt-n">${c.n}</span>${rbNames[n].map((t, i) => (bandOk(c, i, n)
+          ? `<button data-c="${c.k}" data-i="${i}" class="${darkText[c.k] ? 'dk' : ''}" style="background:${c.hex}" aria-label="${t}: ${c.n}, ${bandTxt(c, bandRole(i, n))}">${bandTxt(c, bandRole(i, n)).toString().replace('±', '')}</button>` : '<i></i>')).join('')}`).join('')}</div>
+      <p class="small muted center rt-rng"></p>`;
+    $$('[data-n]', box).forEach((x) => x.addEventListener('click', () => { st.n = +x.dataset.n; draw(); }));
+    $$('[data-c]', box).forEach((x) => x.addEventListener('click', () => { st.b[st.n][+x.dataset.i] = byK(x.dataset.c); head(); }));
+    head();
   };
   draw();
 }
@@ -1064,7 +1081,7 @@ function mountColorPaint(el) {
       ${bigRes(b, { sel: end ? null : sel, tap: !end, txt: (i) => (end ? bandTxt(b[i], bandRole(i, 4)) : checked ? (okAt(i) ? '✓' : '✗') : ''), cls: (i) => (checked ? (okAt(i) ? 'rb-ok' : 'rb-no') : '') })}
       ${end ? `<div class="note hs-fb"><b>${shown ? 'Doğrusu böyle' : 'Doğru!'}</b><span>${want.map((c) => c.n).join(' – ')}<br>${want[0].d}, ${want[1].d}, ${multTxt(want[2].m)}, ±%5</span></div><button class="btn block" data-a="new">Yeni direnç</button>`
         : `${checked ? `<div class="warn hs-fb"><b>${rbNames[4][bad]} yanlış</b><span>${['İlk rakam', 'İkinci rakam', 'Rakamlardan sonra gelen sıfır sayısı', '±%5 toleransın rengi'][bad]} için hangi renk gerekir? Bandı değiştir.</span></div>` : ''}
-        <p class="rb-pick"><b>${rbNames[4][sel]}</b> bandının rengini seç:</p>${rbPalette(sel, 4, b[sel], false)}
+        <p class="rb-pick"><b>${rbNames[4][sel]}</b> bandının rengini seç:</p>${rbPalette(sel, 4, b[sel])}
         <div class="btn-row" style="margin-top:14px"><button class="btn ghost" data-a="show">Cevabı göster</button><button class="btn" data-a="check" ${full ? '' : 'disabled'}>Kontrol et</button></div>`}`;
     $$('[data-band]', box).forEach((x) => x.addEventListener('click', () => { sel = +x.dataset.band; draw(); }));
     $$('[data-c]', box).forEach((x) => x.addEventListener('click', () => {
@@ -1081,8 +1098,6 @@ function mountColorPaint(el) {
   start();
 }
 
-const UNIT_STEPS = [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6]];
-
 function newColorQ() {
   const d = E12D[Math.floor(Math.random() * E12D.length)], five = Math.random() < 0.3;
   const p = Math.floor(Math.random() * (five ? 4 : 5)) + (five ? 1 : 0);
@@ -1098,23 +1113,6 @@ function newColorQ() {
     opts: opts.map((o) => si(o, 'Ω')),
     right: si(v, 'Ω'),
     exp: `Rakamlar ${dg.join(', ')}, çarpan × ${num(mul.m)} → ${dg.join('')} × ${num(mul.m)} = ${si(v, 'Ω')}, ±%${num(bands.at(-1).t)}.`,
-  };
-}
-
-function newUnitQ() {
-  const d = E12D[Math.floor(Math.random() * E12D.length)] / 10;
-  const p = Math.floor(Math.random() * 6) + 1; // 10 Ω .. 820 kΩ
-  const v = +(d * Math.pow(10, p)).toPrecision(2);
-  const from = v >= 1e6 ? 2 : v >= 1e3 ? 1 : 0;
-  const choices = UNIT_STEPS.filter((_, i) => i !== from);
-  const to = choices[Math.floor(Math.random() * choices.length)];
-  const fmt = (x) => num(x, 6);
-  const ans = v / to[1];
-  const opts = shuffle([ans, ans * 10, ans / 10, ans * 1000].map((x) => `${fmt(x)} ${to[0]}`));
-  return {
-    html: `<div class="q-text">${fmt(v / UNIT_STEPS[from][1])} ${UNIT_STEPS[from][0]} kaç ${to[0]} eder?</div>`,
-    opts, right: `${fmt(ans)} ${to[0]}`,
-    exp: `1 kΩ = 1000 Ω, 1 MΩ = 1000 kΩ. Büyük birime geçerken 1000'e böl, küçük birime geçerken 1000 ile çarp.`,
   };
 }
 
@@ -1139,7 +1137,6 @@ function mountMcq(box, make) {
 
 function mountColorTopic(el) {
   mountColorBuild(el);
-  mountMcq($('#rkUnit', el), newUnitQ);
   mountMcq($('#rkRead', el), newColorQ);
   mountColorPaint(el);
   mountTabs(el);
@@ -1749,43 +1746,21 @@ export const RES_KINDS_TOPIC = {
   mount: (el) => { mountGroups(el); mountPot(el); mountEnvRes(el); mountKinds(el); mountTabs(el); },
 };
 
-const UNIT_FIG = svg('0 0 310 104', `
-  ${[['Ω', 45], ['kΩ', 155], ['MΩ', 265]].map(([t, x]) => `<rect x="${x - 30}" y="32" width="60" height="40" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>${label(x, 59, t, 19)}`).join('')}
-  <path d="M60 24C75 10 122 10 138 24M138 24L130 23M138 24L136 16M172 24C187 10 234 10 248 24M248 24L240 23M248 24L246 16"/>
-  <path d="M140 80C125 94 78 94 62 80M62 80L70 81M62 80L64 88M250 80C235 94 188 94 172 80M172 80L180 81M172 80L174 88"/>
-  ${label(100, 8, '÷ 1000', 12)}${label(210, 8, '÷ 1000', 12)}${label(100, 104, '× 1000', 12)}${label(210, 104, '× 1000', 12)}`, ' role="img" aria-label="Ohmdan kiloohma ve kiloohmdan megaohma geçerken 1000\'e böl; geri dönerken 1000 ile çarp" style="overflow:visible"');
-
 export const COLOR_TOPIC = {
-  id: 'renk-kodu', title: 'Renk Kodu ve Birim Dönüşümü', short: 'Ω, kΩ, MΩ; 4 ve 5 bantlı dirençleri okuma',
+  id: 'renk-kodu', title: 'Direnç Renk Kodu', short: '4 ve 5 bantlı dirençleri okuma',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="renk">Renkler</button><button role="tab" data-t="birim">Birimler</button><button role="tab" data-t="oku" data-full="Direnci oku">Oku</button><button role="tab" data-t="boya" data-full="Direnci boya">Boya</button>
+      <button role="tab" data-t="renk">Renkler</button><button role="tab" data-t="oku" data-full="Direnci oku">Oku</button><button role="tab" data-t="boya" data-full="Direnci boya">Boya</button>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
     <section data-p="renk">
-      <p>Bir banda dokun, rengini değiştir. Altında ne demek olduğu yazar.</p>
+      <p>Tablodan renk seç, direnç değişsin.</p>
       <div id="rkBuild"></div>
       <details class="fold"><summary>Hangi taraftan okunur?</summary>
         <p>Altın ya da gümüş bant <b>sağda</b> kalır, soldan okunur. Tolerans bandı öbürlerinden biraz ayrı durur.</p></details>
-      <details class="fold"><summary>Renk tablosu</summary>
-        <div class="tbl-wrap"><table class="tbl">
-          <tr><th>Renk</th><th>Rakam</th><th>Çarpan</th><th>Tolerans</th></tr>
-          ${COLORS.map((c) => `<tr><td><i class="dot" style="background:${c.hex}"></i>${c.n}</td><td>${c.d ?? '—'}</td><td>${multTxt(c.m)}</td><td>${c.t != null ? '±%' + num(c.t) : '—'}</td></tr>`).join('')}
-        </table></div></details>
       <details class="fold"><summary>Renk sırasını ezberle</summary>
         <p><b>Si</b>yah 0, <b>Ka</b>hve 1, <b>Kı</b>rmızı 2, <b>Tu</b>runcu 3, <b>Sa</b>rı 4, <b>Ye</b>şil 5, <b>Ma</b>vi 6, <b>Mo</b>r 7, <b>Gr</b>i 8, <b>Be</b>yaz 9.</p>
         <p>İlk hecelerden kendi cümleni kur.</p></details>
-    </section>
-    <section data-p="birim">
-      <div class="figure">${UNIT_FIG}</div>
-      <ul>
-        <li>560 Ω = <b>0,56 kΩ</b></li>
-        <li>4,7 kΩ = <b>4.700 Ω</b></li>
-        <li>0,47 MΩ = <b>470 kΩ</b></li>
-      </ul>
-      <div class="tip"><b>Virgül yerine harf</b>Şemalarda 4k7 = 4,7 kΩ, 2R2 = 2,2 Ω, 1M5 = 1,5 MΩ demektir.</div>
-      <h2>Alıştırma</h2>
-      <div id="rkUnit"></div>
     </section>
     <section data-p="oku"><div id="rkRead"></div></section>
     <section data-p="boya"><div id="rkPaint"></div>
@@ -1887,7 +1862,6 @@ export const Q6 = [
   { t: 'renk-kodu', q: 'Kahverengi – Siyah – Turuncu – Altın renkli direncin değeri nedir?', a: ['10 kΩ', '1 kΩ', '100 kΩ', '103 Ω'], e: '1, 0, × 1000 → 10 × 1000 = 10 000 Ω = 10 kΩ, ±%5.' },
   { t: 'renk-kodu', q: 'Kırmızı – Kırmızı – Kahverengi – Altın renkli direncin değeri nedir?', a: ['220 Ω', '22 Ω', '2,2 kΩ', '221 Ω'], e: '2, 2, × 10 → 22 × 10 = 220 Ω.' },
   { t: 'renk-kodu', q: '4,7 kΩ değerindeki 4 bantlı direncin renkleri hangisidir (tolerans hariç)?', a: ['Sarı – Mor – Kırmızı', 'Sarı – Mor – Turuncu', 'Sarı – Mor – Kahverengi', 'Mor – Sarı – Kırmızı'], e: '4700 = 47 × 100 → Sarı (4), Mor (7), Kırmızı (× 100).' },
-  { t: 'renk-kodu', q: '0,33 MΩ kaç kΩ eder?', a: ['330 kΩ', '33 kΩ', '3,3 kΩ', '3300 kΩ'], e: '1 MΩ = 1000 kΩ → 0,33 × 1000 = 330 kΩ.' },
   { t: 'renk-kodu', q: '1 kΩ, ±%5 toleranslı bir direnç ölçülünce hangi değer kabul edilebilir aralıktadır?', a: ['980 Ω', '900 Ω', '1100 Ω', '1200 Ω'], e: '±%5 → 950 Ω ile 1050 Ω arası. 980 Ω bu aralıktadır.' },
   { t: 'renk-kodu', q: 'Dört bantlı dirençte altın renkli 4. bant neyi gösterir?', a: ['±%5 toleransı', '× 10 çarpanı', 'Direncin gücünü', '5 rakamını'], e: 'Altın 4. bantta ±%5 tolerans demektir. (3. bantta olsaydı × 0,1 çarpanı olurdu.)' },
   { t: 'renk-kodu', q: '5 bantlı dirençte Kahverengi – Siyah – Siyah – Kırmızı – Kahverengi değeri nedir?', a: ['10 kΩ, ±%1', '1 kΩ, ±%1', '100 kΩ, ±%2', '1002 Ω'], e: 'İlk üç bant rakam: 100. Kırmızı çarpan × 100 → 10 000 Ω = 10 kΩ. Kahverengi tolerans ±%1.' },

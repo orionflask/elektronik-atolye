@@ -17,7 +17,7 @@ export const KITAP = {
       hedefler: [
         'Breadboardun yapısını ve iç bağlantılarını açıklamak',
         'Direnç türlerini ve özelliklerini ayırt etmek',
-        'Renk kodlarından direnç değerini bulmak, birim dönüşümü yapmak',
+        'Renk kodlarından direnç değerini bulmak',
         'Ohm ve Kirchhoff kanunlarıyla devre kurmak ve hesaplamak',
         'Multimetre ve LCR metrenin yapısını ve kullanımını açıklamak',
         'Dirençli devrelerde direnç, gerilim ve akım ölçmek',
