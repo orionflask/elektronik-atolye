@@ -835,12 +835,17 @@ function mountKinds(el) {
 
 /* Işık ve ısı: LDR'li gece lambası, NTC'li fan, PTC'li motor koruması */
 const zigV = (x, y) => `M${x} ${y} l-8 5 l16 10 l-16 10 l16 10 l-16 10 l16 10 l-8 5`;
-const EV_SRC = (y0, y1, v) => `<path d="M30 ${y0}V82M30 92V${y1}"/><path d="M20 82H40M25 92H35" stroke-width="2.600"/>${label(13, 78, '+', 12)}${label(46, 92, v, 13, 'start')}`;
-// Gerilim bölücü + NPN transistör; yalnız bölücünün elemanları ve yük değişir
-const evNpn = (parts, load, aria) => `<div class="figure">${svg('0 0 310 186', `
-  <path d="M30 28H105${zigV(105, 34).replace(/^M/, 'V34M')}V97${zigV(105, 103).replace(/^M/, 'V103M')}V168M30 168H190M105 97H165M165 80V114M165 89L190 76V70M165 105L190 120V168M181 119L190 120L186 112"/>
-  <circle cx="176" cy="97" r="27"/><circle cx="105" cy="97" r="3" fill="currentColor"/><circle cx="105" cy="168" r="3" fill="currentColor"/><circle cx="105" cy="28" r="3" fill="currentColor"/>
-  ${EV_SRC(28, 168, '5 V')}${label(209, 102, 'NPN', 12, 'start')}${parts}${load}`, ` role="img" aria-label="${aria}"`)}<figcaption>Devre şeması</figcaption></div>`;
+// Gerilim bölücü + NPN transistör. Artı hattı kırmızı, eksi hattı mavi, algılayıcı yeşil çizilir
+const evDot = (x, y, c = 'currentColor') => `<circle cx="${x}" cy="${y}" r="3.600" fill="${c}" stroke="none"/>`;
+const evNpn = (top, bot, load, railX, aria) => `<div class="figure">${svg('0 0 310 228', `
+  <g stroke="var(--bad)"><path d="M28 116V34H${railX}"/></g>
+  <g stroke="#3f86cf"><path d="M28 128V212H230V140"/></g>
+  <path d="M16 116H40" stroke-width="3"/><path d="M21 128H35" stroke-width="3"/>
+  <path d="M110 34V46M110 106V134M110 194V212M110 120H204"/>
+  <path d="M204 102V138" stroke-width="4"/><path d="M204 111L230 97M204 129L230 143M219 143L230 143L225 133"/><circle cx="215" cy="120" r="28" stroke-opacity=".6"/>
+  ${top}${bot}${load}
+  ${evDot(110, 34, 'var(--bad)')}${evDot(110, 120)}${evDot(110, 212, '#3f86cf')}
+  <g color="var(--bad)">${label(12, 108, '+', 16)}</g><g color="#3f86cf">${label(12, 144, '−', 16)}</g>${label(46, 127, '5 V', 15, 'start')}${label(250, 125, 'NPN', 14, 'start')}`, ` role="img" aria-label="${aria}"`)}<figcaption>Devre şeması</figcaption></div>`;
 const evThermo = (x) => `<rect x="${x - 7}" y="22" width="14" height="112" rx="7" fill="#fff" stroke="#8b979d" stroke-width="1.500"/><circle cx="${x}" cy="140" r="13" fill="#d93025" stroke="#8b979d" stroke-width="1.500"/>
   <rect data-v="mer" x="${x - 3.5}" width="7" rx="3" fill="#d93025"/>${[0, 1, 2, 3, 4].map((k) => `<path d="M${x + 8} ${32 + k * 22}H${x + 13}" stroke="#8b979d" stroke-width="1.500"/>`).join('')}`;
 const evTag = (x, y, t) => `<rect x="${x - 20}" y="${y - 12}" width="40" height="17" rx="8.500" fill="#fff" stroke="#b8c2c7"/><text x="${x}" y="${y + 1}" font-size="11" font-weight="700" fill="#17211d" text-anchor="middle">${t}</text>`;
@@ -874,8 +879,10 @@ const ENV = [
       g('lit').setAttribute('opacity', Math.sqrt(o).toFixed(2));
       g('bulb').setAttribute('fill', o > 0.02 ? '#fff3b8' : '#c9d0d4');
     },
-    sema: evNpn(`${label(88, 68, '100 kΩ', 13, 'end')}<ellipse cx="105" cy="133" rx="18" ry="34"/><path d="M66 112L80 122M80 122L73 121.500M80 122L77.500 115.500M64 124L78 134M78 134L71 133.500M78 134L75.500 127.500" stroke-width="1.800"/>${label(128, 144, 'LDR', 13, 'start')}`,
-      `<path d="M105 28H120${zigH(120, 28).replace(/^M\S+ \S+/, '')}H190V42M180 42H200L190 58ZM180 58H200M190 58V76M204 46L213 37M213 37H207M213 37V43M206 56L215 47M215 47H209M215 47V53"/>${label(150, 14, '330 Ω')}${label(220, 58, 'LED', 13, 'start')}`,
+    sema: evNpn(`<path d="${zigV(110, 46)}"/>${label(126, 81, '100 kΩ', 15, 'start')}`,
+      `<g stroke="var(--accent)" stroke-width="2.800"><path d="${zigV(110, 134)}"/><ellipse cx="110" cy="164" rx="20" ry="37"/><path d="M60 142L80 154M80 154L71 154M80 154L76 146M58 158L78 170M78 170L69 170M78 170L74 162" stroke-width="2.200"/></g><g color="var(--accent)">${label(138, 170, 'LDR', 17, 'start')}</g>`,
+      `<path d="${zigH(138, 34)}" stroke="currentColor"/><path d="M198 34H230V52M216 52H244L230 72ZM216 72H244M230 72V97M250 54L261 43M261 43H254M261 43V50M253 66L264 55M264 55H257M264 55V62"/>${label(168, 18, '330 Ω', 15)}${label(270, 68, 'LED', 15, 'start')}`,
+      '138',
       'Gece lambası şeması: 100 kilohm direnç ile LDR gerilim bölücü; orta nokta NPN transistörün beyzine, LED ve 330 ohm kolektöre bağlı'),
   },
   {
@@ -891,8 +898,10 @@ const ENV = [
       <g data-v="rot">${[0, 90, 180, 270].map((a) => `<path transform="rotate(${a} 235 80)" d="M235 80C222 62 220 36 236 22C254 28 256 58 235 80Z" fill="#2f80c2" stroke="#1d5688"/>`).join('')}</g>
       <circle cx="235" cy="80" r="10" fill="#39434a"/><circle cx="235" cy="80" r="33" stroke="#59646b" stroke-opacity=".4" stroke-width="1.500"/><circle cx="235" cy="80" r="50" stroke="#59646b" stroke-opacity=".4" stroke-width="1.500"/>`,
     paint: (g, v) => { g('warm').setAttribute('opacity', (0.5 * (v - 10) / 70).toFixed(2)); evMer(g, (v - 10) / 70); },
-    sema: evNpn(`<path d="M84 84H92L118 44"/>${label(84, 58, 'NTC', 13, 'end')}${label(122, 46, '−t°', 13, 'start')}${label(88, 138, '1 kΩ', 13, 'end')}`,
-      `<path d="M105 28H190V36M190 64V76M190 32H232V42M222 58H242L232 42ZM222 42H242M232 58V70H190"/><circle cx="190" cy="50" r="14"/>${label(190, 55, 'M', 14)}${label(170, 55, 'Fan', 13, 'end')}${label(248, 55, 'diyot', 12, 'start')}`,
+    sema: evNpn(`<g stroke="var(--accent)" stroke-width="2.800"><path d="${zigV(110, 46)}"/><path d="M84 98H93L128 54"/></g><g color="var(--accent)">${label(88, 78, 'NTC', 17, 'end')}${label(133, 58, '−t°', 15, 'start')}</g>`,
+      `<path d="${zigV(110, 134)}"/>${label(126, 169, '1 kΩ', 15, 'start')}`,
+      `<path d="M230 34V44M230 76V97M276 34V54M264 72H288L276 54ZM264 54H288M276 72V86H230"/><circle cx="230" cy="60" r="16"/>${evDot(230, 34, 'var(--bad)')}${evDot(230, 86)}${label(230, 65.5, 'M', 16)}${label(206, 65, 'Fan', 15, 'end')}${label(278, 104, 'diyot', 14)}`,
+      '276',
       'Fan şeması: NTC ile 1 kilohm direnç gerilim bölücü; orta nokta NPN transistörün beyzine, fan motoru kolektöre bağlı, motora ters paralel diyot'),
   },
   {
