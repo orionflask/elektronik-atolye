@@ -5,9 +5,13 @@ import { figNode, figLoop } from './topics-kir.js';
 import { meter } from './topics-meter.js';
 import { lcr } from './topics-lcr.js';
 import { fig } from './topics-measure.js';
+import { sym, schem, RULES } from './topics-sym.js';
+import { codeFig, figS, figP } from './topics-cap.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
+
+const sy = (k) => () => `<div style="max-width:200px;margin:0 auto">${sym(k, 'Sorulan sembol')}</div>`;
 
 export const QF = [
   { t: 'direnc-turleri', q: 'Bu sembol hangi elemanındır?', f: () => svg('0 0 200 96', `<path d="M20 58H70M130 58H180"/><path d="${zigH(70, 58)}"/><circle cx="100" cy="58" r="34"/><path d="M50 6L70 24M70 13V24H59M72 2L90 18M90 7V18H79"/>`, ' style="max-width:230px" role="img" aria-label="Daire içinde direnç, dışarıdan gelen iki ok"'), a: ['LDR', 'Potansiyometre', 'Sabit direnç', 'Trimpot'], e: 'Dışarıdan gelen oklar ışığı gösterir. LDR ışığa duyarlı dirençtir.' },
@@ -23,4 +27,19 @@ export const QF = [
   { t: 'lcr', q: 'LCR metrenin soketine hangi eleman takılı?', f: dev(lcr({ mode: 'C', read: '97.8', unit: 'nF' }), 290, 'LCR metre, C seçili, 97,8 nF gösteriyor'), a: ['Kondansatör', 'Bobin', 'Direnç', 'Diyot'], e: 'C seçili ve birim nF. Farad, kapasitenin birimidir.' },
   { t: 'devre-olcme', q: 'Multimetre burada neyi ölçer?', f: () => fig({ kind: 'seri', E: 9, r: [1, 2], at: 'I', open: true, meter: true }), a: ['Devre akımını', 'R2\'nin gerilimini', 'R1\'in direncini', 'Kaynağın gerilimini'], e: 'Multimetre devreye seri girmiş. Bütün akım içinden geçer.' },
   { t: 'devre-olcme', q: 'Ölçülen değerler şemada. Arıza nerede?', f: () => fig({ kind: 'seri', E: 9, r: [1, 2], vals: { E: 9, v: [0, 9], i: 0 } }), a: ['R2 kopuk', 'R1 kısa devre', 'Arıza yok', 'Kaynak gerilim vermiyor'], e: 'Akım 0 ve bütün gerilim R2\'nin uçlarında. R1 kısa devre olsaydı akım geçerdi.' },
+  // 7.1 Devre çizimi
+  { t: 'devre-cizimi', q: 'Bu sembol hangi elemanındır?', f: sy('zener'), a: ['Zener diyot', 'LED', 'Diyot', 'Transistör'], e: 'Katot çizgisinin uçları kıvrıktır. Bu, zener diyodu gösterir.' },
+  { t: 'devre-cizimi', q: 'Bu sembol hangi elemanındır?', f: sy('npn'), a: ['NPN transistör', 'PNP transistör', 'Röle', 'LED'], e: 'Emiter oku dışarı bakıyor: NPN.' },
+  { t: 'devre-cizimi', q: 'Bu sembol hangi elemanındır?', f: sy('bobin'), a: ['Bobin', 'Direnç', 'Kondansatör', 'Sigorta'], e: 'Yan yana yarım daireler sarılmış teli gösterir.' },
+  { t: 'devre-cizimi', q: 'Bu sembol hangi elemanındır?', f: sy('trafo'), a: ['Trafo', 'Röle', 'Motor', 'Bobin'], e: 'İki sargı ve aralarında nüve vardır.' },
+  { t: 'devre-cizimi', q: 'Bu şemadaki çizim hatası nedir?', f: () => schem('ad'), a: ['İki elemana aynı ad verilmiş', 'Eğik hat çizilmiş', 'Birleşim noktaları eksik', 'Değerler yazılmamış'], e: 'İki direnç de R1 olmuş. Biri R2 olmalı.' },
+  { t: 'devre-cizimi', q: 'Bu şemadaki çizim hatası nedir?', f: () => schem('nokta'), a: ['Birleşim noktaları eksik', 'Değerler yazılmamış', 'İki elemana aynı ad verilmiş', 'Hata yok'], e: 'Hatların birleştiği yere nokta konur.' },
+  { t: 'devre-cizimi', q: 'Şekildeki iki hat için ne söylenir?', f: () => svg('0 0 130 96', RULES[2][3], ' style="max-width:190px" role="img" aria-label="Noktasız kesişen iki hat"'), a: ['Kesişir ama birbirine bağlı değildir', 'Birbirine bağlıdır', 'Kısa devre olmuştur', 'Hatlardan biri kopuktur'], e: 'Kesişme yerinde nokta yoksa hatlar bağlı değildir.' },
+  { t: 'devre-cizimi', q: 'Devrede üç direnç var. Şemada nasıl adlandırılır?', a: ['R1, R2, R3', 'R, R, R', 'R1, R1, R1', 'D1, D2, D3'], e: 'Aynı tür elemanlar aynı harfle, sırayla numaralanır.' },
+  // 7.2 Kondansatör
+  { t: 'kondansator', q: 'Bu kondansatörün değeri nedir?', f: () => codeFig('103'), a: ['10 nF', '100 nF', '103 pF', '1 nF'], e: '10 ve 3 sıfır: 10 000 pF = 10 nF.' },
+  { t: 'kondansator', q: 'Bu kondansatörün değeri nedir?', f: () => codeFig('473'), a: ['47 nF', '473 nF', '4,7 nF', '470 nF'], e: '47 ve 3 sıfır: 47 000 pF = 47 nF.' },
+  { t: 'kondansator', q: 'A ile B arasındaki toplam kapasite kaçtır?', f: () => figS(100, 100), a: ['50 µF', '200 µF', '100 µF', '10 µF'], e: 'Seri bağlı: (100 × 100) / 200 = 50 µF. Seride kapasite azalır.' },
+  { t: 'kondansator', q: 'A ile B arasındaki toplam kapasite kaçtır?', f: () => figP(47, 10), a: ['57 µF', '37 µF', '8,25 µF', '470 µF'], e: 'Paralel bağlı: 47 + 10 = 57 µF.' },
+  { t: 'kondansator', q: 'Bu sembol hangi kondansatörü gösterir?', f: sy('elko'), a: ['Elektrolitik (kutuplu)', 'Seramik', 'Film (polyester)', 'Ayarlı'], e: '+ işareti kutuplu olduğunu gösterir.' },
 ];

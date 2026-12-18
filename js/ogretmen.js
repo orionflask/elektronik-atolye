@@ -191,7 +191,7 @@ async function classPage(el, id, tab) {
     const opts = COURSES.map((co) => `<optgroup label="${co.title}">
         <option value="ders:${co.id}">${co.short}: dersin tamamı</option>
         ${co.ids.map((tid) => `<option value="${tid}">${TOPICS.find((t) => t.id === tid).title}</option>`).join('')}
-      </optgroup>`).join('') + `<optgroup label="${KITAP.sinif} ${KITAP.title} (ders kitabı)">${KITAP.birimler.filter((x) => x.id).map((x) => `<option value="birim:${x.id}">${x.no}. Öğrenme Birimi testi</option>`).join('')}</optgroup>`;
+      </optgroup>`).join('') + `<optgroup label="${KITAP.sinif} ${KITAP.title} (ders kitabı)">${KITAP.birimler.filter((x) => x.id && x.uygulamalar.length).map((x) => `<option value="birim:${x.id}">${x.no}. Öğrenme Birimi testi</option>`).join('')}</optgroup>`;
     tc.innerHTML = `
       <form class="card" id="hwF">
         <b>Yeni ödev</b>

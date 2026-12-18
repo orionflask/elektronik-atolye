@@ -1736,4 +1736,4 @@ export const Q6 = [
 ];
 
 // Ohm sayfası da aynı çizimleri kullanır
-export { bigRes, byK, byD, multColor, RES_DEFS, RK_BODY, svg, label, zigH, mountTabs, mountMcq, mountBoardMeter, BOARD_METER_HTML };
+export { bigRes, byK, byD, multColor, RES_DEFS, RK_DEFS, RK_PIC, RK_SYM, RK_BODY, svg, label, zigH, mountTabs, mountMcq, mountBoardMeter, BOARD_METER_HTML };

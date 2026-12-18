@@ -23,7 +23,7 @@ export function renderDers(el) {
         const ids = birimTopics(b);
         const done = ids.filter((id) => read.includes(id)).length;
         return `<a class="row-link" href="#/birim/${b.id}"><span class="num">${b.no}</span>
-          <div><b>${b.title}</b><small>${ids.length} konu · ${b.uygulamalar.length} uygulama · ${done} okundu</small>
+          <div><b>${b.title}</b><small>${ids.length} konu · ${b.uygulamalar.length ? `${b.uygulamalar.length} uygulama · ` : ''}${done} okundu</small>
           <span class="mini-bar"><i style="width:${(done / ids.length) * 100}%"></i></span></div><span class="chev">›</span></a>`;
       }).join('')}
     </div>`;
@@ -50,6 +50,7 @@ export function renderBirim(el, id) {
     ${b.bolumler.map((s) => `
       <h2 class="unit-title"><span>${s.no}</span>${s.title}</h2>
       <div class="list">
+        ${(s.bekle || []).map((x) => `<div class="row-link off"><span class="num">${s.no.split('.')[1]}</span><div><b>${x}</b><small>Hazırlanıyor</small></div></div>`).join('')}
         ${s.konular.map((tid) => {
           const t = topic(tid);
           return `<a class="row-link" href="#/konu/${t.id}?birim=${b.id}"><span class="num">${s.no.split('.')[1]}</span>
@@ -61,7 +62,7 @@ export function renderBirim(el, id) {
         const c = CALCS.find((x) => x.id === cid);
         return `<a class="chip" href="#/hesapla/${c.id}">Hesapla: ${c.title}</a>`;
       }).join('')}</div>` : ''}`).join('')}
-    <h2 class="unit-title"><span>Atölye</span>Uygulamalar</h2>
+    ${b.uygulamalar.length ? `<h2 class="unit-title"><span>Atölye</span>Uygulamalar</h2>
     <p class="small muted" style="margin-top:-4px">Devreyi atölyede kur, ölç, değerleri yaz. Site hesapla karşılaştırır.</p>
     <div class="list">
       ${b.uygulamalar.map((n) => {
@@ -77,7 +78,7 @@ export function renderBirim(el, id) {
     <div class="card">
       <p style="margin-top:0">Her konudan en az bir soru, toplam <b>15 soru</b>. Sonunda hangi konuya dönmen gerektiğini görürsün.</p>
       <a class="btn block" href="#/test?birim=${b.id}">Birim testini çöz</a>
-    </div>`;
+    </div>` : ''}`;
 }
 
 /* ===================== Uygulama föyleri ===================== */

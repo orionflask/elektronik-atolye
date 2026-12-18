@@ -12,6 +12,8 @@ import { KIR_TOPIC } from './topics-kir.js';
 import { METER_TOPIC } from './topics-meter.js';
 import { LCR_TOPIC } from './topics-lcr.js';
 import { MEASURE_TOPIC } from './topics-measure.js';
+import { DRAW_TOPIC } from './topics-sym.js';
+import { CAP_TOPIC } from './topics-cap.js';
 import { birimById, birimTopics } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----
@@ -155,33 +157,8 @@ const ALL = [
   OHM_TOPIC,
   SP_TOPIC,
   KIR_TOPIC,
-  {
-    id: 'kondansator', title: 'Kondansatör', short: 'Yük depolama, kodlar, RC zaman sabiti',
-    html: `
-      <p>Kondansatör, iki iletken levha ve aralarındaki yalıtkandan (dielektrik) oluşur. <b>Elektrik yükü depolar</b>. Birimi farad (F); pratikte pF, nF ve µF kullanılır.</p>
-      <div class="formula">Q = C × V</div>
-      <h2>Türleri</h2>
-      <ul>
-        <li><b>Seramik:</b> küçük değerli (pF–nF), kutupsuz. Üzerinde 104 gibi kod yazar.</li>
-        <li><b>Polyester / film:</b> kutupsuz, orta değerler.</li>
-        <li><b>Elektrolitik:</b> büyük değerli (µF), <b>kutuplu</b>. Değeri ve dayanma gerilimi doğrudan yazar.</li>
-      </ul>
-      <div class="warn"><b>Dikkat</b>Elektrolitik kondansatör ters bağlanırsa ya da üzerindeki gerilim değeri aşılırsa ısınır, şişer ve <b>patlayabilir</b>. Kısa bacak ve şeritli taraf eksidir (−).</div>
-      <h2>Kod okuma</h2>
-      <p>İlk iki rakam sayı, üçüncü rakam sıfır sayısıdır. Sonuç <b>pF</b> cinsindendir.</p>
-      <div class="example"><b>Örnek</b>473 → 47 ve 3 sıfır → 47 000 pF = <b>47 nF</b></div>
-      <h2>Seri ve paralel bağlama</h2>
-      <p>Kondansatörlerde kurallar dirençlerin <b>tersidir</b>:</p>
-      <ul>
-        <li>Paralelde kapasiteler <b>toplanır</b>: C<sub>T</sub> = C1 + C2</li>
-        <li>Seride: 1/C<sub>T</sub> = 1/C1 + 1/C2 (sonuç küçülür)</li>
-      </ul>
-      <h2>RC zaman sabiti (τ)</h2>
-      <p>Bir direnç üzerinden dolan kondansatör, <b>1τ sürede yaklaşık %63</b> dolar; <b>5τ sonra tam dolmuş</b> kabul edilir.</p>
-      <div class="formula">τ = R × C</div>
-      <div class="example"><b>Örnek</b>10 kΩ ve 100 µF: τ = 10 000 × 0,0001 = 1 s → tam dolma süresi ≈ <b>5 saniye</b></div>
-      <p><a class="btn ghost block" href="#/hesapla/kondansator">Kondansatör kodu çözücüyü aç</a></p>`,
-  },
+  DRAW_TOPIC,
+  CAP_TOPIC,
   AC_TOPIC,
   TRAFO_TOPIC,
   {
@@ -271,7 +248,7 @@ export const COURSES = [
     desc: 'Devre temelleri, ölçme, devre elemanları ve entegreler',
     units: [
       { title: 'Temel kavramlar', ids: ['temel', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
-      { title: 'Ölçme ve devre kurma', ids: ['breadboard', 'multimetre', 'lcr', 'devre-olcme'] },
+      { title: 'Ölçme ve devre kurma', ids: ['devre-cizimi', 'breadboard', 'multimetre', 'lcr', 'devre-olcme'] },
       { title: 'Kondansatör ve alternatif akım', ids: ['kondansator', 'ac', 'trafo'] },
       { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },
       { title: 'Entegre devreler ve dijital', ids: ['opamp', '555', 'lojik'] },
@@ -357,7 +334,7 @@ export function renderTopic(el, id, params = {}) {
     <div class="btn-row">
       <a class="btn" href="#/test?konu=${t.id}">Bu konudan test çöz</a>
       ${next ? `<a class="btn ghost" href="#/konu/${next.id}${q}">Sonraki: ${next.title} ›</a>`
-        : seq ? `<a class="btn ghost" href="#/birim/${b.id}">Uygulamalar ve birim testi ›</a>` : `<a class="btn ghost" href="#/test?ders=${c.id}">Dersin tamamından test ›</a>`}
+        : seq ? `<a class="btn ghost" href="#/birim/${b.id}">${b.uygulamalar.length ? 'Uygulamalar ve birim testi' : 'Birime dön'} ›</a>` : `<a class="btn ghost" href="#/test?ders=${c.id}">Dersin tamamından test ›</a>`}
     </div>`;
   if (t.mount) t.mount(el);
   const read = store.get('readTopics', []);

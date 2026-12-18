@@ -32,7 +32,28 @@ export const KITAP = {
       ],
       uygulamalar: [1, 2, 3],
     },
-    { no: 7, title: 'Elektronik Devre Uygulamaları' },
+    {
+      no: 7, id: 'tee9-7', title: 'Elektronik Devre Uygulamaları',
+      hedefler: [
+        'Elektronik devre şemasını kurallarına uygun çizmek',
+        'Kondansatör ve bobinleri tanımak, bağlamak ve ölçmek',
+        'Diyot, transistör ve röleli devreler kurmak',
+        'Osiloskopla sinyal ölçmek',
+        'Doğrultma, filtre ve regüle devrelerini kurmak',
+      ],
+      // bekle: henüz hazırlanan konular. Uygulamalar boşken föy ve birim testi bölümleri görünmez
+      bolumler: [
+        { no: '7.1', title: 'Elektronik Devre Çizimleri', konular: ['devre-cizimi'] },
+        { no: '7.2', title: 'Kondansatörlü Devreler', konular: ['kondansator'], araclar: ['kondansator'] },
+        { no: '7.3', title: 'Bobinli Devreler', konular: [], bekle: ['Bobin'] },
+        { no: '7.4', title: 'Diyotlu Devreler', konular: ['diyot'], araclar: ['led'] },
+        { no: '7.5', title: 'Transistörlü Devreler', konular: ['transistor'] },
+        { no: '7.6', title: 'Röleli Devreler', konular: ['role'] },
+        { no: '7.7', title: 'Osiloskop ile Sinyal Ölçümleri', konular: [], bekle: ['Osiloskop'] },
+        { no: '7.8', title: 'Doğrultma, Filtre ve Regüle Devreleri', konular: ['regulator'], bekle: ['Doğrultma ve Filtre'], araclar: ['regulator'] },
+      ],
+      uygulamalar: [],
+    },
     { no: 8, title: 'Lehimleme ve Baskı Devre Uygulamaları' },
   ],
 };

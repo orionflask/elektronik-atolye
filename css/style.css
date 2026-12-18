@@ -569,3 +569,30 @@ section[data-p] > p:first-child { margin-top: 0; }
 .q-fig { margin: 12px 0; text-align: center; }
 .q-fig svg { margin: 0 auto; }
 .badge.bad { background: var(--bad-soft, transparent); color: var(--bad); }
+
+/* Devre çizimi ve kondansatör */
+.sy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.sy { position: relative; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); padding: 8px 8px 10px; text-align: center; }
+.sy > svg { display: block; width: 78%; height: auto; margin: 10px auto 6px; }
+.sy > b { display: block; font-size: .95rem; line-height: 1.25; }
+.sy > span { font-weight: 800; color: var(--accent); }
+.tip span b, .note span b { display: inline !important; }
+.ru { border-bottom: 1px solid var(--line); padding: 4px 0 8px; margin-bottom: 12px; }
+.ru h3 { margin: .4em 0 .6em; }
+.ru-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ru figure { margin: 0; border: 2px solid var(--c); border-radius: 12px; background: var(--card-2); padding: 8px 6px 6px; text-align: center; }
+.ru figure svg { display: block; width: 100%; height: auto; }
+.ru .no { --c: var(--bad); }
+.ru .ok { --c: var(--good); }
+.ru figcaption { color: var(--c); font-weight: 700; font-size: .88rem; }
+.ru p { margin: 8px 0; }
+.cp-code svg { max-height: 130px; display: block; }
+.cp-rows li { min-height: 46px; grid-template-columns: 7.4em 1fr; }
+.cp-rows li span:last-child { font-size: 1.1rem; }
+.cp-rows li.now span:last-child { font-size: 1.35rem; }
+.cp-tab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.cp-tab div { border: 1px solid var(--line); border-radius: 10px; background: var(--card-2); padding: 8px 4px; text-align: center; }
+.cp-tab b { display: block; font-size: 1.1rem; }
+.cp-tab span { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.cp-pole { color: #17211d; margin-bottom: 12px; }
+.cp-rows em.fr { font-style: normal; }
