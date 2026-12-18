@@ -754,12 +754,16 @@ function mountBbTabs(el) {
   };
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.t)));
   next.addEventListener('click', () => show(next.dataset.go, true));
-  const ex = $$('#exTabs [data-x]', el);
+  const ex = $$('.ex-tabs [data-x]', el);
   const showEx = (x) => {
     ex.forEach((b) => b.classList.toggle('on', b.dataset.x === x));
     $$('[data-e]', el).forEach((d) => { d.hidden = d.dataset.e !== x; });
   };
-  ex.forEach((b) => b.addEventListener('click', () => showEx(b.dataset.x)));
+  ex.forEach((b) => b.addEventListener('click', () => {
+    showEx(b.dataset.x);
+    // Alttaki düğmeden geçince yeni örneğin başına dön
+    if (b.closest('.ex-bottom')) $('.ex-tabs', el).scrollIntoView({ block: 'start' });
+  }));
   show('tani');
   showEx('seri');
 }
@@ -786,7 +790,7 @@ export const BREADBOARD_TOPIC = {
 
     <section data-p="ornek">
       <p>Aynı devrenin önce şeması, sonra tahtadaki hâli. Yeşil nokta ile yeşil sütun <b>aynı bağlantı noktasıdır</b>.</p>
-      <div class="chips" id="exTabs"><button class="chip" data-x="seri">Seri</button><button class="chip" data-x="paralel">Paralel</button><button class="chip" data-x="karisik">Karışık</button></div>
+      <div class="chips ex-tabs"><button class="chip" data-x="seri">Seri</button><button class="chip" data-x="paralel">Paralel</button><button class="chip" data-x="karisik">Karışık</button></div>
       <div data-e="seri">
     ${bbSchema('seri')}
     <div class="figure bb">
@@ -811,6 +815,7 @@ export const BREADBOARD_TOPIC = {
     </div>
     <p><b>R2 ile R3 paralel</b>: iki uçları da ortak (6. ve 10. sütunlar). <b>R1 ise bu ikiliye seri</b>: bir bacağı 6. sütunda onlarla buluşur. Akım önce R1'den geçer, 6. sütunda ikiye ayrılır, 10. sütunda yeniden birleşir.</p>
       </div>
+      <div class="chips ex-tabs ex-bottom"><button class="chip" data-x="seri">Seri</button><button class="chip" data-x="paralel">Paralel</button><button class="chip" data-x="karisik">Karışık</button></div>
     </section>
 
     <section data-p="hata">
