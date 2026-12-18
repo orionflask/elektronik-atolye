@@ -452,3 +452,15 @@ section[data-p] > p:first-child { margin-top: 0; }
 .hs-rev .rk-pic { flex: none; width: 110px; }
 .hs-rev small { display: block; color: var(--muted); }
 .hs-fb span b:first-child { display: inline; }
+
+/* Renk kodu: büyük direnç */
+.rb { display: block; width: 100%; max-width: 460px; margin: 4px auto 10px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.rb .rb-ok { fill: var(--good); }
+.rb .rb-no { fill: var(--bad); }
+.rb-out { text-align: center; }
+.rb-out b { font-size: 1.6rem; color: var(--accent); }
+.rb-out small { display: block; color: var(--muted); }
+.rb-pick { margin: 14px 0 8px; }
+.rb-want { font-size: 1.1rem; margin-top: 0; }
+.rb-want b { color: var(--accent); font-size: 1.35rem; }
+#rkPaint .btn:disabled { opacity: .45; }
