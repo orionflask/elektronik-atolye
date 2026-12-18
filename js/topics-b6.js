@@ -299,6 +299,8 @@ function mountFindFault(el) {
   }
 
   function render() {
+    // Son devreye gelindi: "Sıradaki bölüm" bağlantısı görünebilir
+    if (at >= order.length - 1 && !box.dataset.son) { box.dataset.son = '1'; box.dispatchEvent(new Event('sondevre')); }
     if (at >= order.length) {
       box.innerHTML = `<div class="note"><b>Bitti!</b>${order.length} hatalı devrenin ${first} tanesini ilk dokunuşta buldun.</div>
         <div class="btn-row"><button class="btn" id="hbAgain">Baştan başla</button></div>`;
@@ -740,11 +742,13 @@ function mountBbTabs(el) {
   const next = document.createElement('button');
   next.className = 'bb-next';
   end.before(next);
+  const hb = $('#hbul', el);
+  hb.addEventListener('sondevre', () => { next.hidden = false; });
   const show = (t, scroll) => {
     tabs.forEach((b) => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); });
     $$('section[data-p]', el).forEach((p) => { p.hidden = p.dataset.p !== t; });
     const after = tabs[tabs.findIndex((b) => b.dataset.t === t) + 1];
-    next.hidden = !after;
+    next.hidden = !after || (t === 'hata' && !hb.dataset.son);
     end.hidden = !!after;
     if (after) {
       next.dataset.go = after.dataset.t;
