@@ -6,6 +6,7 @@ import { REG_TOPIC, SENSOR_TOPIC } from './topics-reg.js';
 import { ARDUINO_TOPIC, RELAY_TOPIC } from './topics-ard.js';
 import { MOTOR_TOPIC } from './topics-motor.js';
 import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC, LCR_TOPIC, MEASURE_TOPIC, METER_TOPIC } from './topics-b6.js';
+import { OHM_TOPIC } from './topics-ohm.js';
 import { birimById, birimTopics } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----
@@ -111,40 +112,6 @@ function mountGates(el) {
 }
 
 // ---- Ohm yasası deneyi ----
-function mountOhmDemo(el) {
-  const box = $('#ohmDemo', el);
-  box.innerHTML = `
-    <div class="figure" style="margin-top:0">${svg('0 0 260 150', `
-      <path d="M40 70V30h60M160 30h60v29M220 91v29H40V80"/>${battery(40, 75)}
-      <path d="${zigH(100, 30)}"/>${label(130, 58, 'R')}
-      <circle id="glow" cx="220" cy="75" r="30" fill="#ffd54a" stroke="none" opacity="0"/>
-      <circle cx="220" cy="75" r="16" fill="var(--card)"/><path d="M209 64l22 22M231 64l-22 22"/>
-      <text id="vLbl" x="70" y="80" font-size="13" font-weight="700" fill="currentColor" stroke="none">9 V</text>`)}</div>
-    <div class="seg" id="vSel"><button data-v="5">5 V</button><button data-v="9" class="on">9 V</button><button data-v="12">12 V</button></div>
-    <label class="field"><span class="lbl">Direnç: <b id="rVal"></b></span><input id="rS" type="range" min="50" max="2000" step="10" value="450"></label>
-    <div class="result"><div class="kv">
-      <div class="calc"><div class="k">Akım I = V / R</div><div class="v" id="iVal"></div></div>
-      <div class="calc"><div class="k">Güç P = V × I</div><div class="v" id="pVal"></div></div></div></div>
-    <p class="small muted" style="margin-top:8px">Direnci büyüttükçe akım azalır, lamba söner. Gerilimi artırınca akım artar.</p>`;
-  let V = 9;
-  const upd = () => {
-    const R = +$('#rS', box).value;
-    const I = V / R;
-    $('#rVal', box).textContent = si(R, 'Ω');
-    $('#iVal', box).textContent = si(I, 'A');
-    $('#pVal', box).textContent = si(V * I, 'W');
-    $('#vLbl', box).textContent = V + ' V';
-    $('#glow', box).setAttribute('opacity', Math.min(1, I / 0.12).toFixed(2));
-  };
-  $('#rS', box).addEventListener('input', upd);
-  $$('#vSel button', box).forEach((b) => b.addEventListener('click', () => {
-    V = +b.dataset.v;
-    $$('#vSel button', box).forEach((x) => x.classList.toggle('on', x === b));
-    upd();
-  }));
-  upd();
-}
-
 // ---- Konular ----
 const ALL = [
   {
@@ -192,25 +159,7 @@ const ALL = [
   COLOR_TOPIC,
   LCR_TOPIC,
   MEASURE_TOPIC,
-  {
-    id: 'ohm', title: 'Ohm Yasası', short: 'V = I × R ve güç hesapları',
-    html: `
-      <p>Bir dirençten geçen akım, uçlarındaki gerilimle doğru, direnciyle ters orantılıdır.</p>
-      <div class="formula">V = I × R &nbsp;&nbsp; I = V / R &nbsp;&nbsp; R = V / I</div>
-      <h2>Dene: Direnç ve akım</h2>
-      <div id="ohmDemo"></div>
-      <div class="example"><b>Örnek</b>9 V'luk bir pile 450 Ω direnç bağlanıyor. Akım kaç mA olur?<br>
-        I = V / R = 9 / 450 = 0,02 A = <b>20 mA</b></div>
-      <div class="example"><b>Örnek</b>Bir dirençten 2 mA akım geçiyor, uçlarında 4 V ölçülüyor. Direnç kaç?<br>
-        R = V / I = 4 / 0,002 = 2000 Ω = <b>2 kΩ</b></div>
-      <h2>Güç</h2>
-      <p>Ohm yasası güç formülüne yerleştirilince üç farklı biçim çıkar:</p>
-      <div class="formula">P = V × I = I² × R = V² / R</div>
-      <p>Dirençler belirli bir güce dayanacak şekilde üretilir: 1/8 W, 1/4 W, 1/2 W, 1 W… Seçilecek direncin güç değeri, üzerinde harcanan gücün <b>en az iki katı</b> olmalıdır. Yoksa ısınır ve yanar.</p>
-      <div class="example"><b>Örnek</b>100 Ω dirençten 50 mA geçiyor. P = I² × R = 0,05² × 100 = <b>0,25 W</b>. Bu durumda 1/4 W direnç yetmez; <b>1/2 W</b> seçilmelidir.</div>
-      <p><a class="btn ghost block" href="#/hesapla/ohm">Ohm yasası hesaplayıcısını aç</a></p>`,
-    mount: mountOhmDemo,
-  },
+  OHM_TOPIC,
   {
     id: 'seri-paralel', title: 'Seri ve Paralel Devreler', short: 'Eşdeğer direnç, akım ve gerilim dağılımı',
     html: `

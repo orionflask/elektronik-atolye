@@ -1877,3 +1877,6 @@ export const Q6 = [
   { t: 'devre-olcme', q: 'Gerilim ölçerken problar ters bağlanırsa dijital multimetre ne gösterir?', a: ['Değeri eksi (−) işaretiyle gösterir', 'Bozulur', 'OL yazar', 'Sıfır gösterir'], e: 'Dijital multimetreler ters bağlantıda değerin önüne eksi işareti koyar.' },
   { t: 'devre-olcme', q: '9 V kaynağa 1 kΩ ve 2 kΩ seri bağlı. 2 kΩ üzerinde ölçülmesi beklenen gerilim kaçtır?', a: ['6 V', '3 V', '4,5 V', '9 V'], e: 'I = 9 / 3 kΩ = 3 mA → V = 3 mA × 2 kΩ = 6 V.' },
 ];
+
+// Ohm sayfası da aynı çizimleri kullanır
+export { bigRes, byK, byD, multColor, RES_DEFS, RK_BODY, svg, label, zigH, mountTabs };
