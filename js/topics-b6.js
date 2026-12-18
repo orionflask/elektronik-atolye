@@ -735,6 +735,32 @@ function mountMeasure(el) {
 }
 
 /* ===================== Konular ===================== */
+// Bacakları etiketli büyük LED ve devre sembolü
+function ledFigure() {
+  const line = (d) => `<path d="${d}" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" fill="none"/>`;
+  return `<svg class="led-fig" viewBox="0 0 310 218" role="img" aria-label="LED: uzun bacak anot, artı; kısa bacak katot, eksi. Gövdede küçük metal parça anot, büyük metal parça katot tarafında; katot tarafında alt kenar düz kesik.">
+    <path d="M107 104V210" stroke="#8a9299" stroke-width="6" stroke-linecap="round"/>
+    <path d="M143 104V172" stroke="#8a9299" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(125 95) scale(3.6)">
+      <path d="M-9 -2V-16A9 9 0 0 1 9 -16V-2Z" fill="#f6928c"/>
+      <path d="M-10.5 -3H9V3H-10.5A.8 .8 0 0 1 -11.3 2.2V-2.2A.8 .8 0 0 1 -10.5 -3Z" fill="#f6928c"/>
+      <path d="M-6 3V-11H-4V3Z" fill="#a33a36"/>
+      <path d="M-1.6 -11.5L1.4 -15H6.5V3H1.8V-6L-1.6 -8.6Z" fill="#a33a36"/>
+      <path d="M-6 -18A6 6 0 0 1 -1 -23" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    </g>
+    ${line('M80 62H105')}${label(76, 59, 'küçük', 12, 'end')}${label(76, 73, 'parça', 12, 'end')}
+    ${line('M145 52H178')}${label(182, 49, 'büyük', 12, 'start')}${label(182, 63, 'parça', 12, 'start')}
+    ${line('M160 95H178')}${label(182, 99, 'düz kenar', 12, 'start')}
+    <g color="var(--bad)">${label(94, 150, 'Anot (+)', 15, 'end')}</g>${label(94, 167, 'uzun bacak', 12, 'end')}
+    ${label(156, 138, 'Katot (−)', 15, 'start')}${label(156, 155, 'kısa bacak', 12, 'start')}
+    <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M206 196H232M232 184V208L254 196ZM254 184V208M254 196H282"/>
+      <path d="M244 180L253 171M253 171H247.500M253 171V176.500M255 182L264 173M264 173H258.500M264 173V178.500"/></g>
+    <g color="var(--bad)">${label(200, 201, '+', 15, 'end')}</g>${label(288, 201, '−', 15, 'start')}
+    ${label(290, 172, 'sembol', 11, 'middle')}
+  </svg>`;
+}
+
 function mountBbTabs(el) {
   const tabs = $$('.bb-tabs [data-t]', el);
   // Geçiş bağlantısı konu kartının dışında, altta durur; test ve sonraki konu yalnız son bölümde
@@ -836,6 +862,7 @@ export const BREADBOARD_TOPIC = {
       <p><b>Görev:</b> Kutudaki parçaları tahtaya sürükle ve LED'i yak. Üst hatlara 5 V bağlı.</p>
       <div id="bbc"></div>
       <details class="fold"><summary>LED'in bacaklarını tanı</summary>
+        ${ledFigure()}
         <ul>
           <li><b style="color:var(--bad)">+ Anot:</b> uzun bacak; gövdenin içindeki küçük metal parça bu taraftadır.</li>
           <li><b>− Katot:</b> kısa bacak; içerideki büyük metal parça bu taraftadır. Gerçek LED'de gövdenin alt kenarı da bu tarafta düz kesiktir.</li>
