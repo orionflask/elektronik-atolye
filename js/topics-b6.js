@@ -201,7 +201,7 @@ function bbExample({ res, wires, cols, aria }) {
 
 // Örneklerin devre şemaları; yeşil noktalar tahtadaki yeşil sütunlardır
 function bbSchema(kind, plain) {
-  const node = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--accent)" stroke="none"/>`;
+  const node = (x, y) => plain ? '' : `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--accent)" stroke="none"/>`;
   const col = (x, y, t, anchor) => plain ? '' : `<g color="var(--accent)">${label(x, y, t, 11, anchor)}</g>`;
   const src = (y) => `<path d="M18 ${y}H42M24 ${y + 10}H36"/>${label(11, y - 4, '+', 12)}${label(48, y + 10, '5 V', 12, 'start')}`;
   const S = {
@@ -1269,7 +1269,7 @@ export const BREADBOARD_TOPIC = {
 
     <section data-p="hata">
       <p>Bu devre tahtaya altı farklı biçimde kuruldu; her birinde <b>tek bir hata</b> var. <b>Görev:</b> Hatalı parçaya dokun.</p>
-      ${bbSchema('hata')}
+      ${bbSchema('hata', true)}
       <div id="hbul"></div>
       <details class="fold"><summary>Gerçek devrede hata ararken</summary>
         <p>Önce besleme hatlarında gerilim var mı ölç. Sonra her elemanın bacaklarının doğru sütunda olup olmadığına bak.</p></details>
