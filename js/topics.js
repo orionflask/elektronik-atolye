@@ -15,6 +15,7 @@ import { MEASURE_TOPIC } from './topics-measure.js';
 import { DRAW_TOPIC } from './topics-sym.js';
 import { CAP_TOPIC } from './topics-cap.js';
 import { COIL_TOPIC } from './topics-coil.js';
+import { DIODE_TOPIC } from './topics-diode.js';
 import { birimById, birimTopics } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----
@@ -24,16 +25,6 @@ const battery = (x, cy) => `<path d="M${x - 15} ${cy - 5}h30M${x - 8} ${cy + 5}h
   <text x="${x + 20}" y="${cy - 4}" font-size="13" font-weight="700" fill="currentColor" stroke="none">+</text>`;
 const svg = (vb, body) => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const label = (x, y, t, size = 13) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">${t}</text>`;
-
-const FIG_DIODE = svg('0 0 260 95', `
-  <path d="M20 50h80M140 50h100"/><path d="M100 25l40 25-40 25z" fill="var(--accent-soft)"/><path d="M140 25v50" stroke-width="3"/>
-  ${label(60, 80, 'Anot (+)')}${label(200, 80, 'Katot (−)')}
-  <path d="M180 92h-15" stroke="none"/>`);
-
-const FIG_LED = svg('0 0 260 110', `
-  <path d="M20 55h80M140 55h100"/><path d="M100 30l40 25-40 25z" fill="var(--accent-soft)"/><path d="M140 30v50" stroke-width="3"/>
-  <path d="M128 24l14 -14M138 30l14 -14" stroke="var(--copper)"/><path d="M142 10l-1 7 -6 -1M152 16l-1 7 -6 -1" stroke="var(--copper)"/>
-  ${label(80, 102, 'Uzun bacak: anot')}${label(185, 102, 'Kısa bacak: katot')}`);
 
 const FIG_TRANSISTOR = svg('0 0 260 200', `
   <circle cx="150" cy="110" r="32"/>
@@ -163,38 +154,7 @@ const ALL = [
   COIL_TOPIC,
   AC_TOPIC,
   TRAFO_TOPIC,
-  {
-    id: 'diyot', title: 'Diyot ve LED', short: 'Tek yönlü akım, doğrultma, LED bağlantısı',
-    html: `
-      <p>Diyot akımı <b>yalnızca bir yönde</b> geçiren yarı iletken elemandır. Anottan katoda akım geçirir.</p>
-      <figure class="figure">${FIG_DIODE}<figcaption>Diyot sembolü: ok, akımın geçtiği yönü gösterir</figcaption></figure>
-      <ul>
-        <li><b>Doğru polarma:</b> Anot +, katot −. Diyot iletir. Silisyum diyotta üzerinde yaklaşık <b>0,7 V</b> düşer (germanyumda 0,3 V).</li>
-        <li><b>Ters polarma:</b> Anot −, katot +. Diyot akım geçirmez (çok küçük sızıntı akımı hariç).</li>
-      </ul>
-      <div class="tip"><b>Bacakları tanı</b>Diyot gövdesindeki <b>şerit katodu</b> gösterir.</div>
-      <h2>Nerede kullanılır?</h2>
-      <ul>
-        <li><b>Doğrultma:</b> AC'yi DC'ye çevirmek (yarım dalga, tam dalga, köprü doğrultucu). Örnek: 1N4007.</li>
-        <li><b>Ters bağlanma koruması:</b> Pil ters takılırsa devreyi korur.</li>
-        <li><b>Serbest geçiş diyotu:</b> Röle ve motor bobinlerinin oluşturduğu ters gerilimi söndürür.</li>
-      </ul>
-      <h2>Zener diyot</h2>
-      <p>Ters yönde bağlanır ve belirli bir gerilimde (örneğin 5,1 V) iletime geçerek uçlarındaki gerilimi <b>sabit tutar</b>. Basit gerilim regülatörlerinde kullanılır.</p>
-      <h2>LED (Işık Yayan Diyot)</h2>
-      <figure class="figure">${FIG_LED}<figcaption>LED sembolü</figcaption></figure>
-      <p>LED de bir diyottur ama iletimde ışık yayar. İleri gerilimi renge göre değişir:</p>
-      <div class="tbl-wrap"><table class="tbl">
-        <tr><th>Renk</th><th>Yaklaşık V<sub>f</sub></th></tr>
-        <tr><td>Kırmızı / Turuncu</td><td>1,8 – 2,1 V</td></tr>
-        <tr><td>Sarı / Yeşil</td><td>2,0 – 2,4 V</td></tr>
-        <tr><td>Mavi / Beyaz</td><td>3,0 – 3,4 V</td></tr>
-      </table></div>
-      <div class="warn"><b>Unutma</b>LED'i asla doğrudan kaynağa bağlama. Akımı sınırlayan bir <b>seri direnç</b> şarttır, yoksa LED anında yanar.</div>
-      <div class="formula">R = (V<sub>kaynak</sub> − V<sub>f</sub>) / I<sub>LED</sub></div>
-      <div class="example"><b>Örnek</b>5 V ile kırmızı LED (2 V, 20 mA): R = (5 − 2) / 0,02 = 150 Ω → standart <b>150 Ω</b></div>
-      <p><a class="btn ghost block" href="#/hesapla/led">LED direnci hesaplayıcısını aç</a></p>`,
-  },
+  DIODE_TOPIC,
   REG_TOPIC,
   {
     id: 'transistor', title: 'Transistör', short: 'NPN/PNP, anahtar olarak kullanım',

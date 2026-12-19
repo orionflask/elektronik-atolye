@@ -604,3 +604,6 @@ section[data-p] > p:first-child { margin-top: 0; }
 .co-pick { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; margin-bottom: 16px; }
 .co-pick > span { color: var(--muted); font-weight: 700; }
 .co-pick .chips { margin: 0; }
+
+/* Diyot */
+@media (max-width: 400px) { .dy-tabs button { font-size: .8rem; padding-left: 4px; padding-right: 4px; } }

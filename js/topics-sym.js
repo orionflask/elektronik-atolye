@@ -172,4 +172,4 @@ export const DRAW_TOPIC = {
 };
 
 // Kondansatör sayfası ve test soruları da kullanır
-export { SYM, sym, schem, leg, tx, dot, ECAP, CDISC, RULES };
+export { SYM, sym, pic as symPic, schem, leg, tx, dot, ECAP, CDISC, RULES };

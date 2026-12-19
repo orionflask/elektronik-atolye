@@ -203,4 +203,4 @@ export const METER_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { meter };
+export { meter, SOCK };

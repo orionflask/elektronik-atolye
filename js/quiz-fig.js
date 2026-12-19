@@ -8,6 +8,7 @@ import { fig } from './topics-measure.js';
 import { sym, schem, RULES } from './topics-sym.js';
 import { codeFig, figS, figP } from './topics-cap.js';
 import { coilPic, coilS, coilP } from './topics-coil.js';
+import { figLamp, figZen, diodeScene, DIODE_JOBS } from './topics-diode.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -50,4 +51,11 @@ export const QF = [
   { t: 'bobin', q: 'A ile B arasındaki toplam endüktans kaçtır?', f: () => coilP(10, 10), a: ['5 mH', '20 mH', '10 mH', '1 mH'], e: 'Paralel bağlı: (10 × 10) / 20 = 5 mH.' },
   { t: 'bobin', q: 'Endüktansın birimi nedir?', a: ['Henri (H)', 'Farad (F)', 'Ohm (Ω)', 'Hertz (Hz)'], e: 'Bobinin değeri endüktanstır; mH ve µH sık kullanılır.' },
   { t: 'bobin', q: 'Hangisi bobinin endüktansını artırır?', a: ['Sarım sayısını artırmak', 'Sarım sayısını azaltmak', 'Nüveyi çıkarmak', 'Uçlarını ters bağlamak'], e: 'Sarım arttıkça manyetik alan güçlenir, endüktans artar.' },
+  // 7.4 Diyot
+  { t: 'diyot', q: 'Bu devrede lamba yanar mı?', f: () => figLamp(false, true), a: ['Yanmaz, diyot ters bağlı', 'Yanar, diyot doğru bağlı', 'Yanar, diyot kısa devre', 'Yanmaz, direnç yok'], e: 'Diyodun anodu eksi tarafa bakıyor. Akım geçmez.' },
+  { t: 'diyot', q: 'Voltmetre kaç volt gösterir?', f: () => figZen('5', true), a: ['5,1 V', '12 V', '6,9 V', '0,7 V'], e: '5V1 zener, uçlarındaki gerilimi 5,1 V\'ta tutar.' },
+  { t: 'diyot', q: 'Diyot iki yönde de böyle ölçülüyor. Durumu nedir?', f: () => diodeScene(DIODE_JOBS[1], 3), a: ['Kısa devre', 'Sağlam', 'Kopuk', 'Ters bağlı'], e: 'İki yönde de 0 V: akım her yöne geçiyor.' },
+  { t: 'diyot', q: 'Diyot düz yönde böyle ölçüldü, ters yönde OL okundu. Durumu nedir?', f: () => diodeScene(DIODE_JOBS[0], 3), a: ['Sağlam', 'Kısa devre', 'Kopuk', 'Zener bozuk'], e: 'Bir yönde yaklaşık 0,6 V, öbür yönde OL görülürse diyot sağlamdır.' },
+  { t: 'diyot', q: 'Bu sembol hangi elemanındır?', f: sy('led'), a: ['LED', 'Kristal diyot', 'Zener diyot', 'LDR'], e: 'Dışarı çıkan oklar ışık verdiğini gösterir.' },
+  { t: 'diyot', q: 'Üzerinde 5V1 yazan zenerin gerilimi kaçtır?', a: ['5,1 V', '51 V', '5 V', '1,5 V'], e: 'V harfi virgülün yerini tutar.' },
 ];
