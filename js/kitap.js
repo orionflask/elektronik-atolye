@@ -46,7 +46,7 @@ export const KITAP = {
         { no: '5.3', title: 'Aydınlatma ve Priz Tesisat Devreleri', konular: ['koruma', 'tesisat-semasi', 'anahtarli-lamba', 'priz-tesisati'] },
         { no: '5.4', title: 'Sayaçlı Elektrik Tesisat Devreleri', konular: ['sayactan-prize'] },
       ],
-      uygulamalar: [1, 2, 3, 4],
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8],
     },
     {
       no: 6, id: 'tee9-6', title: 'Elektronik Devrelerde Temel Ölçmeler',

@@ -2,7 +2,8 @@
 import { pic, t, line } from './topics-solder.js';
 import { ekFig, bagFig, plugFig, soyFig, ciftT } from './topics-tes.js';
 import { bell, ZIL } from './topics-zil.js';
-import { front, face } from './topics-priz.js';
+import { front, face, two, home, ALL } from './topics-priz.js';
+import { adi, kom, vav, imp } from './topics-lamba.js';
 
 const EDGE = '#59646b', DARK = '#2c3033', HOT = '#d0473a', BR = '#8a5a3a';
 const OKAY = 'Öğretmenim kontrol etti', OFF = 'Enerji kapalı';
@@ -25,6 +26,20 @@ const lampFig = () => pic(320, 180, `<rect x="106" y="66" width="108" height="10
 const KAPI = { n: 'Kapı otomatiği devresi', g: [{ b: [['B1', 190]], l: [['KO', 'ko', 190]] }] };
 const z = (k) => () => bell(k ? ZIL[k] : KAPI, '');
 const zilBad = 'Beklenen bu değil. Enerjiyi kes; buton, zil ve trafo çıkışındaki bağlantılara bak.';
+
+const toprakFig = () => pic(320, 206, `<rect x="16" y="46" width="88" height="32" rx="4" fill="#c98b2e" stroke="#7a5216" stroke-width="2"/>${[34, 60, 86].map((x) => `<circle cx="${x}" cy="62" r="8" fill="#d7dcdf" stroke="${EDGE}" stroke-width="2"/>`).join('')}${t(60, 30, 'Toprak barası', 'middle', 15)}${line('M104 62H180Q200 62 200 36H255', '#3f9b4f', 7)}${line('M104 62H180Q200 62 200 36H255', '#f2d13c', 2.5)}${face(260, 62)}${t(260, 14, 'Priz', 'middle', 15)}<rect x="122" y="132" width="76" height="66" rx="8" fill="#f2b632" stroke="${DARK}" stroke-width="2.500"/><rect x="132" y="141" width="56" height="28" rx="3" fill="#dfe8d8" stroke="${DARK}" stroke-width="1.500"/>${t(160, 161, '•)))', 'middle', 16)}<circle cx="142" cy="184" r="5" fill="${HOT}"/><circle cx="178" cy="184" r="5" fill="${DARK}"/>${line('M60 62C60 130 148 110 148 138', HOT, 4)}${line('M260 36C260 130 172 110 172 138', DARK, 4)}<circle cx="60" cy="62" r="7" fill="${HOT}" stroke="#fff" stroke-width="2"/><circle cx="260" cy="36" r="7" fill="${DARK}" stroke="#fff" stroke-width="2"/>`, 'Multimetre toprak barası ile prizin toprak yayı arasında');
+// Konulardaki devreler, sonucu gizli ve dokunulmaz
+const plain = (s) => s.replace(/<rect data-hit[^>]*>(<\/rect>)?/g, '');
+const cir = (f, s) => () => plain(f(s, 1));
+const priz4 = (R, F1, F2) => () => plain(two({ R, F1, F2 }, 1));
+const ev = (s) => () => plain(home(s, '', 1)).replace('>Ütü<', '>Priz<').replace('>Isıtıcı<', '>Priz<');
+const WARN = 'Bu uygulamada <b class="in">230 V</b> vardır. Devreyi enerji yokken kur, enerjiyi yalnız öğretmenin verir. Bağlantıyı değiştirmeden önce sigortayı indir.';
+const CHK = 'Öğretmenin devreyi kontrol edip enerji versin.';
+const YAN = ['Lamba yanar', 'Lamba yanmaz'];
+const KISA = 'Faz ile nötr birbirine değiyor: kısa devre. Enerji verme, ekleri tek tek ayırıp yerini bul.';
+const kisa = (n, s, fig, x = '') => see(n, s, `Enerji <b>kapalı</b>, lambalar <b>sökülü</b>. ${x || 'Anahtarlar kapalı konumda olsun.'} Sigortanın çıkışı ile nötr arasını süreklilikle ölç.`, fig, SES, KISA, 2);
+const lamBad = 'Enerjiyi kes. Önce lambayı, sonra anahtarın ve duyun uçlarını kontrol et.';
+const vavBad = 'Enerjiyi kes. Ortak uçları ve iki ara teli kontrol et.';
 
 export const UYG5 = {
   1: {
@@ -115,5 +130,91 @@ export const UYG5 = {
     extra: () => '',
     learn: 'Alıcılar paralel bağlanınca <b>birlikte</b> çalışır. Butonlar paralel bağlanınca <b>herhangi biri</b> devreyi çalıştırır.',
     after: 'Zil ve kapı otomatiğini aynı trafodan, ayrı butonlarla çalıştır.',
+  },
+  5: {
+    title: 'Adi Anahtar ve Komütatör', short: 'Bir lamba, sonra iki lambayı ayrı yakma',
+    amac: 'Adi anahtarlı ve komütatörlü lamba devrelerini kurup denemek.',
+    malzeme: ['Plançete', 'Adi anahtar', 'Komütatör', '2 adet E27 duy', '2 adet lamba', '10 A otomatik sigorta', 'NYA kablo 1,5 mm²', 'Klemens ya da izole bant', 'Multimetre'],
+    warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
+    rows: () => [
+      list('Elemanları dene', 'Elemanlar', 'Multimetreyi <b>sürekliliğe</b> al. Anahtarı ve sigortayı tek tek dene.', cir(adi, { S1: 0 }), [OFF, 'Anahtar kapalıyken ses geliyor, açıkken gelmiyor', 'Sigorta kaldırılınca ses geliyor']),
+      list('Adi anahtarı kur', 'Adi kur', 'Fazı sigortadan <b>anahtara</b>, anahtardan lambaya götür. Nötrü doğrudan lambaya bağla.', cir(adi, { S1: 0 }), [OFF, 'Anahtar fazı kesiyor', 'Dönüş teli duyun ortasındaki uçta', 'Ekler buatta ve yalıtılmış']),
+      kisa('Adi: kısa devre', 'Adi: ses', cir(adi, { S1: 1 })),
+      see('Adi: S1 kapalı', 'S1 kapalı', `${CHK} S1’i <b>kapat</b>.${HV}`, cir(adi, { S1: 1 }), YAN, lamBad),
+      see('Adi: S1 açık', 'S1 açık', 'S1’i <b>aç</b>.', cir(adi, { S1: 0 }), YAN, 'Anahtar devreyi kesmiyor. Enerjiyi kes, anahtarın uçlarına bak.', 2),
+      list('Komütatörü kur', 'Komütatör kur', 'Sigortayı indir. Fazı komütatörün <b>ortak ucuna</b> bağla. İki çıkıştan iki lambaya ayrı dönüş teli götür.', cir(kom, { S1: 0, S2: 0 }), [OFF, 'Faz ortak uçta', 'Her lambanın dönüş teli ayrı', 'İki lambanın nötrü ortak']),
+      kisa('Komütatör: kısa devre', 'Kom.: ses', cir(kom, { S1: 1, S2: 1 })),
+      see('Yalnız S1 kapalı', 'S1', `${CHK} Yalnız <b>S1’i</b> kapat.${HV}`, cir(kom, { S1: 1, S2: 0 }), ['Yalnız L1 yanar', 'Yalnız L2 yanar', 'İkisi de yanar'], 'İkisi de yanıyorsa dönüş telleri birbirine değiyor. Yalnız L2 yanıyorsa çıkışlar yer değiştirmiş.'),
+      see('Yalnız S2 kapalı', 'S2', 'S1’i aç, <b>S2’yi</b> kapat.', cir(kom, { S1: 0, S2: 1 }), ['Yalnız L2 yanar', 'Yalnız L1 yanar', 'İkisi de yanar'], 'Komütatörün çıkış uçlarını kontrol et.'),
+      see('İkisi de kapalı', 'S1 ve S2', 'İki düğmeyi de <b>kapat</b>.', cir(kom, { S1: 1, S2: 1 }), ['İkisi de yanar', 'Yalnız biri yanar', 'Hiçbiri yanmaz'], lamBad),
+    ],
+    extra: () => '',
+    learn: 'Anahtar <b>fazı</b> keser. Komütatör bir kutudaki iki adi anahtardır: faz ortaktır, her lambanın dönüş teli ayrıdır.',
+    after: 'Enerjiyi kes, L1’e paralel bir lamba daha ekle. S1 artık iki lambayı birden yakar.',
+  },
+  6: {
+    title: 'Vaviyen ve İmpuls Röle', short: 'Bir lambayı birden çok yerden yakma',
+    amac: 'Bir lambayı önce iki vaviyenle, sonra impuls röle ve butonlarla yakmak.',
+    malzeme: ['Plançete', '2 adet vaviyen anahtar', 'İmpuls röle (230 V bobinli)', '2 adet 230 V buton', 'E27 duy ve lamba', '10 A otomatik sigorta', 'NYA kablo 1,5 mm²', 'Klemens ya da izole bant', 'Multimetre'],
+    warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
+    rows: () => [
+      list('Ortak ucu bul', 'Ortak uç', 'Vaviyenin üç ucu vardır. Multimetreyi <b>sürekliliğe</b> al, anahtarın iki konumunda da dene.', cir(vav, { S1: 0, S2: 1 }), [OFF, 'Her konumda bir öbür uçla ses veren ucu buldum', 'Bu ucu “ortak” diye işaretledim']),
+      list('Vaviyeni kur', 'Vaviyen kur', 'Fazı S1’in <b>ortak ucuna</b> bağla. İki ara teli iki anahtar arasına çek. S2’nin ortak ucundan lambaya git.', cir(vav, { S1: 0, S2: 1 }), [OFF, 'Faz S1’in ortak ucunda', 'Lamba S2’nin ortak ucunda', 'Nötr doğrudan lambada', 'Ekler yalıtılmış']),
+      kisa('Vaviyen: kısa devre', 'Vav.: ses', cir(vav, { S1: 0, S2: 1 }), 'Ölçümü S1’in iki konumunda da yap.'),
+      see('S1’e basıldı', 'S1', `${CHK} Lambaya bak, sonra <b>S1’e</b> bas. Ne oldu?${HV}`, cir(vav, { S1: 0, S2: 1 }), ['Lambanın durumu değişti', 'Değişmedi'], vavBad),
+      see('S2’ye basıldı', 'S2', 'Şimdi <b>S2’ye</b> bas. Ne oldu?', cir(vav, { S1: 1, S2: 1 }), ['Lambanın durumu yine değişti', 'Değişmedi'], vavBad),
+      see('Her konumda', 'Dört konum', 'S1 ve S2’yi <b>sırayla</b> birkaç kez değiştir.', cir(vav, { S1: 1, S2: 0 }), ['Her basışta değişiyor', 'Bazen değişmiyor'], 'Bazen değişmiyorsa ara tellerden biri kopuk ya da ortak uç yanlış. Enerjiyi kes, kontrol et.'),
+      list('İmpuls röleyi kur', 'Röle kur', 'Sigortayı indir. Butonları <b>paralel</b> bağla, bobine götür. Lambayı rölenin kontağından besle.', cir(imp, { on: 0, p: '' }), [OFF, 'Bobin ve kontak uçlarını rölenin şemasından buldum', 'Bobinin gerilimi 230 V', 'Butonlar birbirine paralel']),
+      kisa('Röle: kısa devre', 'Röle: ses', cir(imp, { on: 0, p: '' }), 'Ölçerken bir butona bas; bobinin direnci yüksektir.'),
+      see('B1’e basıldı', 'B1', `${CHK} Lamba sönükken B1’e <b>kısa</b> bas, bırak.${HV}`, cir(imp, { on: 0, p: '' }), ['Yanar, bırakınca da yanık kalır', 'Yalnız basılıyken yanar', 'Yanmaz'], 'Yalnız basılıyken yanıyorsa lamba butona bağlanmış. Yanmıyorsa bobin ve kontak uçlarına bak.'),
+      see('B2’ye basıldı', 'B2', 'Lamba yanarken <b>B2’ye</b> kısa bas.', cir(imp, { on: 1, p: '' }), ['Lamba söner', 'Yanmaya devam eder'], 'B2 çalışmıyor. B2’nin B1’e paralel bağlandığına bak.'),
+    ],
+    extra: () => '',
+    learn: 'Vaviyenle <b>iki yerden</b> kumanda edilir. Yer sayısı artınca impuls röle kullanılır, çünkü yalnız paralel bir buton eklemek yeter.',
+    after: 'Enerjiyi kes, üçüncü bir butonu paralel ekle ve dene.',
+  },
+  7: {
+    title: 'İki Linyeli Priz Tesisatı', short: 'Röle, iki sigorta, dört priz',
+    amac: 'Kaçak akım röleli, iki linyeli priz tesisatı kurmak ve ölçerek kontrol etmek.',
+    malzeme: ['Plançete', '30 mA kaçak akım rölesi', '2 adet B16 sigorta', 'Topraklı prizler (tekli, ikili, etanj)', 'NYA kablo 2,5 mm²', 'Klemens', 'Multimetre', 'Fişli duy ve 230 V lamba'],
+    warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Şebeke gerilimi 207 ile 253 V arasında değişebilir.',
+    rows: () => [
+      list('Röleyi ve sigortaları bağla', 'Pano', 'Önce röleyi, arkasına <b>F1 ile F2’yi</b> bağla. Faz ve nötr, ikisi de röleden geçer.', priz4(0, 0, 0), [OFF, 'Faz ve nötr röleden geçiyor', 'Toprak röleye girmiyor', 'Sigortalar faza bağlı']),
+      list('Birinci linye', 'F1 linyesi', 'F1’den P1 ve P2’ye <b>üç tel</b> çek. Prizleri paralel bağla.', priz4(0, 0, 0), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Vidalar sıkı, açık tel yok']),
+      list('İkinci linye', 'F2 linyesi', 'Aynısını F2’den P3 ve P4’e yap. İki linyenin nötrü de <b>röleden sonra</b> alınır.', priz4(0, 0, 0), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Nötr röleden sonra alındı']),
+      see('Faz – nötr: kısa devre', 'Faz – nötr: ses', 'Enerji <b>kapalı</b>, prizler boş. Sürekliliği her prizin iki deliği arasında ölç.', probe('p1', 'p2'), SES, KISA, 2),
+      see('Delik – toprak', 'Delik – toprak', 'Toprak yayı ile iki deliği <b>sırayla</b> ölç.', probe('p1', 'pt'), ['İkisinde de ses gelmez', 'Birinde ses gelir'], 'Toprak, faza ya da nötre değiyor. Enerji verme, düzelt.'),
+      see('Toprak hattı', 'Toprak hattı', 'Bir probu panonun toprak ucuna, öbürünü <b>her prizin</b> toprak yayına değdir.', toprakFig, ['Her prizde ses gelir', 'Bazılarında gelmez'], 'Ses gelmeyen prizin toprak ucu bağlı değil.'),
+      list('Enerjiden önce', 'Son kontrol', 'Üç ölçümü öğretmenine göster.', priz4(0, 0, 0), ['Ölçümler beklenen gibi', 'Priz kapakları takılı', OKAY]),
+      see('T düğmesi', 'T düğmesi', `Enerji verilince rölenin <b>T düğmesine</b> bas.${HV}`, priz4(1, 1, 1), ['Röle atar', 'Röle atmaz'], 'Röle bozuk ya da ters bağlı. Enerjiyi kestir, kullanma.'),
+      ['Faz – nötr gerilimi', 'V', 230, 'Faz – nötr', `Röleyi kaldır. Multimetreyi <b>V~</b> yap, prizin iki deliğini ölç.${HV}`, probe('p1', 'p2', 'V~'), '', NET],
+      ['Faz – toprak gerilimi', 'V', 230, 'Faz – toprak', `Bir probu toprak yayında tut, iki deliği sırayla ölç. <b>Büyük değeri</b> yaz.${HV}`, probe('p1', 'pt', 'V~'), '', { ...NET, far: 'Toprak bağlı olmayabilir. Enerjiyi kestir, toprak hattına bak.' }],
+      see('F1 indirildi', 'F1 inik', 'Yalnız <b>F1’i indir</b>. Fişli duyu dört prizde sırayla dene.', priz4(1, 0, 1), ['P3 ve P4’te yanar', 'P1 ve P2’de yanar', 'Hepsinde yanar', 'Hiçbirinde yanmaz'], 'Linyeler karışmış. Hangi prizin hangi sigortaya bağlı olduğunu bul.'),
+    ],
+    extra: () => '',
+    learn: 'Sigorta <b>yalnız kendi linyesini</b>, röle bütün prizleri keser. Toprak, lambanın yanmasına karışmaz; bu yüzden ölçülmeden bilinmez.',
+    after: 'USB priziniz varsa P1’in yerine tak ve bir telefonla dene.',
+  },
+  8: {
+    title: 'Sayaçlı Aydınlatma ve Priz Tesisatı', short: 'Bir evin tesisatını baştan sona kurma',
+    amac: 'Sigorta, röle, sayaç ve dağıtım tablosuyla lamba ve priz linyelerini beslemek.',
+    malzeme: ['Plançete', '1 fazlı elektrik sayacı', '25 A ana sigorta', '30 mA kaçak akım rölesi', '10 A ve 2 adet 16 A sigorta', '2 vaviyen, 1 komütatör', '4 duy ve lamba', 'Topraklı prizler', 'NYA kablo 1,5 ve 2,5 mm²', 'Multimetre', 'Fişli duy ve 230 V lamba'],
+    warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
+    rows: () => [
+      list('Ana hat', 'Ana hat', 'Sırayla bağla: <b>e1, röle, sayaç</b>. Sayacın uçlarını kapağındaki şemadan bul.', ev({}), [OFF, 'Sayacın giriş ve çıkış uçları doğru', 'Faz ve nötr röleden geçiyor', 'Toprak röleye girmiyor']),
+      list('Dağıtım tablosu', 'Tablo', 'Sayacın çıkışını tabloya götür. Fazı <b>e3, e4, e5</b> sigortalarına böl.', ev({}), ['e3 10 A, e4 ve e5 16 A', 'Nötr ve toprak kendi barasında', 'Sigortaların hepsi inik']),
+      list('Lamba linyesi', 'Lambalar', 'e3’ten <b>vaviyenli</b> L1, L2 ile <b>komütatörlü</b> L3, L4 devrelerini besle.', ev({}), ['Kablo 1,5 mm²', 'Anahtarlar fazı kesiyor', 'Ekler buatta ve yalıtılmış']),
+      list('Priz linyeleri', 'Prizler', 'e4 ve e5’ten prizlere <b>üçer tel</b> çek.', ev({}), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Vidalar sıkı, açık tel yok']),
+      see('Tablo: kısa devre', 'Tablo: ses', 'Enerji kapalı, <b>lambalar sökülü, prizler boş</b>. e3, e4 ve e5’in çıkışı ile nötr barası arasını ölç. Bunu yaparken anahtarlara da bas.', ev({}), ['Hiçbirinde ses gelmez', 'Birinde ses gelir'], KISA),
+      see('Toprak hattı', 'Toprak hattı', 'Toprak barası ile <b>her prizin</b> toprak yayı arasını ölç.', toprakFig, ['Her prizde ses gelir', 'Bazılarında gelmez'], 'Ses gelmeyen prizin toprak ucu bağlı değil.'),
+      list('Enerjiden önce', 'Son kontrol', 'Devreyi öğretmenine göster. Lambaları tak.', ev({}), ['Ölçümler beklenen gibi', 'Kapaklar takılı, açık uç yok', OKAY]),
+      see('T düğmesi', 'T düğmesi', `Enerji verilince rölenin <b>T düğmesine</b> bas.${HV}`, ev(ALL), ['Röle atar', 'Röle atmaz'], 'Röle bozuk ya da ters bağlı. Enerjiyi kestir, kullanma.'),
+      see('Sayaç', 'Sayaç', 'Röleyi ve sigortaları kaldır. Lambaları yak, bir prize de yük tak. Sayacın <b>ışığına</b> bir süre bak.', ev(ALL), ['Yanıp söner', 'Hiç yanıp sönmez'], 'Yük küçükse ışık çok seyrek yanar, bekle. Yine yanmıyorsa sayacın giriş ve çıkışına bak.'),
+      see('e3 indirildi', 'e3 inik', 'Yalnız <b>e3’ü indir</b>. Ne çalışır?', ev({ ...ALL, e3: 0 }), ['Yalnız prizler', 'Yalnız lambalar', 'Hiçbiri'], 'Linyeler karışmış. Sigortaların çıkışlarını izle.'),
+      see('e1 indirildi', 'e1 inik', 'e3’ü kaldır, <b>e1’i indir</b>. Ne çalışır?', ev({ ...ALL, e1: 0 }), ['Hiçbiri', 'Yalnız prizler', 'Yalnız lambalar'], 'Çalışan hat ana sigortanın önünden alınmış. Çok tehlikeli, enerjiyi kestir.'),
+    ],
+    extra: () => '',
+    learn: 'Enerji sırayla geçer. Baştaki sigorta inince <b>arkasındaki her yer</b> kesilir. Tablodaki sigorta inince yalnız kendi hattı kesilir.',
+    after: 'e4’e gücünü bildiğin bir alet tak. Sayacın ışığı bir dakikada kaç kez yanıyor, say.',
   },
 };
