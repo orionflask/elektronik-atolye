@@ -32,6 +32,7 @@ import { micro, scaleM, wire, luxFig, distFig } from './topics-mikro.js';
 import { tacho, sound, therm, spotFig } from './topics-cihaz.js';
 import { markFig, HOLD, cutFig, bitFig, punch, DANGER } from './topics-kesme.js';
 import { headFig, drive, fileFig, fileWork, burr } from './topics-vida.js';
+import { grind, sandFig, bend, BERR, lFig } from './topics-zimpara.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -386,4 +387,17 @@ export const QF = [
   { t: 'egeleme', q: 'Sapsız eğe neden kullanılmaz?', a: ['Sivri kuyruğu avuca batar', 'Daha yavaş keser', 'Ses çıkarır', 'Çabuk paslanır'], e: 'Sapın sağlamlığı işe başlamadan kontrol edilir.' },
   { t: 'egeleme', q: 'Son düzeltmede hangi eğe seçilir?', a: ['İnce dişli', 'İri dişli', 'Dişsiz', 'Sapsız'], e: 'İnce diş düzgün yüzey bırakır.' },
   { t: 'egeleme', q: 'Eğenin dişleri talaşla dolarsa ne yapılır?', a: ['Tel fırçayla temizlenir', 'Yağlanır', 'Çekiçle vurulur', 'Üflenir'], e: 'Dolu eğe kesmez, yüzeyi çizer.' },
+  // 3.4 Zımpara ve Taşlama, Bükme
+  { t: 'zimpara-taslama', q: 'Hangi zımpara en kalın çizer?', a: ['40 numara', '80 numara', '120 numara', '240 numara'], e: 'Numara küçüldükçe tane büyür.' },
+  { t: 'zimpara-taslama', q: 'Zımpara hangi sırayla kullanılır?', a: ['80, 120, 180', '180, 120, 80', '120, 80, 180', '180, 80, 120'], e: 'Kalından inceye gidilir.' },
+  { t: 'zimpara-taslama', q: 'Taşlamada dayama ile taş arası en çok kaç mm olur?', f: () => grind({ g: 8 }), a: ['3 mm', '10 mm', '15 mm', '25 mm'], e: 'Geniş açıklığa parça sıkışır, taş kırılır.' },
+  { t: 'zimpara-taslama', q: 'Bu taşta ne yanlıştır?', f: () => grind({ kirik: 1 }), a: ['Taş çatlak', 'Siperlik yok', 'Dayama yok', 'Taş çok büyük'], e: 'Çatlak taş dönerken parçalanır, kullanılmaz.' },
+  { t: 'zimpara-taslama', q: 'Taşlama yaparken hangisi takılmaz?', a: ['Eldiven', 'Gözlük', 'Önlük', 'Kulaklık'], e: 'Dönen taş eldiveni kapar.' },
+  { t: 'zimpara-taslama', q: 'Zımpara neden düz bir takoza sarılır?', f: () => sandFig('', 1, 1), a: ['Yüzey düz çıksın diye', 'Toz azalsın diye', 'Zımpara ıslanmasın diye', 'Ses çıkmasın diye'], e: 'Parmakla bastırınca yüzeyde çukur oluşur.' },
+  { t: 'bukme', q: 'Büküm çizgisi mengenede nereye gelir?', f: () => bend(0, { mark: 1 }), a: ['Çenenin üst kenarına', 'Çenenin ortasına', 'Çenenin altına', 'Çenenin çok üstüne'], e: 'Parça çenenin kenarından bükülür.' },
+  { t: 'bukme', q: 'Bu parça neden kavislenmiş?', f: () => BERR.uc[2](), a: ['Uçtan vurulmuş', 'Çok sıkılmış', 'Eğelenmemiş', 'Delinmemiş'], e: 'Çekiç çeneye yakın yerden vurulur.' },
+  { t: 'bukme', q: 'Dış ölçüleri 40 ve 25 mm, kalınlığı 3 mm olan L parçanın kesme boyu yaklaşık kaçtır?', f: () => lFig({ a: 40, b: 25, s: 3 }), a: ['59 mm', '65 mm', '71 mm', '49 mm'], e: 'İç ölçüler toplanır: 37 + 22 = 59 mm.' },
+  { t: 'bukme', q: 'İnce sac iz kalmadan neyle bükülür?', a: ['Plastik tokmakla', 'Çelik çekiçle', 'Eğeyle', 'Noktayla'], e: 'Plastik baş yüzeyi ezmez.' },
+  { t: 'bukme', q: 'Metal aynı yerden birkaç kez bükülürse ne olur?', a: ['Yorulur, kırılır', 'Sağlamlaşır', 'Uzar', 'Yumuşar'], e: 'Yanlış bükülen parça yerine yenisi hazırlanır.' },
+  { t: 'bukme', q: 'Bükülen köşenin 90° olduğu neyle kontrol edilir?', a: ['Gönyeyle', 'Kumpasla', 'Mikrometreyle', 'Şerit metreyle'], e: 'Gönye köşeye konur, boşluk var mı bakılır.' },
 ];

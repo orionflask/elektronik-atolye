@@ -55,7 +55,7 @@ export const KITAP = {
         { no: '3.1', title: 'Ölçme ve Kesme İşlemleri', konular: ['olcme-kesme'] },
         { no: '3.2', title: 'Delme ve Vidalama İşlemleri', konular: ['delme', 'vidalama'] },
         { no: '3.3', title: 'Eğeleme İşlemleri', konular: ['egeleme'] },
-        { no: '3.4', title: 'Zımparalama ve Şekil Verme İşlemleri', konular: [], bekle: ['Zımpara ve Taşlama', 'Bükme'] },
+        { no: '3.4', title: 'Zımparalama ve Şekil Verme İşlemleri', konular: ['zimpara-taslama', 'bukme'] },
       ],
       uygulamalar: [],
     },
