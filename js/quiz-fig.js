@@ -27,6 +27,7 @@ import { front, two, home, ALL, KINDS } from './topics-priz.js';
 import { room, sign, body } from './topics-isg.js';
 import { aid, water, kacFig } from './topics-acil.js';
 import { who } from './topics-kkd.js';
+import { ruler, caliper, vernier, ERR } from './topics-uzun.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -310,4 +311,17 @@ export const QF = [
   { t: 'koruyucu-donanim', q: 'Toz maskesi hangisini tutmaz?', a: ['Asit buharını', 'Duvar tozunu', 'Zımpara tozunu', 'Tahta tozunu'], e: 'Buhar için gaz maskesi gerekir.' },
   { t: 'koruyucu-donanim', q: 'Yalıtkan eldiven takmadan önce nasıl denenir?', a: ['Şişirilir, hava kaçırıyor mu bakılır', 'Suya sokulur', 'Prize değdirilir', 'Ateşe tutulur'], e: 'Küçük bir delik bile akımı geçirir.' },
   { t: 'koruyucu-donanim', q: 'Kablo bacağı keserken gözlük neden takılır?', a: ['Kesilen parça fırlar', 'Işık gözü alır', 'Koku yakar', 'Kablo ısınır'], e: 'Küçük tel parçası göze gelebilir.' },
+  // 2.1 Metre, 2.2 Kumpas
+  { t: 'metre', q: 'Parçanın boyu kaç mm’dir?', f: () => ruler(43), a: ['43 mm', '40 mm', '34 mm', '53 mm'], e: '4 cm ve 3 küçük çizgi: 43 mm.' },
+  { t: 'metre', q: 'Parçanın gerçek boyu kaç mm’dir?', f: () => ruler(25, 10), a: ['25 mm', '35 mm', '45 mm', '10 mm'], e: 'Parça sıfırdan değil 10 mm’den başlıyor: 35 − 10 = 25.' },
+  { t: 'metre', q: 'Şerit metre sarkarsa ölçü nasıl çıkar?', a: ['Olduğundan büyük', 'Olduğundan küçük', 'Doğru', 'Sıfır'], e: 'Sarkan şerit daha uzundur.' },
+  { t: 'metre', q: 'Buradaki hata nedir?', f: () => ERR.goz[3](), a: ['Ölçüye yandan bakmak', 'Sıfırdan başlamamak', 'Şeridi sarkıtmak', 'Yanlış birim seçmek'], e: 'Göz, okunan çizginin tam karşısında olmalı.' },
+  { t: 'metre', q: 'Lazer metre kullanırken hangisi yapılmaz?', a: ['Işını göze tutmak', 'Cihazı duvara dayamak', 'Referans seçmek', 'Işını duvara dik tutmak'], e: 'Lazer göze zarar verir.' },
+  { t: 'metre', q: 'Bir çizginin dik olup olmadığı neyle kontrol edilir?', a: ['Gönye', 'Şerit metre', 'Lazer metre', 'Kumpas'], e: 'Gönyenin köşesi 90°’dir.' },
+  { t: 'kumpas', q: 'Kumpas 0,05 mm hassasiyetli. Ölçü kaç mm’dir?', f: () => vernier({ p: 0.05, a: 8, k: 13, o: 1 }), a: ['8,65 mm', '8,13 mm', '9,65 mm', '8,75 mm'], e: '8 + 13 × 0,05 = 8,65 mm.' },
+  { t: 'kumpas', q: 'Kumpas 0,02 mm hassasiyetli. Ölçü kaç mm’dir?', f: () => vernier({ p: 0.02, a: 15, k: 21, o: 2 }), a: ['15,42 mm', '15,21 mm', '16,42 mm', '15,46 mm'], e: '15 + 21 × 0,02 = 15,42 mm.' },
+  { t: 'kumpas', q: 'Burada ne ölçülüyor?', f: () => caliper(44, '', 'ic'), a: ['İç çap', 'Dış çap', 'Derinlik', 'Açı'], e: 'Üstteki çeneler deliğin içinde açılır.' },
+  { t: 'kumpas', q: 'Deliğin derinliği kumpasın hangi parçasıyla ölçülür?', a: ['Kılıç', 'Dış çeneler', 'İç çeneler', 'Sabitleme vidası'], e: 'Kılıç, kumpas açıldıkça arkadan çıkar.' },
+  { t: 'kumpas', q: 'Turuncu parça ne işe yarar?', f: () => caliper(44, 'vid'), a: ['Ölçünün kaymasını önler', 'Küsuratı gösterir', 'Derinliği ölçer', 'Çeneyi keskinleştirir'], e: 'Sabitleme vidası çeneyi yerinde tutar.' },
+  { t: 'kumpas', q: 'Verniyerin sıfırı 21 ile 22 arasında. Tam milimetre kaçtır?', a: ['21', '22', '21,5', '43'], e: 'Her zaman solda kalan çizgi okunur.' },
 ];

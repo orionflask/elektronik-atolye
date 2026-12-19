@@ -22,7 +22,26 @@ export const KITAP = {
       ],
       uygulamalar: [1],
     },
-    { no: 2, title: 'Fiziksel Ölçme Uygulamaları' },
+    {
+      no: 2, id: 'tee9-2', title: 'Fiziksel Ölçme Uygulamaları',
+      hedefler: [
+        'Cetvel, şerit metre ve lazer metreyle uzunluk ölçmek',
+        'Kumpas ve mikrometreyi okumak',
+        'Aydınlık düzeyini lüksmetreyle ölçmek',
+        'Motorun devrini, sesini ve sıcaklığını ölçmek',
+        'Ölçme hatalarını tanımak ve önlemek',
+      ],
+      bolumler: [
+        { no: '2.1', title: 'Metre Ölçümleri', konular: ['metre'] },
+        { no: '2.2', title: 'Kumpasla Ölçümler', konular: ['kumpas'] },
+        { no: '2.3', title: 'Mikrometre Ölçümleri', konular: [], bekle: ['Mikrometre'] },
+        { no: '2.4', title: 'Lüksmetre Ölçümleri', konular: [], bekle: ['Lüksmetre'] },
+        { no: '2.5', title: 'Takometre Ölçümleri', konular: [], bekle: ['Takometre'] },
+        { no: '2.6', title: 'Desibelmetre Ölçümleri', konular: [], bekle: ['Desibelmetre'] },
+        { no: '2.7', title: 'Termometre Ölçümleri', konular: [], bekle: ['Termometre'] },
+      ],
+      uygulamalar: [],
+    },
     { no: 3, title: 'Temel Mekanik Uygulamaları' },
     {
       no: 4, id: 'tee9-4', title: 'Elektriksel Ölçme Uygulamaları',
