@@ -42,6 +42,8 @@ function parallel(at, E, mix) {
 /* ---------- Föyler ---------- */
 // rows: [ad, tür, hesaplanan, kısa ad, yönerge, şema, formül, ek]; sıra kayıtlı değerlerle eşleşir, değiştirme
 // ek: { tol: [uyumlu %, kabul %] } ya da { range: [en az, en çok], far: uyarı }
+// ek.neg: eksi gerilim. Ölçülen değer eksisiz de yazılabilir, tabloda eksi gösterilir
+// rows(v, g): g(i) önceki adımda ölçülen gerilim. hv: her adımda görünen 230 V uyarısı
 // Tür 'G' gözlem: hesaplanan = doğru şıkkın sırası (1'den), formül = şıklar, ek.bad = uyarı
 // Tür 'K' kontrol listesi: formül = maddeler. Hepsi işaretlenince tamam sayılır
 const R3 = ['R1', 'R2', 'R3'];
@@ -101,19 +103,20 @@ const UYG = {
 export const uygOf = (bid, n) => (bid === 'tee9-7' ? UYG7 : UYG)[n];
 
 /* ---------- Sayfa ---------- */
-const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH' };
-const SYM = { R: 'Ω', V: 'V', A: 'A', C: 'F', L: 'H' };
-const unitSel = (id, kind, val) => `<select id="${id}" aria-label="Birim">${UNITS[kind].map(([n, m]) => `<option value="${m}"${(val ? String(m) === val : n === DEF_UNIT[kind]) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV' };
+const SYM = { R: 'Ω', V: 'V', A: 'A', C: 'F', L: 'H', T: 's', M: 'V' };
+const unitSel = (id, kind, val, du = DEF_UNIT[kind]) => `<select id="${id}" aria-label="Birim">${UNITS[kind].map(([n, m]) => `<option value="${m}"${(val ? String(m) === val : n === du) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
 
 export function mountFoy(el, bid, n) {
   const b = birimById(bid), u = uygOf(bid, n), key = `uyg_${b.id}_${n}`, saved = store.get(key, {});
   const unit = (k) => Number(saved[k]);
-  const vals = () => Object.fromEntries(u.inputs.map(([id, kind, , val]) => [id, parseNum(saved['v_' + id] ?? val) * (unit('vu_' + id) || UNITS[kind].find(([x]) => x === DEF_UNIT[kind])[1])]));
-  const ready = () => Object.values(vals()).every((x) => x > 0);
-  const total = u.rows(vals()).length;
-  const read = (i, kind) => (kind === 'G' || kind === 'K' ? parseNum(saved['m_' + i]) : readNum(i, kind));
+  const vals = () => Object.fromEntries(u.inputs.map(([id, kind, , val, , du = DEF_UNIT[kind]]) => [id, parseNum(saved['v_' + id] ?? val) * (unit('vu_' + id) || UNITS[kind].find(([x]) => x === du)[1])]));
   const readNum = (i, kind) => parseNum(saved['m_' + i]) * (unit('mu_' + i) || UNITS[kind].find(([x]) => x === DEF_UNIT[kind])[1]);
-  const measured = () => u.rows(vals()).map(([, kind], i) => read(i, kind));
+  const rowsOf = () => u.rows(vals(), (i) => Math.abs(readNum(i, 'V')));
+  const ready = () => Object.values(vals()).every((x) => x > 0);
+  const total = rowsOf().length;
+  const read = (i, kind, o) => (kind === 'G' || kind === 'K' ? parseNum(saved['m_' + i]) : o?.neg ? Math.abs(readNum(i, kind)) : readNum(i, kind));
+  const measured = () => rowsOf().map(([, kind, , , , , , o], i) => read(i, kind, o));
   const set = (x) => { saved[x.id] = x.value; store.set(key, saved); };
   const firstEmpty = () => { const i = measured().findIndex((x) => !(x > 0)); return i < 0 ? 0 : i; };
   const judge = (m, calc, o = {}) => {
@@ -122,7 +125,8 @@ export function mountFoy(el, bid, n) {
     const p = ((m - calc) / calc) * 100, a = Math.abs(p);
     return { cls: a <= t1 ? 'ok' : a <= t2 ? 'mid' : 'far', t: `%${num(Math.round(a * 10) / 10)}`, msg: a <= t1 ? 'Uyumlu' : a <= t2 ? 'Kabul edilebilir' : 'Fark büyük. Bağlantıyı, kademeyi ve birimi kontrol et.' };
   };
-  const span = (o, kind) => `<span class="nw">${num(o.range[0])}–${num(o.range[1])} ${SYM[kind]}</span>`;
+  const val = (x, kind, o) => `<span class="nw">${o?.neg ? '−' : ''}${si(x, SYM[kind])}</span>`;
+  const span = (o, kind) => (o.neg ? `<span class="nw">−${num(o.range[0])} ile</span> <span class="nw">−${num(o.range[1])} ${SYM[kind]}</span>` : `<span class="nw">${num(o.range[0])}–${num(o.range[1])} ${SYM[kind]}</span>`);
   let step = 0;
 
   el.innerHTML = `
@@ -136,8 +140,8 @@ export function mountFoy(el, bid, n) {
         <div class="chips fy-mat" aria-label="Malzemeler">${u.malzeme.map((x) => `<span>${x}</span>`).join('')}</div>
         ${u.note ? `<div class="note">${u.note}</div>` : `<div class="warn"><b>Güvenlik</b>${u.warn || 'Devreyi kurarken ve değiştirirken <b class="in">enerjiyi kes</b>. Enerjiyi öğretmenin kontrol ettikten sonra ver.'}</div>`}
         ${u.inputs.length ? '<h2>Kullandığın değerler</h2>' : ''}
-        <div id="uIn">${u.inputs.map(([id, kind, , val, lb]) => `<label class="field"><span class="lbl">${lb || (id === 'E' ? 'Kaynak gerilimi' : id === 'R' ? 'Direnç (renk kodundan)' : `${id} (renk kodundan)`)}</span>
-          <span class="ui"><input id="v_${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(saved['v_' + id] ?? val)}">${unitSel('vu_' + id, kind, saved['vu_' + id])}</span></label>`).join('')}</div>
+        <div id="uIn">${u.inputs.map(([id, kind, , val, lb, du]) => `<label class="field"><span class="lbl">${lb || (id === 'E' ? 'Kaynak gerilimi' : id === 'R' ? 'Direnç (renk kodundan)' : `${id} (renk kodundan)`)}</span>
+          <span class="ui"><input id="v_${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(saved['v_' + id] ?? val)}">${unitSel('vu_' + id, kind, saved['vu_' + id], du)}</span></label>`).join('')}</div>
         <button class="btn block" data-a="start">${u.start || 'Ölçmeye başla'}</button>
       </section>
       <section data-p="olc"></section>
@@ -147,9 +151,9 @@ export function mountFoy(el, bid, n) {
 
   function drawStep(focus) {
     if (!ready()) { P('olc').innerHTML = '<div class="warn"><b>Değer eksik</b>Önce Hazırlık bölümünde kullandığın değerleri yaz.</div>'; return; }
-    const [name, kind, calc, , how, fig, formula, opt] = u.rows(vals())[step], i = step;
+    const [name, kind, calc, , how, fig, formula, opt] = rowsOf()[step], i = step;
     P('olc').innerHTML = `<div class="q-meta"><span><b>${name}</b></span><span>${kind === 'K' ? 'Çizim' : 'Adım'} ${i + 1} / ${total}</span></div><div class="progress"><i style="width:${((i + 1) / total) * 100}%"></i></div>
-      <div class="figure mt-fig">${fig()}</div><p class="fy-how">${how}</p>
+      ${u.hv ? `<div class="warn fy-hv"><span>${u.hv}</span></div>` : ''}<div class="figure mt-fig">${fig()}</div><p class="fy-how">${how}</p>
       ${kind === 'G' ? `<div class="fy-opt" role="group" aria-label="Gözlemin">${formula.map((t, k) => `<button class="btn ghost" data-g="${k + 1}">${t}</button>`).join('')}</div>`
     : kind === 'K' ? `<div class="fy-chk">${formula.map((t, k) => `<label><input type="checkbox" data-c="${k}"><span>${t}</span></label>`).join('')}</div>` : `<label class="lbl" for="m_${i}">Ölçtüğün değer</label>
       <span class="ui"><input id="m_${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="Ekranda ne yazıyor?" value="${esc(saved['m_' + i] ?? '')}">${unitSel('mu_' + i, kind, saved['mu_' + i])}</span>`}
@@ -157,7 +161,7 @@ export function mountFoy(el, bid, n) {
       <div class="btn-row"><button class="btn ghost" data-a="prev">${i ? 'Geri' : 'Hazırlık'}</button><button class="btn" data-a="next">${i < total - 1 ? 'Sonraki adım' : 'Sonucu gör'}</button></div>`;
     // Hesaplanan değer ancak ölçüm yazılınca görünür
     const diff = () => {
-      const m = read(i, kind), box = $('.fy-d', P('olc'));
+      const m = read(i, kind, opt), box = $('.fy-d', P('olc'));
       if (kind === 'K') {
         const c = saved['k_' + i] || '', left = formula.filter((_, k) => c[k] !== '1').length;
         box.innerHTML = left ? `<p class="small muted">${left} madde kaldı.</p>` : '<div class="diff ok">Çizimin tamam.</div>';
@@ -165,12 +169,12 @@ export function mountFoy(el, bid, n) {
       }
       if (kind === 'G') {
         $$('[data-g]', P('olc')).forEach((b) => { b.classList.toggle('ghost', +b.dataset.g !== m); b.setAttribute('aria-pressed', +b.dataset.g === m); });
-        box.innerHTML = !(m > 0) ? '<p class="small muted">Gördüğünü seç.</p>' : m === calc ? '<div class="diff ok">Beklenen sonuç.</div>' : `<div class="diff far">${opt.bad}</div>`;
+        box.innerHTML = !(m > 0) ? '<p class="small muted">Birini seç.</p>' : m === calc ? '<div class="diff ok">Beklenen sonuç.</div>' : `<div class="diff far">${opt.bad}</div>`;
         return;
       }
       if (!(m > 0)) { box.innerHTML = '<p class="small muted">Yazınca beklenen değerle karşılaştırılır.</p>'; return; }
       const j = judge(m, calc, opt);
-      box.innerHTML = opt?.range ? `<p>Beklenen: <b>${span(opt, kind)}</b></p><div class="diff ${j.cls}">${j.msg}</div>` : `<p>Hesaplanan: <b>${si(calc, SYM[kind])}</b> <small class="muted">${formula}</small></p><div class="diff ${j.cls}">Fark ${j.t} · ${j.msg}</div>`;
+      box.innerHTML = opt?.range ? `<p>Beklenen: <b>${span(opt, kind)}</b></p><div class="diff ${j.cls}">${j.msg}</div>` : `<p>Hesaplanan: <b>${val(calc, kind, opt)}</b> <small class="muted">${formula}</small></p><div class="diff ${j.cls}">Fark ${j.t} · ${j.msg}</div>`;
     };
     $$('.ui input, .ui select', P('olc')).forEach((x) => x.addEventListener('input', () => { set(x); diff(); }));
     $$('[data-g]', P('olc')).forEach((x) => x.addEventListener('click', () => { saved['m_' + i] = x.dataset.g; store.set(key, saved); diff(); }));
@@ -188,7 +192,7 @@ export function mountFoy(el, bid, n) {
   }
 
   function drawResult() {
-    const rows = ready() ? u.rows(vals()) : [], m = ready() ? measured() : [], cnt = m.filter((x) => x > 0).length;
+    const rows = ready() ? rowsOf() : [], m = ready() ? measured() : [], cnt = m.filter((x) => x > 0).length;
     if (!cnt) { P('sonuc').innerHTML = '<div class="tip"><b>Henüz sonuç yok</b>Önceki bölümde adımları yapınca tablo burada oluşur.</div>'; return; }
     const ex = u.extra(m, vals());
     P('sonuc').innerHTML = `<p>${cnt === total ? 'Bütün adımlar tamam.' : `${total} adımdan <b>${cnt}</b> tanesi yapıldı.`}</p>
@@ -197,7 +201,7 @@ export function mountFoy(el, bid, n) {
         if (kind === 'K') return `<tr><td>${s}</td><td colspan="2">${formula.length} madde</td><td class="diff ok">✓</td></tr>`;
         if (kind === 'G') return `<tr><td>${s}</td><td>${formula[calc - 1]}</td><td>${formula[m[i] - 1]}</td><td class="diff ${m[i] === calc ? 'ok' : 'far'}">${m[i] === calc ? '✓' : '✗'}</td></tr>`;
         const j = judge(m[i], calc, opt);
-        return `<tr><td>${s}</td><td>${opt?.range ? span(opt, kind) : si(calc, SYM[kind])}</td><td>${si(m[i], SYM[kind])}</td><td class="diff ${j.cls}">${j.t}</td></tr>`;
+        return `<tr><td>${s}</td><td>${opt?.range ? span(opt, kind) : val(calc, kind, opt)}</td><td>${val(m[i], kind, opt)}</td><td class="diff ${j.cls}">${j.t}</td></tr>`;
       }).join('')}</table>
       ${ex ? `<div class="note fy-ex">${ex}</div>` : ''}
       ${u.why === '' ? '' : `<div class="tip fy-ex"><b>Fark neden olur?</b><span>${u.why || 'Direncin toleransından, kaynaktan ve multimetreden. %5\'e kadar fark normaldir.'}</span></div>`}

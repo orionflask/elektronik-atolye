@@ -51,7 +51,7 @@ export const KITAP = {
         { no: '7.7', title: 'Osiloskop ile Sinyal Ölçümleri', konular: ['osiloskop'] },
         { no: '7.8', title: 'Doğrultma, Filtre ve Regüle Devreleri', konular: ['dogrultma', 'regulator'], araclar: ['regulator'] },
       ],
-      uygulamalar: [1, 2, 3, 4, 5],
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9],
     },
     { no: 8, title: 'Lehimleme ve Baskı Devre Uygulamaları' },
   ],

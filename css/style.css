@@ -654,3 +654,5 @@ section[data-p] > p:first-child { margin-top: 0; }
 .fy-chk input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
 .fy-s { display: block; margin: 4px 0; }
 .fy-t .nw, .fy-d .nw { white-space: nowrap; }
+.fy-hv { margin: 12px 0; padding: 8px 12px; font-size: .88rem; }
+@media (max-width: 350px) { .fy-t { font-size: .88rem; } }

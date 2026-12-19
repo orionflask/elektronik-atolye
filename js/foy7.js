@@ -5,7 +5,8 @@ import { dmm, lead, dot, RED } from './topics-measure.js';
 import { figLamp, D, BAT, Rs } from './topics-diode.js';
 import { Q, part } from './topics-bjt.js';
 import { figDrive } from './topics-relay.js';
-import { coil, trafo } from './topics-rect.js';
+import { coil, trafo, figRect, figFil } from './topics-rect.js';
+import { figReg, pinPic } from './topics-regu.js';
 
 const BLK = 'currentColor';
 const nd = (x, y) => `<circle cx="${x}" cy="${y}" r="3.500" fill="currentColor" stroke="none"/>`;
@@ -65,6 +66,24 @@ function figT(r, s) {
 }
 const bare = () => svg('40 0 240 128', part(160, 34, 'BC237', ['1', '2', '3']), ' role="img" aria-label="BC237 transistör, yazılı yüzü öne"');
 const JUN = { range: [0.5, 0.8], far: 'Probların yerini ve diyot kademesini kontrol et. Değer yoksa transistör bozuk olabilir.' };
+
+/* ---------- U6-U9: trafolu devreler ---------- */
+const HV = '<b class="in">230 V!</b> Trafonun priz tarafına dokunma. Değişiklik yapmadan önce <b class="in">fişi çek</b>.';
+const HVP = 'Trafonun priz tarafında <b class="in">230 V</b> vardır, dokunma. Enerjiyi yalnız öğretmenin verir. Devreyi değiştirmeden önce <b class="in">fişi çek</b>.';
+const CAP = (t) => `Kondansatörün <b class="in">+ ucu</b> köprünün + ucuna gelir, ters takılırsa patlayabilir. Fişi çektikten sonra <b class="in">${t}</b> bekle, kondansatör boşalsın.`;
+// Çizimin üstüne iki ölçüm noktası koyar: [x, y, yazı x, yazı y, hizalama]
+const pr = (s, a, b, t = ['Prob', 'Kıskaç']) => s.replace(/<\/svg>\s*$/, `${[[a, RED, t[0]], [b, BLK, t[1]]].map(([p, c, n]) => `${dot(p[0], p[1], c)}${label(p[2], p[3], n, 13, p[4])}`).join('')}</svg>`);
+const AT = { yarim: [[268, 50, 280, 46, 'start'], [268, 148, 258, 180, 'middle']], orta: [[258, 32, 246, 48, 'end'], [258, 98, 246, 124, 'end']], kopru: [[290, 108, 290, 88, 'middle'], [290, 190, 278, 196, 'end']] };
+const rectP = (k) => pr(figRect(k), ...AT[k]);
+const rectIn = () => pr(figRect('kopru'), [84, 36, 84, 24, 'middle'], [84, 160, 62, 182, 'middle']);
+const filP = (c, r, dm) => pr(figFil(c, r), [272, 46, 272, 34, 'middle'], [272, 140, 272, 157, 'middle'], dm ? ['Kırmızı', 'Siyah'] : undefined);
+const figTr = () => svg('0 0 320 170', `${trafo(30, 140)}${coil(60, 30, 140, 0)}<path d="M60 30H110M60 140H110"/>${lead('M110 30H235V54', RED)}${lead('M110 140H235V116', BLK)}${dot(110, 30, RED)}${dot(110, 140)}${dmm(235, 85, 'V ~')}`, ' role="img" aria-label="Trafonun çıkış uçlarına AC gerilim kademesinde multimetre bağlı"');
+const reg = (k, o = {}) => figReg[k]({ in: 'Giriş', out: 'Çıkış', ...o });
+const pins = (n) => `<div class="rk-pic rg-pic">${pinPic(n, true)}</div>`;
+const SH = ['Tepeler arası boş', 'Tepeler yan yana'];
+const FIN = { range: [14, 22], far: 'Trafoyu, köprüyü ve kondansatörün yönünü kontrol et.' };
+const pinRow = (n, no, ok, opts) => [`${n} bacakları`, 'G', ok, `${n}, bacak ${no}`, `${n}'in yazılı yüzü sana baksın. <b>${no} numaralı</b> bacak hangisi?`.replace("LM317'in", "LM317'nin").replace("LM337'in", "LM337'nin"), () => pins(n), opts, { bad: 'Doğru değil. Kataloğa ya da Regülatör konusuna bak, sonra devreyi kur.' }];
+const P3 = ['Giriş', 'GND', 'Çıkış'], P4 = ['ADJ', 'Giriş', 'Çıkış'];
 
 export const UYG7 = {
   1: {
@@ -144,5 +163,100 @@ export const UYG7 = {
     extra: (m) => (m[0] > 0 && m[1] > 0 ? `<span>${m[0] === m[1] ? 'İki değer aynı çıktı. Ekran iki uç arasındaki küçük farkı göstermeyebilir.' : `Büyük değer <b>${m[0] > m[1] ? '1' : '3'}</b> numarada çıktı: <b>emiter</b> o bacaktır.${m[0] > m[1] ? ' BC237\'de 3 olmalıydı. Yeniden ölç.' : ''}`}</span>` : ''),
     why: 'Transistörün uçları arasında <b>0,5 – 0,8 V</b> görmek normaldir.',
     learn: 'Rölenin çektiği ve bıraktığı noktalar aynı değildir. Röle, çektiğinden daha <b>düşük</b> gerilimde bırakır.',
+  },
+  6: {
+    title: 'Doğrultma Devreleri', short: 'Üç doğrultma devresini osiloskopla inceleme',
+    amac: 'Yarım dalga, orta uçlu ve köprü doğrultmanın çıkışını osiloskopta görmek.',
+    malzeme: ['Trafo 230 / 12 V', 'Trafo 230 / 2 × 12 V', '4 diyot (1N4001)', '10 kΩ direnç (R)', 'Osiloskop', 'Multimetre', 'Breadboard'],
+    warn: HVP, hv: HV, inputs: [],
+    rows: (v, g) => {
+      const U = g(0) || 12, pk = U * Math.SQRT2, t = { tol: [10, 20] };
+      return [
+        ['Trafo çıkışı', 'V', 12, 'Trafo, AC', 'Multimetreyi <b>ACV</b> kademesine al. Trafonun <b>12 V</b> uçlarını ölç.', figTr, '', { range: [11, 16], far: 'Kademeyi ve trafonun uçlarını kontrol et.' }],
+        ['Yarım dalga: şekil', 'G', 1, 'Yarım: şekil', 'Tek diyotlu devreyi kur. Osiloskop <b>DC</b> konumunda olsun. Ekranda ne var?', () => rectP('yarim'), SH, { bad: 'Tek diyotta dalganın yalnız yarısı geçer. Devreyi ve Time/div ayarını kontrol et.' }],
+        ['Yarım dalga: tepe', 'V', pk - 0.7, 'Yarım: tepe', '0 V çizgisinden tepeye kadar olan kareleri say, <b>Volts/div</b> ile çarp.', () => rectP('yarim'), '1,41 × trafo çıkışı − 0,7', t],
+        ['Yarım dalga: periyot', 'T', 0.02, 'Yarım: periyot', 'Bir tepeden sonraki tepeye kadar olan kareleri say, <b>Time/div</b> ile çarp.', () => rectP('yarim'), '50 Hz', { tol: [5, 10] }],
+        ['Orta uçlu: şekil', 'G', 2, 'Orta uçlu: şekil', 'Fişi çek. <b>2 × 12 V</b> trafo ve iki diyotla devreyi kur. Ekranda ne var?', () => rectP('orta'), SH, { bad: 'İki yarım da geçmeliydi. Diyotlardan biri ters ya da kopuk olabilir.' }],
+        ['Orta uçlu: periyot', 'T', 0.01, 'Orta uçlu: periyot', 'Bir tepeden sonraki tepeye kadar olan süreyi ölç.', () => rectP('orta'), '100 Hz', { tol: [5, 10] }],
+        ['Köprü: giriş', 'V', pk, 'Köprü: giriş', 'Fişi çek, köprüyü kur. <b>Önce yalnız girişi</b> ölç. Ortadan tepeye kaç volt?', rectIn, '1,41 × trafo çıkışı', t],
+        ['Köprü: çıkış şekli', 'G', 2, 'Köprü: şekil', 'Fişi çek. Probu ve kıskacı <b>girişten sök</b>, çıkışa bağla. İkisi aynı anda ölçülmez. Ekranda ne var?', () => rectP('kopru'), SH, { bad: 'İki yarım da geçmeliydi. Köprüdeki diyotların yönünü kontrol et.' }],
+        ['Köprü: çıkış tepesi', 'V', pk - 1.4, 'Köprü: tepe', '0 V çizgisinden tepeye kadar ölç.', () => rectP('kopru'), '1,41 × trafo çıkışı − 1,4', t],
+        ['Köprü: periyot', 'T', 0.01, 'Köprü: periyot', 'Bir tepeden sonraki tepeye kadar olan süreyi ölç.', () => rectP('kopru'), '100 Hz', { tol: [5, 10] }],
+      ];
+    },
+    extra: () => '',
+    why: 'Ekrandaki kareler gözle okunur. Diyotlardaki gerilim de her diyotta biraz farklıdır. Tepe değerde <b>%10\'a kadar</b> fark normaldir.',
+    learn: 'Yarım dalgada tepeler <b>20 ms</b>, tam dalgada <b>10 ms</b> aralıklıdır. Köprüde akım iki diyottan geçtiği için tepe biraz daha düşüktür.',
+  },
+  7: {
+    title: 'Filtre Devreleri', short: 'Kondansatörün ve yükün dalgalanmaya etkisi',
+    amac: 'Kondansatör ve yük değişince dalgalanmanın nasıl değiştiğini ölçmek.',
+    malzeme: ['Trafo 230 / 12 V', 'Köprü diyot', '470 µF kondansatör (25 V)', '1000 µF kondansatör (25 V)', '1 kΩ direnç', '4,7 kΩ direnç', 'Osiloskop', 'Multimetre'],
+    warn: `${HVP} ${CAP('30 saniye')}`,
+    hv: `${HV} 30 saniye bekle, kondansatör boşalsın.`, inputs: [],
+    rows: (v, g) => {
+      const pk = g(0) || 15.6, rip = (c, r) => pk / (100 * r * c * 1e-6);
+      const R = (c, r, rt, how) => [`${c} µF ve ${rt}`, 'M', rip(c, r), `${c} µF, ${rt}`, how, () => filP(c, rt), 'tepe / (100 × R × C)', { tol: [30, 50] }];
+      return [
+        ['Filtresiz: tepe', 'V', 15.6, 'Filtresiz tepe', 'Köprüyü ve 1 kΩ yükü kur, <b>kondansatör takma</b>. Osiloskopla çıkışın tepesini ölç.', () => filP(0, '1 kΩ'), '', { range: [14, 22], far: 'Köprüyü, trafoyu ve Volts/div ayarını kontrol et.' }],
+        ['Filtresiz: DC', 'V', 0.637 * pk, 'Filtresiz DC', 'Aynı yeri multimetreyle ölç. Kademe: <b>DCV</b>.', () => filP(0, '1 kΩ', 1), '0,637 × tepe', { tol: [10, 20] }],
+        ['470 µF ile: DC', 'V', pk, '470 µF, DC', 'Fişi çek, 470 µF kondansatörü tak. <b>+ ucuna dikkat et</b>. Multimetreyle yeniden ölç.', () => filP(470, '1 kΩ', 1), 'tepeye yakın', { tol: [10, 20] }],
+        R(470, 1000, '1 kΩ', 'Osiloskopu <b>AC</b> konumuna al, <b>Volts/div</b> değerini küçült. Dalganın altından üstüne kaç volt?'),
+        R(1000, 1000, '1 kΩ', 'Fişi çek, bekle. Kondansatörü <b>1000 µF</b> yap. Dalgalanmayı ölç.'),
+        R(470, 4700, '4,7 kΩ', 'Fişi çek, bekle. Kondansatörü <b>470 µF</b>, direnci <b>4,7 kΩ</b> yap. Dalgalanmayı ölç.'),
+        R(1000, 4700, '4,7 kΩ', 'Fişi çek, bekle. Kondansatörü <b>1000 µF</b> yap. Dalgalanmayı ölç.'),
+      ];
+    },
+    extra: (m) => {
+      const a = m.slice(3), N = ['470 µF ve 1 kΩ', '1000 µF ve 1 kΩ', '470 µF ve 4,7 kΩ', '1000 µF ve 4,7 kΩ'];
+      if (!a.every((x) => x > 0)) return '';
+      const i = a.indexOf(Math.min(...a)), ok = i === 3;
+      return `<span>En az dalgalanma: <b>${N[i]}</b>, ${si(a[i], 'V')}.${ok ? '' : ' En az, 1000 µF ve 4,7 kΩ\'da olmalıydı. Yeniden ölç.'}</span>`;
+    },
+    why: 'Formül yaklaşıktır, elektrolitik kondansatörün değeri de <b>%20</b> farklı olabilir. Dalgalanmada %30\'a kadar fark normaldir.',
+    learn: 'Kondansatör <b>büyüdükçe</b> dalgalanma azalır. Yük <b>daha az akım</b> çekince de azalır.',
+  },
+  8: {
+    title: 'Sabit Regüle Devreleri', short: 'Transistörlü regüle, 7805 ve 7905',
+    amac: 'Üç regüle devresini kurup giriş ve çıkış gerilimini ölçmek.',
+    malzeme: ['Trafo 230 / 12 V', 'Köprü diyot', '1000 µF kondansatör (25 V)', 'BC237', 'Zener 12 V', '2 direnç (1 kΩ)', '10 kΩ direnç (yük)', '7805', '7905', 'Multimetre'],
+    warn: `${HVP} ${CAP('1 dakika')}`, hv: `${HV} 1 dakika bekle, kondansatör boşalsın.`, inputs: [],
+    rows: () => [
+      ['Filtre çıkışı', 'V', 15.6, 'Giriş', 'Köprüyü ve 1000 µF kondansatörü kur. Çıkışı ölç. Bu gerilim regüle devrelerinin <b>girişi</b> olacak.', () => filP(1000, '10 kΩ', 1), '', FIN],
+      ['Transistörlü regüle', 'V', 11.3, 'Transistörlü', 'Fişi çek, devreyi kur. Çıkışa <b>10 kΩ</b> yük bağla. Çıkışı ölç.', () => reg('seri'), '', { range: [10.5, 12.3], far: 'Zenerin yönünü ve transistörün bacaklarını kontrol et.' }],
+      pinRow('7805', 2, 2, P3),
+      ['7805 çıkışı', 'V', 5, '7805', 'Fişi çek, 7805\'li devreyi 10 kΩ yükle kur. Çıkışı ölç.', () => reg('xx', { name: '7805' }), '', { range: [4.75, 5.25], far: 'Bacakları ve girişi kontrol et.' }],
+      ['Yük artınca', 'G', 1, '7805, yük artınca', 'Fişi çek, 10 kΩ yerine <b>1 kΩ</b> yük tak. Çıkış nasıl değişti?', () => reg('xx', { name: '7805' }), ['Neredeyse aynı', 'Çok düştü'], { bad: 'Çıkış sabit kalmalıydı. Girişin en az 7 V olduğunu kontrol et.' }],
+      pinRow('7905', 1, 2, P3),
+      ['7905 girişi', 'V', 15.6, '7905 girişi', 'Fişi çek. 7905 <b>eksi</b> gerilimle çalışır: köprünün − ucu girişe, + ucu GND\'ye gelir. Kırmızı prob girişte, siyah GND\'de olsun.', () => reg('xx', { name: '7905' }), '', { ...FIN, neg: true }],
+      ['7905 çıkışı', 'V', 5, '7905 çıkışı', 'Siyah prob GND\'de kalsın. Çıkışı ölç.', () => reg('xx', { name: '7905' }), '', { range: [4.75, 5.25], neg: true, far: 'Bacakları ve köprünün uçlarını kontrol et.' }],
+    ],
+    extra: (m) => (m[0] > 0 && m[3] > 0 ? `<span>7805 girişinde <b>${si(m[0], 'V')}</b>, çıkışında <b>${si(m[3], 'V')}</b> var. Aradaki <b>${si(m[0] - m[3], 'V')}</b> entegrede ısıya dönüşür.</span>` : ''),
+    why: 'Entegrenin ve zenerin toleransından. 7805\'in çıkışı <b>4,75 – 5,25 V</b> arasında olabilir.',
+    learn: 'Giriş ve yük değişse de çıkış <b>sabit</b> kalır. Transistörlü devrede çıkış, zenerden yaklaşık 0,7 V azdır.',
+  },
+  9: {
+    title: 'Ayarlı Regüle Devreleri', short: 'LM317 ve LM337 ile ayarlanabilen çıkış',
+    amac: 'Potansiyometreyle çıkış gerilimini ayarlamak, en düşük ve en yüksek değeri ölçmek.',
+    malzeme: ['Trafo 230 / 12 V', 'Köprü diyot', '1000 µF kondansatör (25 V)', 'LM317', 'LM337', '240 Ω direnç (R1)', 'Potansiyometre 1 kΩ (P)', '10 kΩ direnç (yük)', 'Multimetre'],
+    warn: `${HVP} ${CAP('1 dakika')}`, hv: `${HV} 1 dakika bekle, kondansatör boşalsın.`,
+    inputs: [['R1', 'R', 'Ω', '240', 'R1 (ölçtüğün değer)', 'Ω'], ['P', 'R', 'kΩ', '1', 'Potansiyometre (iki uç arası)']],
+    rows: (v) => {
+      const F = (n) => () => reg('lm', { name: n, pot: 'P' }), max = 1.25 * (1 + v.P / v.R1), f = '1,25 × (1 + P / R1)';
+      const lo = { range: [1.15, 1.4], far: 'Potansiyometre en düşükte mi? R1\'i ve ADJ bacağını kontrol et.' }, t = { tol: [10, 20] };
+      return [
+        ['Filtre çıkışı', 'V', 15.6, 'Giriş', 'Köprüyü ve 1000 µF kondansatörü kur. Çıkışı ölç. Bu gerilim regülatörün <b>girişi</b> olacak.', () => filP(1000, '10 kΩ', 1), '', FIN],
+        pinRow('LM317', 2, 3, P4),
+        ['LM317: en düşük', 'V', 1.25, 'LM317 en düşük', 'Fişi çek, devreyi kur. Çıkışa 10 kΩ yük bağla. P\'yi <b>en düşüğe</b> getir, çıkışı ölç.', F('LM317'), '', lo],
+        ['LM317: en yüksek', 'V', max, 'LM317 en yüksek', 'P\'yi yavaşça <b>en yükseğe</b> çevir. Çıkışı ölç.', F('LM317'), f, t],
+        ['5 V ayarla', 'R', 3 * v.R1, '5 V için P', 'P\'yi çevirip çıkışı <b>5 V</b> yap. Fişi çek, P\'yi yerini bozmadan sök, kullandığın iki ucu arasını <b>Ω</b> kademesinde ölç.', F('LM317'), '(5 / 1,25 − 1) × R1', t],
+        pinRow('LM337', 2, 2, P4),
+        ['LM337: en düşük', 'V', 1.25, 'LM337 en düşük', 'Fişi çek, devreyi LM337 ile kur. <b>Eksi</b> gerilimle çalışır: köprünün − ucu girişe, + ucu ortak hatta gelir. P en düşükte. Çıkışı ölç.', F('LM337'), '', { ...lo, neg: true }],
+        ['LM337: en yüksek', 'V', max, 'LM337 en yüksek', 'P\'yi yavaşça <b>en yükseğe</b> çevir. Çıkışı ölç.', F('LM337'), f, { ...t, neg: true }],
+      ];
+    },
+    extra: (m) => (m[2] > 0 && m[3] > 0 ? `<span>LM317 ile çıkışı <b>${si(m[2], 'V')}</b> ile <b>${si(m[3], 'V')}</b> arasında ayarladın.</span>` : ''),
+    why: 'Potansiyometrenin değeri yazandan <b>%20</b> farklı olabilir. Önce ölçüp Hazırlık bölümüne yazarsan fark azalır.',
+    learn: 'P büyüdükçe çıkış <b>artar</b>. En düşük çıkış 1,25 V\'tur, sıfıra inmez.',
   },
 };
