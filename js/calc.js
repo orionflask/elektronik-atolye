@@ -353,7 +353,7 @@ function renderLed(el) {
       </div>
       <div class="steps">
         <div>Dirençteki gerilim = ${si(vs, 'V')} − ${n} × ${si(vf, 'V')} = ${si(vr, 'V')}</div>
-        <div>R = ${si(vr, 'V')} / ${si(i, 'A')} = ${si(R, 'Ω')} → bir üst standart: ${si(Rs, 'Ω')}</div>
+        <div>R = ${si(vr, 'V')} / ${si(i, 'A')} = ${si(R, 'Ω')} → ${Math.abs(Rs - R) < R * 1e-6 ? 'standart değer' : 'bir üst standart'}: ${si(Rs, 'Ω')}</div>
       </div></div>`;
   }
   onInput(f, update);

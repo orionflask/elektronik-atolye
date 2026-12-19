@@ -1,5 +1,6 @@
 // Ek konu: Op-amp
 import { $, $$, si, num, parseNum, unitField, readUnit } from './util.js';
+const eksi = (s) => s.replace('-', '−'); // yazıda gerçek eksi işareti
 
 const svgOpen = (vb) => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">`;
 const label = (x, y, t, size = 13, anchor = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="currentColor" stroke="none" text-anchor="${anchor}">${t}</text>`;
@@ -69,16 +70,16 @@ export function mountOpampCalc(box) {
     const pct = ((real + vcc) / (2 * vcc)) * 100;
     out.innerHTML = `<div class="result ${clipped ? 'bad' : ''}">
       <div class="kv">
-        <div class="calc"><div class="k">Kazanç (A<sub>v</sub>)</div><div class="v">${num(av, 4)}</div></div>
-        <div class="calc"><div class="k">Çıkış gerilimi</div><div class="v">${si(real, 'V')}</div></div></div>
+        <div class="calc"><div class="k">Kazanç (A<sub>v</sub>)</div><div class="v">${eksi(num(av, 4))}</div></div>
+        <div class="calc"><div class="k">Çıkış gerilimi</div><div class="v">${eksi(si(real, 'V'))}</div></div></div>
       <div style="margin:12px 0 4px;position:relative;height:16px;border-radius:99px;background:var(--card);border:1px solid var(--line)">
         <div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--muted)"></div>
         <div style="position:absolute;top:1px;bottom:1px;border-radius:99px;background:${clipped ? 'var(--bad)' : 'var(--accent)'};left:${Math.min(50, pct)}%;width:${Math.abs(pct - 50)}%"></div></div>
       <div class="small muted" style="display:flex;justify-content:space-between"><span>−${vcc} V</span><span>0</span><span>+${vcc} V</span></div>
       ${clipped ? `<div style="margin-top:8px"><b>Doyum!</b> Hesaplanan ${si(ideal, 'V')} besleme sınırını aşıyor. Çıkış yaklaşık ±${num(sat)} V'ta kırpılır.</div>` : ''}
       <div class="steps">
-        <div>A<sub>v</sub> = ${st.mode === 'inv' ? `−R<sub>f</sub> / R<sub>giriş</sub> = −${si(rf, 'Ω')} / ${si(rin, 'Ω')}` : `1 + R<sub>f</sub> / R1 = 1 + ${si(rf, 'Ω')} / ${si(rin, 'Ω')}`} = ${num(av, 4)}</div>
-        <div>V<sub>çıkış</sub> = A<sub>v</sub> × V<sub>giriş</sub> = ${num(av, 4)} × ${si(vin, 'V')} = ${si(ideal, 'V')}</div></div></div>`;
+        <div>A<sub>v</sub> = ${st.mode === 'inv' ? `−R<sub>f</sub> / R<sub>giriş</sub> = −${si(rf, 'Ω')} / ${si(rin, 'Ω')}` : `1 + R<sub>f</sub> / R1 = 1 + ${si(rf, 'Ω')} / ${si(rin, 'Ω')}`} = ${eksi(num(av, 4))}</div>
+        <div>V<sub>çıkış</sub> = A<sub>v</sub> × V<sub>giriş</sub> = ${eksi(num(av, 4))} × ${eksi(si(vin, 'V'))} = ${eksi(si(ideal, 'V'))}</div></div></div>`;
   };
   $$('#om button', box).forEach((b) => b.addEventListener('click', () => { st.mode = b.dataset.v; upd(); }));
   box.addEventListener('input', upd);

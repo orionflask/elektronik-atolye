@@ -590,6 +590,7 @@ section[data-p] > p:first-child { margin-top: 0; }
 .cp-rows li { min-height: 46px; grid-template-columns: 7.4em 1fr; }
 .cp-rows li span:last-child { font-size: 1.1rem; }
 .cp-rows li.now span:last-child { font-size: 1.35rem; }
+@media (max-width: 350px) { .cp-rows li.now span:last-child { font-size: 1.1rem; } }
 .cp-tab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
 .cp-tab div { border: 1px solid var(--line); border-radius: 10px; background: var(--card-2); padding: 8px 4px; text-align: center; }
 .cp-tab b { display: block; font-size: 1.1rem; }

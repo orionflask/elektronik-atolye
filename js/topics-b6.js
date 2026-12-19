@@ -823,7 +823,7 @@ function mountKinds(el) {
   const ask = (scroll) => {
     const { t, r, opts } = qs[at];
     box.innerHTML = `<div class="q-meta"><span>Soru ${at + 1} / ${qs.length}</span><span>${right} doğru</span></div>
-      <div class="q-text">${t === 'ad' ? `Hangisi <span class="hs-ad">${r.n}</span>?` : t === 'pic' ? 'Bu hangi direnç?' : 'Bu hangi direncin sembolü?'}</div>
+      <div class="q-text">${t === 'ad' ? `Hangisi <span class="hs-ad">${/^[A-ZÇĞİÖŞÜ]{2}/.test(r.n) ? r.n : r.n[0].toLocaleLowerCase('tr') + r.n.slice(1)}</span>?` : t === 'pic' ? 'Bu hangi direnç?' : 'Bu hangi direncin sembolü?'}</div>
       ${t === 'pic' ? `<div class="rk-pic hs-q">${rkPic(r.k, 'Sorulan direnç')}</div>` : t === 'sym' ? `<div class="hs-q hs-sym">${rkSym(r.sy, 'Sorulan direnç')}</div>` : ''}
       ${t === 'ad' ? `<div class="hs-grid">${opts.map((o, k) => `<button class="opt hs-opt" data-i="${k}"><span class="rk-pic">${rkPic(o.k, `${k + 1}. resim`)}</span><small></small></button>`).join('')}</div>`
         : `<div class="opts">${opts.map((o, k) => `<button class="opt" data-i="${k}"><span class="l">${'ABCD'[k]}</span><span>${o.n}</span></button>`).join('')}</div>`}

@@ -56,7 +56,7 @@ const FIG = {
 const lmOut = (r2) => 1.25 * (1 + r2 / 240);
 const CK = {
   zener: { n: 'Zener', hi: 5.1, need: 5.1, tip: 'Fazla gerilimi <b>direnç</b> alır. Yalnız küçük akımlar için uygundur.', loss: 'Dirençte' },
-  seri: { n: 'Transistörlü', hi: 11.3, need: 12, tip: 'Zener bazı 12 V\'ta tutar. Çıkış <b>0,7 V</b> daha azdır. Yük akımını transistör taşır.', loss: 'Transistörde' },
+  seri: { n: 'Transistörlü', hi: 11.3, need: 12, tip: 'Zener beyzi 12 V\'ta tutar. Çıkış <b>0,7 V</b> daha azdır. Yük akımını transistör taşır.', loss: 'Transistörde' },
   xx: { n: '78xx / 79xx', need: 7, hi: 5, tip: 'Fazla gerilim entegrede <b>ısıya</b> dönüşür.', loss: 'Entegrede' },
   lm: { n: 'LM317 / LM337', tip: 'Potansiyometrenin değeri artınca çıkış gerilimi <b>büyür</b>.', loss: 'Entegrede' },
 };
@@ -96,7 +96,7 @@ const HEAT = [];
 for (const u of [5, 9, 12]) for (const d of [3, 4, 7, 10]) for (const i of [0.1, 0.2, 0.5, 1]) if (d * i <= 0.5 || d * i > 1) HEAT.push({ u, in: u + d, i, p: r3(d * i) });
 const JOB = {
   seri: { n: 'Transistörlü', f: 'U<sub>çıkış</sub> = U<sub>zener</sub> − 0,7', make: mkS, q: 'Çıkış gerilimi kaç volt?', fig: (s) => FIG.seri({ in: V(s.in), out: '?', z: V(s.z) }),
-    rows: (s) => [['Zener', V(s.z), 'Zener, transistörün <b>bazını</b> sabit tutar.'], ['U<sub>BE</sub>', '0,7 V', 'Baz ile emiter arasında yaklaşık <b>0,7 V</b> düşer.'], ['Çıkış', `${num(s.z)} − 0,7 = ${nb(V(s.out))}`, `Geri kalan ${V(r3(s.in - s.out))} <b>transistörde</b> kalır.`]] },
+    rows: (s) => [['Zener', V(s.z), 'Zener, transistörün <b>beyzini</b> sabit tutar.'], ['U<sub>BE</sub>', '0,7 V', 'Beyz ile emiter arasında yaklaşık <b>0,7 V</b> düşer.'], ['Çıkış', `${num(s.z)} − 0,7 = ${nb(V(s.out))}`, `Geri kalan ${V(r3(s.in - s.out))} <b>transistörde</b> kalır.`]] },
   lm: { n: 'LM317', f: 'U<sub>çıkış</sub> = 1,25 × (1 + R2/R1)', make: mkL, q: 'Çıkış gerilimi kaç volt?', fig: (s) => FIG.lm({ name: 'LM317', in: '15 V', out: '?', pot: `${s.r} Ω` }),
     rows: (s) => [['R2 / R1', `${s.r} / 240 = ${num(s.q)}`, 'R2 potansiyometredir, R1 çoğunlukla <b>240 Ω</b> seçilir.'], ['+ 1', `1 + ${num(s.q)} = ${num(1 + s.q)}`, 'Bölmenin sonucuna <b>1 eklenir</b>.'], ['Çıkış', `1,25 × ${num(1 + s.q)} = ${nb(V(s.out))}`, '1,25 V, entegrenin <b>değişmeyen</b> iç gerilimidir.']] },
   isi: { n: 'Isınma', f: 'P = (U<sub>giriş</sub> − U<sub>çıkış</sub>) × I', make: () => pick(HEAT), q: 'Entegre kaç watt ısınır?', fig: (s) => FIG.xx({ name: `78${String(s.u).padStart(2, '0')}`, in: V(s.in), out: V(s.u) }),
@@ -132,7 +132,7 @@ const ASK = {
 const FIXED = [
   ['Regülatörün görevi nedir?', 'Çıkış gerilimini sabit tutmak', ['AC\'yi DC\'ye çevirmek', 'Gerilimi yükseltmek', 'Akımı ölçmek'], 'Giriş ya da yük değişse de çıkış değişmez.'],
   ['Zener regüle devresinde zener nasıl bağlanır?', 'Yüke paralel ve ters', ['Yüke seri ve düz', 'Yüke paralel ve düz'], 'Katodu artıya bakar, gerilimi sabit tutar.'],
-  ['Transistörlü seri regülede yük akımını hangi eleman taşır?', 'Transistör', ['Zener', 'Baz direnci'], 'Zener yalnız bazı sabit tutar.'],
+  ['Transistörlü seri regülede yük akımını hangi eleman taşır?', 'Transistör', ['Zener', 'Beyz direnci'], 'Zener yalnız beyzi sabit tutar.'],
   ['LM317 devresinde potansiyometre ne yapar?', 'Çıkış gerilimini ayarlar', ['Girişi doğrultur', 'Dalgalanmayı süzer', 'Kısa devreyi önler'], 'R2 büyüdükçe çıkış artar.'],
   ['Entegrede 3 W ısı oluşuyor. Ne yapılmalı?', 'Soğutucu takılmalı', ['Giriş gerilimi artırılmalı', 'Bir şey gerekmez'], '1 W\'tan fazla ısıda soğutucu takılır.'],
 ];

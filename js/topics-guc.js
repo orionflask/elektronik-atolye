@@ -124,7 +124,7 @@ export const WATT_TOPIC = {
 
 /* ===================== Elektrik sayacı ===================== */
 const FAZ = '#8a5a3a', NOTR = '#3a7fc4';
-const lcdBox = (v) => `<rect x="78" y="18" width="164" height="46" rx="4" fill="#cfdcc4" stroke="#59646b" stroke-width="2"/>${t(86, 34, '1.8.0', 'start', 12)}<text x="200" y="56" font-size="25" font-weight="800" fill="${INK}" text-anchor="end" letter-spacing="1">${String(v).padStart(6, '0')}</text>${t(236, 56, 'kWh', 'end', 14)}`;
+const lcdBox = (v) => `<rect x="78" y="18" width="164" height="46" rx="4" fill="#cfdcc4" stroke="#59646b" stroke-width="2"/>${t(84, 31, '1.8.0', 'start', 12)}<text x="200" y="58" font-size="25" font-weight="800" fill="${INK}" text-anchor="end" letter-spacing="1">${String(v).padStart(6, '0')}</text>${t(236, 58, 'kWh', 'end', 14)}`;
 // wires: bağlantı uçları ve kablolar da çizilir
 function meter(v, wires, yuk = 'Ev') {
   const T = [[106, '1'], [142, '3'], [178, '4'], [214, '6']];

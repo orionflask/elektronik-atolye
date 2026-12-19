@@ -13,7 +13,7 @@ const Q = [
   { t: 'temel', q: 'Ampermetre devreye nasıl bağlanır?', a: ['Seri', 'Paralel', 'Kaynağın uçlarına doğrudan', 'Toprağa'], e: 'Akım ölçmek için akımın ampermetrenin içinden geçmesi gerekir: seri bağlanır.' },
   { t: 'temel', q: '4,7 kΩ kaç ohm eder?', a: ['4700 Ω', '470 Ω', '47 000 Ω', '0,0047 Ω'], e: 'Kilo = 1000. 4,7 × 1000 = 4700 Ω.' },
   { t: 'temel', q: '250 mA kaç amperdir?', a: ['0,25 A', '2,5 A', '25 A', '0,025 A'], e: 'Mili = 1/1000. 250 / 1000 = 0,25 A.' },
-  { t: 'temel', q: 'Türkiye\'de şebeke geriliminin frekansı kaçtır?', a: ['50 Hz', '60 Hz', '220 Hz', '100 Hz'], e: 'Türkiye\'de şebeke 220–230 V, 50 Hz\'dir.' },
+  { t: 'temel', q: 'Türkiye\'de şebeke geriliminin frekansı kaçtır?', a: ['50 Hz', '60 Hz', '220 Hz', '100 Hz'], e: 'Türkiye\'de şebeke 230 V, 50 Hz\'dir.' },
   // multimetre
   { t: 'multimetre', q: 'Multimetrede siyah prob hangi sokete takılır?', a: ['COM', 'VΩmA', '10A', 'Fark etmez'], e: 'Siyah prob her ölçümde COM (ortak) soketine takılır.' },
   { t: 'multimetre', q: 'Bir pilin gerilimini ölçmek için hangi kademe seçilir?', a: ['DCV (V⎓)', 'ACV (V~)', 'Ω', 'mA'], e: 'Pil doğru gerilim verir; DC gerilim kademesi seçilir.' },
@@ -55,16 +55,16 @@ const Q = [
   { t: 'kondansator', q: '10 kΩ ve 100 µF ile kurulan RC devresinde τ kaç saniyedir?', a: ['1 s', '10 s', '0,1 s', '5 s'], e: 'τ = R × C = 10 000 × 0,0001 = 1 s. Tam dolma 5τ = 5 s.' },
   { t: 'kondansator', q: 'İki adet 10 µF kondansatör paralel bağlanırsa toplam kapasite kaçtır?', a: ['20 µF', '5 µF', '10 µF', '100 µF'], e: 'Kondansatörlerde paralelde kapasiteler toplanır.' },
   // diyot
-  { t: 'diyot', q: 'Silisyum diyotun iletim yönündeki gerilim düşümü yaklaşık kaçtır?', a: ['0,7 V', '0,3 V', '1,5 V', '5 V'], e: 'Silisyumda ~0,7 V, germanyumda ~0,3 V.' },
+  { t: 'diyot', q: 'Silisyum diyodun iletim yönündeki gerilim düşümü yaklaşık kaçtır?', a: ['0,7 V', '0,3 V', '1,5 V', '5 V'], e: 'Silisyumda ~0,7 V, germanyumda ~0,3 V.' },
   { t: 'diyot', q: 'Diyot gövdesindeki şerit hangi ucu gösterir?', a: ['Katot', 'Anot', 'Beyz', 'Gate'], e: 'Şeritli uç katottur.' },
   { t: 'diyot', q: '5 V ile 20 mA\'de çalışan 2 V\'luk kırmızı LED için seri direnç kaç olmalıdır?', a: ['150 Ω', '250 Ω', '100 Ω', '350 Ω'], e: 'R = (5 − 2) / 0,02 = 150 Ω.' },
   { t: 'diyot', q: 'LED\'in uzun bacağı hangi uçtur?', a: ['Anot (+)', 'Katot (−)', 'Toprak', 'Fark etmez'], e: 'Uzun bacak anot (+), kısa bacak katottur (−).' },
-  { t: 'diyot', q: 'Gerilimi sabit tutmak için ters yönde kullanılan diyot hangisidir?', a: ['Zener diyot', 'LED', 'Doğrultma diyotu', 'Fotodiyot'], e: 'Zener diyot ters polarmada belirli bir gerilimde iletime geçer ve gerilimi sabitler.' },
+  { t: 'diyot', q: 'Gerilimi sabit tutmak için ters yönde kullanılan diyot hangisidir?', a: ['Zener diyot', 'LED', 'Doğrultma diyodu', 'Fotodiyot'], e: 'Zener diyot ters polarmada belirli bir gerilimde iletime geçer ve gerilimi sabitler.' },
   // transistor
   { t: 'transistor', q: 'BJT transistörün uçları hangileridir?', a: ['Beyz, Kollektör, Emiter', 'Anot, Katot, Gate', 'Drain, Source, Gate', 'Faz, Nötr, Toprak'], e: 'BJT: B, C, E. Drain/Source/Gate MOSFET uçlarıdır.' },
   { t: 'transistor', q: 'β = 100 ve I<sub>B</sub> = 2 mA ise I<sub>C</sub> kaçtır (aktif bölge)?', a: ['200 mA', '50 mA', '2 mA', '102 mA'], e: 'I<sub>C</sub> = β × I<sub>B</sub> = 100 × 2 mA = 200 mA.' },
   { t: 'transistor', q: 'Transistör anahtar olarak kullanılırken "kapalı anahtar" gibi tam iletimde olduğu bölge hangisidir?', a: ['Doyum', 'Kesim', 'Aktif', 'Kırılma'], e: 'Doyumda transistör tam iletimdedir; kesimde ise hiç iletmez.' },
-  { t: 'transistor', q: 'Transistörle röle sürerken bobine ters paralel bağlanan eleman nedir?', a: ['Diyot', 'Kondansatör', 'LED', 'Sigorta'], e: 'Serbest geçiş diyotu, bobinin ters gerilimini söndürür ve transistörü korur.' },
+  { t: 'transistor', q: 'Transistörle röle sürerken bobine ters paralel bağlanan eleman nedir?', a: ['Diyot', 'Kondansatör', 'LED', 'Sigorta'], e: 'Serbest geçiş diyodu, bobinin ters gerilimini söndürür ve transistörü korur.' },
   { t: 'transistor', q: 'NPN transistör sembolünde emiterdeki ok hangi yöndedir?', a: ['Dışarı doğru', 'İçeri doğru', 'Ok yoktur', 'Beyze doğru'], e: 'NPN: "Not Pointing iN" → ok dışarı. PNP\'de içeri.' },
   // ac
   { t: 'ac', q: 'Şebeke geriliminin etkin değeri 230 V ise tepe değeri yaklaşık kaçtır?', a: ['325 V', '230 V', '163 V', '460 V'], e: 'V<sub>tepe</sub> = V<sub>rms</sub> × √2 = 230 × 1,414 ≈ 325 V.' },

@@ -119,10 +119,10 @@ export const QF = [
   { t: 'dogrultma', q: 'Trafo 12 V, çıkışta filtre kondansatörü var. Çıkış yaklaşık kaç volttur?', f: () => figRect('kopru'), a: ['15,6 V', '12 V', '10,6 V', '24 V'], e: '12 × 1,414 = 17 V. İki diyotta 1,4 V düşer: 15,6 V.' },
   { t: 'dogrultma', q: 'Güç kaynağında doğru sıra hangisidir?', a: ['Trafo → doğrultma → filtre → regüle', 'Trafo → filtre → doğrultma → regüle', 'Doğrultma → trafo → regüle → filtre', 'Regüle → trafo → doğrultma → filtre'], e: 'Önce gerilim düşürülür, sonra tek yöne çevrilir, düzeltilir ve sabitlenir.' },
   { t: 'dogrultma', q: 'Aynı kondansatörde yük daha çok akım çekerse ne olur?', a: ['Dalgalanma artar', 'Dalgalanma azalır', 'Dalgalanma değişmez', 'Çıkış AC olur'], e: 'Kondansatör daha çabuk boşalır.' },
-  { t: 'dogrultma', q: 'Köprü diyotun ~ işaretli bacaklarına ne bağlanır?', a: ['Trafonun AC uçları', 'Yükün iki ucu', 'Kondansatörün uçları', 'Şase'], e: 'AC ~ bacaklardan girer, DC + ve − bacaklardan çıkar.' },
+  { t: 'dogrultma', q: 'Köprü diyodun ~ işaretli bacaklarına ne bağlanır?', a: ['Trafonun AC uçları', 'Yükün iki ucu', 'Kondansatörün uçları', 'Şase'], e: 'AC ~ bacaklardan girer, DC + ve − bacaklardan çıkar.' },
   // 7.8 Regüle
-  { t: 'regulator', q: 'Çıkış kaç volttur?', f: () => figReg.seri({ in: '16 V', out: '?' }), a: ['11,3 V', '12 V', '12,7 V', '16 V'], e: 'Zener 12 V, baz-emiter 0,7 V: 12 − 0,7 = 11,3 V.' },
-  { t: 'regulator', q: 'Şemadaki devrenin adı nedir?', f: () => figReg.seri({ in: '16 V', out: '11,3 V' }), a: ['Transistörlü seri regüle', 'Köprü doğrultma', 'Pi filtre', 'Transistörlü yükselteç'], e: 'Transistör yüke seri, zener bazı sabit tutuyor.' },
+  { t: 'regulator', q: 'Çıkış kaç volttur?', f: () => figReg.seri({ in: '16 V', out: '?' }), a: ['11,3 V', '12 V', '12,7 V', '16 V'], e: 'Zener 12 V, beyz-emiter 0,7 V: 12 − 0,7 = 11,3 V.' },
+  { t: 'regulator', q: 'Şemadaki devrenin adı nedir?', f: () => figReg.seri({ in: '16 V', out: '11,3 V' }), a: ['Transistörlü seri regüle', 'Köprü doğrultma', 'Pi filtre', 'Transistörlü yükselteç'], e: 'Transistör yüke seri, zener beyzi sabit tutuyor.' },
   { t: 'regulator', q: 'Voltmetre kaç volt gösterir?', f: () => figReg.xx({ name: '7905', in: '−12 V', out: '?', ask: true }), a: ['−5 V', '+5 V', '−12 V', '−7 V'], e: '79 eksi, 05 ise 5 volt demektir.' },
   { t: 'regulator', q: '7805\'in 1 numaralı bacağı nedir?', f: () => pinPic('7805', true), a: ['Giriş', 'GND', 'Çıkış', 'ADJ'], e: '7805: 1 Giriş, 2 GND, 3 Çıkış.' },
   { t: 'regulator', q: 'Çıkış kaç volttur?', f: () => figReg.lm({ name: 'LM317', in: '12 V', out: '?', pot: '240 Ω' }), a: ['2,5 V', '1,25 V', '5 V', '12 V'], e: '1,25 × (1 + 240 / 240) = 2,5 V.' },

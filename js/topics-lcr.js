@@ -153,7 +153,7 @@ export const LCR_TOPIC = {
       <ul class="lc-kind">${KIND.map(([k, n, w, u, pic, sym]) => `<li><b class="k">${k}</b><svg viewBox="0 0 112 50" fill="none" aria-hidden="true">${pic}</svg><span><b>${n}</b><small>${w === n ? '' : `${w}, `}${u}</small></span>${svg('0 0 76 40', sym, ` role="img" aria-label="${n} sembolü"`)}</li>`).join('')}</ul>
       <div id="lcA"></div>
       <div class="tip"><b>Multimetreden farkı</b>Gerilim ve akım ölçmez. Bobin ve kondansatörü doğru ölçer.</div>
-      <details class="fold"><summary>Meraklısına</summary><ul>
+      <details class="fold"><summary>Ek bilgi</summary><ul>
         <li>Küçük değerli eleman <b>yüksek</b>, büyük değerli eleman <b>düşük</b> frekansta daha doğru ölçülür.</li>
         <li><b>D</b> (kayıp faktörü) kondansatörde küçük, <b>Q</b> (kalite faktörü) bobinde büyükse eleman iyidir.</li>
         <li><b>Sıfırlama:</b> Kabloların etkisini silmek için ölçümden önce uçlar açıkken ve birleşikken ayar yapılır.</li></ul></details>

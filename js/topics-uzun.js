@@ -111,7 +111,7 @@ function vernier(r, s = 0) {
   const { n, px, z, w, lab } = PREC[r.p], len = n === 20 ? 19 : 49, div = len / n, v = r.a + r.k * r.p;
   const m0 = r.a - 5, X = (mm) => 12 + (mm - m0) * px, m1 = Math.floor(m0 + 300 / px);
   let a = `<rect x="0" y="10" width="320" height="50" fill="${STEEL}"/><rect x="${X(v) - 8}" y="60" width="${len * px + 18}" height="44" rx="2" fill="#eef1f2" stroke="${EDGE}" stroke-width="1.500"/><path d="M0 60H320" stroke="${EDGE}" stroke-width="1"/>`;
-  for (let m = Math.max(0, m0); m <= m1; m++) { a += `<path d="M${X(m)} 60v${m % 10 ? (m % 5 ? -12 : -18) : -24}" stroke="${DARK}" stroke-width="1.300"/>`; if (m % 10 === 0 || (m % 5 === 0 && m < 100)) a += t(X(m), 30, m, 'middle', m % 10 ? 11 : 15); }
+  for (let m = Math.max(0, m0); m <= m1; m++) { a += `<path d="M${X(m)} 60v${m % 10 ? (m % 5 ? -12 : -18) : -24}" stroke="${DARK}" stroke-width="1.300"/>`; if (X(m) < 308 && (m % 10 === 0 || (m % 5 === 0 && m < 100))) a += t(X(m), 30, m, 'middle', m % 10 ? 11 : 15); }
   for (let i = 0; i <= n; i++) { a += `<path d="M${X(v + i * div)} 60v${i % lab ? 10 : 17}" stroke="${DARK}" stroke-width="1.200"/>`; if (i % lab === 0) a += t(X(v + i * div), 93, i / lab, 'middle', 14); }
   if (s & 1) a += line(`M${X(r.a)} 60V35`, HOT, 4) + `<circle cx="${X(v)}" cy="66" r="7" stroke="${BL}" stroke-width="2.500"/>`;
   if (s & 2) a += line(`M${X(v + r.k * div)} 44V80`, GR, 3);

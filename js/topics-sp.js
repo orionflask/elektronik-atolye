@@ -250,7 +250,7 @@ export const SP_TOPIC = {
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
     <section data-p="seri"><div id="spS"></div>
       <div class="result oh-res"><div class="oh-f">${RT} = R1 + R2 + R3</div><small>Seri bağlantı: tek yol</small></div>
-      <div class="tip"><b>Evden örnek</b>Eski yılbaşı ampulleri seriydi: biri yanınca hepsi sönerdi.</div></section>
+      <div class="tip"><b>Evden örnek</b>Eski yılbaşı ampulleri seriydi: biri bozulunca hepsi sönerdi.</div></section>
     <section data-p="paralel"><div id="spP"></div>
       <div class="result oh-res"><div class="oh-f">İki direnç: ${RT} = ${fr('R1 × R2', 'R1 + R2')}</div><div class="oh-f">n eşit direnç: ${RT} = ${fr('R', 'n')}</div><small>Sonuç, en küçük dirençten de küçüktür</small></div>
       <div class="tip"><b>Evden örnek</b>Prizler paraleldir: birini çekince öbürleri çalışır.</div></section>

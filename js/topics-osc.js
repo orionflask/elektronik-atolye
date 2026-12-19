@@ -136,7 +136,7 @@ for (const td of [0.05, 0.1, 0.2, 0.5, 1, 2, 5]) for (const n of [2, 4, 5, 8]) i
 const makeF = (k = 'sin') => { const [n, td] = pick(FREQ); return { k, vd: 1, a: 2, td, n, T: n * td, x0: 1 }; };
 const JOB = {
   ac: { n: 'AC gerilim', make: makeV, mark: 'v', rows: (s) => { const u = s.n * s.vd; return [['Dikey', `${s.n} kare`], ['U<sub>tt</sub>', `${s.n} × ${V(s.vd)} = ${nb(V(u))}`], ['U<sub>max</sub>', `${num(u)} / 2 = ${nb(V(u / 2))}`], ['Etkin', `${num(u / 2)} × 0,707 = ${nb(V((u / 2) * 0.707))}`]]; },
-    tip: ['En alttan en üste kareleri say.', 'U<sub>tt</sub>, <b>tepeden tepeye</b> gerilimdir.', 'U<sub>max</sub>, ortadan tepeye kadardır.', 'Voltmetre <b>etkin değeri</b> gösterir. Bu yüzden osiloskoptan farklı okunur.'] },
+    tip: ['En alttan en üste kareleri say.', 'U<sub>tt</sub>, <b>tepeden tepeye</b> gerilimdir. V<sub>tt</sub> diye de yazılır.', 'U<sub>max</sub>, ortadan tepeye kadardır.', 'Voltmetre <b>etkin değeri</b> gösterir. Bu yüzden osiloskoptan farklı okunur.'] },
   dc: { n: 'DC gerilim', make: makeD, mark: 'd', rows: (s) => [['Dikey', `${num(s.n)} kare`], ['U', `${num(s.n)} × ${V(s.vd)} = ${nb(V(s.n * s.vd))}`]],
     tip: ['Ortadaki <b>0 V çizgisinden</b> yukarı say.', 'Çizgi ortanın altındaysa gerilim <b>eksidir</b>.'] },
   fr: { n: 'Frekans', make: makeF, mark: 't', rows: (s) => [['Yatay', `${s.n} kare`], ['T', `${s.n} × ${S(s.td)} = ${nb(S(s.T))}`], ['f = 1 / T', `${frac('1', S(s.T))} = ${nb(HZ(1000 / s.T))}`]],

@@ -134,7 +134,7 @@ export const COIL_TOPIC = {
       <p>Bobinin değerine <b>endüktans</b> denir. Sarımı ve nüveyi değiştir, çubuğa bak.</p>
       <div id="coA"></div>
       <div class="warn"><b>Yanabilir</b>Fazla akım teli ısıtır. Telin yalıtımı erir, sarımlar kısa devre olur.</div>
-      <details class="fold"><summary>Meraklısına: ters gerilim</summary><p>Bobinin akımı birden kesilirse uçlarında yüksek bir gerilim oluşur. Bu yüzden rölenin bobinine koruma diyodu bağlanır.</p></details>
+      <details class="fold"><summary>Ek bilgi: ters gerilim</summary><p>Bobinin akımı birden kesilirse uçlarında yüksek bir gerilim oluşur. Bu yüzden rölenin bobinine koruma diyodu bağlanır.</p></details>
       <p><a class="btn ghost block" href="#/konu/lcr">Nasıl ölçülür? LCR Metre</a></p>
     </section>
     <section data-p="bagla"><div id="coB"></div></section>
