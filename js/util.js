@@ -73,6 +73,13 @@ export const UNITS = {
   N: [['kez', 1]],
   J: [['imp/kWh', 1]],
   D: [['dk', 60], ['saat', 3600]],
+  U: [['m', 1]],
+  S: [['m²', 1]],
+  Z: [['mm', 1]],
+  Y: [['lx', 1]],
+  P: [['d/dk', 1]],
+  B: [['dB', 1]],
+  O: [['°C', 1]],
 };
 
 export function unitField(id, label, kind, defUnit, value = '', placeholder = '') {

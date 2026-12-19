@@ -40,7 +40,7 @@ export const KITAP = {
         { no: '2.6', title: 'Desibelmetre Ölçümleri', konular: ['desibelmetre'] },
         { no: '2.7', title: 'Termometre Ölçümleri', konular: ['termometre'] },
       ],
-      uygulamalar: [],
+      uygulamalar: [1, 2, 3, 4, 5],
     },
     { no: 3, title: 'Temel Mekanik Uygulamaları' },
     {
