@@ -129,4 +129,4 @@ export const CAP_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { codeFig, figS, figP };
+export { codeFig, figS, figP, frac };

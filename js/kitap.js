@@ -45,7 +45,7 @@ export const KITAP = {
       bolumler: [
         { no: '7.1', title: 'Elektronik Devre Çizimleri', konular: ['devre-cizimi'] },
         { no: '7.2', title: 'Kondansatörlü Devreler', konular: ['kondansator'], araclar: ['kondansator'] },
-        { no: '7.3', title: 'Bobinli Devreler', konular: [], bekle: ['Bobin'] },
+        { no: '7.3', title: 'Bobinli Devreler', konular: ['bobin'] },
         { no: '7.4', title: 'Diyotlu Devreler', konular: ['diyot'], araclar: ['led'] },
         { no: '7.5', title: 'Transistörlü Devreler', konular: ['transistor'] },
         { no: '7.6', title: 'Röleli Devreler', konular: ['role'] },

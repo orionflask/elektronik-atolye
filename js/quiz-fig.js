@@ -7,6 +7,7 @@ import { lcr } from './topics-lcr.js';
 import { fig } from './topics-measure.js';
 import { sym, schem, RULES } from './topics-sym.js';
 import { codeFig, figS, figP } from './topics-cap.js';
+import { coilPic, coilS, coilP } from './topics-coil.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -42,4 +43,11 @@ export const QF = [
   { t: 'kondansator', q: 'A ile B arasındaki toplam kapasite kaçtır?', f: () => figS(100, 100), a: ['50 µF', '200 µF', '100 µF', '10 µF'], e: 'Seri bağlı: (100 × 100) / 200 = 50 µF. Seride kapasite azalır.' },
   { t: 'kondansator', q: 'A ile B arasındaki toplam kapasite kaçtır?', f: () => figP(47, 10), a: ['57 µF', '37 µF', '8,25 µF', '470 µF'], e: 'Paralel bağlı: 47 + 10 = 57 µF.' },
   { t: 'kondansator', q: 'Bu sembol hangi kondansatörü gösterir?', f: sy('elko'), a: ['Elektrolitik (kutuplu)', 'Seramik', 'Film (polyester)', 'Ayarlı'], e: '+ işareti kutuplu olduğunu gösterir.' },
+  // 7.3 Bobin
+  { t: 'bobin', q: 'Bu sembol hangi bobini gösterir?', f: sy('ldemir'), a: ['Demir nüveli', 'Hava nüveli', 'Ferrit nüveli', 'Ayarlı'], e: 'Düz çizgiler demir nüveyi, kesikli çizgiler ferrit nüveyi gösterir.' },
+  { t: 'bobin', q: 'Resimdeki eleman hangisidir?', f: () => `<div class="rk-pic" style="max-width:230px;margin:0 auto">${coilPic('ferrit')}</div>`, a: ['Ferrit nüveli bobin', 'Direnç', 'Sigorta', 'Elektrolitik kondansatör'], e: 'Koyu gri çubuğun üzerine bakır tel sarılmış.' },
+  { t: 'bobin', q: 'A ile B arasındaki toplam endüktans kaçtır?', f: () => coilS(10, 10), a: ['20 mH', '5 mH', '10 mH', '100 mH'], e: 'Seri bağlı: 10 + 10 = 20 mH.' },
+  { t: 'bobin', q: 'A ile B arasındaki toplam endüktans kaçtır?', f: () => coilP(10, 10), a: ['5 mH', '20 mH', '10 mH', '1 mH'], e: 'Paralel bağlı: (10 × 10) / 20 = 5 mH.' },
+  { t: 'bobin', q: 'Endüktansın birimi nedir?', a: ['Henri (H)', 'Farad (F)', 'Ohm (Ω)', 'Hertz (Hz)'], e: 'Bobinin değeri endüktanstır; mH ve µH sık kullanılır.' },
+  { t: 'bobin', q: 'Hangisi bobinin endüktansını artırır?', a: ['Sarım sayısını artırmak', 'Sarım sayısını azaltmak', 'Nüveyi çıkarmak', 'Uçlarını ters bağlamak'], e: 'Sarım arttıkça manyetik alan güçlenir, endüktans artar.' },
 ];

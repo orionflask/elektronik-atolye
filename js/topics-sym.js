@@ -56,6 +56,8 @@ const SYM = {
   elko: `<path d="M6 32H43M55 32H94"/><path d="M43 14V50" stroke-width="3.200"/><path d="M62 14Q48 32 62 50" stroke-width="3.200"/>${label(31, 20, '+', 16)}`,
   ayar: '<path d="M6 32H43M57 32H94"/><path d="M43 14V50M57 14V50" stroke-width="3.200"/><path d="M30 54L68 12M68 12L58 15M68 12L66 22"/>',
   bobin: '<path d="M6 36H18a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0H94"/>',
+  lferrit: '<path d="M6 40H18a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0H94"/><path d="M18 24H82M18 16H82" stroke-dasharray="8 6"/>',
+  ldemir: '<path d="M6 40H18a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0H94"/><path d="M18 24H82M18 16H82"/>',
   trafo: `<path d="M8 6H34M8 54H34M66 6H92M66 54H92"/>${coilV(34, 1)}${coilV(66, 0)}<path d="M46 8V52M54 8V52"/>`,
   diyot: tri('<path d="M62 17V47" stroke-width="3.200"/>'),
   zener: tri('<path d="M54 12L62 17V47L70 52" stroke-width="3"/>'),

@@ -14,6 +14,7 @@ import { LCR_TOPIC } from './topics-lcr.js';
 import { MEASURE_TOPIC } from './topics-measure.js';
 import { DRAW_TOPIC } from './topics-sym.js';
 import { CAP_TOPIC } from './topics-cap.js';
+import { COIL_TOPIC } from './topics-coil.js';
 import { birimById, birimTopics } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----
@@ -159,6 +160,7 @@ const ALL = [
   KIR_TOPIC,
   DRAW_TOPIC,
   CAP_TOPIC,
+  COIL_TOPIC,
   AC_TOPIC,
   TRAFO_TOPIC,
   {
@@ -249,7 +251,7 @@ export const COURSES = [
     units: [
       { title: 'Temel kavramlar', ids: ['temel', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
       { title: 'Ölçme ve devre kurma', ids: ['devre-cizimi', 'breadboard', 'multimetre', 'lcr', 'devre-olcme'] },
-      { title: 'Kondansatör ve alternatif akım', ids: ['kondansator', 'ac', 'trafo'] },
+      { title: 'Kondansatör, bobin ve alternatif akım', ids: ['kondansator', 'bobin', 'ac', 'trafo'] },
       { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },
       { title: 'Entegre devreler ve dijital', ids: ['opamp', '555', 'lojik'] },
     ],
