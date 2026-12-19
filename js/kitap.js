@@ -23,8 +23,8 @@ export const KITAP = {
       bolumler: [
         { no: '4.1', title: 'Temel Elektrik Devresi', konular: ['elektrik-devresi'] },
         { no: '4.2', title: 'Elektriksel Ölçü Aletleri ve Türleri', konular: ['olcu-aletleri'] },
-        { no: '4.3', title: 'Voltmetreyle Gerilim Ölçümleri', konular: [], bekle: ['Voltmetre'] },
-        { no: '4.4', title: 'Ampermetreyle Akım Ölçümleri', konular: [], bekle: ['Ampermetre'] },
+        { no: '4.3', title: 'Voltmetreyle Gerilim Ölçümleri', konular: ['voltmetre'] },
+        { no: '4.4', title: 'Ampermetreyle Akım Ölçümleri', konular: ['ampermetre'] },
         { no: '4.5', title: 'Frekansmetreyle Frekans Ölçümü', konular: [], bekle: ['Frekansmetre'] },
         { no: '4.6', title: 'Wattmetre ve Kosinüsfimetreyle Güç Ölçümleri', konular: [], bekle: ['Wattmetre ve cosφ'] },
         { no: '4.7', title: 'Elektrik Sayacıyla Enerji Ölçümleri', konular: [], bekle: ['Elektrik Sayacı'] },

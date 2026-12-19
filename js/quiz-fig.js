@@ -20,6 +20,7 @@ import { phasePic, wayPic } from './topics-etch.js';
 import { wrongPic, ledPic } from './topics-asm.js';
 import { stateFig, netFig } from './topics-devre.js';
 import { gauge, SCALES } from './topics-alet.js';
+import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -169,4 +170,18 @@ export const QF = [
   { t: 'olcu-aletleri', q: 'Harcanan elektrik enerjisini hangi alet ölçer?', a: ['Elektrik sayacı', 'Wattmetre', 'Ohmmetre', 'Voltmetre'], e: 'Sayaç enerjiyi kWh olarak gösterir.' },
   { t: 'olcu-aletleri', q: 'Ölçme sınırı ölçülecek değerden küçük olursa ne olur?', a: ['İbre sona vurur, alet bozulabilir', 'Daha doğru ölçer', 'Değer ikiye katlanır', 'Hiçbir şey olmaz'], e: 'Sınır her zaman ölçülecek değerden büyük seçilir.' },
   { t: 'olcu-aletleri', q: 'Dijital aletin analog alete göre üstünlüğü nedir?', a: ['Değeri rakamla yazar, okuması kolaydır', 'Pilsiz çalışır', 'Her akımı ölçer', 'Hiç yanılmaz'], e: 'Dijital aletin de yanılma payı vardır ama okuma hatası azalır.' },
+  { t: 'voltmetre', q: 'Voltmetre devreye nasıl bağlanır?', a: ['Ölçülecek elemana paralel', 'Devreye seri', 'Yalnız artı uca', 'Anahtarın yerine'], e: 'Voltmetre iki nokta arasındaki gerilimi ölçer.' },
+  { t: 'voltmetre', q: 'Bu bağlantıda lamba neden yanmıyor?', f: () => vConn('seri'), a: ['Voltmetre seri bağlanmış', 'Pil ters bağlanmış', 'Anahtar açık', 'Sigorta atmış'], e: 'Voltmetrenin direnci çok büyüktür, akımı neredeyse durdurur.' },
+  { t: 'voltmetre', q: 'Pil 12 V, anahtar açık. Voltmetre kaç gösterir?', f: () => vPlace('pil', false, 12, 0), a: ['12 V', '0 V', '6 V', '24 V'], e: 'Voltmetre pilin uçlarında. Lamba yanmasa da pil 12 V verir.' },
+  { t: 'voltmetre', q: 'Pil 12 V, anahtar açık. Voltmetre kaç gösterir?', f: () => vPlace('lamba', false, 12, 0), a: ['0 V', '12 V', '6 V', '24 V'], e: 'Devre açık, lambaya gerilim gelmez.' },
+  { t: 'voltmetre', q: 'Pil 12 V, anahtar açık. Voltmetre kaç gösterir?', f: () => vPlace('anahtar', false, 12, 0), a: ['12 V', '0 V', '6 V', '24 V'], e: 'Açık anahtarın iki ucu arasında kaynağın gerilimi görülür.' },
+  { t: 'voltmetre', q: 'Dijital DC voltmetre −12 V gösteriyor. Neden?', f: () => vConn('ters'), a: ['Uçları ters bağlanmış', 'Pil bitmiş', 'Devre kısa devre', 'Lamba bozuk'], e: 'Artı uç devrenin artısına bağlanmalıdır.' },
+  { t: 'voltmetre', q: 'Voltmetrenin iç direnci neden çok büyüktür?', a: ['Devreden akım çekmesin diye', 'Lambayı parlatsın diye', 'Sigortayı attırsın diye', 'Ucuz olsun diye'], e: 'Az akım çektiği için ölçtüğü devreyi değiştirmez.' },
+  { t: 'ampermetre', q: 'Ampermetre devreye nasıl bağlanır?', a: ['Seri', 'Paralel', 'Pilin iki ucuna', 'Prizin iki ucuna'], e: 'Ölçülecek akım aletin içinden geçmelidir.' },
+  { t: 'ampermetre', q: 'Ampermetre böyle bağlanırsa ne olur?', f: () => aConn('par'), a: ['Kısa devre olur, sigorta atar', 'Doğru ölçer', 'Lamba daha parlak yanar', 'Alet 0 A gösterir'], e: 'Ampermetrenin iç direnci sıfıra yakındır.' },
+  { t: 'ampermetre', q: 'Her lamba 0,5 A çekiyor. Ampermetre kaç gösterir?', f: () => aPlace('ana', true, 0), a: ['1 A', '0,5 A', '0,25 A', '0 A'], e: 'Ana yoldan iki akım birden geçer: 0,5 + 0,5 = 1 A.' },
+  { t: 'ampermetre', q: 'Her lamba 0,5 A çekiyor. Ampermetre kaç gösterir?', f: () => aPlace('kol', true, 0), a: ['0,5 A', '1 A', '0,25 A', '0 A'], e: 'Alet L1 kolunda, yalnız L1’in akımını görür.' },
+  { t: 'ampermetre', q: 'Isıtıcı çalışıyor. Pens ampermetre kaç gösterir?', f: () => clampPic('iki', '?'), a: ['0 A', 'Isıtıcının akımını', 'Akımın iki katını', '230 A'], e: 'Faz ve nötr birlikte tutulmuş, manyetik alanları birbirini götürür.' },
+  { t: 'ampermetre', q: 'Pens ampermetrenin üstünlüğü nedir?', a: ['Devreyi açmadan ölçer', 'Gerilimi artırır', 'Pilsiz çalışır', 'İki kabloyu birden ölçer'], e: 'Kablonun çevresindeki manyetik alanı ölçer.' },
+  { t: 'ampermetre', q: 'Anahtar açıkken seri bağlı ampermetre kaç gösterir?', a: ['0 A', 'En büyük değeri', 'Pilin gerilimini', 'Lambanın gücünü'], e: 'Akım yalnız kapalı devrede geçer.' },
 ];

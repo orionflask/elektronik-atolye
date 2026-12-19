@@ -168,3 +168,5 @@ export const CIRCUIT_TOPIC = {
 
 // Test soruları da kullanır
 export { stateFig, netFig, NET, volts };
+// Voltmetre ve ampermetre sayfaları da kullanır
+export { L, dotAt, src, lamp, sw, fuse, arrow, draw, RED, BGC };
