@@ -18,9 +18,9 @@ export const KITAP = {
       ],
       bolumler: [
         { no: '1.1', title: 'Çevresel Koruyucu Önlemler', konular: ['atolye-kurallari', 'elektrik-carpmasi', 'elektrik-kazasi', 'yangin-acil'] },
-        { no: '1.2', title: 'Kişisel Koruyucu Donanımlar (KKD)', konular: [], bekle: ['Koruyucu Donanımlar'] },
+        { no: '1.2', title: 'Kişisel Koruyucu Donanımlar (KKD)', konular: ['koruyucu-donanim'] },
       ],
-      uygulamalar: [],
+      uygulamalar: [1],
     },
     { no: 2, title: 'Fiziksel Ölçme Uygulamaları' },
     { no: 3, title: 'Temel Mekanik Uygulamaları' },

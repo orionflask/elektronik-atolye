@@ -26,6 +26,7 @@ import { kom, vav, dim, imp, led } from './topics-lamba.js';
 import { front, two, home, ALL, KINDS } from './topics-priz.js';
 import { room, sign, body } from './topics-isg.js';
 import { aid, water, kacFig } from './topics-acil.js';
+import { who } from './topics-kkd.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -302,4 +303,11 @@ export const QF = [
   { t: 'yangin-acil', q: 'Dumanlı yerde nasıl ilerlenir?', f: () => kacFig('duman'), a: ['Eğilerek', 'Koşarak', 'Parmak ucunda', 'Zıplayarak'], e: 'Duman yukarıda toplanır.' },
   { t: 'yangin-acil', q: 'Depremde sarsıntı sürerken ne yapılır?', a: ['Çök, kapan, tutun', 'Merdivene koş', 'Asansöre bin', 'Pencereyi aç'], e: 'Dışarı sarsıntı bitince çıkılır.' },
   { t: 'yangin-acil', q: 'Giysin tutuştu. Ne yaparsın?', a: ['Durur, yatar, yuvarlanırım', 'Kapıya koşarım', 'Giysimi sallarım', 'Pencereyi açarım'], e: 'Koşmak alevi büyütür.' },
+  // 1.2 Koruyucu donanımlar
+  { t: 'koruyucu-donanim', q: 'Lehim yaparken hangisi takılmaz?', a: ['Eldiven', 'Gözlük', 'Önlük', 'Maske'], e: 'Eldiven sıcakta erir, ele yapışır.' },
+  { t: 'koruyucu-donanim', q: 'Matkapla delerken eldiven neden takılmaz?', a: ['Dönen uç eldiveni kapar', 'Eldiven akımı iletir', 'Eldiven gürültü yapar', 'Eldiven matkabı soğutur'], e: 'Eldivenle birlikte eli de çeker.' },
+  { t: 'koruyucu-donanim', q: 'Bu çalışan hangi iki donanımı takmış?', f: () => who(['goz', 'kulak'], 'İki donanım takmış çalışan', 1), a: ['Gözlük ve kulaklık', 'Baret ve maske', 'Maske ve kulaklık', 'Baret ve gözlük'], e: 'Gürültülü yerde, parça sıçrayan işte böyle çalışılır.' },
+  { t: 'koruyucu-donanim', q: 'Toz maskesi hangisini tutmaz?', a: ['Asit buharını', 'Duvar tozunu', 'Zımpara tozunu', 'Tahta tozunu'], e: 'Buhar için gaz maskesi gerekir.' },
+  { t: 'koruyucu-donanim', q: 'Yalıtkan eldiven takmadan önce nasıl denenir?', a: ['Şişirilir, hava kaçırıyor mu bakılır', 'Suya sokulur', 'Prize değdirilir', 'Ateşe tutulur'], e: 'Küçük bir delik bile akımı geçirir.' },
+  { t: 'koruyucu-donanim', q: 'Kablo bacağı keserken gözlük neden takılır?', a: ['Kesilen parça fırlar', 'Işık gözü alır', 'Koku yakar', 'Kablo ısınır'], e: 'Küçük tel parçası göze gelebilir.' },
 ];
