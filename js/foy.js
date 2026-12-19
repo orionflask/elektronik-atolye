@@ -3,6 +3,7 @@ import { $, $$, store, si, num, esc, parseNum, UNITS } from './util.js';
 import { birimById } from './kitap.js';
 import { svg, label, zigH } from './topics-b6.js';
 import { dmm, lead, dot, RED } from './topics-measure.js';
+import { UYG4 } from './foy4.js';
 import { UYG7 } from './foy7.js';
 import { UYG8 } from './foy8.js';
 
@@ -103,7 +104,7 @@ const UYG = {
 };
 
 // Her birimin föyleri kendi içinde 1'den numaralanır
-export const uygOf = (bid, n) => ({ 'tee9-7': UYG7, 'tee9-8': UYG8 }[bid] || UYG)[n];
+export const uygOf = (bid, n) => ({ 'tee9-4': UYG4, 'tee9-7': UYG7, 'tee9-8': UYG8 }[bid] || UYG)[n];
 
 /* ---------- Sayfa ---------- */
 const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV' };

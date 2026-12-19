@@ -29,7 +29,7 @@ export const KITAP = {
         { no: '4.6', title: 'Wattmetre ve Kosinüsfimetreyle Güç Ölçümleri', konular: ['wattmetre'] },
         { no: '4.7', title: 'Elektrik Sayacıyla Enerji Ölçümleri', konular: ['elektrik-sayaci'] },
       ],
-      uygulamalar: [],
+      uygulamalar: [1, 2],
     },
     { no: 5, title: 'Elektrik Tesisat Uygulamaları' },
     {

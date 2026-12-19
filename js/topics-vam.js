@@ -40,11 +40,11 @@ const VC = {
 };
 // Voltmetre nerede: pil | lamba | anahtar. on: anahtar kapalı
 const vRead = (p, on) => (p === 'pil' ? 1 : (p === 'lamba') === on ? 1 : 0);
-function vPlace(p, on, U = 12, val = 1) {
+function vPlace(p, on, U = 12, val = 1, kay = src()) {
   const s = val ? `${vRead(p, on) ? U : 0} V` : '?';
   const at = { pil: `<path d="M34 66H108V150H34"/>${dotAt(34, 66)}${dotAt(34, 150)}`, lamba: `<path d="M260 64H196V152H260"/>${dotAt(260, 64)}${dotAt(260, 152)}`, anahtar: `<path d="M112 40V88H188V40"/>${dotAt(112, 40)}${dotAt(188, 40)}` }[p];
   const m = { pil: M(108, 108, 'V', [s, 130, 114, 'start']), lamba: M(196, 108, 'V', [s, 174, 114, 'end']), anahtar: M(150, 88, 'V', [s, 150, 126]) }[p];
-  return draw(`<path d="M34 102V40H260V176H34V114"/>${at}${src()}${sw(150, 40, 'S', on, 1)}${lamp(260, 108, '', on && val ? 1 : 0)}${m}`, `Voltmetre ${{ pil: 'pilin', lamba: 'lambanın', anahtar: 'anahtarın' }[p]} uçlarında, anahtar ${on ? 'kapalı' : 'açık'}`);
+  return draw(`<path d="M34 102V40H260V176H34V114"/>${at}${kay}${sw(150, 40, 'S', on, 1)}${lamp(260, 108, '', on && val ? 1 : 0)}${m}`, `Voltmetre ${{ pil: 'pilin', lamba: 'lambanın', anahtar: 'anahtarın' }[p]} uçlarında, anahtar ${on ? 'kapalı' : 'açık'}`);
 }
 const VWHY = {
   pil: ['Pil hep 12 V verir. Anahtarın durumu değiştirmez.', 'Lamba yanmasa da pilin uçlarında 12 V vardır.'],
