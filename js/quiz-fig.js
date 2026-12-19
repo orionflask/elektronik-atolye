@@ -28,6 +28,7 @@ import { room, sign, body } from './topics-isg.js';
 import { aid, water, kacFig } from './topics-acil.js';
 import { who } from './topics-kkd.js';
 import { ruler, caliper, vernier, ERR } from './topics-uzun.js';
+import { micro, scaleM, wire, luxFig, distFig } from './topics-mikro.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -324,4 +325,17 @@ export const QF = [
   { t: 'kumpas', q: 'Deliğin derinliği kumpasın hangi parçasıyla ölçülür?', a: ['Kılıç', 'Dış çeneler', 'İç çeneler', 'Sabitleme vidası'], e: 'Kılıç, kumpas açıldıkça arkadan çıkar.' },
   { t: 'kumpas', q: 'Turuncu parça ne işe yarar?', f: () => caliper(44, 'vid'), a: ['Ölçünün kaymasını önler', 'Küsuratı gösterir', 'Derinliği ölçer', 'Çeneyi keskinleştirir'], e: 'Sabitleme vidası çeneyi yerinde tutar.' },
   { t: 'kumpas', q: 'Verniyerin sıfırı 21 ile 22 arasında. Tam milimetre kaçtır?', a: ['21', '22', '21,5', '43'], e: 'Her zaman solda kalan çizgi okunur.' },
+  // 2.3 Mikrometre, 2.4 Lüksmetre
+  { t: 'mikrometre', q: 'Mikrometre kaç mm gösteriyor?', f: () => scaleM({ h: 15, k: 32 }), a: ['7,82 mm', '7,32 mm', '8,32 mm', '7,28 mm'], e: '7 + 0,50 + 0,32 = 7,82 mm. Alttaki yarım çizgi görünüyor.' },
+  { t: 'mikrometre', q: 'Mikrometre kaç mm gösteriyor?', f: () => scaleM({ h: 8, k: 17 }), a: ['4,17 mm', '4,67 mm', '5,17 mm', '4,71 mm'], e: 'Altta yarım çizgi yok: 4 + 0,17 = 4,17 mm.' },
+  { t: 'mikrometre', q: 'Turuncu parça ne işe yarar?', f: () => micro(26, 'cir'), a: ['Parçayı hep aynı güçle sıkar', 'Ölçüyü kilitler', 'Yarım milimetreyi gösterir', 'Parçayı keser'], e: 'Cırcırdan ses gelince durulur.' },
+  { t: 'mikrometre', q: 'Tamburun bir çizgisi kaç mm’dir?', a: ['0,01 mm', '0,1 mm', '0,5 mm', '1 mm'], e: '0,5 mm’lik tur 50 çizgiye bölünmüştür.' },
+  { t: 'mikrometre', q: 'Yarım milimetre çizgisi unutulursa ölçü nasıl çıkar?', a: ['0,5 mm küçük', '0,5 mm büyük', '0,05 mm küçük', 'Doğru'], e: 'Kovanın altındaki çizgiye her zaman bakılır.' },
+  { t: 'mikrometre', q: 'Bobin telinde bakırın çapını bulmak için önce ne yapılır?', f: () => wire, a: ['Emaye kazınır', 'Tel ısıtılır', 'Tel bükülür', 'Tel ikiye katlanır'], e: 'Emaye yalıtkandır, bakırın çapına katılmaz.' },
+  { t: 'luksmetre', q: 'Aydınlık düzeyi kaç lükstür?', f: () => luxFig('36', 'x10'), a: ['360 lx', '36 lx', '3600 lx', '46 lx'], e: '36 × 10 = 360 lx.' },
+  { t: 'luksmetre', q: 'Uzaklık iki katına çıkarsa aydınlık ne olur?', f: () => distFig(2), a: ['Dörtte bire iner', 'Yarıya iner', 'Değişmez', 'İki katına çıkar'], e: 'Işık dört kat geniş bir yüzeye yayılır.' },
+  { t: 'luksmetre', q: 'Lüksmetrenin sensörü nereye konur?', a: ['Çalışılan yüzeye, beyaz yüzü ışığa', 'Lambanın arkasına', 'Cebe', 'Yere ters çevrilerek'], e: 'Çalıştığın yere düşen ışık önemlidir.' },
+  { t: 'luksmetre', q: 'Sınıf için en az kaç lüks gerekir?', a: ['300 lx', '30 lx', '50 lx', '3000 lx'], e: 'Uygulama atölyesinde 500 lx gerekir.' },
+  { t: 'luksmetre', q: 'HOLD tuşu ne yapar?', a: ['Değeri ekranda tutar', 'Cihazı kapatır', 'Lambayı söndürür', 'Birimi değiştirir'], e: 'Yeni ölçümden önce bir daha basılır.' },
+  { t: 'luksmetre', q: 'Ölçerken hangisi sonucu küçültür?', a: ['Gölgenin sensöre düşmesi', 'Sensörü silmek', 'Biraz beklemek', 'Ekran ışığını yakmak'], e: 'Gölge, sensöre gelen ışığı azaltır.' },
 ];

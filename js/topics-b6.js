@@ -1121,10 +1121,11 @@ function mountMcq(box, make) {
     const q = make();
     box.innerHTML = `${q.html}
       <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${o}</span></button>`).join('')}</div>
-      <div data-x aria-live="polite"></div>${total ? `<p class="small muted center" style="margin:10px 0 0">${total} sorudan ${score} doğru</p>` : ''}`;
+      <div data-x aria-live="polite"></div><p class="small muted center" style="margin:10px 0 0" data-score>${total ? `${total} sorudan ${score} doğru` : ''}</p>`;
     $$('.opt', box).forEach((b) => b.addEventListener('click', () => {
       const ok = q.opts[+b.dataset.k] === q.right;
       total++; if (ok) score++;
+      $('[data-score]', box).textContent = `${total} sorudan ${score} doğru`;
       $$('.opt', box).forEach((x, j) => { x.disabled = true; if (q.opts[j] === q.right) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
       $('[data-x]', box).innerHTML = `<div class="${ok ? 'note' : 'warn'} hs-fb"><b>${ok ? 'Doğru!' : `Doğrusu: ${q.right}`}</b><span>${q.exp}</span></div><button class="btn block" data-next>Yeni soru</button>`;
       $('[data-next]', box).addEventListener('click', next);

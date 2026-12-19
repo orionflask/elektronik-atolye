@@ -34,8 +34,8 @@ export const KITAP = {
       bolumler: [
         { no: '2.1', title: 'Metre Ölçümleri', konular: ['metre'] },
         { no: '2.2', title: 'Kumpasla Ölçümler', konular: ['kumpas'] },
-        { no: '2.3', title: 'Mikrometre Ölçümleri', konular: [], bekle: ['Mikrometre'] },
-        { no: '2.4', title: 'Lüksmetre Ölçümleri', konular: [], bekle: ['Lüksmetre'] },
+        { no: '2.3', title: 'Mikrometre Ölçümleri', konular: ['mikrometre'] },
+        { no: '2.4', title: 'Lüksmetre Ölçümleri', konular: ['luksmetre'] },
         { no: '2.5', title: 'Takometre Ölçümleri', konular: [], bekle: ['Takometre'] },
         { no: '2.6', title: 'Desibelmetre Ölçümleri', konular: [], bekle: ['Desibelmetre'] },
         { no: '2.7', title: 'Termometre Ölçümleri', konular: [], bekle: ['Termometre'] },
