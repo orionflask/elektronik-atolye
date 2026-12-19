@@ -158,4 +158,4 @@ export const BJT_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { figSw, symQ, scene as bjtScene, JOBS as BJT_JOBS };
+export { Q, figSw, symQ, scene as bjtScene, JOBS as BJT_JOBS };

@@ -10,6 +10,7 @@ import { codeFig, figS, figP } from './topics-cap.js';
 import { coilPic, coilS, coilP } from './topics-coil.js';
 import { figLamp, figZen, diodeScene, DIODE_JOBS } from './topics-diode.js';
 import { figSw, symQ, bjtScene, BJT_JOBS } from './topics-bjt.js';
+import { figLamps, figDrive, relayScene, RELAY_JOBS } from './topics-relay.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -66,4 +67,10 @@ export const QF = [
   { t: 'transistor', q: 'Kırmızı prob 2\'de sabitken 1 ve 3 ile değer okundu. 2 numaralı uç ve tip nedir?', f: () => bjtScene(BJT_JOBS[0], 3), a: ['Beyz, NPN', 'Beyz, PNP', 'Emiter, NPN', 'Kollektör, PNP'], e: 'İki uçla da değer veren uç beyzdir. Sabit prob kırmızıysa tip NPN\'dir.' },
   { t: 'transistor', q: 'C (1) ile E (3) arası iki yönde de böyle ölçülüyor. Transistörün durumu nedir?', f: () => bjtScene(BJT_JOBS[2], 4), a: ['Kısa devre', 'Sağlam', 'Kopuk', 'Kesimde'], e: 'Sağlam transistörde C-E arası iki yönde de OL olur.' },
   { t: 'transistor', q: 'Beyzden 0,64 V ve 0,66 V okundu. 0,66 V veren uç hangisidir?', a: ['Emiter', 'Kollektör', 'Beyz', 'Anot'], e: 'Büyük değer emiteri, küçük değer kollektörü gösterir.' },
+  // 7.6 Röle
+  { t: 'role', q: 'S anahtarı kapalı. Hangi lamba yanar?', f: () => figLamps(true, true), a: ['H2', 'H1', 'İkisi de', 'Hiçbiri'], e: 'Röle çeker, COM ucu NO\'ya bağlanır. H2 yanar.' },
+  { t: 'role', q: 'Soru işareti yerine hangi eleman, niçin bağlanır?', f: () => figDrive(0, false, true), a: ['Diyot, transistörü korumak için', 'LED, röleyi göstermek için', 'Direnç, bobini ısıtmak için', 'Sigorta, kaynağı korumak için'], e: 'Bobin akımı kesilince oluşan ters gerilimi diyot söndürür.' },
+  { t: 'role', q: 'Rölenin A1–A2 uçları böyle ölçülüyor. Durumu nedir?', f: () => relayScene(RELAY_JOBS[1], 2), a: ['Bobin kopuk', 'Bobin sağlam', 'Bobin kısa devre', 'Kontak yapışmış'], e: 'Sağlam bobinin belirli bir direnci olur. OL, kopuk demektir.' },
+  { t: 'role', q: 'Röle enerjisiz. COM–NO arası böyle ölçülüyor. Ne anlarsın?', f: () => relayScene(RELAY_JOBS[2], 4), a: ['Kontak yapışmış', 'Kontak sağlam', 'Bobin kopuk', 'Multimetre bozuk'], e: 'Enerji yokken COM–NO açık olmalı, yani OL görülmelidir.' },
+  { t: 'role', q: 'Rölenin üstünde "10 A 250 V AC" yazıyor. Bu neyi anlatır?', a: ['Kontağın dayandığı en yüksek değeri', 'Bobine verilecek gerilimi', 'Bobinin çektiği akımı', 'Rölenin ürettiği gerilimi'], e: 'Yükün akımı ve gerilimi bu değeri aşmamalıdır.' },
 ];
