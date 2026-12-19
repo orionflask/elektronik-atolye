@@ -144,7 +144,7 @@ export const SPLICE_TOPIC = {
   id: 'ek-baglanti', title: 'Ek ve Bağlantı', short: 'Kablo soyma, ekler, klemens, fiş',
   html: tabs([['soy', 'Soy'], ['ek', 'Ek'], ['bag', 'Klemens'], ['fis', 'Fiş'], ['soru', 'Alıştırma']], 'ek'),
   mount: (el) => {
-    steps($('#eksoy', el), SOY, (i) => pic(320, 156, SOY[i][3](), `${i + 1}. adım: ${SOY[i][0]}`));
+    steps($('#eksoy', el), SOY, soyFig);
     choose($('#ekek', el), [['k', Object.entries(EK).map(([k, v]) => [k, v.n])]], ([k], c) => `${c(0)}${fig(ekFig(k))}${rows(EK[k].r)}<p>${EK[k].x}</p><div class="note"><b>Ek nerede yapılır?</b>Yalnız buat içinde. Üzeri izole bantla kapatılır.</div><div class="warn"><b>Gevşek ek yangın çıkarır</b>Gevşek yer ısınır ve kıvılcım yapar. Sigorta bunu fark etmeyebilir.</div>`);
     choose($('#ekbag', el), [['k', Object.entries(BAG).map(([k, v]) => [k, v.n])]], ([k], c) => `${c(0)}${fig(bagFig(k))}${rows(BAG[k].r)}<p>${BAG[k].x}</p><div class="note"><b>Son kontrol</b>Kabloyu hafifçe çek. Yerinden oynuyorsa yeniden sık.</div>`);
     steps($('#ekfis', el), FIS, plugFig);
@@ -154,4 +154,7 @@ export const SPLICE_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { cable, ekFig, bagFig, plugFig, kesFig };
+const soyFig = (i) => pic(320, 156, SOY[i][3](), `${i + 1}. adım: ${SOY[i][0]}`);
+// Çift T ek: iki damar, ekler kaydırılmış
+const ciftT = () => { const kol = (x, y, c) => `<g transform="translate(${x} 0) rotate(90)">${tube(y + 34, 0, 190 - y, 22, c)}</g>`, hat = (x, y, c) => `${solid(x - 22, y, 100, 9)}${cop(`M${x} ${y + 40}V${y - 6}`)}${coil(x + 12, y, 6)}${tube(-6, y, x - 12, 24, c)}${tube(x + 74, y, 260 - x, 24, c)}`; return pic(320, 190, `${hat(212, 104, BL)}${kol(212, 104, BL)}${hat(92, 42, BR)}${kol(92, 42, BR)}`, 'Çift T ek: iki damarda kaydırılmış iki kol'); };
+export { soyFig, ciftT, cable, ekFig, bagFig, plugFig, kesFig };

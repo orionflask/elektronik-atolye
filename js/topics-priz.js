@@ -149,4 +149,4 @@ export const HOME_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { front, two, home, ALL, KINDS };
+export { face, front, two, home, ALL, KINDS };
