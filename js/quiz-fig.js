@@ -16,6 +16,8 @@ import { figRect, figFil, outWave, filtered, samples, RECT } from './topics-rect
 import { figReg, pinPic } from './topics-regu.js';
 import { joint } from './topics-solder.js';
 import { rulePic, cardPic } from './topics-pcb.js';
+import { phasePic, wayPic } from './topics-etch.js';
+import { wrongPic, ledPic } from './topics-asm.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -130,4 +132,21 @@ export const QF = [
   { t: 'patern', q: 'Bakır yüze neden ayna görüntüsü çizilir?', a: ['Elemanlar öbür yüzde durduğu için', 'Bakır daha çabuk erisin diye', 'Yollar kısalsın diye', 'Lehim parlak olsun diye'], e: 'Kart çevrilince sağ ile sol yer değiştirir.' },
   { t: 'patern', q: 'Bir yol, başka bir yolun üstünden geçmek zorunda. Ne kullanılır?', a: ['Atlama teli', 'Daha büyük ped', 'Emme fitili', 'Daha ince yol'], e: 'Atlama teli üstten takılır, yollar birbirine değmez.' },
   { t: 'patern', q: 'Hangi yollar daha kalın çizilmelidir?', a: ['Çok akım geçen yollar', 'En kısa yollar', 'LED’in yanındaki yollar', 'Plaketin kenarındaki yollar'], e: 'İnce yol yüksek akımda ısınır.' },
+
+  // Plaket çıkarma
+  { t: 'plaket', q: 'Plaketin yapısı nasıldır?', a: ['Yalıtkan levha üstünde ince bakır', 'Bakır üstünde kalın demir', 'Baştan sona bakır', 'Baştan sona plastik'], e: 'Fazla bakır kaldırılınca geriye yollar kalır.' },
+  { t: 'plaket', q: 'Boyanın eritme sırasındaki görevi nedir?', a: ['Altındaki bakırı korumak', 'Bakırı eritmek', 'Plaketi sertleştirmek', 'Lehimi tutmak'], e: 'Boyalı yer korunur, açık yer erir.' },
+  { t: 'plaket', q: 'Bu plaket hangi aşamadadır?', f: () => phasePic(1), a: ['Eritilmiş, boya silinmemiş', 'Henüz çizilmemiş', 'Çizilmiş, eritilmemiş', 'Bitmiş, boya silinmiş'], e: 'Açık bakır erimiş, yolların üstünde siyah boya duruyor.' },
+  { t: 'plaket', q: 'Bu aktarma yönteminin adı nedir?', f: () => wayPic('cnc', 1), a: ['CNC kazıma', 'Ütüleme', 'Kalemle çizim', 'Fotografik yöntem'], e: 'Makine, yolların çevresindeki bakırı kazır. Asit gerekmez.' },
+  { t: 'plaket', q: 'Ütüleme yönteminde ısı az gelirse ne olur?', a: ['Yollar kopuk çıkar', 'Bakır erir', 'Plaket kırılır', 'Yollar kalınlaşır'], e: 'Toner bakıra tam yapışmaz.' },
+  { t: 'plaket', q: 'Asit banyosunda çalışırken hangisi doğrudur?', a: ['Gözlük ve eldiven takılır, ortam havalandırılır', 'Plaket elle tutulur', 'Pencere kapatılır', 'Artık asit lavaboya dökülür'], e: 'Karışımı da yalnız öğretmen hazırlar.' },
+  { t: 'plaket', q: 'Plaket banyoda gereğinden uzun kalırsa ne olur?', a: ['Yollar incelir ve kopabilir', 'Bakır kalınlaşır', 'Delikler açılır', 'Boya sertleşir'], e: 'Asit, boyanın kenarından da bakıra ulaşır.' },
+  // Montaj ve test
+  { t: 'montaj', q: 'Bu kartta hangi hata vardır?', f: () => wrongPic('gap'), a: ['Yol kopuk', 'Lehim köprüsü', 'Ped lehimlenmemiş', 'Hata yok'], e: 'Alttaki yol ortadan kopmuş. O bağlantıdan akım geçmez.' },
+  { t: 'montaj', q: 'Bu kartta hangi hata vardır?', f: () => wrongPic('kop'), a: ['İki ped lehimle birleşmiş', 'Yol kopuk', 'Ped lehimlenmemiş', 'Hata yok'], e: 'LED’in iki bacağı kısa devre olmuş.' },
+  { t: 'montaj', q: 'Bu kartta LED nasıl takılmıştır?', f: () => ledPic(1), a: ['Ters', 'Doğru', 'Bakır yüze', 'Yan yatık'], e: 'LED’in düz kenarı eksi yola bakmalıydı.' },
+  { t: 'montaj', q: 'Elemanlar takılmadan önce boş kartta ne yapılır?', a: ['Yollar buzzerla ölçülür', 'Enerji verilir', 'Boya sürülür', 'Bacaklar kesilir'], e: 'Kopuk ya da birleşmiş yollar baştan bulunur.' },
+  { t: 'montaj', q: 'Enerji vermeden önce artı ile eksi giriş arasında buzzer ötüyor. Anlamı nedir?', a: ['Kısa devre var', 'Kart sağlam', 'LED yanacak', 'Pil bitmiş'], e: 'Kısa devre bulunmadan enerji verilmez.' },
+  { t: 'montaj', q: 'Elektrolitik kondansatörün şeritli tarafı nereye gelir?', a: ['Eksi tarafa', 'Artı tarafa', 'Fark etmez', 'Kartın kenarına'], e: 'Ters takılan elektrolitik kondansatör ısınır ve patlayabilir.' },
+  { t: 'montaj', q: 'Kart oynatılınca LED bir yanıp bir sönüyor. En olası neden?', a: ['Soğuk ya da çatlak lehim', 'Direncin ters takılması', 'Yolların kalın olması', 'Pedlerin büyük olması'], e: 'Temas bir var bir yoktur. Ped yeniden lehimlenir.' },
 ];

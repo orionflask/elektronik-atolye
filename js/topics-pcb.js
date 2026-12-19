@@ -18,7 +18,7 @@ const CARD = {
   par: { n: 'Paralel iki direnç, LED’e seri', jp: 48, R: [['R1', 104, 184, 48], ['R2', 104, 184, 98]], T: [[[[56, 48], [104, 48]], [[104, 48], [104, 98]]], [[[184, 98], [184, 48], [212, 48], [244, 80]]], [END]] },
 };
 const NET = ['#c0392b', '#12855a', '#2f5f8f'];
-// o: m ayna · parts · pads · tracks · soft (yollar alttan görünür) · net (renkli) · fs yazı boyu · grid
+// o: flip LED ters · lit LED yanıyor · m ayna · parts · pads · tracks · soft (yollar alttan görünür) · net (renkli) · fs yazı boyu · grid
 function card(k, o = {}) {
   const C = CARD[k], X = (x) => (o.m ? 320 - x : x), fs = o.fs ?? 15;
   const T = o.T || C.T;
@@ -33,9 +33,10 @@ function card(k, o = {}) {
     if (!o.pads) s += `<circle cx="${X(56)}" cy="${C.jp}" r="9" fill="#d7dcdf" stroke="#59646b" stroke-width="1.500"/><circle cx="${X(56)}" cy="136" r="9" fill="#d7dcdf" stroke="#59646b" stroke-width="1.500"/>`;
     s += C.R.map(([, a, b, y]) => { const c = (a + b) / 2, w = Math.min(44, b - a - 22); return `${line(`M${X(a)} ${y}H${X(b)}`, '#7d8589', 3)}<rect x="${X(c) - w / 2}" y="${y - 9}" width="${w}" height="18" rx="7" fill="#e2c48d" fill-opacity="${f}" stroke="#7a5b24" stroke-width="1.800"/>${o.pads ? '' : line(`M${X(c) - w / 4} ${y - 8}v16`, '#ef6c00', 4) + line(`M${X(c)} ${y - 8}v16`, '#ef6c00', 4) + line(`M${X(c) + w / 4} ${y - 8}v16`, '#6d3b1d', 4)}`; }).join('');
     // LED: düz kenar katot tarafında (altta)
-    s += `<path d="M${X(244) - 22} 119A29 29 0 1 1 ${X(244) + 22} 119Z" fill="#e0463a" fill-opacity="${o.pads ? '.22' : '1'}" stroke="#8e1f17" stroke-width="2"/>`;
+    if (o.lit) s += `<circle cx="${X(244)}" cy="100" r="44" fill="#ff5a3c" fill-opacity=".35"/>`;
+    s += `<path${o.flip ? ` transform="rotate(180 ${X(244)} 100)"` : ''} d="M${X(244) - 22} 119A29 29 0 1 1 ${X(244) + 22} 119Z" fill="#e0463a" fill-opacity="${o.pads ? '.22' : '1'}" stroke="#8e1f17" stroke-width="2"/>`;
     if (o.pads) s += pad(X(244), 80) + pad(X(244), 120);
-    else s += `<circle cx="${X(244)}" cy="94" r="13" fill="#ff8a80" fill-opacity=".7"/>`;
+    else s += `<circle cx="${X(244)}" cy="94" r="13" fill="${o.lit ? '#fff3c4' : '#ff8a80'}" fill-opacity="${o.lit ? 1 : 0.7}"/>`;
   }
   if (o.names) s += `${C.R.map(([n, a, b, y]) => t(X((a + b) / 2), y - 14, n, 'middle', fs)).join('')}${t(X(244), 146 + fs * 0.6, 'LED', 'middle', fs)}`;
   if (o.sign ?? o.names) s += `${t(X(30), C.jp + fs * 0.35, '+', 'middle', fs + 4)}${t(X(30), 136 + fs * 0.35, '−', 'middle', fs + 4)}`;
@@ -196,5 +197,5 @@ export const PCB_TOPIC = {
   mount: (el) => { mountView($('#pcV', el)); mountDraw($('#pcA', el)); mountRule($('#pcB', el)); mountSide($('#pcS', el)); mountMcq($('#pcQ', el), nextQ); mountTabs(el); },
 };
 
-// Test soruları da kullanır
-export { rulePic, full as cardPic };
+// Test soruları, plaket ve montaj sayfaları da kullanır
+export { rulePic, full as cardPic, card, at, CARD, BOARD };

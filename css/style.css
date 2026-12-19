@@ -676,3 +676,7 @@ section[data-p] > p:first-child { margin-top: 0; }
 .pc-say { min-height: 3.2em; }
 #pcB .kr-rows li { grid-template-columns: 4.6em 1fr; }
 #pcB .kr-rows li b { font-size: 1.05rem; }
+
+/* Plaket çıkarma, montaj ve test */
+#etA .kr-rows li, #asC .kr-rows li { grid-template-columns: 5.6em 1fr; }
+#etA .kr-rows li b, #asC .kr-rows li b { font-size: 1.05rem; }

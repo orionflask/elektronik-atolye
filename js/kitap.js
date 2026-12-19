@@ -65,8 +65,8 @@ export const KITAP = {
       bolumler: [
         { no: '8.1', title: 'Lehimleme Uygulamaları', konular: ['lehimleme'] },
         { no: '8.2', title: 'Baskı Devre Paterni Oluşturma', konular: ['patern'] },
-        { no: '8.3', title: 'Baskı Devre Plaketi Çıkarma', konular: [], bekle: ['Plaket Çıkarma'] },
-        { no: '8.4', title: 'Baskı Devre Uygulamaları', konular: [], bekle: ['Montaj ve Test'] },
+        { no: '8.3', title: 'Baskı Devre Plaketi Çıkarma', konular: ['plaket'] },
+        { no: '8.4', title: 'Baskı Devre Uygulamaları', konular: ['montaj'] },
       ],
       uygulamalar: [],
     },
