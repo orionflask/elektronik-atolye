@@ -50,13 +50,13 @@ export function renderBirim(el, id) {
     ${b.bolumler.map((s) => `
       <h2 class="unit-title"><span>${s.no}</span>${s.title}</h2>
       <div class="list">
-        ${(s.bekle || []).map((x) => `<div class="row-link off"><span class="num">${s.no.split('.')[1]}</span><div><b>${x}</b><small>Hazırlanıyor</small></div></div>`).join('')}
         ${s.konular.map((tid) => {
           const t = topic(tid);
           return `<a class="row-link" href="#/konu/${t.id}?birim=${b.id}"><span class="num">${s.no.split('.')[1]}</span>
             <div><b>${t.title}</b><small>${t.short}</small></div>
             ${read.includes(t.id) ? '<span class="badge">Okundu</span>' : '<span class="chev">›</span>'}</a>`;
         }).join('')}
+        ${(s.bekle || []).map((x) => `<div class="row-link off"><span class="num">${s.no.split('.')[1]}</span><div><b>${x}</b><small>Hazırlanıyor</small></div></div>`).join('')}
       </div>
       ${s.araclar ? `<div class="chips" style="margin:8px 0 0">${s.araclar.map((cid) => {
         const c = CALCS.find((x) => x.id === cid);

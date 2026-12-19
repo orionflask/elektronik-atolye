@@ -21,6 +21,7 @@ import { wrongPic, ledPic } from './topics-asm.js';
 import { stateFig, netFig } from './topics-devre.js';
 import { gauge, SCALES } from './topics-alet.js';
 import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
+import { scene, guardFig, symBox, closedFig, openFig } from './topics-kor.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -236,4 +237,18 @@ export const QF = [
   { t: 'kapi-otomatigi', q: 'Kapı butonuna neden uzun süre basılmaz?', a: ['Bobin ısınıp yanabilir', 'Zil bozulur', 'Kapı ters açılır', 'Sayaç durur'], e: 'Kapı otomatiği kısa süre çalışmak için yapılmıştır.' },
   { t: 'kapi-otomatigi', q: 'Binada 6 daire var. Girişteki zil butonlarına toplam kaç tel gelir?', a: ['7', '6', '12', '8'], e: 'Her zile bir tel, bir de ortak tel: 6 + 1 = 7.' },
   { t: 'kapi-otomatigi', q: 'Anahtar resimli butona basılınca ne olur?', f: () => diy(1), a: ['Kapı otomatiği çalışır', 'Görüntü kapanır', 'Komşunun zili çalar', 'Konuşma başlar'], e: 'Mikrofon resimli buton konuşma, anahtar resimli buton kapı içindir.' },
+  // 5.3 Koruma ve tesisat şeması
+  { t: 'koruma', q: 'Devreye ne olmuş?', f: () => guardFig('yuk'), a: ['Aşırı yük: üç alıcı birlikte çok akım çekiyor', 'Kısa devre: faz nötre değmiş', 'Toprak kaçağı var', 'Devre açık, akım geçmiyor'], e: 'Üç alıcı paralel. Akımları toplanır, sigortanın değerini aşar.' },
+  { t: 'koruma', q: 'Biri faza dokundu, akım vücudundan toprağa geçiyor. Devreyi hangisi keser?', f: () => scene('norm'), a: ['Kaçak akım rölesi', 'Sigorta', 'Sayaç', 'Buat'], e: 'Röle, giden ve dönen akım arasındaki farkı görür.' },
+  { t: 'koruma', q: 'Fazdan 5 A gidiyor, nötrden 4,95 A dönüyor. Kaçak kaç mA’dir?', a: ['50 mA', '5 mA', '495 mA', '30 mA'], e: '5 − 4,95 = 0,05 A = 50 mA.' },
+  { t: 'koruma', q: 'İnsanı korumak için hangi röle seçilir?', a: ['30 mA', '300 mA', '16 A', '25 A'], e: '300 mA’lik röle yangına karşı kullanılır.' },
+  { t: 'koruma', q: 'Topraksız makinenin gövdesine faz değerse ne olur?', f: () => scene('topraksiz'), a: ['Dokunanı çarpar', 'Makine hızlanır', 'Sayaç durur', 'Hiçbir şey olmaz'], e: 'Gövdede 230 V kalır, akım dokunan insandan geçer.' },
+  { t: 'koruma', q: 'Aydınlatma hattında genellikle kaç amperlik sigorta kullanılır?', a: ['10 A', '25 A', '40 A', '63 A'], e: 'Priz hattında genellikle 16 A kullanılır.' },
+  { t: 'koruma', q: 'Sigorta devreye nasıl bağlanır?', a: ['Faza seri', 'Faz ile nötr arasına', 'Toprağa seri', 'Lambaya paralel'], e: 'Bütün akım içinden geçmelidir.' },
+  { t: 'tesisat-semasi', q: 'Bu sembol hangi elemanındır?', f: () => symBox('top'), a: ['Topraklı priz', 'Priz', 'Zil', 'Buat'], e: 'Yarım dairenin üstündeki çizgi toprağı gösterir.' },
+  { t: 'tesisat-semasi', q: 'Bu sembol hangi elemanındır?', f: () => symBox('kom'), a: ['Komütatör', 'Adi anahtar', 'Vaviyen', 'Buton'], e: 'Aynı yönde iki kol var: iki lambayı ayrı yakar.' },
+  { t: 'tesisat-semasi', q: 'Bu hangi devrenin şemasıdır?', f: () => closedFig('priz').replace(/Priz [12]/g, ''), a: ['İki prizin kapalı şeması', 'İki prizin açık şeması', 'İki lambanın kapalı şeması', 'Zil devresinin açık şeması'], e: 'Teller tek çizgi, yanında 3 yazıyor. Uçlarda topraklı priz sembolü var.' },
+  { t: 'tesisat-semasi', q: 'Buat ile adi anahtar arasında kaç tel bulunur?', a: ['2', '1', '3', '4'], e: 'Faz gider, anahtardan geçip geri döner. Nötr anahtara gitmez.' },
+  { t: 'tesisat-semasi', q: 'Açık şemada ne gösterilir?', f: () => openFig('lamba'), a: ['Her tel ayrı ayrı', 'Teller tek çizgi olarak', 'Yalnız kablo renkleri', 'Yalnız boruların yeri'], e: 'Bağlantı açık şemaya bakılarak yapılır.' },
+  { t: 'tesisat-semasi', q: 'Anahtar neden fazı keser?', a: ['Lamba sönükken duyda faz kalmasın diye', 'Daha az kablo gitsin diye', 'Lamba parlak yansın diye', 'Sayaç yavaş dönsün diye'], e: 'Nötr kesilirse lamba söner ama duy elektrikli kalır.' },
 ];
