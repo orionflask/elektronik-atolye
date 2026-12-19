@@ -15,6 +15,7 @@ import { screen } from './topics-osc.js';
 import { figRect, figFil, outWave, filtered, samples, RECT } from './topics-rect.js';
 import { figReg, pinPic } from './topics-regu.js';
 import { joint } from './topics-solder.js';
+import { rulePic, cardPic } from './topics-pcb.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -119,4 +120,14 @@ export const QF = [
   { t: 'lehimleme', q: 'Lehim pastasının (flux) görevi nedir?', a: ['Yüzeyi temizleyip lehimin yayılmasını sağlamak', 'Lehimi hızlı soğutmak', 'Erimiş lehimi çekmek', 'Plaketi delmek'], e: 'Oksiti temizler, lehim pede daha iyi yapışır.' },
   { t: 'lehimleme', q: 'Lehim pompasının düğmesine ne zaman basılır?', a: ['Lehim tamamen eriyince', 'Havya değmeden önce', 'Lehim donunca', 'Eleman çıkarıldıktan sonra'], e: 'Pompa yalnız sıvı lehimi çekebilir.' },
   { t: 'lehimleme', q: 'Emme fitilinin çalışması hangisidir?', a: ['Isınınca erimiş lehimi emer', 'Vakumla lehimi çeker', 'Sıcak hava üfler', 'Lehimi keser'], e: 'Örgülü bakır, sıvı lehimi sünger gibi emer.' },
+
+  // Patern çizimi
+  { t: 'patern', q: 'Patern neyi gösterir?', a: ['Bakır yolları ve pedleri', 'Elemanların fiyatını', 'Yalnız elemanların değerini', 'Lehimin sıcaklığını'], e: 'Şemadaki bağlantılar paternde bakır yola dönüşür.' },
+  { t: 'patern', q: 'Bu çizimdeki hata nedir?', f: () => rulePic('kes'), a: ['Yollar kesişiyor', 'Yol çok ince', 'Ped çok küçük', 'Yollar çok uzak'], e: 'Kesişen iki yol birleşir ve kısa devre olur.' },
+  { t: 'patern', q: 'Bu yolun köşesi nasıl çizilmeliydi?', f: () => rulePic('kose'), a: ['45° eğik', '90° dik', 'Daha ince', 'Yolu keserek'], e: 'Eğik ya da yuvarlak köşe, bakır erirken kopmaz.' },
+  { t: 'patern', q: 'Bu çizimde hangi tehlike vardır?', f: () => rulePic('ara'), a: ['Yollar arasında kısa devre', 'Pedin kopması', 'Elemanın ters takılması', 'Yolun çok uzun olması'], e: 'Yollar arası en az 0,5 – 1 mm olmalıdır.' },
+  { t: 'patern', q: 'Bu paternde R1 ile LED nasıl bağlıdır?', f: () => cardPic('seri', { pads: 1, tracks: 1, names: 1 }, 'Sorulan patern'), a: ['Seri', 'Paralel', 'Bağlı değil', 'Kısa devre'], e: 'Artıdan çıkan yol önce R1’e, sonra LED’e gider. Tek yol vardır.' },
+  { t: 'patern', q: 'Bakır yüze neden ayna görüntüsü çizilir?', a: ['Elemanlar öbür yüzde durduğu için', 'Bakır daha çabuk erisin diye', 'Yollar kısalsın diye', 'Lehim parlak olsun diye'], e: 'Kart çevrilince sağ ile sol yer değiştirir.' },
+  { t: 'patern', q: 'Bir yol, başka bir yolun üstünden geçmek zorunda. Ne kullanılır?', a: ['Atlama teli', 'Daha büyük ped', 'Emme fitili', 'Daha ince yol'], e: 'Atlama teli üstten takılır, yollar birbirine değmez.' },
+  { t: 'patern', q: 'Hangi yollar daha kalın çizilmelidir?', a: ['Çok akım geçen yollar', 'En kısa yollar', 'LED’in yanındaki yollar', 'Plaketin kenarındaki yollar'], e: 'İnce yol yüksek akımda ısınır.' },
 ];

@@ -9,6 +9,7 @@ import { RELAY_TOPIC } from './topics-relay.js';
 import { OSC_TOPIC } from './topics-osc.js';
 import { RECT_TOPIC } from './topics-rect.js';
 import { SOLDER_TOPIC } from './topics-solder.js';
+import { PCB_TOPIC } from './topics-pcb.js';
 import { MOTOR_TOPIC } from './topics-motor.js';
 import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC } from './topics-b6.js';
 import { OHM_TOPIC } from './topics-ohm.js';
@@ -155,6 +156,7 @@ const ALL = [
   OSC_TOPIC,
   RECT_TOPIC,
   SOLDER_TOPIC,
+  PCB_TOPIC,
   MOTOR_TOPIC,
   OPAMP_TOPIC,
   SENSOR_TOPIC,
@@ -189,7 +191,7 @@ export const COURSES = [
       { title: 'Kondansatör, bobin ve alternatif akım', ids: ['kondansator', 'bobin', 'ac', 'osiloskop', 'trafo', 'dogrultma'] },
       { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },
       { title: 'Entegre devreler ve dijital', ids: ['opamp', '555', 'lojik'] },
-      { title: 'Lehimleme ve baskı devre', ids: ['lehimleme'] },
+      { title: 'Lehimleme ve baskı devre', ids: ['lehimleme', 'patern'] },
     ],
   },
   {

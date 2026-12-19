@@ -178,5 +178,5 @@ export const SOLDER_TOPIC = {
   mount: (el) => { mountDo($('#ldA', el)); mountBad($('#ldB', el)); mountOut($('#ldC', el)); mountMcq($('#ldQ', el), nextQ); mountTabs(el); },
 };
 
-// Test soruları da kullanır
-export { joint };
+// Test soruları ve patern sayfası da kullanır
+export { joint, pic, t, line, stepper, bindStep, INK, CU };

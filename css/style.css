@@ -668,3 +668,11 @@ section[data-p] > p:first-child { margin-top: 0; }
 .ld-say { min-height: 11em; }
 #ldB .kr-rows li { grid-template-columns: 5.6em 1fr; }
 #ldB .kr-rows li b { font-size: 1.05rem; }
+
+/* Patern çizimi */
+.pc-pair figcaption { font-weight: 700; }
+.pc-pair .no { color: var(--bad); }
+.pc-pair .yes { color: var(--good); }
+.pc-say { min-height: 3.2em; }
+#pcB .kr-rows li { grid-template-columns: 4.6em 1fr; }
+#pcB .kr-rows li b { font-size: 1.05rem; }
