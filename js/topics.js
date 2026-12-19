@@ -16,6 +16,7 @@ import { MOTOR_TOPIC } from './topics-motor.js';
 import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC } from './topics-b6.js';
 import { INSTR_TOPIC } from './topics-alet.js';
 import { CABLE_TOPIC, SPLICE_TOPIC } from './topics-tes.js';
+import { BELL_TOPIC, DOOR_TOPIC } from './topics-zil.js';
 import { FREQ_TOPIC, WATT_TOPIC, KWH_TOPIC } from './topics-guc.js';
 import { VOLT_TOPIC, AMP_TOPIC } from './topics-vam.js';
 import { CIRCUIT_TOPIC } from './topics-devre.js';
@@ -151,6 +152,8 @@ const ALL = [
   KWH_TOPIC,
   CABLE_TOPIC,
   SPLICE_TOPIC,
+  BELL_TOPIC,
+  DOOR_TOPIC,
   METER_TOPIC,
   BREADBOARD_TOPIC,
   RES_KINDS_TOPIC,
@@ -206,7 +209,7 @@ export const COURSES = [
     units: [
       { title: 'Temel kavramlar', ids: ['temel', 'elektrik-devresi', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
       { title: 'Ölçme ve devre kurma', ids: ['devre-cizimi', 'breadboard', 'olcu-aletleri', 'voltmetre', 'ampermetre', 'frekansmetre', 'wattmetre', 'elektrik-sayaci', 'multimetre', 'lcr', 'devre-olcme'] },
-      { title: 'Elektrik tesisatı', ids: ['kablolar', 'ek-baglanti'] },
+      { title: 'Elektrik tesisatı', ids: ['kablolar', 'ek-baglanti', 'zil-tesisati', 'kapi-otomatigi'] },
       { title: 'Kondansatör, bobin ve alternatif akım', ids: ['kondansator', 'bobin', 'ac', 'osiloskop', 'trafo', 'dogrultma'] },
       { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },
       { title: 'Entegre devreler ve dijital', ids: ['opamp', '555', 'lojik'] },

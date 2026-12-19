@@ -21,6 +21,7 @@ import { wrongPic, ledPic } from './topics-asm.js';
 import { stateFig, netFig } from './topics-devre.js';
 import { gauge, SCALES } from './topics-alet.js';
 import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
+import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
 
@@ -222,4 +223,17 @@ export const QF = [
   { t: 'ek-baglanti', q: 'Gevşek ek neden tehlikelidir?', a: ['Isınır ve yangın çıkarabilir', 'Sayacı hızlandırır', 'Gerilimi artırır', 'Frekansı değiştirir'], e: 'Gevşek yerin direnci büyüktür, akım geçince ısınır.' },
   { t: 'ek-baglanti', q: 'Topraklı fişte toprak damarı nasıl bırakılır?', f: () => plugFig(3), a: ['Öbürlerinden biraz uzun', 'Öbürlerinden kısa', 'Bağlanmadan', 'Nötre sarılı'], e: 'Kablo çekilirse en son toprak kopar.' },
   { t: 'ek-baglanti', q: 'Tesisatta ek nerede yapılır?', a: ['Buat içinde', 'Boru içinde', 'Sıva altında', 'Kapı arkasında'], e: 'Ek yeri açılıp kontrol edilebilmelidir.' },
+  // 5.2 Zil tesisatı, kapı otomatiği ve diyafon
+  { t: 'zil-tesisati', q: 'B1’e basılınca ne olur?', f: () => bell(ZIL.ikizil, ''), a: ['Z1 ve Z2 çalar', 'Yalnız Z1 çalar', 'Yalnız Z2 çalar', 'Hiçbiri çalmaz'], e: 'Ziller paralel bağlı, ikisine de 12 V gelir.' },
+  { t: 'zil-tesisati', q: 'B2’ye basılınca ne olur?', f: () => bell(ZIL.ikibut, ''), a: ['Z1 çalar', 'Hiçbir şey olmaz', 'Sigorta atar', 'Z1 yarım sesle çalar'], e: 'Butonlar paralel bağlı. Biri basılınca yol tamamlanır.' },
+  { t: 'zil-tesisati', q: 'Zil trafosu neden kullanılır?', a: ['Zile ve butona küçük gerilim vermek için', 'Zilin sesini artırmak için', 'AC’yi DC’ye çevirmek için', 'Harcanan enerjiyi ölçmek için'], e: '230 V’u 8 ya da 12 V’a düşürür.' },
+  { t: 'zil-tesisati', q: 'Trafo çıkışı 12 V. Butona basınca zilin uçlarında 12 V var ama zil çalmıyor. Arıza nerede?', a: ['Zil bozuk', 'Trafo bozuk', 'Buton bozuk', 'Sigorta atmış'], e: 'Gerilim zile kadar geliyor.' },
+  { t: 'zil-tesisati', q: 'Zil hiç susmuyor. Nedeni hangisi olabilir?', a: ['Butonun iki teli birbirine değiyor', 'Trafonun çıkışı kopuk', 'Sigorta atmış', 'Zilin kablosu kopuk'], e: 'Yol sürekli kapalı kalınca akım kesilmez.' },
+  { t: 'zil-tesisati', q: 'Zil tesisatı hangi tesisat türüne girer?', a: ['Zayıf akım', 'Kuvvetli akım', 'Topraklama', 'Yüksek gerilim'], e: 'Küçük gerilimle çalışır, haber vermek için kullanılır.' },
+  { t: 'kapi-otomatigi', q: 'A2’ye basılınca ne olur?', f: () => bell(BINA.hep, ''), a: ['Kapı açılır', 'Z1 çalar', 'Z2 çalar', 'Z1 ve Z2 çalar'], e: 'A2, kapı otomatiğine (KO) bağlıdır.' },
+  { t: 'kapi-otomatigi', q: 'K1’e basılınca ne olur?', f: () => bell(BINA.zil, ''), a: ['Z1 çalar', 'Z2 çalar', 'Z1 ve Z2 çalar', 'Hiçbiri çalmaz'], e: 'B1 ve K1 birbirine paralel, ikisi de Z1’i çalar.' },
+  { t: 'kapi-otomatigi', q: 'Kapı otomatiği bu durumda nasıldır?', f: () => lock(1), a: ['Bobinden akım geçiyor, dil çekilmiş', 'Bobinden akım geçmiyor, dil yuvada', 'Bobin kopuk', 'Dil kırılmış'], e: 'Akım geçen bobin mıknatıs olur ve dili çeker.' },
+  { t: 'kapi-otomatigi', q: 'Kapı butonuna neden uzun süre basılmaz?', a: ['Bobin ısınıp yanabilir', 'Zil bozulur', 'Kapı ters açılır', 'Sayaç durur'], e: 'Kapı otomatiği kısa süre çalışmak için yapılmıştır.' },
+  { t: 'kapi-otomatigi', q: 'Binada 6 daire var. Girişteki zil butonlarına toplam kaç tel gelir?', a: ['7', '6', '12', '8'], e: 'Her zile bir tel, bir de ortak tel: 6 + 1 = 7.' },
+  { t: 'kapi-otomatigi', q: 'Anahtar resimli butona basılınca ne olur?', f: () => diy(1), a: ['Kapı otomatiği çalışır', 'Görüntü kapanır', 'Komşunun zili çalar', 'Konuşma başlar'], e: 'Mikrofon resimli buton konuşma, anahtar resimli buton kapı içindir.' },
 ];
