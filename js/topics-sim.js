@@ -71,7 +71,7 @@ const trn = (b) => (b ? 'doğru' : 'yanlış');
 export function* run(P, c) {
   Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0 });
   const find = (e, n) => { for (let x = e; x; x = x.up) if (n in x.m) return x.m[n]; throw Error(`${n} tanımlı değil`); };
-  const show = (x) => (x.s ? x.v : x.c ? `'${String.fromCharCode(x.v)}'` : num(x.v, 7));
+  const show = (x) => (x.s ? x.v : x.c ? `'${String.fromCharCode(x.v)}'` : String(+x.v.toPrecision(10)).replace('.', ','));
   const LIB = {
     pinMode: ([p, m]) => { c.mode[p.v] = m.v; c.pins[p.v] ??= 0; c.say = `${p.v} numaralı pin ${m.v === 1 ? 'çıkış' : 'giriş'} yapıldı`; },
     digitalWrite: ([p, v]) => { c.pins[p.v] = v.v ? 1 : 0; delete c.pwm[p.v]; c.say = `${p.v} numaralı pin ${v.v ? 'HIGH, 5\u00a0V' : 'LOW, 0\u00a0V'}`; },
@@ -108,7 +108,7 @@ export function* run(P, c) {
       case 'call': {
         const a = []; for (const x of e.a) a.push(yield* ev(x, E));
         const F = P.f[e.n];
-        if (F) { const N = { m: {}, up: c.G }; F.p.forEach((p, j) => { N.m[p.n] = { ty: p.ty, v: wrap(p.ty, a[j]) }; }); c.say = `${e.n} çağrıldı`; yield F.ln; const s = yield* body(F.b, N); c.env = E; return s?.r || { v: 0 }; }
+        if (F) { const N = { m: {}, up: c.G }; F.p.forEach((p, j) => { N.m[p.n] = { ty: p.ty, v: wrap(p.ty, a[j]) }; }); c.say = `${e.n} çağrıldı`; yield F.ln; const s = yield* body(F.b, N); c.env = E; c.say = `${e.n} bitti, çağrıldığı yere döner`; return s?.r || { v: 0 }; }
         if (!LIB[e.n]) throw Error(`${e.n} bilinmiyor`);
         return LIB[e.n](a) || { v: 0 };
       }
@@ -129,7 +129,7 @@ export function* run(P, c) {
       case 'do': do { const r = yield* body(s.a, E); if (r === 'b') break; if (r) return r; } while (yield* cond(s.c, E, s.ln2, 'başa döner', 'döngü biter')); return null;
       case 'for': { const N = { m: {}, up: E }; c.env = N; if (s.a) yield* st(s.a, N); while (yield* cond(s.c, N, s.ln, 'içine girer', 'döngü biter')) { const r = yield* body(s.b, N); c.env = N; if (r === 'b') break; if (r) return r; yield* st(s.n, N); } c.env = E; return null; }
       case 'switch': { const v = (yield* ev(s.c, E)).v; c.say = `${s.c.src} = ${v}`; yield s.ln; let on = -1; for (let j = 0; j < s.l.length; j++) if (s.l[j].v && (yield* ev(s.l[j].v, E)).v === v) { on = j; break; } if (on < 0) on = s.l.findIndex((x) => !x.v); for (let j = on; j >= 0 && j < s.l.length; j++) { const r = yield* body(s.l[j].b, E); if (r === 'b') break; if (r) return r; } return null; }
-      case 'break': c.say = 'Döngüden çıkar'; yield s.ln; return 'b';
+      case 'break': c.say = 'break: dışına çıkar'; yield s.ln; return 'b';
       case 'ret': { const r = s.e ? yield* ev(s.e, E) : { v: 0 }; c.say = `Sonucu geri verir: ${show(r)}`; yield s.ln; return { r }; }
       default: throw Error(s.k);
     }
@@ -142,32 +142,38 @@ export function* run(P, c) {
 }
 
 /* ===================== Çalıştırma kutusu ===================== */
+// keys(sel): basılıp bırakılan girişler [[pin, 'bas yazısı', 'bırak yazısı', boştaki değer]]
 // groups: choose'daki gibi seçenekler. src(sel) kod, view(c, sel) çizim, info(c, sel) ek satırlar
-export function mountRun(box, { groups = [], src, view, info = () => [], live = [] }) {
-  const sel = groups.map(([, o]) => o[0][0]);
+export function mountRun(box, { groups = [], src, view, info = () => [], live = [], keys = () => [] }) {
+  const down = {}, sel = groups.map(([, o]) => o[0][0]);
   let c, gen, ln, tm = 0;
   const hid = () => !box.isConnected;
   const stop = () => { clearTimeout(tm); tm = 0; const b = $('[data-run]', box); if (b) b.textContent = 'Çalıştır'; };
   const upd = () => {
+    c.ln = ln;
+    $$('[data-key]', box).forEach((b) => { const k = keys(sel)[b.dataset.key]; b.textContent = down[k[0]] ? k[2] : k[1]; b.classList.toggle('ghost', !down[k[0]]); b.setAttribute('aria-pressed', !!down[k[0]]); });
     const f = $('[data-vw]', box); if (f) f.innerHTML = view(c, sel);
     $('[data-c]', box).innerHTML = codeN(src(sel), ln, 'hl-now');
     $('[data-r]', box).innerHTML = `<div class="sm-say" aria-live="polite">${(c.say || 'Çalıştı').replace(/</g, '&lt;')}</div>${((x) => (x.length ? rows(x) : ''))(info(c, sel))}`;
     $('[data-step]', box).disabled = !!c.end && !gen;
   };
   const one = () => { const r = gen?.next(); if (!r || r.done) { gen = null; return false; } ln = r.value; return true; };
-  const reset = () => { stop(); c = { in: (p) => c.inp?.[p] ?? 0, inp: c?.inp }; gen = run(parse(src(sel)), c); ln = 0; c.pins = {}; c.vars = () => ({}); c.say = 'Başlamadı'; };
+  const reset = () => { stop(); c = { in: (p) => { const k = keys(sel).find((x) => x[0] === p); return k ? (down[p] ? 1 - k[3] : k[3]) : 0; } }; gen = run(parse(src(sel)), c); ln = 0; c.pins = {}; c.vars = () => ({}); c.say = 'Başlamadı'; };
   const play = () => {
     if (hid()) { clearTimeout(tm); return; }
     if (!box.offsetParent) { stop(); return; }
-    let k = 0; c.wait = 0;
-    while (k < 500 && !c.wait) { if (!one()) { upd(); stop(); return; } k += 1; }
-    upd(); tm = setTimeout(play, c.wait || 400);
+    // delay'siz loop'ta her tur bir kez çizilir, satır işaretlenmez
+    let k = 0; c.wait = 0; const t0 = c.tur || 0;
+    while (k < 500 && !c.wait && !(t0 && c.tur > t0)) { if (!one()) { upd(); stop(); return; } k += 1; }
+    const free = !c.wait && k > 0; if (free) { ln = 0; c.say = 'Çalışıyor, sürekli okuyor'; }
+    upd(); tm = setTimeout(play, free ? 60 : c.wait);
   };
   const go = (foc) => {
-    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}<div data-c></div><div data-r></div>
+    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}<div data-c></div><div data-r></div>
       <div class="btn-row sm-b"><button class="btn ghost" data-run>Çalıştır</button><button class="btn" data-step>Sonraki satır</button></div><button class="btn ghost block sm-re" data-re>Baştan</button>`;
     upd();
     groups.forEach(([g], i) => $$(`[data-${g}]`, box).forEach((b) => b.addEventListener('click', () => { sel[i] = b.dataset[g]; reset(); go(`[data-${g}="${sel[i]}"]`); })));
+    $$('[data-key]', box).forEach((b) => b.addEventListener('click', () => { const p = keys(sel)[b.dataset.key][0]; down[p] = !down[p]; upd(); }));
     $('[data-step]', box).addEventListener('click', () => { stop(); one(); upd(); });
     $('[data-re]', box).addEventListener('click', () => { reset(); upd(); });
     $('[data-run]', box).addEventListener('click', () => { if (tm) { stop(); return; } if (!gen) reset(); $('[data-run]', box).textContent = 'Durdur'; tm = 1; play(); });
@@ -225,4 +231,4 @@ document.addEventListener('click', async (e) => {
   try { await navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy)); b.textContent = 'Kopyalandı'; } catch { b.textContent = 'Kopyalanamadı, elle yaz'; }
   setTimeout(() => { b.textContent = 'Kodu kopyala'; }, 1800);
 });
-export { WIRE, fig };
+export { WIRE, fig, PCB, BLK, tw };

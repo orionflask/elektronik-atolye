@@ -179,14 +179,14 @@ export const KITAP11 = {
         { no: '2.1–2.2', title: 'Mikrodenetleyici ve Arduino Uno', konular: ['arduino-uno'] },
         { no: '2.3–2.4', title: 'Editör ve Program Yükleme', konular: ['program-yukleme'] },
         { no: '2.5', title: 'Algoritma Hazırlama', konular: ['algoritma'] },
-        { no: '2.6', title: 'Temel Programlama', konular: ['program-yapisi', 'donguler'], bekle: ['Koşullar ve Operatörler', 'Diziler ve Fonksiyonlar'] },
-        { no: '2.7', title: 'Dijital Giriş Çıkış', konular: ['dijital-cikis'], bekle: ['Dijital Giriş', 'Zaman ve Ses'] },
+        { no: '2.6', title: 'Temel Programlama', konular: ['program-yapisi', 'donguler', 'kosullar', 'dizi-fonksiyon'] },
+        { no: '2.7', title: 'Dijital Giriş Çıkış', konular: ['dijital-cikis', 'dijital-giris'], bekle: ['Zaman ve Ses'] },
         { no: '2.8', title: 'Seri Port', konular: [], bekle: ['Seri Port'] },
         { no: '2.9', title: 'Analog Giriş Çıkış', konular: [], bekle: ['Analog Giriş', 'PWM ile Analog Çıkış'] },
         { no: '2.10', title: 'Kesme', konular: [], bekle: ['Kesme'] },
         { no: '2.11', title: 'EEPROM', konular: [], bekle: ['EEPROM'] },
       ],
-      uygulamalar: [1, 2, 3, 4], testYok: true, // birim testi son adımda açılacak
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8], testYok: true, // birim testi son adımda açılacak
     },
     { no: 3, title: 'Mikrodenetleyici Uygulamaları' },
   ],

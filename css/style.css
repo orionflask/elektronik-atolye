@@ -698,7 +698,8 @@ pre.code .hl-bad { background: #7a2b22; border-radius: 4px; box-shadow: 0 0 0 3p
 /* Satır satır çalıştırma ve kopyalanan kod */
 pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3px #8a5a00; }
 .sm-re { margin-top: 10px; }
-.fy-how code { white-space: nowrap; }
+.sm-key { margin: 0 0 12px; }
+.fy-how code, .note code { white-space: nowrap; }
 .sm-say { display: grid; align-items: center; min-height: 66px; margin: 0 0 12px; padding: 8px 14px; border-radius: 12px; background: var(--accent-soft); font-weight: 700; line-height: 1.4; }
 .sm-b .btn { flex: 1; padding-left: 8px; padding-right: 8px; }
 .sm-b [data-step] { flex: 1.5; }

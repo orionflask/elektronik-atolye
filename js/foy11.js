@@ -3,6 +3,8 @@ import { ledFig, wireFig, relayFig } from './topics-sim.js';
 import { ide } from './topics-yukle.js';
 import { blink, S_TRAFIK, TL, AD } from './topics-cikis.js';
 import { S_KARA } from './topics-prog.js';
+import { btnFig, reedFig, optoFig, S_UP, S_DOWN } from './topics-giris.js';
+import { segFig, segPin, SEG, S_SEG } from './topics-dizi.js';
 
 const OKAY = 'Öğretmenim kontrol etti', USB = 'USB kablosu takılı değil';
 const SAFE = 'Devreyi <b class="in">USB kablosu takılı değilken</b> kur. 5 V ile GND birbirine değmesin. Öğretmenin kontrol edince kabloyu tak.';
@@ -89,5 +91,82 @@ export const UYG11 = {
     extra: (m) => (m[3] > 0 && m[4] > 0 ? `<span>Süre <b>${String(Math.round((m[3] / m[4]) * 10) / 10).replace('.', ',')}</b> kat kısaldı. <b>sure</b> yarıya inince yaklaşık 2 kat olmalı.</span>` : ''),
     learn: 'Işık bir turda <b>14 adım</b> atar: 8 ileri, 6 geri. Uçtaki LED’ler dönüşte ikinci kez yakılmaz.',
     after: 'LED’ler uçlardan ortaya doğru ikişer ikişer yansın. İpucu: <code>i</code> ile birlikte <code>11 - i</code> pinini de yak.',
+  },
+  5: {
+    title: 'Yedi Segment Gösterge', short: '0’dan 9’a sayan gösterge',
+    amac: 'Ortak katotlu yedi segment göstergeyi bağlayıp 0’dan 9’a saydırmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'Ortak katotlu 7 segment gösterge', '7 adet 330 Ω direnç', 'Bağlantı kabloları', 'Multimetre', 'Saat'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [['R', 'R', 'Ω', '330', 'Segment dirençleri', 'Ω']], why: 'Saati elle başlatmak ve segmentlerin kendi gerilimi sonucu biraz değiştirir.',
+    rows: () => [
+      see('Göstergeyi tanı', 'Tür', 'Multimetreyi <b>diyot</b> kademesine al. Siyah probu ortadaki uca, kırmızı probu <b>a</b> ucuna değdir. Segment yanıyor mu?', () => segPin(), ['Soluk yanar', 'Yanmaz'], 'Probların yerini değiştir. O zaman yanıyorsa gösterge ortak anotludur, bu devreye uymaz.'),
+      list('Devreyi kur', 'Kurulum', '<b>a</b>’yı 2’ye, <b>b</b>’yi 3’e … <b>g</b>’yi 8’e, her birini kendi direnciyle bağla. Ortak ucu GND’ye bağla.', () => segFig(null), [USB, 'Her segmentin ayrı direnci var', 'a–g sırası 2–8 sırasıyla aynı', 'Ortak uç GND’de', OKAY]),
+      load(S_SEG),
+      see('Rakamlar', 'Sayma', 'Göstergeyi izle.', () => segFig(SEG[3]), ['0’dan 9’a sayar', 'Bazı rakamlar bozuk', 'Hiç yanmaz'], 'Hiç yanmıyorsa ortak uca bak. Rakamlar bozuksa iki segment yer değiştirmiştir, a’dan g’ye tek tek kontrol et.'),
+      ['0’dan yeniden 0’a', 'T', 10, 'Bir tur', '0 görününce saati başlat, <b>yeniden 0</b> görününce durdur.', () => segFig(SEG[0]), '10 × 1', { du: 's', tol: [6, 12], exp: 'Beklenen', ph: 'Saniye', bad: 'delay değerleri 1000 olmalı.' }],
+      see('Hangi segment kapalı?', '8 ve 9', '8 ile 9’u karşılaştır. 9’da sönük olan segment hangisi?', () => segPin(), ['e', 'b', 'g'], '9 görünürken alt sol segmente bak.'),
+      ['Direnç gerilimi', 'V', 3, 'Direnç', '<code>loop</code> içini silip yalnız <code>goster(1, 1, 1, 1, 1, 1, 1);</code> yaz, yükle. Bir direncin <b>iki ucunu</b> ölç. Kademe: <b>DCV</b>.', () => segFig(SEG[8]), '', { range: [2.4, 3.6], far: 'Probların direncin iki ucunda olduğunu kontrol et.' }],
+    ],
+    extra: (m, v) => (m[6] > 0 ? `<span>Bir segmentin akımı: ${String(Math.round(m[6] * 100) / 100).replace('.', ',')} V / ${v.R} Ω ≈ <b>${Math.round((m[6] / v.R) * 1000)} mA</b>. 8 yazınca 7 segment yanar, toplam ≈ <b>${Math.round((m[6] / v.R) * 7000)} mA</b>.</span>` : ''),
+    learn: 'Rakam, hangi segmentlerin yandığıyla oluşur. <b>goster</b> fonksiyonu sayesinde her rakam tek satırda yazılır.',
+    after: 'Sayacı 9’dan 0’a <b>geri</b> saydır.',
+  },
+  6: {
+    title: 'Buton ile Dijital Giriş', short: 'Pull-up ve pull-down bağlantı',
+    amac: 'Butonu iki ayrı yolla bağlayıp LED’i butonla yakmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'Buton', 'LED ve 220 Ω direnç', '10 kΩ direnç', 'Bağlantı kabloları', 'Multimetre'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'USB’nin gerilimi 5 V’tan biraz farklı olabilir.',
+    rows: () => [
+      list('Pull-up: kur', 'Kurulum 1', 'Butonu <b>2 ile GND</b> arasına bağla. Direnç gerekmez, kartın içindeki kullanılır.', () => btnFig('up', 0, undefined), [USB, 'Butonun çapraz iki bacağı kullanıldı', 'LED 13’e 220 Ω ile bağlı', OKAY]),
+      load(S_UP),
+      see('Butona bas', 'Basılı', 'Butona <b>basılı tut</b>.', () => btnFig('up', 1, null, { gizli: 1 }), ['LED yanar', 'LED sönük'], 'Butonun bacaklarını ve GND’yi kontrol et. Hiç değişmiyorsa çapraz bacakları kullan.'),
+      see('Butonu bırak', 'Bırakıldı', 'Elini çek.', () => btnFig('up', 0, null, { gizli: 1 }), ['LED söner', 'LED yanık kalır'], 'LED hep yanıyorsa butonun karşılıklı (hep bağlı) iki bacağını kullanmış olabilirsin.'),
+      ['Pin gerilimi, bırakılmış', 'V', 5, 'Bırakılmış', '<b>2 ile GND</b> arasını ölç, butona basma. Kademe: <b>DCV</b>.', () => btnFig('up', 0, null, { gizli: 1 }), '', { range: [4.5, 5.25], far: 'Programda INPUT_PULLUP yazıyor mu?' }],
+      see('Pin gerilimi, basılı', 'Basılı V', 'Probları çekme, butona bas. Kaç volt görüyorsun?', () => btnFig('up', 1, null, { gizli: 1 }), ['0 V’a yakın', '5 V’a yakın'], 'Basınca pin GND’ye bağlanmalı. Butonun GND ucunu kontrol et.'),
+      list('Pull-down: kur', 'Kurulum 2', 'USB’yi çıkar. Butonu <b>2 ile 5 V</b> arasına al. <b>2 ile GND</b> arasına 10 kΩ bağla.', () => btnFig('down', 0, undefined), [USB, 'Buton 5 V ile 2 arasında', '10 kΩ, 2 ile GND arasında', OKAY]),
+      load(S_DOWN),
+      see('Butona bas', 'Pull-down', 'Butona bas, sonra bırak.', () => btnFig('down', 1, null, { gizli: 1 }), ['Basınca yanar, bırakınca söner', 'Basınca söner, bırakınca yanar'], 'Yeni programı yüklediğini kontrol et: koşulda HIGH yazmalı.'),
+      see('Tek satırlık program', 'Tek satır', 'loop içini silip bu satırı yaz, yükle. Sonuç değişti mi?', () => btnFig('down', 1, null, { gizli: 1 }), ['Aynı işi yapar', 'Çalışmaz'], 'Satırı ve noktalı virgülü kontrol et.', 1, 'void setup() {\n  pinMode(2, INPUT);\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, digitalRead(2));\n}'),
+    ],
+    extra: () => '',
+    learn: 'Pull-up bağlantıda basılı buton <b>LOW</b>, pull-down bağlantıda <b>HIGH</b> okunur. Direnç, buton bırakılınca pini boşta bırakmamak içindir.',
+    after: 'Butona her basışta LED durum değiştirsin: bas yak, bas söndür.',
+  },
+  7: {
+    title: 'Reed Röle ile Kapı Kontrolü', short: 'Mıknatıs yaklaşınca LED yakma',
+    amac: 'Reed röle modülüyle mıknatısın yaklaştığını algılamak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Reed röle modülü', 'Mıknatıs', 'LED ve 220 Ω direnç', 'Bağlantı kabloları', 'Cetvel'],
+    warn: SAFE + ' Mıknatısı telefon, kart ve saatten uzak tut.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Algılama uzaklığı mıknatısın gücüne ve duruşuna bağlıdır.',
+    rows: () => [
+      list('Devreyi kur', 'Kurulum', 'Modülün <b>VCC</b> ucunu 5V’a, <b>GND</b> ucunu GND’ye, <b>D0</b> ucunu 2 numaralı pine bağla. LED 13’te kalsın.', () => reedFig(0, { yaz: 0 }), [USB, 'VCC, GND ve D0 doğru yerde', 'LED 13’e 220 Ω ile bağlı', OKAY]),
+      load('const byte reed = 2;\nconst byte led = 13;\n\nvoid setup() {\n  pinMode(reed, INPUT);\n  pinMode(led, OUTPUT);\n}\n\nvoid loop() {\n  int durum = digitalRead(reed);\n  digitalWrite(led, durum);\n}'),
+      see('Mıknatıs uzak', 'Uzak', 'Mıknatısı <b>20 cm</b> uzağa koy.', () => reedFig(0), ['LED sönük', 'LED yanık'], 'Modülün tersine çalışıyor olabilir, bozuk değildir. Programda <code>digitalWrite(led, !durum);</code> yaz ve sürdür.'),
+      see('Mıknatıs yakın', 'Yakın', 'Mıknatısı cam tüpe yaklaştır.', () => reedFig(1), ['LED yanar', 'LED sönük kalır'], 'Mıknatısı tüpün boyuna çevir, biraz daha yaklaştır. Modülde ayar vidası varsa yavaşça çevir.'),
+      ['Algılama uzaklığı', 'Z', 15, 'Uzaklık', 'Mıknatısı yavaşça yaklaştır. LED <b>yandığı anda</b> aradaki uzaklığı ölç.', () => reedFig(1, { yaz: 0 }), '', { free: 1, lbl: 'Uzaklık', ph: 'mm' }],
+      see('Kapı açık uyarısı', 'Uyarı', 'Kapı kapalıyken mıknatıs yakındır. Kapı <b>açılınca</b> LED yansın istiyoruz. Programda ne değişir?', () => reedFig(0), ['durum değil !durum yazılır', 'pinMode OUTPUT yapılır', 'delay eklenir'], '! işareti doğruyu yanlış, yanlışı doğru yapar.'),
+      see('Değişikliği dene', 'Deneme', 'Satırı değiştir, yükle. Mıknatısı <b>uzaklaştır</b>.', () => reedFig(0), ['LED yanar', 'LED söner'], 'Programın yüklendiğini kontrol et. Daha önce ! eklediysen bu kez kaldırman gerekir.'),
+    ],
+    extra: (m) => (m[4] > 0 ? `<span>Mıknatısı yaklaşık <b>${Math.round(m[4])} mm</b> uzakta algıladı. Kapıya takarken aralık bundan küçük olmalı.</span>` : ''),
+    learn: 'Reed röle <b>dokunmadan</b> algılar. Çıkışın HIGH mı LOW mu verdiği modüle göre değişir, önce denenir.',
+    after: 'LED yerine <b>buzzer</b> bağla, kapı açılınca ses versin.',
+  },
+  8: {
+    title: 'Optokuplör ile Yalıtılmış Giriş', short: 'Ayrı kaynaklı devreden bilgi alma',
+    amac: '9 V’luk ayrı bir devredeki butonu, Uno’ya elektriksel bağlantı kurmadan okumak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'PC817 optokuplör', '9 V pil', 'Buton', '1 kΩ direnç', 'LED ve 220 Ω direnç', 'Bağlantı kabloları', 'Multimetre'],
+    warn: SAFE + ' Pilin hiçbir ucunu Uno’ya bağlama. Bu devreye <b class="in">230 V bağlanmaz</b>.', start: 'İşe başla', tab: 'Yap',
+    inputs: [['E', 'V', 'V', '9', 'Pil gerilimi (ölç)'], ['R', 'R', 'kΩ', '1', 'Seri direnç']], why: 'Pil kullandıkça gerilimi düşer.',
+    rows: (v, g) => [
+      list('Pil tarafını kur', 'Pil tarafı', 'Pilin artısını buton ve 1 kΩ üzerinden <b>1</b> numaralı uca, eksisini <b>2</b> numaralı uca bağla.', () => optoFig(0, { gizli: 1 }), [USB, 'Üstündeki nokta 1 numaralı ucu gösteriyor', '1 kΩ seri bağlı']),
+      list('Uno tarafını kur', 'Uno tarafı', '<b>4</b> numaralı ucu 2 numaralı pine, <b>3</b> numaralı ucu GND’ye bağla. LED 13’te kalsın.', () => optoFig(0, { gizli: 1 }), ['4 numaralı uç pin 2’de', '3 numaralı uç GND’de', 'Pilin eksisi Uno’nun GND’sine bağlı değil', OKAY]),
+      see('Yalıtımı ölç', 'Yalıtım', 'USB takılı değilken multimetreyi <b>sürekliliğe</b> al. Pilin eksisi ile Uno’nun GND’si arasına bak.', () => optoFig(0, { gizli: 1 }), ['Ses gelmez', 'Ses gelir'], 'İki devre birbirine bağlanmış. Ortak kabloyu bul, çıkar.'),
+      load(S_UP),
+      see('Butona bas', 'Basılı', 'Pil tarafındaki butona bas.', () => optoFig(1, { gizli: 1 }), ['LED yanar', 'LED sönük'], 'Optokuplörün yönünü, pilin artı ve eksisini kontrol et.'),
+      see('Butonu bırak', 'Bırakıldı', 'Elini çek.', () => optoFig(0, { gizli: 1 }), ['LED söner', 'LED yanık kalır'], '3 ve 4 numaralı uçlar birbirine değiyor olabilir.'),
+      ['Optokuplörün LED gerilimi', 'V', 1.2, '1 – 2 arası', 'Butona basılı tut. <b>1 ile 2</b> arasını ölç. Kademe: <b>DCV</b>.', () => optoFig(1, { gizli: 1 }), '', { range: [1, 1.4], far: '9 V ölçüyorsan uçlar ters ya da kopuktur.' }],
+      ['Direnç gerilimi', 'V', v.E - g(6), '1 kΩ', 'Butona basılı tut. 1 kΩ’un <b>iki ucunu</b> ölç.', () => optoFig(1, { gizli: 1 }), 'Pil − 1,2', { tol: [8, 15] }],
+    ],
+    extra: (m, v) => (m[7] > 0 ? `<span>Optokuplörün LED’inden geçen akım: ${String(Math.round(m[7] * 100) / 100).replace('.', ',')} V / ${v.R / 1000} kΩ ≈ <b>${Math.round((m[7] / v.R) * 1000)} mA</b>.</span>` : ''),
+    learn: 'Buton ile Uno arasında <b>kablo yok</b>, işareti ışık taşıyor. Buton tarafında yüksek gerilim oluşsa bile Uno korunur.',
+    after: 'Pil yerine 12 V kaynak kullan. Akım aynı kalsın diye direnç kaç Ω olmalı?',
   },
 };

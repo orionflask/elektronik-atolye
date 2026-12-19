@@ -24,6 +24,8 @@ import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
 import { scene, guardFig, symBox, closedFig, openFig } from './topics-kor.js';
 import { forFig } from './topics-prog.js';
 import { ledFig } from './topics-sim.js';
+import { btnFig, optoFig } from './topics-giris.js';
+import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
 import { front, two, home, ALL, KINDS } from './topics-priz.js';
 import { room, sign, body } from './topics-isg.js';
@@ -443,4 +445,23 @@ export const QF = [
   { t: 'dijital-cikis', q: 'LED 5 V’a bağlı. Pin hangi durumdayken yanar?', f: () => ledFig([[13, 'k']], { pins: {} }, { low: 1 }), a: ['LOW', 'HIGH', 'İkisinde de', 'Hiçbirinde'], e: 'Akım 5 V’tan pine akar, pin 0 V olmalıdır.' },
   { t: 'dijital-cikis', q: 'Röle modülünün IN ucu nereye bağlanır?', a: ['Uno’nun dijital pinine', '12 V’a', 'Lambaya', 'GND’ye'], e: 'Pin işaret verir, röle lambayı açar.' },
   { t: 'dijital-cikis', q: '12 V’luk lamba neden doğrudan pine bağlanmaz?', a: ['Pin yeterli gerilim ve akım vermez', 'Lamba çok yavaştır', 'Pin yalnız giriş olur', 'Program silinir'], e: 'Pin 5 V’tur, en çok 20 mA verir. Araya röle konur.' },
+  // 11. sınıf 2.6 ve 2.7.3
+  { t: 'kosullar', q: '“x, 10’a eşit mi?” sorusu nasıl yazılır?', a: ['x == 10', 'x = 10', 'x != 10', 'x => 10'], e: 'Tek eşittir değer yükler, çift eşittir sorar.' },
+  { t: 'kosullar', q: '<code>17 % 5</code> kaçtır?', a: ['2', '3', '3,4', '85'], e: '17’nin içinde 3 tane 5 var, 2 kalır.' },
+  { t: 'kosullar', q: '<code>int x = 9 / 2;</code> yazılırsa x kaç olur?', a: ['4', '4,5', '5', '1'], e: 'int tam sayıdır, virgülden sonrası atılır.' },
+  { t: 'kosullar', q: 'A doğru, B yanlış. Hangisi doğrudur?', a: ['A || B', 'A &amp;&amp; B', '!A', 'B'], e: 'Veya için birinin doğru olması yeter.' },
+  { t: 'kosullar', q: '<code>else</code> ne zaman çalışır?', a: ['Koşul yanlışsa', 'Koşul doğruysa', 'Her zaman', 'Hiçbir zaman'], e: 'else “değilse” demektir.' },
+  { t: 'kosullar', q: 'switch içinde hiçbir case tutmazsa hangisi çalışır?', a: ['default', 'break', 'case 1', 'setup'], e: 'default, else gibi geri kalan durumlar içindir.' },
+  { t: 'dijital-giris', q: 'Buton bırakılmış. Pin 2 kaç okunur?', f: () => btnFig('up', 0, null, { gizli: 1 }), a: ['HIGH', 'LOW', 'Kararsız', 'Hata verir'], e: 'İç direnç pini 5 V’ta tutar.' },
+  { t: 'dijital-giris', q: 'Buton basılı. Pin 2 kaç okunur?', f: () => btnFig('down', 1, null, { gizli: 1 }), a: ['HIGH', 'LOW', 'Kararsız', 'Hata verir'], e: 'Buton pini 5 V’a bağlar.' },
+  { t: 'dijital-giris', q: 'Pin 2’yi okuyan komut hangisidir?', a: ['digitalRead(2)', 'digitalWrite(2, HIGH)', 'pinMode(2, INPUT)', 'delay(2)'], e: 'Sonuç HIGH ya da LOW olur.' },
+  { t: 'dijital-giris', q: 'Buton bağlı pinde pull-up ya da pull-down direnci olmazsa ne olur?', a: ['Pin kararsız okunur', 'Pin hep HIGH olur', 'Buton ısınır', 'Kart kapanır'], e: 'Buton bırakılınca pin boşta kalır.' },
+  { t: 'dijital-giris', q: 'Kapının açıldığını mıknatısla algılayan eleman hangisidir?', a: ['Reed röle', 'LDR', 'NTC', 'Optokuplör'], e: 'Mıknatıs yaklaşınca içindeki kontak kapanır.' },
+  { t: 'dijital-giris', q: 'Bu elemanda işaret bir devreden öbürüne nasıl geçer?', f: () => optoFig(1, { gizli: 1 }), a: ['Işıkla', 'Kabloyla', 'Mıknatısla', 'Sesle'], e: 'LED ışık verir, transistör iletime geçer. İki devre bağlı değildir.' },
+  { t: 'dizi-fonksiyon', q: '<code>int a[3] = {7, 4, 9};</code> ise <code>a[1]</code> kaçtır?', a: ['4', '7', '9', '3'], e: 'Sıra 0’dan başlar: a[0] = 7, a[1] = 4.' },
+  { t: 'dizi-fonksiyon', q: '6 elemanlı dizinin son elemanının numarası kaçtır?', a: ['5', '6', '0', '7'], e: '0, 1, 2, 3, 4, 5.' },
+  { t: 'dizi-fonksiyon', q: '<code>int kare(int a) { return a * a; }</code> ise <code>kare(5)</code> kaçtır?', a: ['25', '10', '5', '55'], e: 'a yerine 5 konur: 5 × 5 = 25.' },
+  { t: 'dizi-fonksiyon', q: 'Geriye değer vermeyen fonksiyon hangi kelimeyle başlar?', a: ['void', 'int', 'return', 'float'], e: 'setup ve loop da void ile başlar.' },
+  { t: 'dizi-fonksiyon', q: 'Göstergede hangi rakam var?', f: () => segFig(SEG[5]), a: ['5', '2', '6', '9'], e: 'a, f, g, c, d yanıyor: 5.' },
+  { t: 'dizi-fonksiyon', q: '1 yazmak için hangi segmentler yanar?', f: () => segFig(null, { gizli: 1 }), a: ['b ve c', 'a ve b', 'e ve f', 'a ve d'], e: 'Sağdaki iki dikey segment yanar.' },
 ];
