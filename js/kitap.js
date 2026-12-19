@@ -22,7 +22,7 @@ export const KITAP = {
       // bekle: henüz hazırlanan konular. Uygulamalar boşken föy ve birim testi bölümleri görünmez
       bolumler: [
         { no: '4.1', title: 'Temel Elektrik Devresi', konular: ['elektrik-devresi'] },
-        { no: '4.2', title: 'Elektriksel Ölçü Aletleri ve Türleri', konular: [], bekle: ['Ölçü Aletleri'] },
+        { no: '4.2', title: 'Elektriksel Ölçü Aletleri ve Türleri', konular: ['olcu-aletleri'] },
         { no: '4.3', title: 'Voltmetreyle Gerilim Ölçümleri', konular: [], bekle: ['Voltmetre'] },
         { no: '4.4', title: 'Ampermetreyle Akım Ölçümleri', konular: [], bekle: ['Ampermetre'] },
         { no: '4.5', title: 'Frekansmetreyle Frekans Ölçümü', konular: [], bekle: ['Frekansmetre'] },

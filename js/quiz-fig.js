@@ -19,6 +19,7 @@ import { rulePic, cardPic } from './topics-pcb.js';
 import { phasePic, wayPic } from './topics-etch.js';
 import { wrongPic, ledPic } from './topics-asm.js';
 import { stateFig, netFig } from './topics-devre.js';
+import { gauge, SCALES } from './topics-alet.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -159,4 +160,13 @@ export const QF = [
   { t: 'elektrik-devresi', q: 'S2 anahtarı da kapatılırsa ne olur?', f: () => netFig('kop', { on: ['S1'] }), a: ['L2 söner, L1 yanar', 'İkisi de söner', 'L1 söner, L2 yanar', 'Hiçbir şey değişmez'], e: 'Akım S2’den geçer, L2’ye uğramaz. L1 hâlâ yol üstündedir.' },
   { t: 'elektrik-devresi', q: 'Sigortanın görevi nedir?', a: ['Akım çok büyüyünce devreyi kesmek', 'Gerilimi yükseltmek', 'Lambayı parlatmak', 'Akımın yönünü değiştirmek'], e: 'Sigorta kısa devrede ve aşırı akımda atar.' },
   { t: 'elektrik-devresi', q: 'Elektrik enerjisini başka bir enerjiye çeviren elemana ne denir?', a: ['Alıcı (yük)', 'Kaynak', 'İletken', 'Sigorta'], e: 'Lamba ışığa, motor harekete, ısıtıcı ısıya çevirir.' },
+  { t: 'olcu-aletleri', q: 'Voltmetre kaç gösteriyor?', f: () => gauge(SCALES[1], 230), a: ['230 V', '203 V', '215 V', '260 V'], e: 'İki sayı arası 50 V, 5 bölme var. Bir çizgi 10 V. 200 + 3 × 10 = 230 V.' },
+  { t: 'olcu-aletleri', q: 'Ampermetre kaç gösteriyor?', f: () => gauge(SCALES[4], 2.4), a: ['2,4 A', '2,2 A', '4 A', '24 A'], e: 'Bir çizgi 1 / 5 = 0,2 A. 2 + 2 × 0,2 = 2,4 A.' },
+  { t: 'olcu-aletleri', q: 'Bu aletin ölçme sınırı kaçtır?', f: () => gauge(SCALES[3], 220), a: ['500 V', '220 V', '100 V', '1,5 V'], e: 'Ölçme sınırı skalanın son sayısıdır.' },
+  { t: 'olcu-aletleri', q: 'Köşedeki 1,5 sayısı neyi gösterir?', f: () => gauge(SCALES[0], 18, 'dogru'), a: ['Doğruluk sınıfını', 'Ölçülen değeri', 'Ölçme sınırını', 'Aletin ağırlığını'], e: 'Alet, sınır değerinin en çok %1,5’i kadar yanılır.' },
+  { t: 'olcu-aletleri', q: '12 V’luk aküyü ölçmek için hangi voltmetre en uygundur?', a: ['15 V sınırlı DC', '10 V sınırlı DC', '300 V sınırlı DC', '15 V sınırlı AC'], e: 'Akü DC verir. Sınır 12 V’un hemen üstünde olmalıdır.' },
+  { t: 'olcu-aletleri', q: 'Elektriksel güç hangi aletle ölçülür?', a: ['Wattmetre', 'Voltmetre', 'Ampermetre', 'Frekansmetre'], e: 'Gücün birimi watt, aleti wattmetredir.' },
+  { t: 'olcu-aletleri', q: 'Harcanan elektrik enerjisini hangi alet ölçer?', a: ['Elektrik sayacı', 'Wattmetre', 'Ohmmetre', 'Voltmetre'], e: 'Sayaç enerjiyi kWh olarak gösterir.' },
+  { t: 'olcu-aletleri', q: 'Ölçme sınırı ölçülecek değerden küçük olursa ne olur?', a: ['İbre sona vurur, alet bozulabilir', 'Daha doğru ölçer', 'Değer ikiye katlanır', 'Hiçbir şey olmaz'], e: 'Sınır her zaman ölçülecek değerden büyük seçilir.' },
+  { t: 'olcu-aletleri', q: 'Dijital aletin analog alete göre üstünlüğü nedir?', a: ['Değeri rakamla yazar, okuması kolaydır', 'Pilsiz çalışır', 'Her akımı ölçer', 'Hiç yanılmaz'], e: 'Dijital aletin de yanılma payı vardır ama okuma hatası azalır.' },
 ];
