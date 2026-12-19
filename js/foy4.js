@@ -1,7 +1,8 @@
-// 4. öğrenme birimi föyleri (satır yapısı foy.js içinde anlatılıyor). Yapılacak: 3 akım, 4 frekans, 5 güç ve cosφ, 6 sayaç
-import { netFig } from './topics-devre.js';
-import { vPlace } from './topics-vam.js';
-import { acSrc } from './topics-guc.js';
+// 4. öğrenme birimi föyleri (satır yapısı foy.js içinde anlatılıyor)
+import { num } from './util.js';
+import { netFig, draw, sw, fuse, L } from './topics-devre.js';
+import { vPlace, aPlace, clampPic } from './topics-vam.js';
+import { acSrc, heater, fCon, wConn, meter } from './topics-guc.js';
 
 // Lambalar sönük çizilir, sonucu öğrenci gözler
 const net = (k, on) => () => netFig(k, { on }).replace(/<circle[^>]*fill="#ffc928"[^>]*>(<\/circle>)?/g, '').replace(/ stroke="#3a2c00"/g, '');
@@ -10,6 +11,10 @@ const BAD = 'Beklenen bu değil. Bağlantıyı, anahtarları ve lambaları kontr
 const see = (n, s, how, fig, opts, ok = 1) => [n, 'G', ok, s, how, fig, opts, { bad: BAD }];
 const HV = ' <b>230 V!</b> Enerjiyi yalnız öğretmenin verir, uçlara dokunma.';
 const vf = (p, on, ac) => () => vPlace(p, on, 12, 0, ac ? acSrc('') : undefined);
+const HVS = '<b class="in">230 V!</b> Uçlara dokunma. Bağlantıyı değiştirmeden önce <b class="in">enerjiyi kes</b>.';
+const WARN = 'Bu uygulamada <b class="in">230 V</b> vardır. Devreyi enerji yokken kur, enerjiyi yalnız öğretmenin verir. Bağlantıyı değiştirmeden önce enerjiyi kes.';
+const heatFig = () => draw(`<path d="M34 92V40H270V176H34V124"/>${acSrc()}${fuse(110)}${sw(190, 40, 'S', 0, 1)}${heater(270, 108)}${L(110, 22, 'Sigorta')}${L(248, 114, 'Isıtıcı', 'end')}`, 'Sigorta, anahtar ve ısıtıcıdan oluşan AC devre');
+const OKAY = 'Öğretmenim kontrol etti';
 const NET = { range: [207, 253], far: 'Voltmetrenin AC olduğunu ve bağlantısını kontrol et.' };
 
 export const UYG4 = {
@@ -52,5 +57,98 @@ export const UYG4 = {
     extra: () => '',
     why: 'Kaynağın ayarından, voltmetrenin doğruluk sınıfından ve kablolardan. Şebeke gerilimi 207 ile 253 V arasında değişebilir.',
     learn: 'Lamba yanmasa da kaynakta gerilim vardır. Anahtar açıkken kaynağın gerilimi <b>anahtarın uçlarında</b> kalır. Lamba sönük diye devreye dokunma.',
+  },
+  3: {
+    title: 'Ampermetreyle Akım Ölçme', short: 'Ana yol, kol akımı ve pens ampermetre',
+    amac: 'Paralel lambaların akımını ampermetreyle, ısıtıcının akımını pens ampermetreyle ölçmek.',
+    malzeme: ['12 V DC güç kaynağı', '2 adet aynı 12 V akkor lamba', 'DC ampermetre', '230 V AC deney seti', 'Isıtıcı', 'Pens ampermetre', '2 adet anahtar', 'Sigorta', 'Tek damarlı kablolar'],
+    warn: 'Ampermetre <b class="in">seri</b> bağlanır. Kaynağa paralel bağlarsan kısa devre olur. Isıtıcı bölümünde <b class="in">230 V</b> vardır, enerjiyi yalnız öğretmenin verir.',
+    inputs: [['E', 'V', 'V', '12'], ['P', 'W', 'W', '10', 'Bir lambanın gücü'], ['H', 'W', 'W', '1000', 'Isıtıcının gücü']],
+    rows: (v) => {
+      const i = v.P / v.E, o = { du: 'A', tol: [10, 20] };
+      return [
+        ['Lambalı devre', 'K', 1, 'DC kur', 'İki lambayı paralel bağla. Ampermetreyi <b>ana yola</b>, seri bağla.', () => aPlace('ana', false, 0), ['Enerji kapalı', 'Ampermetre DC tipi', 'Sınırı iki lambanın akımından büyük', 'Ampermetre ana yolda, seri', OKAY]],
+        ['Ana yol: yalnız L1', 'A', i, 'Ana, L1', 'Enerjiyi ver, S <b>açık</b> kalsın. Yalnız L1 yanar.', () => aPlace('ana', false, 0), 'I = P / E', o],
+        ['Ana yol: L1 ve L2', 'A', 2 * i, 'Ana, L1+L2', 'S’yi <b>kapat</b>, iki lamba da yansın.', () => aPlace('ana', true, 0), 'I = 2 × P / E', o],
+        ['L1 kolu: ikisi de yanıyor', 'A', i, 'L1 kolu', 'Enerjiyi kes, ampermetreyi <b>L1’in koluna</b> seri bağla. Enerjiyi ver, S kapalı kalsın.', () => aPlace('kol', true, 0), 'I1 = P / E', o],
+        see('L1 kolu: S açılınca', 'S açılınca', 'S’yi <b>aç</b>, L2 sönsün. L1 kolundaki akım ne oldu?', () => aPlace('kol', false, 0), ['Değişmedi', 'Yarıya indi', 'Sıfır oldu']),
+        ['Isıtıcı devresi', 'K', 1, 'AC kur', `Isıtıcıyı sigorta ve anahtarla bağla.${HV}`, heatFig, ['Enerji kapalı', 'Faz ve nötr ayrı kablolarda', 'Açıkta metal uç yok', 'Pens ampermetre AC akım kademesinde', OKAY]],
+        ['Pens: tek kablo', 'A', v.H / 230, 'Pens, tek', `Isıtıcı çalışırken çeneye <b>yalnız faz</b> kablosunu al.${HV}`, () => clampPic('tek', '?'), 'I = P / 230', o],
+        see('Pens: iki kablo', 'Pens, iki', `Faz ve nötrü <b>birlikte</b> çeneye al.${HV}`, () => clampPic('iki', '?'), ['0 A’ya yakın', 'Aynı değer', 'İki katı']),
+      ];
+    },
+    extra: (m) => (m[2] > 0 && m[3] > 0 ? `<b>Kol akımları</b><span>L1 kolu <b>${num(m[3])} A</b>, ana yol <b>${num(m[2])} A</b>. ${m[2] > m[3] ? `L2’den kalan <b>${num(+(m[2] - m[3]).toFixed(4))} A</b> geçer.` : 'Ana yol daha büyük çıkmalıydı. Bağlantıları kontrol et.'}</span>` : ''),
+    why: 'Lambanın ve ısıtıcının gerçek gücü etiketten farklı olabilir. Kaynak ve şebeke gerilimi de değişir. %20’ye kadar fark kabul edilir.',
+    learn: 'Ana yoldan <b>bütün kolların</b> akımı geçer. Pens, tek kabloda akımı gösterir. İki kablonun manyetik alanı birbirini götürür.',
+  },
+  4: {
+    title: 'Frekansmetreyle Frekans Ölçme', short: 'Lamba yanarken ve sönükken',
+    amac: 'Şebekenin frekansını ölçmek ve lambanın frekansı etkileyip etkilemediğini görmek.',
+    malzeme: ['230 V AC deney seti', 'Frekansmetre (pano tipi)', '230 V lamba', 'Anahtar', 'Sigorta', 'Fişli kablolar'],
+    warn: WARN, hv: HVS, inputs: [],
+    rows: () => {
+      const o = { range: [49, 51], far: 'Frekansmetrenin bağlantısını kontrol et.' };
+      return [
+        ['Devre', 'K', 1, 'Kur', 'Frekansmetreyi kaynağa <b>paralel</b>, lambayı anahtarla bağla.', () => fCon('ac', 0, 0), ['Enerji kapalı', 'Frekansmetre paralel bağlı', 'Anahtar lambanın yolunda', 'Açıkta metal uç yok', OKAY]],
+        ['Lamba yanıyor', 'H', 50, 'Yanarken', 'Enerji verilince S’yi <b>kapat</b>. Frekansı oku.', () => fCon('ac', 1, 0), '', o],
+        ['Lamba sönük', 'H', 50, 'Sönükken', 'S’yi <b>aç</b>, lamba sönsün. Frekansı yeniden oku.', () => fCon('ac', 0, 0), '', o],
+        see('Karşılaştırma', 'Değişim', 'Lamba sönünce frekans nasıl değişti?', () => fCon('ac', 0, 0), ['Değişmedi', 'Yarıya indi', 'Sıfır oldu']),
+      ];
+    },
+    extra: (m) => (m[1] > 0 ? `<b>Periyot</b><span class="oh-f">T = 1 / f = 1 / ${num(m[1], 4)} = <b>${num(1 / m[1], 3)} s</b></span>` : ''),
+    why: 'Şebeke frekansı 50 Hz’in çevresinde çok az oynar. 0,1 Hz’lik fark normaldir.',
+    learn: 'Frekansı <b>santral</b> belirler. Lambayı yakıp söndürmek onu değiştirmez.',
+  },
+  5: {
+    title: 'Güç ve Güç Katsayısı Ölçme', short: 'Motorda A, V, W ve cosφ',
+    amac: 'Bir fazlı motorun gücünü ve güç katsayısını ölçmek, hesapla karşılaştırmak.',
+    malzeme: ['230 V AC deney seti', 'Bir fazlı AC motor', 'AC voltmetre', 'AC ampermetre', 'Wattmetre', 'Kosinüsfimetre', 'Pens ampermetre', 'Isıtıcı', 'Sigorta', 'Fişli kablolar'],
+    warn: `${WARN} Motorun dönen miline yaklaşma.`, hv: HVS, inputs: [],
+    rows: (v, g) => {
+      const U = g(1), I = g(2, 'A', 'A'), P = g(3, 'W'), hep = () => wConn('hep', 0);
+      return [
+        ['Ölçme devresi', 'K', 1, 'Kur', 'Ampermetreyi ve wattmetrenin akım uçlarını <b>seri</b>, voltmetreyi ve gerilim uçlarını <b>paralel</b> bağla.', hep, ['Enerji kapalı', 'Aletler AC tipi', 'Sınırlar motorun akımına yetiyor', 'Motor sabitlenmiş, mili boşta', OKAY]],
+        ['Gerilim', 'V', 230, 'U', 'Motor çalışırken <b>voltmetreyi</b> oku.', hep, '', NET],
+        ['Akım', 'A', 0, 'I', 'Motor çalışırken <b>ampermetreyi</b> oku.', hep, '', { free: 1, du: 'A' }],
+        ['Güç', 'W', 0, 'P', 'Motor çalışırken <b>wattmetreyi</b> oku.', hep, '', { free: 1 }],
+        ['Pens ampermetreyle akım', 'A', I, 'Pens', 'Çeneye <b>tek kabloyu</b> al. Ampermetreyle aynı mı?', () => clampPic('tek', '?'), 'Ampermetrede okunan', { du: 'A', tol: [5, 10] }],
+        ['Kosinüsfimetre', 'K', 1, 'cosφ kur', 'Enerjiyi kes. Wattmetrenin yerine <b>kosinüsfimetreyi</b> aynı biçimde bağla.', () => wConn('c', 0), ['Enerji kapalı', 'Akım uçları seri', 'Gerilim uçları paralel', OKAY]],
+        ['Güç katsayısı', 'X', P / (U * I), 'cosφ', 'Motor çalışırken <b>kosinüsfimetreyi</b> oku.', () => wConn('c', 0), 'P / (U × I)', { tol: [5, 10] }],
+        see('Isıtıcıda cosφ', 'Isıtıcı', 'Enerjiyi kes, motorun yerine <b>ısıtıcıyı</b> bağla. cosφ kaç oldu?', () => wConn('c', 0, 1), ['1’e yakın', '0,5 civarı', '0’a yakın']),
+      ];
+    },
+    extra: (m) => {
+      const [, U, I, P, , , c] = m, s = U * I;
+      if (!(s > 0 && P > 0)) return '';
+      if (P > s * 1.03) return '<b>Bir değer hatalı</b><span>Güç, U × I’dan büyük olamaz. Ölçümleri ve birimleri kontrol et.</span>';
+      return `<b>Hesap</b><span class="oh-f">cosφ = ${num(P)} / (${num(U)} × ${num(I)}) = <b>${num(P / s, 2)}</b></span>${c > 0 ? `<span class="oh-f">P = ${num(U)} × ${num(I)} × ${num(c, 2)} = <b>${num(s * c)} W</b></span>` : ''}`;
+    },
+    why: 'Her aletin yanılma payı vardır. Motorun yükü ölçümler arasında değişmiş olabilir.',
+    learn: 'Motorda akım gerilimden geride kalır, cosφ 1’den küçüktür. Boşta çalışan motorda <b>çok daha küçük</b> çıkması normaldir. Isıtıcıda 1’e yakındır.',
+  },
+  6: {
+    title: 'Elektrik Sayacıyla Enerji Ölçme', short: 'İlk ve son endeks, ışık sayma',
+    amac: 'Isıtıcının harcadığı enerjiyi sayaçla ölçüp hesapla karşılaştırmak.',
+    malzeme: ['230 V AC deney seti', 'Bir fazlı dijital sayaç', 'Isıtıcı', 'Anahtar', 'Sigorta', 'Saat ya da kronometre', 'Fişli kablolar'],
+    warn: `${WARN} Isıtıcı çok ısınır, dokunma.`, hv: HVS,
+    inputs: [['P', 'W', 'W', '1000', 'Isıtıcının gücü'], ['t', 'D', 'dk', '10', 'Çalışma süresi'], ['k', 'J', 'imp/kWh', '1000', 'Sayaç sabiti (üstünde yazar)']],
+    rows: (v) => {
+      const fig = () => meter('------', 1, 'Isıtıcı'), t = { tol: [10, 20] };
+      return [
+        ['Devre', 'K', 1, 'Kur', 'Sayacı kendi <b>bağlantı şemasına</b> göre bağla. Çıkışına anahtarı ve ısıtıcıyı bağla.', fig, ['Enerji kapalı', 'Faz ve nötr girişleri doğru', 'Isıtıcı sayacın çıkışında', 'Anahtar açık', OKAY]],
+        ['İlk endeks', 'E', 0, 'İlk', 'Enerji verilsin, anahtar <b>açık</b> kalsın. 1.8.0 satırını virgülden sonrasıyla yaz.', fig, '', { free: 1 }],
+        ['Işığı say', 'N', (v.P / 1000) * (v.k / 60), '1 dk ışık', 'Anahtarı kapat, süreyi başlat. Kırmızı ışığın <b>1 dakikada</b> kaç kez yandığını say.', fig, 'P (kW) × sabit / 60', t],
+        ['Son endeks', 'E', 0, 'Son', 'Süre dolunca anahtarı <b>aç</b>. 1.8.0 satırını yeniden yaz.', fig, '', { free: 1 }],
+        ['Harcanan enerji', 'E', (v.P / 1000) * (v.t / 3600), 'Enerji', 'Son endeksten ilk endeksi <b>çıkar</b>, sonucu yaz.', fig, 'P (kW) × t (saat)', t],
+      ];
+    },
+    extra: (m, v) => {
+      const out = [], d = +(m[3] - m[1]).toFixed(4);
+      if (m[1] > 0 && m[3] > 0) out.push(d > 0 ? `<b>Endeks farkı</b><span class="oh-f">${num(m[3], 9)} − ${num(m[1], 9)} = <b>${num(d, 5)} kWh</b></span>${m[4] > 0 && Math.abs(m[4] - d) > 0.0006 ? '<span>Yazdığın sonuç bundan farklı, çıkarma işlemini kontrol et.</span>' : ''}` : '<b>Endeksler hatalı</b><span>Son endeks ilk endeksten büyük olmalı.</span>');
+      if (m[2] > 0) out.push(`<b>Işıktan güç</b><span class="oh-f">${num(m[2], 4)} × 60 / ${num(v.k, 5)} = <b>${num((m[2] * 60) / v.k)} kW</b></span>`);
+      return out.join('<br>');
+    },
+    why: 'Isıtıcının gücü şebeke gerilimiyle değişir. Sayacın son hanesi kısa sürede az ilerler, süre uzadıkça sonuç yaklaşır.',
+    learn: 'Harcanan enerji <b>güce ve süreye</b> bağlıdır. Gücü iki katı olan alıcı, aynı sürede iki kat enerji harcar.',
   },
 };

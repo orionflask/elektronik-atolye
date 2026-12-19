@@ -27,6 +27,7 @@ function example(box, first, make, view) {
 const wave = (x0, w, y, h, n, d = 0) => { let p = ''; for (let i = 0; i <= 120; i++) p += `${i ? 'L' : 'M'}${(x0 + (w * i) / 120).toFixed(1)} ${(y - h * Math.sin((2 * Math.PI * n * i) / 120 - d)).toFixed(1)}`; return p; };
 const acSrc = (l = '230 V') => `<circle cx="34" cy="108" r="16" fill="${BGC}"/><path d="M25 108q4.500 -9 9 0t9 0"/>${l ? L(56, 114, l, 'start') : ''}`;
 const motor = (x, y) => `<circle cx="${x}" cy="${y}" r="20" fill="${BGC}"/>${L(x, y + 6, 'M')}`;
+const heater = (x, y) => `<rect x="${x - 12}" y="${y - 26}" width="24" height="52" fill="${BGC}"/><path d="M${x - 12} ${y - 13}h24M${x - 12} ${y}h24M${x - 12} ${y + 13}h24" stroke-width="2"/>`;
 const round = (l, z) => pic(150, 92, `${line('M14 46H45M105 46H136', INK, 3)}<circle cx="75" cy="46" r="30" fill="#fff" stroke="${INK}" stroke-width="3"/>${t(75, 46 + z * 0.36, l, 'middle', z)}`, `${l} sembolü`);
 const lcd = (v, u, n) => pic(150, 92, `<rect x="34" y="6" width="82" height="80" rx="6" fill="#2c3033"/><rect x="40" y="16" width="70" height="34" rx="3" fill="#1b1f21"/><text x="75" y="41" font-size="21" font-weight="800" fill="#ff6b5e" text-anchor="middle">${v}</text>${t(75, 74, u, 'middle', 17).replace(INK, '#fff')}`, n);
 const two = (a) => `<div class="bj-two ld-tools">${a.map(([p, n, d]) => `<figure>${p}<figcaption><b>${n}</b>${d}</figcaption></figure>`).join('')}</div>`;
@@ -72,10 +73,10 @@ export const FREQ_TOPIC = {
 /* ===================== Wattmetre ve cosφ ===================== */
 // Dört uçlu alet: akım uçları seri (yatay), gerilim uçları paralel (dikey)
 const four = (x, l, val) => `<path d="M${x - 38} 40V8H${x}V176"/>${dotAt(x - 38, 40)}${dotAt(x, 176)}<circle cx="${x}" cy="40" r="${l === 'W' ? 20 : 26}" fill="${BGC}"/>${L(x, 46, l)}${val ? L(x + 8, 82, val, 'start', GRN) : ''}`;
-function wConn(k, val = 1) {
+function wConn(k, val = 1, isi) {
   const p = '<path d="M34 92V40H290V176H34V124"/>', v = (x) => (val ? x : '?');
   if (k === 'hep') return draw(`${p}<path d="M232 40V176"/>${dotAt(232, 40)}${dotAt(232, 176)}${acSrc('')}${M(76, 40, 'A', [v('3 A'), 76, 78])}${four(146, 'W', v('552 W'))}${M(232, 124, 'V', [v('230 V'), 208, 130, 'end'])}${motor(290, 108)}`, 'Ampermetre, wattmetre ve voltmetre motora bağlı');
-  return draw(`${p}${acSrc()}${four(160, k === 'w' ? 'W' : 'cosφ', k === 'w' ? v('552 W') : v('0,8'))}${motor(290, 108)}${L(262, 114, 'Motor', 'end')}`, `${k === 'w' ? 'Wattmetre' : 'Kosinüsfimetre'} motora bağlı`);
+  return draw(`${p}${acSrc()}${four(160, k === 'w' ? 'W' : 'cosφ', k === 'w' ? v('552 W') : v('0,8'))}${isi ? heater(290, 108) : motor(290, 108)}${L(262, 114, isi ? 'Isıtıcı' : 'Motor', 'end')}`, `${k === 'w' ? 'Wattmetre' : 'Kosinüsfimetre'} ${isi ? 'ısıtıcıya' : 'motora'} bağlı`);
 }
 const WC = {
   w: ['Wattmetre', [['Akım uçları', 'Seri'], ['Gerilim uçları', 'Paralel'], ['Okunan', '552 W', 1]], 'Wattmetre <b>hem akımı hem gerilimi</b> ölçer. Bu yüzden dört ucu vardır.'],
@@ -125,12 +126,12 @@ export const WATT_TOPIC = {
 const FAZ = '#8a5a3a', NOTR = '#3a7fc4';
 const lcdBox = (v) => `<rect x="78" y="18" width="164" height="46" rx="4" fill="#cfdcc4" stroke="#59646b" stroke-width="2"/>${t(86, 34, '1.8.0', 'start', 12)}<text x="200" y="56" font-size="25" font-weight="800" fill="${INK}" text-anchor="end" letter-spacing="1">${String(v).padStart(6, '0')}</text>${t(236, 56, 'kWh', 'end', 14)}`;
 // wires: bağlantı uçları ve kablolar da çizilir
-function meter(v, wires) {
+function meter(v, wires, yuk = 'Ev') {
   const T = [[106, '1'], [142, '3'], [178, '4'], [214, '6']];
   return pic(320, wires ? 250 : 170, `<rect x="66" y="6" width="188" height="${wires ? 132 : 156}" rx="10" fill="#eef1f2" stroke="#59646b" stroke-width="3"/>${lcdBox(v)}<circle cx="92" cy="84" r="5" fill="#d0473a"/>${t(104, 89, '1000 imp/kWh', 'start', 13)}
     ${wires ? `${line('M178 130V226H6', NOTR, 6)}${line('M106 130V188H6', FAZ, 6)}${line('M166 200H190', '#f8f6f1', 12)}${line('M142 130V200H258', FAZ, 6)}${line('M214 130V166H258', NOTR, 6)}
       <rect x="84" y="100" width="152" height="32" rx="4" fill="#2c3033"/>${T.map(([x, n]) => t(x, 121, n, 'middle', 15).replace(INK, '#fff')).join('')}
-      <rect x="258" y="152" width="56" height="62" rx="6" fill="#fff" stroke="${INK}" stroke-width="3"/>${t(286, 189, 'Ev', 'middle', 18)}${t(6, 154, 'Şebeke', 'start', 15)}${t(6, 178, 'Faz', 'start', 15)}${t(6, 216, 'Nötr', 'start', 15)}`
+      <rect x="258" y="152" width="56" height="62" rx="6" fill="#fff" stroke="${INK}" stroke-width="3"/>${t(286, yuk === 'Ev' ? 189 : 188, yuk, 'middle', yuk === 'Ev' ? 18 : 13)}${t(6, 154, 'Şebeke', 'start', 15)}${t(6, 178, 'Faz', 'start', 15)}${t(6, 216, 'Nötr', 'start', 15)}`
     : `${t(160, 122, 'Elektrik sayacı', 'middle', 15)}${t(160, 146, '230 V · 50 Hz', 'middle', 14)}`}`, `Elektrik sayacı ${v} kWh gösteriyor`);
 }
 const kwhSym = pic(150, 92, `${line('M14 54H42M108 54H136', INK, 3)}<rect x="42" y="12" width="66" height="66" fill="#fff" stroke="${INK}" stroke-width="3"/>${line('M42 30H108', INK, 3)}${t(75, 62, 'kWh', 'middle', 21)}`, 'Elektrik sayacı sembolü');
@@ -169,4 +170,4 @@ export const KWH_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { sigFig, fCon, wConn, phFig, meter, acSrc };
+export { sigFig, fCon, wConn, phFig, meter, acSrc, heater };

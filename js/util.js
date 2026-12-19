@@ -67,6 +67,12 @@ export const UNITS = {
   L: [['µH', 1e-6], ['mH', 1e-3], ['H', 1]],
   T: [['µs', 1e-6], ['ms', 1e-3], ['s', 1]],
   M: [['mV', 1e-3], ['V', 1]],
+  H: [['Hz', 1]],
+  E: [['kWh', 1]],
+  X: [['', 1]], // birimsiz (cosφ)
+  N: [['kez', 1]],
+  J: [['imp/kWh', 1]],
+  D: [['dk', 60], ['saat', 3600]],
 };
 
 export function unitField(id, label, kind, defUnit, value = '', placeholder = '') {

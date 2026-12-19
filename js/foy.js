@@ -45,8 +45,9 @@ function parallel(at, E, mix) {
 // rows: [ad, tür, hesaplanan, kısa ad, yönerge, şema, formül, ek]; sıra kayıtlı değerlerle eşleşir, değiştirme
 // ek: { tol: [uyumlu %, kabul %] } ya da { range: [en az, en çok], far: uyarı }
 // ek.du: kutuda seçili gelen birim
+// ek.free: beklenen değeri yok, yalnız yazılır
 // ek.neg: eksi gerilim. Ölçülen değer eksisiz de yazılabilir, tabloda eksi gösterilir
-// rows(v, g): g(i) önceki adımda ölçülen gerilim. hv: ölçüm adımlarında görünen 230 V uyarısı
+// rows(v, g): g(i, tür, ek.du) önceki adımda ölçülen değer, tür yazılmazsa gerilim. hv: ölçüm adımlarında görünen 230 V uyarısı
 // Tür 'G' gözlem: hesaplanan = doğru şıkkın sırası (1'den), formül = şıklar, ek.bad = uyarı
 // draw: çizim föyü, adımlara "Çizim" denir
 // Tür 'K' kontrol listesi: formül = maddeler. Hepsi işaretlenince tamam sayılır
@@ -107,16 +108,19 @@ const UYG = {
 export const uygOf = (bid, n) => ({ 'tee9-4': UYG4, 'tee9-7': UYG7, 'tee9-8': UYG8 }[bid] || UYG)[n];
 
 /* ---------- Sayfa ---------- */
-const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV' };
-const SYM = { R: 'Ω', V: 'V', A: 'A', C: 'F', L: 'H', T: 's', M: 'V' };
-const unitSel = (id, kind, val, du = DEF_UNIT[kind]) => `<select id="${id}" aria-label="Birim">${UNITS[kind].map(([n, m]) => `<option value="${m}"${(val ? String(m) === val : n === du) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV', W: 'W', H: 'Hz', E: 'kWh', X: '', N: 'kez', J: 'imp/kWh', D: 'dk' };
+const SYM = { R: 'Ω', V: 'V', A: 'A', C: 'F', L: 'H', T: 's', M: 'V', W: 'W', H: 'Hz', E: 'kWh', X: '', N: 'kez' };
+// Bu türler önek almadan yazılır. Sayı: en çok basamak
+const PLAIN = { H: 4, E: 9, X: 2, N: 4 };
+const fmt = (x, kind) => (PLAIN[kind] ? `${num(+x.toFixed(3), PLAIN[kind])} ${SYM[kind]}`.trim() : si(x, SYM[kind]));
+const unitSel = (id, kind, val, du = DEF_UNIT[kind]) => (UNITS[kind].length < 2 ? (du ? `<b class="fy-u">${du}</b>` : '') : `<select id="${id}" aria-label="Birim">${UNITS[kind].map(([n, m]) => `<option value="${m}"${(val ? String(m) === val : n === du) ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
 
 export function mountFoy(el, bid, n) {
   const b = birimById(bid), u = uygOf(bid, n), key = `uyg_${b.id}_${n}`, saved = store.get(key, {});
   const unit = (k) => Number(saved[k]);
   const vals = () => Object.fromEntries(u.inputs.map(([id, kind, , val, , du = DEF_UNIT[kind]]) => [id, parseNum(saved['v_' + id] ?? val) * (unit('vu_' + id) || UNITS[kind].find(([x]) => x === du)[1])]));
   const readNum = (i, kind, du = DEF_UNIT[kind]) => parseNum(saved['m_' + i]) * (unit('mu_' + i) || UNITS[kind].find(([x]) => x === du)[1]);
-  const rowsOf = () => u.rows(vals(), (i) => Math.abs(readNum(i, 'V')));
+  const rowsOf = () => u.rows(vals(), (i, kind = 'V', du) => Math.abs(readNum(i, kind, du)));
   const ready = () => Object.values(vals()).every((x) => x > 0);
   const total = rowsOf().length;
   const read = (i, kind, o) => (kind === 'G' || kind === 'K' ? parseNum(saved['m_' + i]) : o?.neg ? Math.abs(readNum(i, kind)) : readNum(i, kind, o?.du));
@@ -129,7 +133,7 @@ export function mountFoy(el, bid, n) {
     const p = ((m - calc) / calc) * 100, a = Math.abs(p);
     return { cls: a <= t1 ? 'ok' : a <= t2 ? 'mid' : 'far', t: `%${num(Math.round(a * 10) / 10)}`, msg: a <= t1 ? 'Uyumlu' : a <= t2 ? 'Kabul edilebilir' : 'Fark büyük. Bağlantıyı, kademeyi ve birimi kontrol et.' };
   };
-  const val = (x, kind, o) => `<span class="nw">${o?.neg ? '−' : ''}${si(x, SYM[kind])}</span>`;
+  const val = (x, kind, o) => `<span${kind === 'E' ? '' : ' class="nw"'}>${o?.neg ? '−' : ''}${fmt(x, kind)}</span>`;
   const span = (o, kind) => (o.neg ? `<span class="nw">−${num(o.range[0])} ile</span> <span class="nw">−${num(o.range[1])} ${SYM[kind]}</span>` : `<span class="nw">${num(o.range[0])}–${num(o.range[1])} ${SYM[kind]}</span>`);
   let step = 0;
 
@@ -176,7 +180,9 @@ export function mountFoy(el, bid, n) {
         box.innerHTML = !(m > 0) ? '<p class="small muted">Birini seç.</p>' : m === calc ? '<div class="diff ok">Beklenen sonuç.</div>' : `<div class="diff far">${opt.bad}</div>`;
         return;
       }
-      if (!(m > 0)) { box.innerHTML = '<p class="small muted">Yazınca beklenen değerle karşılaştırılır.</p>'; return; }
+      if (!(m > 0)) { box.innerHTML = '<p class="small muted">' + (opt?.free ? 'Aletin ekranındaki değeri yaz.' : 'Yazınca beklenen değerle karşılaştırılır.') + '</p>'; return; }
+      if (opt?.free) { box.innerHTML = '<div class="diff ok">Yazıldı. Sonraki adımlarda kullanılacak.</div>'; return; }
+      if (!opt?.range && !(calc > 0)) { box.innerHTML = '<p class="small muted">Karşılaştırmak için önceki ölçümleri de yaz.</p>'; return; }
       const j = judge(m, calc, opt);
       box.innerHTML = opt?.range ? `<p>Beklenen: <b>${span(opt, kind)}</b></p><div class="diff ${j.cls}">${j.msg}</div>` : `<p>Hesaplanan: <b>${val(calc, kind, opt)}</b> <small class="muted">${formula}</small></p><div class="diff ${j.cls}">Fark ${j.t} · ${j.msg}</div>`;
     };
@@ -204,6 +210,7 @@ export function mountFoy(el, bid, n) {
         if (!(m[i] > 0)) return `<tr><td>${s}</td><td colspan="3"><button class="fy-go" data-i="${i}">${u.draw ? 'Çiz' : 'Yap'}</button></td></tr>`;
         if (kind === 'K') return `<tr><td>${s}</td><td colspan="2">${formula.length} madde</td><td class="diff ok">✓</td></tr>`;
         if (kind === 'G') return `<tr><td>${s}</td><td>${formula[calc - 1]}</td><td>${formula[m[i] - 1]}</td><td class="diff ${m[i] === calc ? 'ok' : 'far'}">${m[i] === calc ? '✓' : '✗'}</td></tr>`;
+        if (opt?.free || (!opt?.range && !(calc > 0))) return `<tr><td>${s}</td><td>–</td><td>${val(m[i], kind, opt)}</td><td class="diff ${opt?.free ? 'ok' : ''}">${opt?.free ? '✓' : '–'}</td></tr>`;
         const j = judge(m[i], calc, opt);
         return `<tr><td>${s}</td><td>${opt?.range ? span(opt, kind) : val(calc, kind, opt)}</td><td>${val(m[i], kind, opt)}</td><td class="diff ${j.cls}">${j.t}</td></tr>`;
       }).join('')}</table>

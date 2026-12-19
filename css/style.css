@@ -685,3 +685,4 @@ section[data-p] > p:first-child { margin-top: 0; }
 .mt-fig svg[aria-label] > rect:first-of-type { rx: 10px; }
 .al-ol { padding-left: 22px; }
 .al-ol li { margin: 8px 0; }
+.fy-u { align-self: center; flex: none; padding: 0 6px; color: var(--muted); }
