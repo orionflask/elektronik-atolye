@@ -155,4 +155,4 @@ export const DOOR_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { bell, ZIL, BINA, lock, diy };
+export { bell, btn, ZIL, BINA, lock, diy };

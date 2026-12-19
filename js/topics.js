@@ -18,6 +18,7 @@ import { INSTR_TOPIC } from './topics-alet.js';
 import { CABLE_TOPIC, SPLICE_TOPIC } from './topics-tes.js';
 import { BELL_TOPIC, DOOR_TOPIC } from './topics-zil.js';
 import { PROTECT_TOPIC, PLAN_TOPIC } from './topics-kor.js';
+import { LIGHT_TOPIC } from './topics-lamba.js';
 import { FREQ_TOPIC, WATT_TOPIC, KWH_TOPIC } from './topics-guc.js';
 import { VOLT_TOPIC, AMP_TOPIC } from './topics-vam.js';
 import { CIRCUIT_TOPIC } from './topics-devre.js';
@@ -157,6 +158,7 @@ const ALL = [
   DOOR_TOPIC,
   PROTECT_TOPIC,
   PLAN_TOPIC,
+  LIGHT_TOPIC,
   METER_TOPIC,
   BREADBOARD_TOPIC,
   RES_KINDS_TOPIC,
@@ -212,7 +214,7 @@ export const COURSES = [
     units: [
       { title: 'Temel kavramlar', ids: ['temel', 'elektrik-devresi', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
       { title: 'Ölçme ve devre kurma', ids: ['devre-cizimi', 'breadboard', 'olcu-aletleri', 'voltmetre', 'ampermetre', 'frekansmetre', 'wattmetre', 'elektrik-sayaci', 'multimetre', 'lcr', 'devre-olcme'] },
-      { title: 'Elektrik tesisatı', ids: ['kablolar', 'ek-baglanti', 'zil-tesisati', 'kapi-otomatigi', 'koruma', 'tesisat-semasi'] },
+      { title: 'Elektrik tesisatı', ids: ['kablolar', 'ek-baglanti', 'zil-tesisati', 'kapi-otomatigi', 'koruma', 'tesisat-semasi', 'anahtarli-lamba'] },
       { title: 'Kondansatör, bobin ve alternatif akım', ids: ['kondansator', 'bobin', 'ac', 'osiloskop', 'trafo', 'dogrultma'] },
       { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },
       { title: 'Entegre devreler ve dijital', ids: ['opamp', '555', 'lojik'] },

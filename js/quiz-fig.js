@@ -22,6 +22,7 @@ import { stateFig, netFig } from './topics-devre.js';
 import { gauge, SCALES } from './topics-alet.js';
 import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
 import { scene, guardFig, symBox, closedFig, openFig } from './topics-kor.js';
+import { kom, vav, dim, imp, led } from './topics-lamba.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -251,4 +252,12 @@ export const QF = [
   { t: 'tesisat-semasi', q: 'Buat ile adi anahtar arasında kaç tel bulunur?', a: ['2', '1', '3', '4'], e: 'Faz gider, anahtardan geçip geri döner. Nötr anahtara gitmez.' },
   { t: 'tesisat-semasi', q: 'Açık şemada ne gösterilir?', f: () => openFig('lamba'), a: ['Her tel ayrı ayrı', 'Teller tek çizgi olarak', 'Yalnız kablo renkleri', 'Yalnız boruların yeri'], e: 'Bağlantı açık şemaya bakılarak yapılır.' },
   { t: 'tesisat-semasi', q: 'Anahtar neden fazı keser?', a: ['Lamba sönükken duyda faz kalmasın diye', 'Daha az kablo gitsin diye', 'Lamba parlak yansın diye', 'Sayaç yavaş dönsün diye'], e: 'Nötr kesilirse lamba söner ama duy elektrikli kalır.' },
+  // 5.3 Anahtarlı lamba devreleri
+  { t: 'anahtarli-lamba', q: 'Bu durumda lamba yanar mı?', f: () => vav({ S1: 1, S2: 0 }, 1), a: ['Yanmaz, anahtarlar farklı ara telde', 'Yanar, iki anahtar aynı ara telde', 'Yanar, faz hep lambada', 'Yanmaz, nötr kesik'], e: 'S1 alttaki, S2 üstteki ara telde. Yol kesik.' },
+  { t: 'anahtarli-lamba', q: 'Vaviyen devrede lamba yanıyor. S1’e basılırsa ne olur?', f: () => vav({ S1: 0, S2: 0 }), a: ['Lamba söner', 'Lamba yanmaya devam eder', 'Sigorta atar', 'Lamba yarım parlak yanar'], e: 'S1 öbür ara tele geçer, yol kesilir.' },
+  { t: 'anahtarli-lamba', q: 'Hangi lamba yanar?', f: () => kom({ S1: 0, S2: 1 }, 1), a: ['Yalnız L2', 'Yalnız L1', 'İkisi de', 'Hiçbiri'], e: 'S2 kapalı, yalnız L2’ye akım gider.' },
+  { t: 'anahtarli-lamba', q: 'Beş katlı binanın merdiven ışığı her kattan yakılacak. Hangisi uygundur?', a: ['İmpuls röle ve butonlar', 'Tek adi anahtar', 'Komütatör', 'Dimmer'], e: 'İkiden çok yerden kumanda için her kata bir buton konur.' },
+  { t: 'anahtarli-lamba', q: 'İmpuls röleli devrede lamba sönük. Butonlara toplam üç kez basıldı. Ne olur?', f: () => imp({ on: 0, p: '' }, 1), a: ['Lamba yanar', 'Lamba sönüktür', 'Lamba yarım yanar', 'Sigorta atar'], e: 'Yanar, söner, yanar. Tek sayıda basışta durum değişir.' },
+  { t: 'anahtarli-lamba', q: 'Dimmerli devreye hangi LED lamba takılır?', f: () => dim({ d: '0.5' }, 1), a: ['Üzerinde “dimlenebilir” yazan', 'Her LED lamba', 'Yalnız 12 V’luk LED', 'Dimmere LED takılmaz'], e: 'Uygun olmayan LED lamba titrer ya da bozulur.' },
+  { t: 'anahtarli-lamba', q: 'LED sürücünün görevi nedir?', f: () => led({ S1: 0 }, 1), a: ['230 V AC’yi LED’e uygun DC’ye çevirmek', 'Lambayı iki yerden yakmak', 'Kaçak akımı kesmek', 'DC’yi AC’ye çevirmek'], e: 'LED armatür doğru akımla çalışır.' },
 ];
