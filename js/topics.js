@@ -14,6 +14,7 @@ import { ETCH_TOPIC } from './topics-etch.js';
 import { ASM_TOPIC } from './topics-asm.js';
 import { MOTOR_TOPIC } from './topics-motor.js';
 import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC } from './topics-b6.js';
+import { CIRCUIT_TOPIC } from './topics-devre.js';
 import { OHM_TOPIC } from './topics-ohm.js';
 import { SP_TOPIC } from './topics-sp.js';
 import { KIR_TOPIC } from './topics-kir.js';
@@ -135,8 +136,9 @@ const ALL = [
       </ul>
       <div class="warn"><b>Dikkat</b>Ampermetreyi asla doğrudan bir kaynağın uçlarına bağlama. İç direnci çok küçük olduğu için kısa devre olur, sigorta atar ya da cihaz bozulur.</div>
       <h2>DC ve AC</h2>
-      <p><b>Doğru akım (DC)</b> hep aynı yönde akar: pil, akü, adaptör çıkışı. <b>Alternatif akım (AC)</b> yönü ve büyüklüğü sürekli değişir: şebeke elektriği (Türkiye'de 220 V, 50 Hz).</p>`,
+      <p><b>Doğru akım (DC)</b> hep aynı yönde akar: pil, akü, adaptör çıkışı. <b>Alternatif akım (AC)</b> yönü ve büyüklüğü sürekli değişir: şebeke elektriği (Türkiye'de 230 V, 50 Hz).</p>`,
   },
+  CIRCUIT_TOPIC,
   METER_TOPIC,
   BREADBOARD_TOPIC,
   RES_KINDS_TOPIC,
@@ -190,7 +192,7 @@ export const COURSES = [
     id: 'temel-atolye', title: 'Temel Elektrik Elektronik Atölyesi', short: 'Temel Atölye',
     desc: 'Devre temelleri, ölçme, devre elemanları ve entegreler',
     units: [
-      { title: 'Temel kavramlar', ids: ['temel', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
+      { title: 'Temel kavramlar', ids: ['temel', 'elektrik-devresi', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
       { title: 'Ölçme ve devre kurma', ids: ['devre-cizimi', 'breadboard', 'multimetre', 'lcr', 'devre-olcme'] },
       { title: 'Kondansatör, bobin ve alternatif akım', ids: ['kondansator', 'bobin', 'ac', 'osiloskop', 'trafo', 'dogrultma'] },
       { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },

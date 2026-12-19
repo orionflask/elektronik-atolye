@@ -59,7 +59,7 @@ const TANI = `<p><b>Röle</b>, elektrikle kumanda edilen bir anahtardır. Harfi 
   <h3>Sembolü</h3><div class="hs-q hs-sym">${svg('0 -4 116 70', `<g transform="translate(8 0)">${SYM.role}</g>${[[24, 5, 'A1'], [24, 60, 'A2'], [61, 4, 'NC'], [100, 4, 'NO'], [88, 58, 'COM']].map(([x, y, t]) => label(x, y, t, 8, x > 80 ? 'start' : 'end')).join('')}`, ' role="img" aria-label="Röle sembolü: bobin A1 A2, kontaklar NC, NO ve COM"')}</div>
   <h3>Üstünde ne yazar?</h3>
   <div class="tbl-wrap"><table class="tbl"><tr><th>Yazan</th><th>Anlamı</th></tr><tr><td><b>12 V DC</b></td><td>Bobine verilecek gerilim</td></tr><tr><td><b>10 A 250 V AC</b></td><td>Kontağın dayandığı en yüksek değer</td></tr></table></div>
-  <div class="warn"><b>220 V tehlikelidir</b>Kontaklara şebeke bağlıysa kartın altındaki lehimler de tehlikelidir. Enerji varken dokunma.</div>`;
+  <div class="warn"><b>230 V tehlikelidir</b>Kontaklara şebeke bağlıysa kartın altındaki lehimler de tehlikelidir. Enerji varken dokunma.</div>`;
 
 /* ---------- Çalıştır ---------- */
 const PULL = 45, DROP = 25;   // çekme ve bırakma noktaları (%)

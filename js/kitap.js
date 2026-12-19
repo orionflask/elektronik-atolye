@@ -10,7 +10,27 @@ export const KITAP = {
     { no: 1, title: 'Atölye ve İş Güvenliği Kuralları' },
     { no: 2, title: 'Fiziksel Ölçme Uygulamaları' },
     { no: 3, title: 'Temel Mekanik Uygulamaları' },
-    { no: 4, title: 'Elektriksel Ölçme Uygulamaları' },
+    {
+      no: 4, id: 'tee9-4', title: 'Elektriksel Ölçme Uygulamaları',
+      hedefler: [
+        'Temel elektrik devresini kurmak ve devre çeşitlerini ayırt etmek',
+        'Elektriksel ölçü aletlerini tanımak ve doğru aleti seçmek',
+        'Voltmetreyle gerilim, ampermetreyle akım ölçmek',
+        'Frekans, güç ve güç katsayısı ölçmek',
+        'Elektrik sayacını okumak ve harcanan enerjiyi hesaplamak',
+      ],
+      // bekle: henüz hazırlanan konular. Uygulamalar boşken föy ve birim testi bölümleri görünmez
+      bolumler: [
+        { no: '4.1', title: 'Temel Elektrik Devresi', konular: ['elektrik-devresi'] },
+        { no: '4.2', title: 'Elektriksel Ölçü Aletleri ve Türleri', konular: [], bekle: ['Ölçü Aletleri'] },
+        { no: '4.3', title: 'Voltmetreyle Gerilim Ölçümleri', konular: [], bekle: ['Voltmetre'] },
+        { no: '4.4', title: 'Ampermetreyle Akım Ölçümleri', konular: [], bekle: ['Ampermetre'] },
+        { no: '4.5', title: 'Frekansmetreyle Frekans Ölçümü', konular: [], bekle: ['Frekansmetre'] },
+        { no: '4.6', title: 'Wattmetre ve Kosinüsfimetreyle Güç Ölçümleri', konular: [], bekle: ['Wattmetre ve cosφ'] },
+        { no: '4.7', title: 'Elektrik Sayacıyla Enerji Ölçümleri', konular: [], bekle: ['Elektrik Sayacı'] },
+      ],
+      uygulamalar: [],
+    },
     { no: 5, title: 'Elektrik Tesisat Uygulamaları' },
     {
       no: 6, id: 'tee9-6', title: 'Elektronik Devrelerde Temel Ölçmeler',

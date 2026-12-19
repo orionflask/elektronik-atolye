@@ -18,6 +18,7 @@ import { joint } from './topics-solder.js';
 import { rulePic, cardPic } from './topics-pcb.js';
 import { phasePic, wayPic } from './topics-etch.js';
 import { wrongPic, ledPic } from './topics-asm.js';
+import { stateFig, netFig } from './topics-devre.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -149,4 +150,13 @@ export const QF = [
   { t: 'montaj', q: 'Enerji vermeden önce artı ile eksi giriş arasında buzzer ötüyor. Anlamı nedir?', a: ['Kısa devre var', 'Kart sağlam', 'LED yanacak', 'Pil bitmiş'], e: 'Kısa devre bulunmadan enerji verilmez.' },
   { t: 'montaj', q: 'Elektrolitik kondansatörün şeritli tarafı nereye gelir?', a: ['Eksi tarafa', 'Artı tarafa', 'Fark etmez', 'Kartın kenarına'], e: 'Ters takılan elektrolitik kondansatör ısınır ve patlayabilir.' },
   { t: 'montaj', q: 'Kart oynatılınca LED bir yanıp bir sönüyor. En olası neden?', a: ['Soğuk ya da çatlak lehim', 'Direncin ters takılması', 'Yolların kalın olması', 'Pedlerin büyük olması'], e: 'Temas bir var bir yoktur. Ped yeniden lehimlenir.' },
+  { t: 'elektrik-devresi', q: 'Bu hangi devredir?', f: () => stateFig('kisa'), a: ['Kısa devre', 'Açık devre', 'Kapalı devre', 'Seri devre'], e: 'Akım lambaya uğramadan kısa yoldan kaynağa döner. Sigorta atar.' },
+  { t: 'elektrik-devresi', q: 'Bu devrede lamba neden yanmıyor?', f: () => stateFig('acik'), a: ['Anahtar açık', 'Kısa devre var', 'Pil ters takılmış', 'Lamba çok büyük'], e: 'Anahtar açıkken akımın yolu kesiktir.' },
+  { t: 'elektrik-devresi', q: 'Bu lambalar nasıl bağlanmıştır?', f: () => netFig('kar', { on: ['S1', 'S2', 'S3'] }, { hide: 1 }), a: ['Karışık', 'Seri', 'Paralel', 'Kısa devre'], e: 'L1 seri, L2 ile L3 birbirine paralel.' },
+  { t: 'elektrik-devresi', q: 'Bu devrede L1 bozulursa L2 ne olur?', f: () => netFig('seri', { on: ['S1'] }, { hide: 1 }), a: ['Söner', 'Daha parlak yanar', 'Aynı yanar', 'Patlar'], e: 'Seri devrede tek yol vardır. Yol kopunca hepsi söner.' },
+  { t: 'elektrik-devresi', q: 'Bu devrede L1 bozulursa L2 ne olur?', f: () => netFig('par', { on: ['S1', 'S2', 'S3'] }, { hide: 1 }), a: ['Yanmaya devam eder', 'Söner', 'Sigorta atar', 'Patlar'], e: 'Paralel devrede L2 kendi kolundan çalışır.' },
+  { t: 'elektrik-devresi', q: 'Yalnız L2’nin yanması için hangi anahtarlar kapatılmalıdır?', f: () => netFig('par', { on: [] }), a: ['S1 ve S3', 'S1 ve S2', 'Yalnız S3', 'Yalnız S1'], e: 'S1 ana yolu, S3 ise L2’nin kolunu kapatır.' },
+  { t: 'elektrik-devresi', q: 'S2 anahtarı da kapatılırsa ne olur?', f: () => netFig('kop', { on: ['S1'] }), a: ['L2 söner, L1 yanar', 'İkisi de söner', 'L1 söner, L2 yanar', 'Hiçbir şey değişmez'], e: 'Akım S2’den geçer, L2’ye uğramaz. L1 hâlâ yol üstündedir.' },
+  { t: 'elektrik-devresi', q: 'Sigortanın görevi nedir?', a: ['Akım çok büyüyünce devreyi kesmek', 'Gerilimi yükseltmek', 'Lambayı parlatmak', 'Akımın yönünü değiştirmek'], e: 'Sigorta kısa devrede ve aşırı akımda atar.' },
+  { t: 'elektrik-devresi', q: 'Elektrik enerjisini başka bir enerjiye çeviren elemana ne denir?', a: ['Alıcı (yük)', 'Kaynak', 'İletken', 'Sigorta'], e: 'Lamba ışığa, motor harekete, ısıtıcı ısıya çevirir.' },
 ];
