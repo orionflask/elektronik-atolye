@@ -4,9 +4,11 @@ import { dot, RED } from './topics-measure.js';
 import { pic, t, line, OUT, INK, CU } from './topics-solder.js';
 import { BOARD } from './topics-pcb.js';
 import { tray, arrows } from './topics-etch.js';
-import { SCH } from './foy7.js';
+import { svg } from './topics-b6.js';
+import { SCH, resV, cpV, nd, L, HV, HVP, CAP, FIN, figTr } from './foy7.js';
 
-/* ---------- Baskı devre kartları (320 × 200, üstten görünüş) ---------- */
+/* ---------- Baskı devre kartları (üstten görünüş) ---------- */
+// W, H: çizim ölçüsü (yoksa 320 × 200), fs: yazı boyu, sign: + ve − yazılarının yeri
 // pads: ad → [x, y]. nets: [bağlantı adı, pedler, yollar]. parts: [tür, pedler]. names: [yazı, x, y, hiza]
 // Yollar değişirse bağlantılar şemayla yeniden karşılaştırılmalı
 export const BRD = {
@@ -22,6 +24,37 @@ export const BRD = {
     parts: [['term', 'jp', 'jn'], ['res', 'r2a', 'r2b'], ['ldr', 'l1', 'l2'], ['res', 'r3a', 'r3b'], ['led', 'a', 'k'], ['npn', 'b', 'e', -1]],
     names: [['R2', 128, 65, 'start'], ['LDR', 136, 141, 'start'], ['R3', 262, 65, 'end'], ['LED', 194, 66, 'end'], ['TR1', 252, 144, 'start']],
   },
+  flip: {
+    H: 228, sign: [[36, 94], [36, 134]],
+    pads: { jp: [36, 60], jn: [36, 152], r1a: [64, 28], r1b: [64, 72], d1a: [64, 96], d1k: [90, 96], c1p: [116, 96], c1n: [160, 96], r2a: [140, 28], r2b: [140, 68], r3a: [204, 28], r3b: [204, 68], c2n: [184, 132], c2p: [228, 132], r4a: [280, 28], r4b: [280, 72], d2a: [280, 96], d2k: [254, 96], e1: [92, 174], k1: [116, 174], b1: [140, 174], b2: [204, 174], k2: [228, 174], e2: [252, 174] },
+    nets: [
+      ['12 V', ['jp', 'r1a', 'r2a', 'r3a', 'r4a'], [[[36, 60], [36, 44], [52, 28], [280, 28]]]],
+      ['R1 – D1', ['r1b', 'd1a'], [[[64, 72], [64, 96]]]],
+      ['R4 – D2', ['r4b', 'd2a'], [[[280, 72], [280, 96]]]],
+      ['TR1 C', ['d1k', 'c1p', 'k1'], [[[90, 96], [116, 96], [116, 174]]]],
+      ['TR2 C', ['d2k', 'c2p', 'k2'], [[[254, 96], [238, 96], [228, 106], [228, 174]]]],
+      ['TR1 B', ['r2b', 'c2n', 'b1'], [[[140, 68], [140, 174]], [[184, 132], [140, 132]]]],
+      ['TR2 B', ['r3b', 'c1n', 'b2'], [[[204, 68], [204, 174]], [[160, 96], [204, 96]]]],
+      ['0 V', ['jn', 'e1', 'e2'], [[[36, 152], [36, 182], [52, 198], [236, 198], [252, 182], [252, 174]], [[92, 174], [92, 198]]]],
+    ],
+    parts: [['term', 'jp', 'jn'], ['res', 'r1a', 'r1b'], ['res', 'r2a', 'r2b'], ['res', 'r3a', 'r3b'], ['res', 'r4a', 'r4b'], ['led', 'd1a', 'd1k', 22], ['led', 'd2a', 'd2k', 22], ['cap', 'c1p', 'c1n', 27], ['cap', 'c2p', 'c2n', 27], ['npn', 'e1', 'b1', 1], ['npn', 'b2', 'e2', -1]],
+    names: [['R1', 78, 56, 'start'], ['R2', 126, 54, 'end'], ['R3', 218, 54, 'start'], ['R4', 266, 56, 'end'], ['D1', 77, 136, 'middle'], ['D2', 270, 136, 'middle'], ['C1', 168, 84, 'start'], ['C2', 236, 121, 'start'], ['TR1', 108, 158, 'end'], ['TR2', 236, 158, 'start']],
+  },
+  guc: {
+    W: 440, H: 300, fs: 17, sign: [],
+    pads: { j1: [34, 110], j2: [34, 190], d1a: [72, 50], d1k: [130, 50], d3k: [72, 100], d3a: [164, 100], d4k: [72, 200], d4a: [164, 200], d2a: [72, 250], d2k: [130, 250], c1p: [130, 150], c1n: [164, 150], c4a: [194, 36], c4b: [194, 72], i2: [226, 64], o2: [250, 64], g2: [274, 64], r1a: [324, 36], r1b: [324, 84], p1: [274, 116], p2: [298, 116], p3: [322, 116], c5p: [366, 36], c5n: [366, 70], oa: [406, 64], og: [406, 150], c2a: [194, 264], c2b: [194, 228], i1: [226, 236], g1: [250, 236], o1: [274, 236], c3a: [318, 236], c3b: [318, 200], ob: [406, 236] },
+    nets: [
+      ['AC 1', ['j1', 'd1a', 'd3k'], [[[34, 110], [44, 100], [72, 100], [72, 50]]]],
+      ['AC 2', ['j2', 'd2a', 'd4k'], [[[34, 190], [44, 200], [72, 200], [72, 250]]]],
+      ['Doğrultulmuş +', ['d1k', 'd2k', 'c1p', 'c2a', 'c4a', 'i1', 'i2'], [[[226, 64], [226, 50], [212, 36], [144, 36], [130, 50], [130, 250], [144, 264], [212, 264], [226, 250], [226, 236]]]],
+      ['0 V', ['d3a', 'd4a', 'c1n', 'c2b', 'c3b', 'c4b', 'c5n', 'g1', 'p2', 'p3', 'og'], [[[164, 100], [164, 200]], [[164, 150], [406, 150]], [[194, 72], [194, 228]], [[250, 236], [250, 150]], [[318, 200], [318, 150]], [[366, 70], [366, 150]], [[322, 116], [298, 116], [298, 150]]]],
+      ['+12 V', ['o1', 'c3a', 'ob'], [[[274, 236], [406, 236]]]],
+      ['Ayarlı çıkış', ['o2', 'r1a', 'c5p', 'oa'], [[[250, 64], [250, 46], [260, 36], [390, 36], [406, 52], [406, 64]]]],
+      ['ADJ', ['g2', 'r1b', 'p1'], [[[274, 64], [274, 116]], [[324, 84], [274, 84]]]],
+    ],
+    parts: [['dio', 'd1a', 'd1k'], ['dio', 'd2a', 'd2k'], ['dio', 'd3a', 'd3k'], ['dio', 'd4a', 'd4k'], ['cap', 'c1p', 'c1n', 32], ['mkt', 'c2a', 'c2b'], ['mkt', 'c3a', 'c3b'], ['mkt', 'c4a', 'c4b'], ['cap', 'c5p', 'c5n', 21], ['res', 'r1a', 'r1b'], ['npn', 'i1', 'o1', 1], ['npn', 'i2', 'g2', -1], ['pot', 'p1', 'p3'], ['wire', 'j1'], ['wire', 'j2'], ['wire', 'oa'], ['wire', 'og'], ['wire', 'ob']],
+    names: [['~', 34, 88, 'middle'], ['~', 34, 223, 'middle'], ['D1', 101, 38, 'middle'], ['D3', 101, 88, 'middle'], ['D4', 101, 224, 'middle'], ['D2', 101, 274, 'middle'], ['C1', 97, 156, 'middle'], ['C4', 182, 60, 'end'], ['C2', 182, 252, 'end'], ['LM317', 242, 98, 'middle'], ['7812', 250, 268, 'middle'], ['R1', 301, 64, 'middle'], ['POT', 256, 123, 'end'], ['C5', 357, 100, 'end'], ['C3', 332, 222, 'start'], ['Ayar', 404, 93, 'middle'], ['0 V', 406, 179, 'middle'], ['+12', 406, 265, 'middle']],
+  },
 };
 // Kol: iki ped arasında, soldan sağa çizilen eleman
 const stick = ([x1, y1], [x2, y2], f) => `<g transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI})">${f(Math.hypot(x2 - x1, y2 - y1) / 2)}</g>`;
@@ -30,23 +63,32 @@ const PART = {
   res: (a, b) => stick(a, b, (h) => `${line(`M${-h} 0H${h}`, '#7d8589', 3)}<rect x="${14 - h}" y="-9" width="${2 * h - 28}" height="18" rx="6" fill="#e2c48d" fill-opacity=".75" stroke="#7a5b24" stroke-width="1.800"/>`),
   ldr: (a, b) => stick(a, b, () => `<circle r="19" fill="#f0d9b5" fill-opacity=".8" stroke="#7a5b24" stroke-width="1.800"/>${line('M-9 -8H-2V8H5V-8H11', '#b0522a', 2.5)}`),
   // Düz kenar katot (ikinci ped) tarafında
-  led: (a, b) => stick(a, b, () => '<path d="M22 -14A26 26 0 1 0 22 14Z" fill="#e0463a" fill-opacity=".3" stroke="#8e1f17" stroke-width="2"/>'),
+  led: (a, b, r = 26) => stick(a, b, () => `<path d="M${r * 0.846} ${-r * 0.54}A${r} ${r} 0 1 0 ${r * 0.846} ${r * 0.54}Z" fill="#e0463a" fill-opacity=".3" stroke="#8e1f17" stroke-width="2"/>`),
+  // Şerit eksi (ikinci ped) tarafında
+  cap: (a, b, r) => stick(a, b, () => `<circle r="${r}" fill="#274a74" fill-opacity=".28" stroke="#16304e" stroke-width="2"/><path d="M${r * 0.5} ${-r * 0.866}A${r} ${r} 0 0 1 ${r * 0.5} ${r * 0.866}Z" fill="#16304e" fill-opacity=".45"/>`),
+  mkt: (a, b) => stick(a, b, (h) => `<rect x="${-h - 4}" y="-9" width="${2 * h + 8}" height="18" rx="5" fill="#d9a03a" fill-opacity=".55" stroke="#8a5a12" stroke-width="1.800"/>`),
+  // Çizgi katot (ikinci ped) tarafında
+  dio: (a, b) => stick(a, b, (h) => `${line(`M${-h} 0H${h}`, '#7d8589', 3)}<rect x="-18" y="-9" width="36" height="18" rx="3" fill="#2c3033" fill-opacity=".85"/><rect x="8" y="-9" width="5" height="18" fill="#f4f6f7"/>`),
+  pot: (a, b) => `<rect x="${a[0] - 13}" y="${a[1] - 14}" width="${b[0] - a[0] + 26}" height="28" rx="4" fill="#2f5f8f" fill-opacity=".35" stroke="#1d3d5e" stroke-width="2"/>`,
+  wire: (a) => `<rect x="${a[0] - 13}" y="${a[1] - 13}" width="26" height="26" rx="4" fill="#4f9a6a" fill-opacity=".35" stroke="#1b5a42" stroke-width="2"/>`,
   // s: yazılı yüzün yönü (-1 yukarı). Karşı kenardaki kalın çizgi metal sırttır
   npn: (a, b, s) => `<rect x="${a[0] - 14}" y="${a[1] - 11}" width="${b[0] - a[0] + 28}" height="22" rx="3" fill="#2c3033" fill-opacity=".35" stroke="#2c3033" stroke-width="2"/>${line(`M${a[0] - 12} ${a[1] - 10 * s}H${b[0] + 12}`, '#59646b', 5)}`,
 };
 // o: parts · pads · tracks · names · m ayna · ink boyalı bakır yüz · e eriyen oran · hole delikli bakır yüz · grid
 export function brd(k, o = {}) {
-  const B = BRD[k], X = (x) => (o.m ? 320 - x : x), col = o.ink ? INK : CU;
-  let s = `<rect x="18" y="14" width="284" height="172" rx="6" fill="${o.ink ? CU : o.grid ? '#fff' : BOARD}" stroke="#8f7740" stroke-width="2"/>`;
-  if (o.e) s += `<rect x="19" y="15" width="282" height="170" rx="5" fill="${BOARD}" fill-opacity="${o.e}"/>`;
-  if (o.grid) { let g = ''; for (let x = 28; x < 300; x += 10) g += `M${x} 15V185`; for (let y = 24; y < 186; y += 10) g += `M19 ${y}H301`; s += line(g, '#e3b9a0', 0.8); }
+  const B = BRD[k], W = B.W || 320, H = B.H || 200, fs = B.fs || 14, X = (x) => (o.m ? W - x : x), col = o.ink ? INK : CU;
+  let s = `<rect x="${W === 320 ? 18 : 10}" y="14" width="${W - (W === 320 ? 36 : 20)}" height="${H - 28}" rx="6" fill="${o.ink ? CU : o.grid ? '#fff' : BOARD}" stroke="#8f7740" stroke-width="2"/>`;
+  if (o.e) s += `<rect x="${W === 320 ? 19 : 11}" y="15" width="${W - (W === 320 ? 38 : 22)}" height="${H - 30}" rx="5" fill="${BOARD}" fill-opacity="${o.e}"/>`;
+  if (o.grid) { let g = ''; for (let x = 28; x < W - 20; x += 10) g += `M${x} 15V${H - 15}`; for (let y = 24; y < H - 14; y += 10) g += `M19 ${y}H${W - 19}`; s += line(g, '#e3b9a0', 0.8); }
   if (o.tracks) s += B.nets.map(([, , p]) => p.map((q) => line(`M${q.map(([x, y]) => `${X(x)} ${y}`).join('L')}`, col, 8)).join('')).join('');
-  if (o.parts) s += B.parts.map(([f, a, b, z]) => PART[f](B.pads[a], B.pads[b], z)).join('');
+  if (o.parts) s += B.parts.map(([f, a, b, z]) => PART[f](B.pads[a], B.pads[b] ?? b, z)).join('');
   if (o.pads) s += Object.values(B.pads).map(([x, y]) => `<circle cx="${X(x)}" cy="${y}" r="9" fill="${col}"${o.ink ? '' : ' stroke="#8d5216" stroke-width="1.200"'}/>${o.ink ? '' : `<circle cx="${X(x)}" cy="${y}" r="3.500" fill="${o.hole ? '#2c3033' : '#fff'}"/>`}`).join('');
-  if (o.names) s += B.names.map(([n, x, y, a]) => t(X(x), y, n, o.m ? { start: 'end', end: 'start' }[a] || a : a, 14)).join('') + t(X(28), B.pads.jp[1] - 22, '+', 'middle', 18) + t(X(28), B.pads.jn[1] + 34, '−', 'middle', 18);
+  if (o.names) s += B.names.map(([n, x, y, a]) => t(X(x), y, n, o.m ? { start: 'end', end: 'start' }[a] || a : a, fs)).join('') + (B.sign || [[28, B.pads.jp[1] - 22], [28, B.pads.jn[1] + 34]]).map(([x, y], i) => t(X(x), y + (B.sign ? 6 : 0), i ? '−' : '+', 'middle', 18)).join('');
   return s;
 }
-const card = (k, o, n) => () => pic(320, 200, brd(k, o), n);
+const card = (k, o, n) => () => pic(BRD[k].W || 320, BRD[k].H || 200, brd(k, o), n);
+// Kart, 320 × 200 alana sığdırılıp banyoya konur
+const bath = (k) => () => { const { W = 320, H = 200 } = BRD[k], z = Math.min(320 / W, 200 / H); return pic(320, 214, tray(`<g transform="translate(${(320 - W * z) / 2} ${(200 - H * z) / 2}) scale(${z})">${brd(k, { pads: 1, tracks: 1, ink: 1, m: 1, e: 0.65 })}</g>`) + arrows, 'Plaket banyoda, kap hafifçe sallanır'); };
 
 /* ---------- U1 çizimleri ---------- */
 const tin = (d, w) => line(d, '#6d7579', w + 2) + line(d, '#dfe5e8', w);
@@ -73,6 +115,31 @@ const LBL = ['R2', '68 kΩ', 'LDR', 'R3', '1 kΩ', 'LED', 'TR1 BD139', '12 V'];
 const ldrSch = (a, b) => () => SCH.ldr(LBL, (a ? dot(...a, RED) : '') + (b ? dot(...b) : ''));
 const BASE = ldrSch([160, 150], [214, 216]);
 const ACID = 'Gözlük, eldiven ve önlük taktım';
+// U3 ve U4'ün ortak yapım adımları. n: kartın adı, net: bağlantı sayısı
+const make = (k, n, net, sch, x) => [
+  ['Şema ve elemanlar', 'K', 1, 'Elemanlar', 'Şemayı kâğıda çiz, elemanları topla ve ölç.', sch, x.part],
+  ['Yerleşim', 'K', 1, 'Yerleşim', 'Elemanları milimetrik kâğıda <b>üstten bakar gibi</b> diz, bacakların yerini işaretle.', card(k, { pads: 1, parts: 1, names: 1, grid: 1 }, `${n}: elemanların yerleşimi, üstten`), ['Ped aralıklarını elemandan ölçtüm', ...x.place]],
+  ['Patern', 'K', 1, 'Patern', `Pedleri yollarla birleştir. Şemadaki <b>${net} bağlantıyı</b> tek tek işaretle.`, card(k, { pads: 1, tracks: 1, names: 1, grid: 1 }, `${n}: patern, üstten`), [`${net} bağlantının hepsi var`, 'Yollar kesişmiyor', ...x.track]],
+  ['Aktarma', 'K', 1, 'Aktarma', 'Bakırı zımparala. Çizimin <b>aynasını</b> karbon kâğıdıyla bakıra geçir, kalemle doldur.', card(k, { pads: 1, tracks: 1, ink: 1, m: 1 }, `${n}: bakır yüze çizilen ayna görüntüsü`), ['Bakır temiz ve parlak', x.side, 'Boyada boşluk yok', 'Yollar birbirine değmiyor']],
+  ['Eritme', 'K', 1, 'Eritme', 'Plaketi plastik maşayla banyoya koy. Açık bakır bitince çıkar, yıka, boyayı sil.', bath(k), [ACID, 'Karışımı öğretmen hazırladı', 'Açık yerlerde bakır kalmadı', 'Bol suyla yıkayıp kuruttum', 'Boyayı sildim']],
+  ['Delme ve yol ölçme', 'K', 1, 'Delme', 'Pedleri del. Boş kartta yolları buzzerla ölç.', card(k, { pads: 1, tracks: 1, hole: 1, m: 1 }, `${n}: delinmiş kart, bakır yüz`), ['Delikler pedlerin ortasında', `${net} bağlantının hepsi ötüyor`, 'Yan yana yollar ötmüyor']],
+  ['Montaj', 'K', 1, 'Montaj', x.how, card(k, { parts: 1, pads: 1, names: 1 }, `${n}: elemanlar takılı, üstten`), [...x.dir, 'Lehimler parlak, köprü yok', 'Fazla bacakları kestim']],
+];
+
+/* ---------- U3 ve U4 şemaları ---------- */
+const flipSch = () => SCH.flip(['1 kΩ', '10 kΩ', '220 µF', 'TR1', 'TR2', '+12 V']);
+const gnd = (x, y) => `<path d="M${x - 10} ${y}h20M${x - 6} ${y + 5}h12M${x - 2} ${y + 10}h4"/>`;
+const box = (x, y, n) => `<rect x="${x}" y="${y - 19}" width="76" height="38" rx="3" fill="var(--card-2)"/>${L(x + 38, y + 6, n, 'middle', 16)}`;
+const probe2 = (a, b) => dot(...a, RED) + dot(...b);
+const gucSch = (x = '') => () => svg('0 0 400 316', `<path d="M14 92H36M14 132H36M86 92H140V106M112 92V40H186M112 92V178H186M61 144V156M140 118V140M160 40V56M160 62V78M224 59V78M262 40H368M304 40V56M304 62V78M160 178V196M160 202V222M262 178H368M304 178V182M224 197V232H304V228M304 232V246M304 292V298M346 178V196M346 208V226"/>
+  <circle cx="10" cy="92" r="4"/><circle cx="10" cy="132" r="4"/>${L(2, 78, '12 V', 'start', 14)}${L(10, 118, '~', 'middle', 18)}
+  <rect x="36" y="80" width="50" height="64" rx="3" fill="var(--card-2)"/><path d="M50 102L72 113L50 124Z"/><path d="M73 102V124" stroke-width="3.500"/>${L(61, 72, 'D1–D4', 'middle', 14)}${gnd(61, 156)}
+  ${cpV(140, 112, true)}${L(156, 112, 'C1')}${L(156, 128, '1000 µF')}${gnd(140, 140)}
+  ${box(186, 40, '7812')}${gnd(224, 78)}${cpV(160, 59)}${L(146, 64, 'C2', 'end')}${gnd(160, 78)}${cpV(304, 59)}${L(320, 64, 'C3')}${gnd(304, 78)}<circle cx="372" cy="40" r="4"/>${L(372, 26, '+12 V', 'middle', 15)}
+  ${box(186, 178, 'LM317')}${cpV(160, 199)}${L(146, 204, 'C4', 'end')}${gnd(160, 222)}${resV(304, 182)}${L(292, 206, 'R1', 'end')}${L(292, 221, '220 Ω', 'end')}${L(216, 214, 'ADJ', 'end')}
+  ${resV(304, 246)}<path d="M286 284L320 254M320 254l-9 1.500M320 254l-2.500 8.500"/>${L(328, 272, 'POT 5 kΩ')}${gnd(304, 298)}${cpV(346, 199, true)}${L(362, 204, 'C5')}${gnd(346, 226)}<circle cx="372" cy="178" r="4"/>${L(366, 164, 'Ayarlı', 'middle', 15)}
+  ${[[112, 92], [160, 40], [304, 40], [160, 178], [304, 178], [346, 178], [304, 232]].map((p) => nd(...p)).join('')}${x}`, ' role="img" aria-label="Köprü diyot, filtre kondansatörü, 7812 ile 12 volt ve LM317 ile ayarlı çıkış veren güç kaynağı"');
+const G7 = [224, 78];
 
 export const UYG8 = {
   1: {
@@ -103,7 +170,7 @@ export const UYG8 = {
       ['Yerleşim', 'K', 1, 'Yerleşim', 'Elemanları milimetrik kâğıda <b>üstten bakar gibi</b> diz, bacakların yerini işaretle.', card('ldr', { pads: 1, parts: 1, names: 1, grid: 1 }, 'Elemanların yerleşimi, üstten'), ['Ped aralıklarını elemandan ölçtüm', 'LED\'in düz kenarı transistörün orta bacağına yakın', 'TR1\'in yazılı yüzü LED\'e bakıyor', 'Klemens kartın kenarında']],
       ['Patern', 'K', 1, 'Patern', 'Pedleri yollarla birleştir. Şemadaki <b>5 bağlantıyı</b> tek tek işaretle.', card('ldr', { pads: 1, tracks: 1, names: 1, grid: 1 }, 'LDR’li devrenin paterni, üstten'), ['5 bağlantının hepsi var', 'Yollar kesişmiyor', 'Köşeler eğik', 'Yollar arası en az 1 mm']],
       ['Aktarma', 'K', 1, 'Aktarma', 'Bakırı zımparala. Çizimin <b>aynasını</b> karbon kâğıdıyla bakıra geçir, kalemle doldur.', card('ldr', { pads: 1, tracks: 1, ink: 1, m: 1 }, 'Bakır yüze çizilen ayna görüntüsü'), ['Bakır temiz ve parlak', 'Klemens tarafı bakır yüzde sağda', 'Boyada boşluk yok', 'Yollar birbirine değmiyor']],
-      ['Eritme', 'K', 1, 'Eritme', 'Plaketi plastik maşayla banyoya koy. Açık bakır bitince çıkar, yıka, boyayı sil.', fig(320, 214, tray(brd('ldr', { pads: 1, tracks: 1, ink: 1, m: 1, e: 0.65 })) + arrows, 'Plaket banyoda, kap hafifçe sallanır'), [ACID, 'Karışımı öğretmen hazırladı', 'Açık yerlerde bakır kalmadı', 'Bol suyla yıkayıp kuruttum', 'Boyayı sildim']],
+      ['Eritme', 'K', 1, 'Eritme', 'Plaketi plastik maşayla banyoya koy. Açık bakır bitince çıkar, yıka, boyayı sil.', bath('ldr'), [ACID, 'Karışımı öğretmen hazırladı', 'Açık yerlerde bakır kalmadı', 'Bol suyla yıkayıp kuruttum', 'Boyayı sildim']],
       ['Delme ve yol ölçme', 'K', 1, 'Delme', 'Pedleri del. Boş kartta yolları buzzerla ölç.', card('ldr', { pads: 1, tracks: 1, hole: 1, m: 1 }, 'Delinmiş kart, bakır yüz'), ['Delikler pedlerin ortasında', '5 bağlantının hepsi ötüyor', 'Yan yana yollar ötmüyor']],
       ['Montaj', 'K', 1, 'Montaj', 'Önce dirençleri, sonra LDR, LED, transistör ve klemensi tak. Bakır yüzden lehimle.', card('ldr', { parts: 1, pads: 1, names: 1 }, 'Elemanlar takılı kart, üstten'), ['LED doğru yönde', 'TR1 doğru yönde', 'Lehimler parlak, köprü yok', 'Fazla bacakları kestim']],
       ['Kısa devre ölçümü', 'G', 1, 'Kısa devre', 'Enerji <b>yokken</b> buzzer kademesinde artı ve eksi girişe dokun. Ne oldu?', ldrSch([112, 30], [112, 216]), ['Ötmedi', 'Öttü'], { bad: 'Kısa devre var. Enerji verme, lehim köprüsü ya da bakır artığı ara.' }],
@@ -117,5 +184,57 @@ export const UYG8 = {
     why: 'LDR\'nin direnci ışığa göre çok değişir. Her transistörün kazancı da farklıdır. Bu yüzden tek değer değil, <b>aralık</b> verilir.',
     learn: 'Karanlıkta LDR\'nin direnci artar, beyz yaklaşık <b>0,7 V</b> olur, transistör iletime geçer ve LED yanar.',
     after: 'LDR\'nin üstünü yavaşça kapat. LED\'in hangi ışıkta yanmaya başladığını izle.',
+  },
+  3: {
+    title: 'Flip Flop Kartı', short: 'İki LED\'i sırayla yakan devrenin baskı devresi',
+    amac: 'Flip flop devresinin baskı devresini yapmak ve yanıp sönme süresini ölçmek.',
+    malzeme: ['Bakırlı plaket', '2 BD139 (TR1, TR2)', '2 adet 1 kΩ (R1, R4)', '2 adet 10 kΩ (R2, R3)', '2 adet 220 µF 25 V (C1, C2)', '2 kırmızı LED', '2\'li klemens', '12 V DC güç kaynağı', 'Baskı devre kalemi', 'Milimetrik ve karbon kâğıdı', 'Matkap, 0,8 – 1 mm uç', 'Havya ve lehim', 'Multimetre', 'Süreölçer (telefon)', 'Gözlük, eldiven, önlük'],
+    warn: 'Asit karışımını <b class="in">yalnız öğretmen</b> hazırlar. Delerken, eritirken ve bacak keserken gözlük tak. Kondansatör ters takılırsa patlayabilir. Enerjiyi öğretmenin kontrol ettikten sonra ver.',
+    start: 'Karta başla', tab: 'Yap', inputs: [],
+    rows: () => [
+      ...make('flip', 'Flip flop kartı', 8, flipSch, {
+        part: ['R1 ve R4: 1 kΩ ölçtüm', 'R2 ve R3: 10 kΩ ölçtüm', 'C1 ve C2\'nin eksi şeridini buldum', 'İki transistörü diyot kademesinde denedim'],
+        place: ['Kart iki yarım: sol ve sağ birbirine benziyor', 'TR1 ile TR2\'nin yazılı yüzleri ters yöne bakıyor', 'Klemens kartın kenarında'],
+        track: ['C1\'in + ucu TR1\'in orta bacağında', 'C2\'nin + ucu TR2\'nin orta bacağında'],
+        side: 'Klemens tarafı bakır yüzde sağda',
+        how: 'Önce dirençleri, sonra LED, transistör, klemens ve kondansatörleri tak. Bakır yüzden lehimle.',
+        dir: ['LED\'lerin düz kenarı kondansatör tarafında', 'Kondansatörlerin şeridi kartın ortasına bakıyor', 'TR1\'in yazılı yüzü aşağı, TR2\'ninki yukarı'],
+      }),
+      ['Kısa devre ölçümü', 'G', 1, 'Kısa devre', 'Enerji <b>yokken</b> buzzer kademesinde artı ve eksi girişe dokun. Ne oldu?', flipSch, ['Ötmedi', 'Sürekli öttü'], { bad: 'Kısa devre var. Enerji verme, lehim köprüsü ya da bakır artığı ara.' }],
+      ['LED\'ler', 'G', 1, 'LED\'ler', 'Öğretmeninle <b>12 V</b> ver. LED\'ler ne yapıyor?', flipSch, ['Sırayla yanıp sönüyor', 'Biri hep yanıyor', 'İkisi de hep yanıyor', 'Hiçbiri yanmıyor'], { bad: 'Sırayla yanmalıydı. Enerjiyi kes. Kondansatörlerin yönüne, transistörlerin bacaklarına ve R2 ile R3\'ün lehimlerine bak.' }],
+      ['10 yanma süresi', 'T', 28, '10 yanma', 'Bir LED\'in <b>10 kez</b> yanmasını say. Yandığı an 0 diyerek başla, 10 deyince durdur.', flipSch, '', { range: [14, 42], du: 's', far: 'Aynı LED\'i mi saydın? C1, C2, R2 ve R3\'ün değerlerini kontrol et.' }],
+    ],
+    extra: (m) => (m[9] > 0 ? `<span>Bir tur = süre / 10</span><span class="oh-f">${si(m[9], 's')} / 10 = <b>${si(m[9] / 10, 's')}</b></span><span>Hesap: 0,69 × (R2 × C1 + R3 × C2) ≈ <b>3 s</b></span>` : ''),
+    why: 'Elektrolitik kondansatörün değeri yazandan <b>%20</b> farklı olabilir. 12 V beslemede kondansatör tam dolup boşalmadan devre değişebilir, bu yüzden süre hesaptan <b>kısa</b> çıkabilir.',
+    learn: 'Kondansatörler sırayla dolup boşalır, transistörler sırayla iletime geçer. Kondansatör ya da beyz direnci büyüdükçe yanıp sönme <b>yavaşlar</b>.',
+  },
+  4: {
+    title: 'Güç Kaynağı Kartı', short: '+12 V ve ayarlı çıkışlı güç kaynağı',
+    amac: 'Sabit 12 V ve ayarlı çıkış veren güç kaynağının baskı devresini yapmak ve ölçmek.',
+    malzeme: ['Bakırlı plaket 8 × 10 cm', 'Trafo 230 / 12 V', '4 diyot 1N4001 (D1–D4)', '1000 µF 35 V (C1)', '3 adet 100 nF (C2, C3, C4)', '1 µF 50 V (C5)', '7812', 'LM317', '220 Ω direnç (R1)', 'Potansiyometre 5 kΩ (POT)', 'Plastik kutu', 'Sigorta ve anahtar', 'Born vida', 'Baskı devre kalemi', 'Matkap, 0,8 – 1 mm uç', 'Havya ve lehim', 'Multimetre', 'Gözlük, eldiven, önlük'],
+    warn: `${HVP} ${CAP('1 dakika')} Asit karışımını <b class="in">yalnız öğretmen</b> hazırlar.`,
+    hv: `${HV} 1 dakika bekle, kondansatör boşalsın.`,
+    start: 'Karta başla', tab: 'Yap', inputs: [],
+    rows: () => [
+      ...make('guc', 'Güç kaynağı kartı', 7, gucSch(), {
+        part: ['Dört diyodu diyot kademesinde denedim', 'C1 ve C5\'in eksi şeridini buldum', '7812 ve LM317\'nin bacaklarını kataloğundan buldum', 'POT\'un uçları arasında yaklaşık 5 kΩ ölçtüm'],
+        place: ['Trafo kartın dışında', 'Her entegreye ayrı soğutucu yeri var, birbirine değmiyor', 'POT\'a kutunun dışından ulaşılır', '7812 ile LM317\'nin yazılı yüzleri ters yöne bakıyor'],
+        track: ['Besleme ve 0 V yolları kalın', 'POT\'un orta ucu 0 V\'a bağlı'],
+        side: 'Trafo girişi bakır yüzde sağda',
+        how: 'Önce dirençle diyotları, sonra küçük kondansatörleri, entegreleri, POT\'u ve C1\'i tak. Bakır yüzden lehimle.',
+        dir: ['D1 ve D2\'nin çizgisi C1\'in + ucuna giden yolda', 'D3 ve D4\'ün çizgisi trafo girişinde', 'C1\'in şeridi 0 V tarafında', 'C5\'in şeridi 0 V tarafında', '7812\'nin yazılı yüzü aşağı, LM317\'ninki yukarı'],
+      }),
+      ['Kutu ve bağlantılar', 'K', 1, 'Kutu', '<b>Fiş çekiliyken</b> kartı ve trafoyu kutuya sabitle, kabloları bağla. 230 V tarafını öğretmenin kontrol etsin.', card('guc', { parts: 1, pads: 1, names: 1 }, 'Güç kaynağı kartının giriş ve çıkış uçları'), ['Trafonun 12 V uçları ~ pedlerinde', '230 V tarafında sigorta var', '230 V uçlarının hepsi yalıtılmış', 'Açıkta metal uç yok', 'Öğretmenim kontrol etti']],
+      ['Kısa devre ölçümü', 'G', 1, 'Kısa devre', 'Fiş çekiliyken buzzer kademesinde <b>+12 V</b> çıkışı ile <b>0 V</b> arasına dokun. Ne oldu?', gucSch(probe2([372, 40], G7)), ['Ötmedi ya da kısa bir bip', 'Sürekli öttü'], { bad: 'Kısa devre var. Enerji verme, lehim köprüsü ya da bakır artığı ara.' }],
+      ['Trafo çıkışı', 'V', 12, 'Trafo, AC', 'Öğretmenin enerjiyi versin. Kademe: <b>ACV</b>. Yalnız trafonun <b>12 V</b> uçlarını ölç.', figTr, '', { range: [11, 16], far: 'Kademeyi ve trafonun uçlarını kontrol et.' }],
+      ['C1 uçları', 'V', 15.6, 'C1', 'Kademe: <b>DCV</b>. C1\'in iki ucunu ölç.', gucSch(probe2([140, 99], [140, 133])), '', FIN],
+      ['+12 V çıkışı', 'V', 12, '+12 V', 'Kırmızı prob <b>+12 V</b> çıkışında, siyah prob <b>0 V</b>\'ta.', gucSch(probe2([372, 40], G7)), '', { range: [11.4, 12.6], far: '7812\'nin bacaklarını ve girişini kontrol et. Girişte en az 14 V olmalı.' }],
+      ['Ayarlı çıkış: en düşük', 'V', 1.25, 'Ayarlı, en düşük', 'Kırmızı probu <b>ayarlı</b> çıkışa al. POT\'u en düşüğe çevir.', gucSch(probe2([372, 178], [346, 226])), '', { range: [1.15, 1.4], far: 'R1\'i, POT\'un orta ucunu ve LM317\'nin bacaklarını kontrol et.' }],
+      ['Ayarlı çıkış: en yüksek', 'V', 14, 'Ayarlı, en yüksek', 'POT\'u yavaşça en yükseğe çevir.', gucSch(probe2([372, 178], [346, 226])), '', { range: [12, 20.5], far: 'C1 gerilimi normal mi? POT\'un değerini kontrol et.' }],
+      ['5 V ayarı', 'V', 5, '5 V ayarı', 'POT\'u çevirip çıkışı <b>5 V</b> yap.', gucSch(probe2([372, 178], [346, 226])), '', { range: [4.8, 5.2], far: 'POT\'u çok az çevirerek yeniden ayarla.' }],
+    ],
+    extra: (m) => (m[10] > 0 && m[13] > 0 ? `<span>C1\'de <b>${si(m[10], 'V')}</b>, ayarlı çıkışta en çok <b>${si(m[13], 'V')}</b> var. ${m[13] < m[10] ? `Aradaki <b>${si(m[10] - m[13], 'V')}</b> LM317\'nin çalışması için gereken paydır.` : 'Çıkış girişten büyük olamaz. Yeniden ölç.'}</span>` : ''),
+    why: 'Trafonun çıkışı yüke ve şebekeye göre değişir. 7812\'nin çıkışı <b>11,4 – 12,6 V</b> arasında olabilir.',
+    learn: 'Formüle göre 5 kΩ ile çıkış 25 V\'u geçerdi. Ama çıkış, girişten büyük olamaz. Bu yüzden C1 geriliminin yaklaşık <b>2 V altında</b> durur.',
   },
 };

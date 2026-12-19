@@ -67,7 +67,7 @@ export const KITAP = {
         { no: '8.3', title: 'Baskı Devre Plaketi Çıkarma', konular: ['plaket'] },
         { no: '8.4', title: 'Baskı Devre Uygulamaları', konular: ['montaj'] },
       ],
-      uygulamalar: [1, 2],
+      uygulamalar: [1, 2, 3, 4],
     },
   ],
 };

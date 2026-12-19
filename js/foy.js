@@ -43,8 +43,9 @@ function parallel(at, E, mix) {
 /* ---------- Föyler ---------- */
 // rows: [ad, tür, hesaplanan, kısa ad, yönerge, şema, formül, ek]; sıra kayıtlı değerlerle eşleşir, değiştirme
 // ek: { tol: [uyumlu %, kabul %] } ya da { range: [en az, en çok], far: uyarı }
+// ek.du: kutuda seçili gelen birim
 // ek.neg: eksi gerilim. Ölçülen değer eksisiz de yazılabilir, tabloda eksi gösterilir
-// rows(v, g): g(i) önceki adımda ölçülen gerilim. hv: her adımda görünen 230 V uyarısı
+// rows(v, g): g(i) önceki adımda ölçülen gerilim. hv: ölçüm adımlarında görünen 230 V uyarısı
 // Tür 'G' gözlem: hesaplanan = doğru şıkkın sırası (1'den), formül = şıklar, ek.bad = uyarı
 // draw: çizim föyü, adımlara "Çizim" denir
 // Tür 'K' kontrol listesi: formül = maddeler. Hepsi işaretlenince tamam sayılır
@@ -113,11 +114,11 @@ export function mountFoy(el, bid, n) {
   const b = birimById(bid), u = uygOf(bid, n), key = `uyg_${b.id}_${n}`, saved = store.get(key, {});
   const unit = (k) => Number(saved[k]);
   const vals = () => Object.fromEntries(u.inputs.map(([id, kind, , val, , du = DEF_UNIT[kind]]) => [id, parseNum(saved['v_' + id] ?? val) * (unit('vu_' + id) || UNITS[kind].find(([x]) => x === du)[1])]));
-  const readNum = (i, kind) => parseNum(saved['m_' + i]) * (unit('mu_' + i) || UNITS[kind].find(([x]) => x === DEF_UNIT[kind])[1]);
+  const readNum = (i, kind, du = DEF_UNIT[kind]) => parseNum(saved['m_' + i]) * (unit('mu_' + i) || UNITS[kind].find(([x]) => x === du)[1]);
   const rowsOf = () => u.rows(vals(), (i) => Math.abs(readNum(i, 'V')));
   const ready = () => Object.values(vals()).every((x) => x > 0);
   const total = rowsOf().length;
-  const read = (i, kind, o) => (kind === 'G' || kind === 'K' ? parseNum(saved['m_' + i]) : o?.neg ? Math.abs(readNum(i, kind)) : readNum(i, kind));
+  const read = (i, kind, o) => (kind === 'G' || kind === 'K' ? parseNum(saved['m_' + i]) : o?.neg ? Math.abs(readNum(i, kind)) : readNum(i, kind, o?.du));
   const measured = () => rowsOf().map(([, kind, , , , , , o], i) => read(i, kind, o));
   const set = (x) => { saved[x.id] = x.value; store.set(key, saved); };
   const firstEmpty = () => { const i = measured().findIndex((x) => !(x > 0)); return i < 0 ? 0 : i; };
@@ -155,10 +156,10 @@ export function mountFoy(el, bid, n) {
     if (!ready()) { P('olc').innerHTML = '<div class="warn"><b>Değer eksik</b>Önce Hazırlık bölümünde kullandığın değerleri yaz.</div>'; return; }
     const [name, kind, calc, , how, fig, formula, opt] = rowsOf()[step], i = step;
     P('olc').innerHTML = `<div class="q-meta"><span><b>${name}</b></span><span>${u.draw ? 'Çizim' : 'Adım'} ${i + 1} / ${total}</span></div><div class="progress"><i style="width:${((i + 1) / total) * 100}%"></i></div>
-      ${u.hv ? `<div class="warn fy-hv"><span>${u.hv}</span></div>` : ''}<div class="figure mt-fig">${fig()}</div><p class="fy-how">${how}</p>
+      ${u.hv && kind !== 'K' ? `<div class="warn fy-hv"><span>${u.hv}</span></div>` : ''}<div class="figure mt-fig">${fig()}</div><p class="fy-how">${how}</p>
       ${kind === 'G' ? `<div class="fy-opt" role="group" aria-label="Gözlemin">${formula.map((t, k) => `<button class="btn ghost" data-g="${k + 1}">${t}</button>`).join('')}</div>`
     : kind === 'K' ? `<div class="fy-chk">${formula.map((t, k) => `<label><input type="checkbox" data-c="${k}"><span>${t}</span></label>`).join('')}</div>` : `<label class="lbl" for="m_${i}">Ölçtüğün değer</label>
-      <span class="ui"><input id="m_${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="Ekranda ne yazıyor?" value="${esc(saved['m_' + i] ?? '')}">${unitSel('mu_' + i, kind, saved['mu_' + i])}</span>`}
+      <span class="ui"><input id="m_${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="Ekranda ne yazıyor?" value="${esc(saved['m_' + i] ?? '')}">${unitSel('mu_' + i, kind, saved['mu_' + i], opt?.du)}</span>`}
       <div class="fy-d" aria-live="polite"></div>
       <div class="btn-row"><button class="btn ghost" data-a="prev">${i ? 'Geri' : 'Hazırlık'}</button><button class="btn" data-a="next">${i < total - 1 ? 'Sonraki adım' : 'Sonucu gör'}</button></div>`;
     // Hesaplanan değer ancak ölçüm yazılınca görünür

@@ -9,26 +9,26 @@ import { coil, trafo, figRect, figFil } from './topics-rect.js';
 import { figReg, pinPic } from './topics-regu.js';
 
 const BLK = 'currentColor';
-const nd = (x, y) => `<circle cx="${x}" cy="${y}" r="3.500" fill="currentColor" stroke="none"/>`;
-const L = (x, y, t, a = 'start', s = 13) => label(x, y, t, s, a);
+export const nd = (x, y) => `<circle cx="${x}" cy="${y}" r="3.500" fill="currentColor" stroke="none"/>`;
+export const L = (x, y, t, a = 'start', s = 13) => label(x, y, t, s, a);
 
 /* ---------- U1: çizilecek şemalar ---------- */
-const resV = (x, y) => `<path d="M${x} ${y}l6 3.500l-12 7l12 7l-12 7l12 7l-12 7l6 3.500"/>`;
+export const resV = (x, y) => `<path d="M${x} ${y}l6 3.500l-12 7l12 7l-12 7l12 7l-12 7l6 3.500"/>`;
 const ledV = (x, y, s = 1) => `<path d="M${x - 10} ${y - 8}H${x + 10}L${x} ${y + 8}Z" fill="var(--card-2)"/><path d="M${x - 11} ${y + 9}H${x + 11}" stroke-width="3"/><path d="M${x + 14 * s} ${y - 3}l${9 * s} -7m0 0h${-6 * s}m${6 * s} 0v6M${x + 16 * s} ${y + 7}l${9 * s} -7m0 0h${-6 * s}m${6 * s} 0v6" stroke-width="1.700"/>`;
 const cpH = (x, y, s) => `<path d="M${x - 5 * s} ${y - 12}v24" stroke-width="3.500"/><path d="M${x + 9 * s} ${y - 12}q${-8 * s} 12 0 24" stroke-width="3.500"/>${L(x - 14 * s, y - 6, '+', 'middle', 15)}`;
-const cpV = (x, y, pol) => `<path d="M${x - 12} ${y - 5}h24" stroke-width="3.500"/><path d="${pol ? `M${x - 12} ${y + 9}q12 -8 24 0` : `M${x - 12} ${y + 5}h24`}" stroke-width="3.500"/>${pol ? L(x - 16, y - 10, '+', 'middle', 15) : ''}`;
+export const cpV = (x, y, pol) => `<path d="M${x - 12} ${y - 5}h24" stroke-width="3.500"/><path d="${pol ? `M${x - 12} ${y + 9}q12 -8 24 0` : `M${x - 12} ${y + 5}h24`}" stroke-width="3.500"/>${pol ? L(x - 16, y - 10, '+', 'middle', 15) : ''}`;
 // ldr: n yazılar, x ek çizim (8. birim föyü başka değerlerle kullanır)
 export const SCH = {
   ldr: (n = ['R1', '10 kΩ', 'LDR', 'R2', '470 Ω', 'D1', 'T1 BC237', '9 V'], x = '') => svg('0 0 320 236', `<path d="M36 110V30H214V36M36 126V216H214V190M20 110H52"/><path d="M28 126H44" stroke-width="4.500"/>${L(14, 104, '+', 'middle', 16)}${L(52, 132, n[7])}
     <path d="M112 30V66M112 108V158M112 200V216M112 150H160M214 78V84M214 101V110"/>${resV(112, 66)}${resV(112, 158)}<circle cx="112" cy="179" r="25"/><path d="M70 152l15 11m0 0l-2 -8m2 8l-8 0M64 166l15 11m0 0l-2 -8m2 8l-8 0" stroke-width="1.700"/>
     ${resV(214, 36)}${ledV(214, 92)}${Q(200, 150, false, false)}${[[112, 30], [112, 150], [112, 216]].map((p) => nd(...p)).join('')}
     ${L(126, 84, n[0])}${L(126, 100, n[1])}${L(144, 198, n[2])}${L(228, 54, n[3])}${L(228, 70, n[4])}${L(246, 98, n[5])}${L(234, 155, n[6])}${x}`, ' role="img" aria-label="LDR ve transistörle karanlıkta yanan LED devresi"'),
-  flip: () => svg('0 0 340 250', `<path d="M20 26H280V32M20 234H280V226M60 26V32M60 234V226"/><circle cx="16" cy="26" r="4"/><circle cx="16" cy="234" r="4"/>${L(6, 16, '+9 V')}${L(6, 222, '0 V')}
+  flip: (n = ['470 Ω', '47 kΩ', '10 µF', 'T1', 'T2', '+9 V']) => svg('0 0 340 250', `<path d="M20 26H280V32M20 234H280V226M60 26V32M60 234V226"/><circle cx="16" cy="26" r="4"/><circle cx="16" cy="234" r="4"/>${L(6, 16, n[5])}${L(6, 222, '0 V')}
     <path d="M60 74V82M60 99V146M280 74V82M280 99V146M125 26V36M125 78V186H114M215 26V36M215 78V186H226M60 130H87M101 130H215M280 112H253M239 112H125"/>
     ${resV(60, 32)}${resV(280, 32)}${resV(125, 36)}${resV(215, 36)}${ledV(60, 90, -1)}${ledV(280, 90)}${cpH(92, 130, 1)}${cpH(248, 112, -1)}
     <g transform="translate(148 0) scale(-1 1)">${Q(74, 186, false, false)}</g>${Q(266, 186, false, false)}
     ${[[60, 26], [125, 26], [215, 26], [60, 130], [215, 130], [280, 112], [125, 112], [60, 234]].map((p) => nd(...p)).join('')}
-    ${L(70, 50, 'R1')}${L(70, 65, '470 Ω')}${L(135, 50, 'R2')}${L(135, 65, '47 kΩ')}${L(225, 50, 'R3')}${L(225, 65, '47 kΩ')}${L(292, 50, 'R4')}${L(292, 65, '470 Ω')}${L(76, 96, 'D1')}${L(264, 84, 'D2', 'end')}${L(92, 156, 'C1 10 µF', 'middle', 12)}${L(246, 140, 'C2 10 µF', 'middle', 12)}${L(28, 190, 'T1')}${L(300, 190, 'T2')}`, ' role="img" aria-label="İki transistörlü flip flop devresi, iki LED sırayla yanar"'),
+    ${L(70, 50, 'R1')}${L(70, 65, n[0])}${L(135, 50, 'R2')}${L(135, 65, n[1])}${L(225, 50, 'R3')}${L(225, 65, n[1])}${L(292, 50, 'R4')}${L(292, 65, n[0])}${L(76, 96, 'D1')}${L(264, 84, 'D2', 'end')}${L(92, 156, `C1 ${n[2]}`, 'middle', 12)}${L(246, 140, `C2 ${n[2]}`, 'middle', 12)}${L(50 - 11 * n[3].length, 190, n[3])}${L(300, 190, n[4])}`, ' role="img" aria-label="İki transistörlü flip flop devresi, iki LED sırayla yanar"'),
   guc: () => svg('0 0 340 226', `${trafo(50, 176)}${coil(60, 50, 176, 0)}<path d="M60 50H117V78M60 176H117V148M144 98H160V50H215M144 128H160V192H326M275 50H326M245 70V192M190 50V112M190 126V192M300 50V112M300 122V192"/>
     <rect x="90" y="78" width="54" height="70" rx="3" fill="var(--card-2)"/><path d="M105 103L125 113L105 123Z"/><path d="M126 102V124" stroke-width="3.500"/>${L(117, 94, '~', 'middle', 14)}${L(117, 144, '~', 'middle', 14)}${L(136, 102, '+', 'middle', 14)}${L(136, 136, '−', 'middle', 14)}${L(88, 70, 'BR1', 'middle')}
     <rect x="215" y="32" width="60" height="38" rx="3" fill="var(--card-2)"/>${L(245, 56, '7805', 'middle', 15)}${cpV(190, 117, true)}${cpV(300, 117)}${L(205, 110, 'C1')}${L(190, 212, '1000 µF', 'middle')}${L(316, 110, 'C2')}${L(300, 212, '100 nF', 'middle')}${L(245, 24, 'U1', 'middle')}${L(40, 34, 'TR1', 'middle')}
@@ -69,20 +69,20 @@ const bare = () => svg('40 0 240 128', part(160, 34, 'BC237', ['1', '2', '3']), 
 const JUN = { range: [0.5, 0.8], far: 'Probların yerini ve diyot kademesini kontrol et. Değer yoksa transistör bozuk olabilir.' };
 
 /* ---------- U6-U9: trafolu devreler ---------- */
-const HV = '<b class="in">230 V!</b> Trafonun priz tarafına dokunma. Değişiklik yapmadan önce <b class="in">fişi çek</b>.';
-const HVP = 'Trafonun priz tarafında <b class="in">230 V</b> vardır, dokunma. Enerjiyi yalnız öğretmenin verir. Devreyi değiştirmeden önce <b class="in">fişi çek</b>.';
-const CAP = (t) => `Kondansatörün <b class="in">+ ucu</b> köprünün + ucuna gelir, ters takılırsa patlayabilir. Fişi çektikten sonra <b class="in">${t}</b> bekle, kondansatör boşalsın.`;
+export const HV = '<b class="in">230 V!</b> Trafonun priz tarafına dokunma. Değişiklik yapmadan önce <b class="in">fişi çek</b>.';
+export const HVP = 'Trafonun priz tarafında <b class="in">230 V</b> vardır, dokunma. Enerjiyi yalnız öğretmenin verir. Devreyi değiştirmeden önce <b class="in">fişi çek</b>.';
+export const CAP = (t) => `Kondansatörün <b class="in">+ ucu</b> köprünün + ucuna gelir, ters takılırsa patlayabilir. Fişi çektikten sonra <b class="in">${t}</b> bekle, kondansatör boşalsın.`;
 // Çizimin üstüne iki ölçüm noktası koyar: [x, y, yazı x, yazı y, hizalama]
 const pr = (s, a, b, t = ['Prob', 'Kıskaç']) => s.replace(/<\/svg>\s*$/, `${[[a, RED, t[0]], [b, BLK, t[1]]].map(([p, c, n]) => `${dot(p[0], p[1], c)}${label(p[2], p[3], n, 13, p[4])}`).join('')}</svg>`);
 const AT = { yarim: [[268, 50, 280, 46, 'start'], [268, 148, 258, 180, 'middle']], orta: [[258, 32, 246, 48, 'end'], [258, 98, 246, 124, 'end']], kopru: [[290, 108, 290, 88, 'middle'], [290, 190, 278, 196, 'end']] };
 const rectP = (k) => pr(figRect(k), ...AT[k]);
 const rectIn = () => pr(figRect('kopru'), [84, 36, 84, 24, 'middle'], [84, 160, 62, 182, 'middle']);
 const filP = (c, r, dm) => pr(figFil(c, r), [272, 46, 272, 34, 'middle'], [272, 140, 272, 157, 'middle'], dm ? ['Kırmızı', 'Siyah'] : undefined);
-const figTr = () => svg('0 0 320 170', `${trafo(30, 140)}${coil(60, 30, 140, 0)}<path d="M60 30H110M60 140H110"/>${lead('M110 30H235V54', RED)}${lead('M110 140H235V116', BLK)}${dot(110, 30, RED)}${dot(110, 140)}${dmm(235, 85, 'V ~')}`, ' role="img" aria-label="Trafonun çıkış uçlarına AC gerilim kademesinde multimetre bağlı"');
+export const figTr = () => svg('0 0 320 170', `${trafo(30, 140)}${coil(60, 30, 140, 0)}<path d="M60 30H110M60 140H110"/>${lead('M110 30H235V54', RED)}${lead('M110 140H235V116', BLK)}${dot(110, 30, RED)}${dot(110, 140)}${dmm(235, 85, 'V ~')}`, ' role="img" aria-label="Trafonun çıkış uçlarına AC gerilim kademesinde multimetre bağlı"');
 const reg = (k, o = {}) => figReg[k]({ in: 'Giriş', out: 'Çıkış', ...o });
 const pins = (n) => `<div class="rk-pic rg-pic">${pinPic(n, true)}</div>`;
 const SH = ['Tepeler arası boş', 'Tepeler yan yana'];
-const FIN = { range: [14, 22], far: 'Trafoyu, köprüyü ve kondansatörün yönünü kontrol et.' };
+export const FIN = { range: [14, 22], far: 'Trafoyu, köprüyü ve kondansatörün yönünü kontrol et.' };
 const pinRow = (n, no, ok, opts) => [`${n} bacakları`, 'G', ok, `${n}, bacak ${no}`, `${n}'in yazılı yüzü sana baksın. <b>${no} numaralı</b> bacak hangisi?`.replace("LM317'in", "LM317'nin").replace("LM337'in", "LM337'nin"), () => pins(n), opts, { bad: 'Doğru değil. Kataloğa ya da Regülatör konusuna bak, sonra devreyi kur.' }];
 const P3 = ['Giriş', 'GND', 'Çıkış'], P4 = ['ADJ', 'Giriş', 'Çıkış'];
 
@@ -95,7 +95,7 @@ export const UYG7 = {
     start: 'Çizmeye başla', tab: 'Çiz', draw: true, inputs: [], why: '',
     rows: () => [
       ['LDR\'li devre', 'K', 1, 'LDR\'li devre', 'Karanlıkta LED\'i yakan devre. Kâğıdına çiz, sonra kontrol et.', () => SCH.ldr(), [...RULE, 'Transistörün oku dışarı bakıyor']],
-      ['Flip flop', 'K', 1, 'Flip flop', 'İki LED\'i sırayla yakan devre. Önce iki transistörü, sonra öbür elemanları yerleştir.', SCH.flip, [...RULE, 'Bağlı olmayan kesişmelerde nokta yok', 'Kondansatörlerin + ucu doğru tarafta']],
+      ['Flip flop', 'K', 1, 'Flip flop', 'İki LED\'i sırayla yakan devre. Önce iki transistörü, sonra öbür elemanları yerleştir.', () => SCH.flip(), [...RULE, 'Bağlı olmayan kesişmelerde nokta yok', 'Kondansatörlerin + ucu doğru tarafta']],
       ['Güç kaynağı', 'K', 1, 'Güç kaynağı', '230 V\'tan 5 V elde eden devre. Soldan sağa çiz: trafo, köprü, filtre, regülatör.', SCH.guc, [...RULE, 'C1\'in + ucu üst hatta', '7805\'in orta bacağı alt hatta']],
     ],
     extra: () => '',
