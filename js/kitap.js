@@ -17,7 +17,7 @@ export const KITAP = {
         'İşe uygun koruyucu donanımı seçmek',
       ],
       bolumler: [
-        { no: '1.1', title: 'Çevresel Koruyucu Önlemler', konular: ['atolye-kurallari', 'elektrik-carpmasi'], bekle: ['Elektrik Kazasında Ne Yapılır?', 'Yangın ve Acil Durum'] },
+        { no: '1.1', title: 'Çevresel Koruyucu Önlemler', konular: ['atolye-kurallari', 'elektrik-carpmasi', 'elektrik-kazasi', 'yangin-acil'] },
         { no: '1.2', title: 'Kişisel Koruyucu Donanımlar (KKD)', konular: [], bekle: ['Koruyucu Donanımlar'] },
       ],
       uygulamalar: [],

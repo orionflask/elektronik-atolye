@@ -25,6 +25,7 @@ import { scene, guardFig, symBox, closedFig, openFig } from './topics-kor.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
 import { front, two, home, ALL, KINDS } from './topics-priz.js';
 import { room, sign, body } from './topics-isg.js';
+import { aid, water, kacFig } from './topics-acil.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -288,4 +289,17 @@ export const QF = [
   { t: 'elektrik-carpmasi', q: '230 V’ta vücut direnci 1000 Ω olursa kaç mA geçer?', a: ['230 mA', '23 mA', '2,3 mA', '1000 mA'], e: '230 / 1000 = 0,23 A = 230 mA.' },
   { t: 'elektrik-carpmasi', q: 'Aynı akımda hangisi daha tehlikelidir?', a: ['50 Hz AC', 'DC', 'İkisi de zararsız', 'Pil akımı'], e: 'AC kasları kilitler, kalbin ritmini daha kolay bozar.' },
   { t: 'elektrik-carpmasi', q: 'Panoda çalışmadan önce ne yapılır?', a: ['Enerji kesilir, gerilim olmadığı ölçülür', 'Yalnız eldiven takılır', 'Yalnız lamba söndürülür', 'Paspas serilir, hemen başlanır'], e: 'Yanlış sigorta inmiş olabilir. Ölçmeden dokunulmaz.' },
+  // 1.1 Elektrik kazası, yangın ve acil durum
+  { t: 'elektrik-kazasi', q: 'Arkadaşını elektrik çarpıyor. İlk ne yaparsın?', f: () => aid(0), a: ['Dokunmadan enerjiyi keserim', 'Elinden tutup çekerim', 'Üzerine su dökerim', 'Kalp masajı yaparım'], e: 'Enerji kesilmeden dokunursan sen de çarpılırsın.' },
+  { t: 'elektrik-kazasi', q: 'Şalter indirilemiyor. Tel ne ile uzaklaştırılır?', a: ['Kuru tahta sopayla', 'Metal boruyla', 'Islak bezle', 'Çıplak elle'], e: 'Kuru tahta yalıtkandır.' },
+  { t: 'elektrik-kazasi', q: 'Havya yanığında ne yapılır?', a: ['Akan suda en az 20 dakika tutulur', 'Diş macunu sürülür', 'Kabarcık patlatılır', 'Hemen sıkıca sarılır'], e: 'Krem ya da diş macunu yarayı kirletir.' },
+  { t: 'elektrik-kazasi', q: 'Elektrik yanığında hangisi yanlıştır?', a: ['Yanığa su dökmek', 'Enerjiyi kesmek', 'Üzerini temiz bezle örtmek', '112’yi aramak'], e: 'Havya yanığı suda tutulur, elektrik yanığına su dökülmez.' },
+  { t: 'elektrik-kazasi', q: '112 ile konuşurken telefon ne zaman kapatılır?', a: ['Görevli kapat deyince', 'Adres söylenince', 'Bir dakika dolunca', 'Yaralı uyanınca'], e: 'Görevlinin başka sorusu olabilir.' },
+  { t: 'elektrik-kazasi', q: 'Elektrik çarpan kişi “iyiyim” diyor. Ne yapılır?', a: ['Yine de doktor görür', 'Derse devam eder', 'Eve yalnız gönderilir', 'Su içip dinlenir'], e: 'Kalbin ritmi sonradan da bozulabilir.' },
+  { t: 'yangin-acil', q: 'Yangın tüpü nereye doğrultulur?', a: ['Alevin dibine', 'Alevin ucuna', 'Dumana', 'Tavana'], e: 'Yanan şey dipte.' },
+  { t: 'yangin-acil', q: 'Bu yangına neden su sıkılmaz?', f: () => water('elk', 1), a: ['Su elektriği iletir, çarpar', 'Su alevi renklendirir', 'Su çok soğuktur', 'Su dumanı artırır'], e: 'Enerji kesilir, CO₂ tüpü kullanılır.' },
+  { t: 'yangin-acil', q: 'Yangın tüpünü kullanmadan önce ne çekilir?', a: ['Pim', 'Hortum', 'Etiket', 'Manometre'], e: 'Pim tetiği kilitler.' },
+  { t: 'yangin-acil', q: 'Dumanlı yerde nasıl ilerlenir?', f: () => kacFig('duman'), a: ['Eğilerek', 'Koşarak', 'Parmak ucunda', 'Zıplayarak'], e: 'Duman yukarıda toplanır.' },
+  { t: 'yangin-acil', q: 'Depremde sarsıntı sürerken ne yapılır?', a: ['Çök, kapan, tutun', 'Merdivene koş', 'Asansöre bin', 'Pencereyi aç'], e: 'Dışarı sarsıntı bitince çıkılır.' },
+  { t: 'yangin-acil', q: 'Giysin tutuştu. Ne yaparsın?', a: ['Durur, yatar, yuvarlanırım', 'Kapıya koşarım', 'Giysimi sallarım', 'Pencereyi açarım'], e: 'Koşmak alevi büyütür.' },
 ];
