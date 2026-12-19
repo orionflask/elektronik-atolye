@@ -1,4 +1,4 @@
-// Ek konular: Regülatörler, Sensörler
+// Regülatör hesaplayıcısı (konu sayfası topics-regu.js) ve Sensörler
 import { $, $$, si, num, unitField, readUnit } from './util.js';
 
 const svgOpen = (vb) => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">`;
@@ -6,37 +6,6 @@ const label = (x, y, t, size = 13, anchor = 'middle') => `<text x="${x}" y="${y}
 const zigV = (x, y) => `M${x} ${y} l-8 5 l16 10 l-16 10 l16 10 l-16 10 l16 10 l-8 5`;
 const ground = (x, y) => `<path d="M${x - 12} ${y}h24M${x - 7} ${y + 5}h14M${x - 3} ${y + 10}h6"/>`;
 const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="3.2" fill="currentColor" stroke="none"/>`;
-const cap = (x, y) => `<path d="M${x} ${y}v12M${x - 10} ${y + 12}h20M${x - 10} ${y + 18}h20M${x} ${y + 18}v12"/>`;
-
-/* ===================== Çizimler ===================== */
-const FIG_7805 = `${svgOpen('0 0 320 150')}
-  <rect x="125" y="30" width="70" height="48" rx="4" fill="var(--card)"/>${label(160, 59, '7805', 15)}
-  <path d="M20 45H125M195 45H300M160 78V130"/>
-  ${dot(70, 45)}${dot(250, 45)}${cap(70, 45)}<path d="M70 75V130"/>${cap(250, 45)}<path d="M250 75V130"/>
-  <path d="M20 130H300"/>${ground(160, 130)}
-  <circle cx="16" cy="45" r="4"/><circle cx="304" cy="45" r="4"/>
-  ${label(16, 32, 'Giriş', 12)}${label(304, 32, '+5 V', 12)}
-  ${label(86, 64, '0,33 µF', 10, 'start')}${label(266, 64, '0,1 µF', 10, 'start')}
-  ${label(120, 26, '1', 11)}${label(170, 96, '2', 11)}${label(200, 26, '3', 11)}</svg>`;
-
-const FIG_LM317 = `${svgOpen('0 0 320 212')}
-  <rect x="110" y="25" width="90" height="48" rx="4" fill="var(--card)"/>${label(155, 54, 'LM317', 14)}
-  <path d="M20 40H110M200 40H300"/><circle cx="16" cy="40" r="4"/><circle cx="304" cy="40" r="4"/>
-  ${label(16, 27, 'Giriş', 12)}${label(304, 27, 'Çıkış', 12)}
-  <path d="M245 40V60"/><path d="${zigV(245, 60)}"/>${label(268, 92, 'R1', 12, 'start')}
-  <path d="M245 120H155V73"/>${dot(245, 40)}${dot(245, 120)}
-  <path d="M245 120V125"/><path d="${zigV(245, 125)}"/><path d="M245 185V192"/>${ground(245, 192)}${label(268, 158, 'R2', 12, 'start')}
-  ${label(140, 100, 'ADJ', 11, 'end')}
-  </svg>`;
-
-const FIG_ZENER = `${svgOpen('0 0 300 170')}
-  <path d="M20 35H60M120 35H280"/><path d="M60 35l5 -8 10 16 10 -16 10 16 10 -16 5 8"/>${label(90, 20, 'R<tspan font-size="9">s</tspan>', 12)}
-  ${dot(170, 35)}<path d="M170 35V72M170 92V140"/><path d="M158 92H182L170 72Z" fill="var(--accent-soft)"/><path d="M153 77L158 72H182L187 67" stroke-width="2.6"/>
-  ${dot(240, 35)}<path d="M240 35V60"/><rect x="230" y="60" width="20" height="40" rx="2"/><path d="M240 100V140"/>${label(268, 84, 'Yük', 12, 'start')}
-  <path d="M20 140H280"/>${ground(170, 140)}
-  <circle cx="16" cy="35" r="4"/>${label(16, 22, 'V<tspan font-size="9">giriş</tspan>', 12)}
-  ${label(140, 88, 'Zener', 11, 'end')}${label(284, 30, 'V<tspan font-size="9">z</tspan>', 12, 'start')}
-  </svg>`;
 
 /* ===================== Regülatör hesabı ===================== */
 export function mountRegCalc(box) {
@@ -95,55 +64,6 @@ export function mountRegCalc(box) {
   box.addEventListener('change', upd);
   form();
 }
-
-export const REG_TOPIC = {
-  id: 'regulator', title: 'Gerilim Regülatörleri', short: 'Zener, 7805, LM317, ısı hesabı',
-  html: `
-    <p><b>Regülatör</b>, girişteki gerilim ya da çekilen akım değişse bile çıkışta <b>sabit bir gerilim</b> tutan devredir. Güç kaynaklarının son halkasıdır: trafo → doğrultucu → filtre → <b>regülatör</b>.</p>
-    <h2>Zener diyotlu regülatör</h2>
-    <figure class="figure">${FIG_ZENER}<figcaption>Seri direnç ve ters bağlı zener diyot</figcaption></figure>
-    <p>En basit regülatördür. Zener diyot ters yönde bağlanır ve uçlarındaki gerilimi V<sub>z</sub>'de tutar. Seri direnç (R<sub>s</sub>) fazla gerilimi üzerine alır.</p>
-    <div class="formula">R<sub>s</sub> = (V<sub>giriş</sub> − V<sub>z</sub>) / (I<sub>z</sub> + I<sub>yük</sub>)</div>
-    <div class="example"><b>Örnek</b>12 V'tan 5,1 V'luk zenerle 20 mA'lik yük beslenecek, zenerden 10 mA geçsin:<br>
-      R<sub>s</sub> = (12 − 5,1) / 0,03 = 230 Ω → standart <b>220 Ω</b></div>
-    <p>Yalnızca küçük akımlar için uygundur; verimi düşüktür.</p>
-    <h2>78xx ve 79xx sabit regülatörler</h2>
-    <p>Üç bacaklı entegre regülatörlerdir. Son iki rakam çıkış gerilimini söyler: <b>7805</b> → +5 V, <b>7812</b> → +12 V. <b>79xx</b> serisi negatif gerilim verir (7905 → −5 V).</p>
-    <figure class="figure">${FIG_7805}<figcaption>7805 bağlantısı: girişte 0,33 µF, çıkışta 0,1 µF kondansatör</figcaption></figure>
-    <div class="tbl-wrap"><table class="tbl">
-      <tr><th>Bacak (önden, soldan)</th><th>78xx</th><th>79xx</th><th>LM317</th></tr>
-      <tr><td>1</td><td>Giriş</td><td>GND</td><td>ADJ</td></tr>
-      <tr><td>2</td><td>GND</td><td>Giriş</td><td>Çıkış</td></tr>
-      <tr><td>3</td><td>Çıkış</td><td>Çıkış</td><td>Giriş</td></tr>
-    </table></div>
-    <div class="warn"><b>79xx'in bacakları farklı!</b>78xx ile aynı sanıp takılırsa regülatör yanar. Bacak sırasını her zaman datasheet'ten kontrol et.</div>
-    <ul>
-      <li>Giriş, çıkıştan <b>en az 2 V fazla</b> olmalı (7805 için en az 7 V).</li>
-      <li>Çıkış akımı en fazla yaklaşık <b>1 A</b>'dir (soğutucuyla 1,5 A).</li>
-      <li>Kısa devre ve aşırı ısı korumaları içindedir.</li>
-    </ul>
-    <h2>Isınma: güç kaybı</h2>
-    <p>Doğrusal (lineer) regülatör fazla gerilimi <b>ısıya</b> çevirir:</p>
-    <div class="formula">P = (V<sub>giriş</sub> − V<sub>çıkış</sub>) × I</div>
-    <div class="example"><b>Örnek</b>7805, 12 V girişle 500 mA veriyor: P = (12 − 5) × 0,5 = <b>3,5 W</b>. Bu kadar ısı için soğutucu şarttır.</div>
-    <h2>LM317 ayarlı regülatör</h2>
-    <figure class="figure">${FIG_LM317}<figcaption>LM317: çıkış gerilimi iki dirençle ayarlanır</figcaption></figure>
-    <div class="formula">V<sub>çıkış</sub> = 1,25 × (1 + R2 / R1)</div>
-    <p>R1 genelde 240 Ω seçilir. R2 yerine potansiyometre takılırsa <b>1,25 V – 37 V</b> arası ayarlı güç kaynağı olur.</p>
-    <div class="example"><b>Örnek</b>R1 = 240 Ω, R2 = 720 Ω → 1,25 × (1 + 3) = <b>5 V</b></div>
-    <h2>Dene: Regülatör hesabı</h2>
-    <div class="card" id="regCalc"></div>
-    <h2>Diğer türler</h2>
-    <div class="tbl-wrap"><table class="tbl">
-      <tr><th>Tür</th><th>Özellik</th><th>Örnek</th></tr>
-      <tr><td>LDO (düşük düşümlü)</td><td>Girişin çıkıştan yalnızca ~1 V fazla olması yeter</td><td>AMS1117-3.3</td></tr>
-      <tr><td>Anahtarlamalı (buck)</td><td>Verim %80–95, çok az ısınır</td><td>LM2596 modülü</td></tr>
-      <tr><td>Yükseltici (boost)</td><td>Gerilimi yükseltir (örn. 3,7 V → 5 V)</td><td>MT3608 modülü</td></tr>
-    </table></div>
-    <div class="tip"><b>Hangisini seçeyim?</b>Az akım ve az gerilim farkı varsa lineer regülatör basit ve sessizdir. Akım büyük ya da gerilim farkı fazlaysa anahtarlamalı regülatör kullan.</div>
-    <p><a class="btn ghost block" href="#/hesapla/regulator">Regülatör hesaplayıcısını aç</a></p>`,
-  mount: (el) => mountRegCalc($('#regCalc', el)),
-};
 
 /* ===================== Sensör denemeleri ===================== */
 function mountSensors(el) {

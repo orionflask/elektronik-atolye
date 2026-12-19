@@ -639,3 +639,9 @@ section[data-p] > p:first-child { margin-top: 0; }
 .rc-br { text-align: center; } .rc-br svg { width: 200px; max-width: 100%; margin: 0 auto; }
 .rc-rows li { grid-template-columns: 6.6em 1fr; }
 @media (max-width: 430px) { .rc-tabs button { font-size: .74rem; padding-left: 4px; padding-right: 4px; } }
+
+/* Regülatörler */
+.rg-pic { text-align: center; margin: 12px 0; }
+.rg-pic svg { width: 240px; max-width: 100%; margin: 0 auto; }
+.rg-sub { margin-top: -4px; padding-left: 12px; border-left: 3px solid var(--line); }
+.rg-f { white-space: nowrap; font-size: clamp(.82rem, 4vw, 1.05rem); }

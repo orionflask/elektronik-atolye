@@ -2,7 +2,8 @@
 import { $, $$, si, store } from './util.js';
 import { AC_TOPIC, TRAFO_TOPIC, T555_TOPIC } from './topics-extra.js';
 import { OPAMP_TOPIC } from './topics-more.js';
-import { REG_TOPIC, SENSOR_TOPIC } from './topics-reg.js';
+import { SENSOR_TOPIC } from './topics-reg.js';
+import { REG_TOPIC } from './topics-regu.js';
 import { ARDUINO_TOPIC } from './topics-ard.js';
 import { RELAY_TOPIC } from './topics-relay.js';
 import { OSC_TOPIC } from './topics-osc.js';

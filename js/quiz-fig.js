@@ -13,6 +13,7 @@ import { figSw, symQ, bjtScene, BJT_JOBS } from './topics-bjt.js';
 import { figLamps, figDrive, relayScene, RELAY_JOBS } from './topics-relay.js';
 import { screen } from './topics-osc.js';
 import { figRect, figFil, outWave, filtered, samples, RECT } from './topics-rect.js';
+import { figReg, pinPic } from './topics-regu.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -97,4 +98,12 @@ export const QF = [
   { t: 'dogrultma', q: 'Güç kaynağında doğru sıra hangisidir?', a: ['Trafo → doğrultma → filtre → regüle', 'Trafo → filtre → doğrultma → regüle', 'Doğrultma → trafo → regüle → filtre', 'Regüle → trafo → doğrultma → filtre'], e: 'Önce gerilim düşürülür, sonra tek yöne çevrilir, düzeltilir ve sabitlenir.' },
   { t: 'dogrultma', q: 'Aynı kondansatörde yük daha çok akım çekerse ne olur?', a: ['Dalgalanma artar', 'Dalgalanma azalır', 'Dalgalanma değişmez', 'Çıkış AC olur'], e: 'Kondansatör daha çabuk boşalır.' },
   { t: 'dogrultma', q: 'Köprü diyotun ~ işaretli bacaklarına ne bağlanır?', a: ['Trafonun AC uçları', 'Yükün iki ucu', 'Kondansatörün uçları', 'Şase'], e: 'AC ~ bacaklardan girer, DC + ve − bacaklardan çıkar.' },
+  // 7.8 Regüle
+  { t: 'regulator', q: 'Çıkış kaç volttur?', f: () => figReg.seri({ in: '16 V', out: '?' }), a: ['11,3 V', '12 V', '12,7 V', '16 V'], e: 'Zener 12 V, baz-emiter 0,7 V: 12 − 0,7 = 11,3 V.' },
+  { t: 'regulator', q: 'Şemadaki devrenin adı nedir?', f: () => figReg.seri({ in: '16 V', out: '11,3 V' }), a: ['Transistörlü seri regüle', 'Köprü doğrultma', 'Pi filtre', 'Transistörlü yükselteç'], e: 'Transistör yüke seri, zener bazı sabit tutuyor.' },
+  { t: 'regulator', q: 'Voltmetre kaç volt gösterir?', f: () => figReg.xx({ name: '7905', in: '−12 V', out: '?', ask: true }), a: ['−5 V', '+5 V', '−12 V', '−7 V'], e: '79 eksi, 05 ise 5 volt demektir.' },
+  { t: 'regulator', q: '7805\'in 1 numaralı bacağı nedir?', f: () => pinPic('7805', true), a: ['Giriş', 'GND', 'Çıkış', 'ADJ'], e: '7805: 1 Giriş, 2 GND, 3 Çıkış.' },
+  { t: 'regulator', q: 'Çıkış kaç volttur?', f: () => figReg.lm({ name: 'LM317', in: '12 V', out: '?', pot: '240 Ω' }), a: ['2,5 V', '1,25 V', '5 V', '12 V'], e: '1,25 × (1 + 240 / 240) = 2,5 V.' },
+  { t: 'regulator', q: 'Potansiyometrenin değeri artırılırsa ne olur?', f: () => figReg.lm({ name: 'LM317', in: '12 V', out: '5 V', pot: '720 Ω' }), a: ['Çıkış gerilimi artar', 'Çıkış gerilimi azalır', 'Çıkış değişmez', 'Giriş gerilimi azalır'], e: 'R2 büyüdükçe 1 + R2 / R1 büyür.' },
+  { t: 'regulator', q: 'Giriş gerilimi 14 V olursa voltmetre kaç volt gösterir?', f: () => figReg.zener({ in: '12 V', out: '5,1 V' }), a: ['5,1 V', '7,1 V', '14 V', '8,9 V'], e: 'Zener çıkışı 5,1 V\'ta tutar, fazlasını direnç alır.' },
 ];
