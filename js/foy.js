@@ -3,6 +3,7 @@ import { $, $$, store, si, num, esc, parseNum, UNITS } from './util.js';
 import { birimById } from './kitap.js';
 import { svg, label, zigH } from './topics-b6.js';
 import { dmm, lead, dot, RED } from './topics-measure.js';
+import { UYG7 } from './foy7.js';
 
 /* ---------- Şemalar ---------- */
 const bat = (x) => `<path d="M${x - 16} 108h32" stroke-width="3"/><path d="M${x - 8} 118h16" stroke-width="3"/>${label(x - 20, 101, '+', 15)}`;
@@ -39,10 +40,13 @@ function parallel(at, E, mix) {
 }
 
 /* ---------- Föyler ---------- */
-// rows: [ad, tür, hesaplanan, kısa ad, yönerge, şema, formül]; sıra kayıtlı değerlerle eşleşir, değiştirme
+// rows: [ad, tür, hesaplanan, kısa ad, yönerge, şema, formül, ek]; sıra kayıtlı değerlerle eşleşir, değiştirme
+// ek: { tol: [uyumlu %, kabul %] } ya da { range: [en az, en çok], far: uyarı }
+// Tür 'G' gözlem: hesaplanan = doğru şıkkın sırası (1'den), formül = şıklar, ek.bad = uyarı
+// Tür 'K' kontrol listesi: formül = maddeler. Hepsi işaretlenince tamam sayılır
 const R3 = ['R1', 'R2', 'R3'];
 const volt = (v) => si(v.E, 'V');
-export const UYG = {
+const UYG = {
   1: {
     title: 'Dirençli Devrelerde Eşdeğer Direnç Ölçümü', short: 'Seri, paralel ve karışık bağlantıda eşdeğer direnç',
     amac: 'Üç direnci seri, paralel ve karışık bağlayıp eşdeğer direnci ölçmek.',
@@ -93,25 +97,32 @@ export const UYG = {
   },
 };
 
+// Her birimin föyleri kendi içinde 1'den numaralanır
+export const uygOf = (bid, n) => (bid === 'tee9-7' ? UYG7 : UYG)[n];
+
 /* ---------- Sayfa ---------- */
-const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA' };
-const SYM = { R: 'Ω', V: 'V', A: 'A' };
+const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH' };
+const SYM = { R: 'Ω', V: 'V', A: 'A', C: 'F', L: 'H' };
 const unitSel = (id, kind, val) => `<select id="${id}" aria-label="Birim">${UNITS[kind].map(([n, m]) => `<option value="${m}"${(val ? String(m) === val : n === DEF_UNIT[kind]) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
 
 export function mountFoy(el, bid, n) {
-  const b = birimById(bid), u = UYG[n], key = `uyg_${b.id}_${n}`, saved = store.get(key, {});
+  const b = birimById(bid), u = uygOf(bid, n), key = `uyg_${b.id}_${n}`, saved = store.get(key, {});
   const unit = (k) => Number(saved[k]);
   const vals = () => Object.fromEntries(u.inputs.map(([id, kind, , val]) => [id, parseNum(saved['v_' + id] ?? val) * (unit('vu_' + id) || UNITS[kind].find(([x]) => x === DEF_UNIT[kind])[1])]));
   const ready = () => Object.values(vals()).every((x) => x > 0);
   const total = u.rows(vals()).length;
-  const read = (i, kind) => parseNum(saved['m_' + i]) * (unit('mu_' + i) || UNITS[kind].find(([x]) => x === DEF_UNIT[kind])[1]);
+  const read = (i, kind) => (kind === 'G' || kind === 'K' ? parseNum(saved['m_' + i]) : readNum(i, kind));
+  const readNum = (i, kind) => parseNum(saved['m_' + i]) * (unit('mu_' + i) || UNITS[kind].find(([x]) => x === DEF_UNIT[kind])[1]);
   const measured = () => u.rows(vals()).map(([, kind], i) => read(i, kind));
   const set = (x) => { saved[x.id] = x.value; store.set(key, saved); };
   const firstEmpty = () => { const i = measured().findIndex((x) => !(x > 0)); return i < 0 ? 0 : i; };
-  const judge = (m, calc) => {
+  const judge = (m, calc, o = {}) => {
+    if (o.range) { const ok = m >= o.range[0] && m <= o.range[1]; return { cls: ok ? 'ok' : 'far', t: ok ? '✓' : '✗', msg: ok ? 'Beklenen aralıkta' : `Aralığın dışında. ${o.far || ''}` }; }
+    const [t1, t2] = o.tol || [5, 10];
     const p = ((m - calc) / calc) * 100, a = Math.abs(p);
-    return { cls: a <= 5 ? 'ok' : a <= 10 ? 'mid' : 'far', t: `%${num(Math.round(a * 10) / 10)}`, msg: a <= 5 ? 'Uyumlu' : a <= 10 ? 'Kabul edilebilir' : 'Fark büyük. Bağlantıyı, kademeyi ve birimi kontrol et.' };
+    return { cls: a <= t1 ? 'ok' : a <= t2 ? 'mid' : 'far', t: `%${num(Math.round(a * 10) / 10)}`, msg: a <= t1 ? 'Uyumlu' : a <= t2 ? 'Kabul edilebilir' : 'Fark büyük. Bağlantıyı, kademeyi ve birimi kontrol et.' };
   };
+  const span = (o, kind) => `<span class="nw">${num(o.range[0])}–${num(o.range[1])} ${SYM[kind]}</span>`;
   let step = 0;
 
   el.innerHTML = `
@@ -119,15 +130,15 @@ export function mountFoy(el, bid, n) {
     <article class="card fade-in">
       <div class="eyebrow">${b.no}. Öğrenme Birimi · Uygulama ${n}</div>
       <h1>${u.title}</h1>
-      <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri"><button role="tab" data-t="hazir">Hazırlık</button><button role="tab" data-t="olc">Ölç</button><button role="tab" data-t="sonuc">Sonuç</button></div>
+      <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri"><button role="tab" data-t="hazir">Hazırlık</button><button role="tab" data-t="olc">${u.tab || 'Ölç'}</button><button role="tab" data-t="sonuc">Sonuç</button></div>
       <section data-p="hazir">
         <p>${u.amac}</p>
         <div class="chips fy-mat" aria-label="Malzemeler">${u.malzeme.map((x) => `<span>${x}</span>`).join('')}</div>
-        <div class="warn"><b>Güvenlik</b>${u.warn || 'Devreyi kurarken ve değiştirirken <b class="in">enerjiyi kes</b>. Enerjiyi öğretmenin kontrol ettikten sonra ver.'}</div>
-        <h2>Kullandığın değerler</h2>
-        <div id="uIn">${u.inputs.map(([id, kind, , val]) => `<label class="field"><span class="lbl">${id === 'E' ? 'Kaynak gerilimi' : id === 'R' ? 'Direnç (renk kodundan)' : `${id} (renk kodundan)`}</span>
+        ${u.note ? `<div class="note">${u.note}</div>` : `<div class="warn"><b>Güvenlik</b>${u.warn || 'Devreyi kurarken ve değiştirirken <b class="in">enerjiyi kes</b>. Enerjiyi öğretmenin kontrol ettikten sonra ver.'}</div>`}
+        ${u.inputs.length ? '<h2>Kullandığın değerler</h2>' : ''}
+        <div id="uIn">${u.inputs.map(([id, kind, , val, lb]) => `<label class="field"><span class="lbl">${lb || (id === 'E' ? 'Kaynak gerilimi' : id === 'R' ? 'Direnç (renk kodundan)' : `${id} (renk kodundan)`)}</span>
           <span class="ui"><input id="v_${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(saved['v_' + id] ?? val)}">${unitSel('vu_' + id, kind, saved['vu_' + id])}</span></label>`).join('')}</div>
-        <button class="btn block" data-a="start">Ölçmeye başla</button>
+        <button class="btn block" data-a="start">${u.start || 'Ölçmeye başla'}</button>
       </section>
       <section data-p="olc"></section>
       <section data-p="sonuc"></section>
@@ -136,21 +147,40 @@ export function mountFoy(el, bid, n) {
 
   function drawStep(focus) {
     if (!ready()) { P('olc').innerHTML = '<div class="warn"><b>Değer eksik</b>Önce Hazırlık bölümünde kullandığın değerleri yaz.</div>'; return; }
-    const [name, kind, calc, , how, fig, formula] = u.rows(vals())[step], i = step;
-    P('olc').innerHTML = `<div class="q-meta"><span><b>${name}</b></span><span>Ölçüm ${i + 1} / ${total}</span></div><div class="progress"><i style="width:${((i + 1) / total) * 100}%"></i></div>
+    const [name, kind, calc, , how, fig, formula, opt] = u.rows(vals())[step], i = step;
+    P('olc').innerHTML = `<div class="q-meta"><span><b>${name}</b></span><span>${kind === 'K' ? 'Çizim' : 'Adım'} ${i + 1} / ${total}</span></div><div class="progress"><i style="width:${((i + 1) / total) * 100}%"></i></div>
       <div class="figure mt-fig">${fig()}</div><p class="fy-how">${how}</p>
-      <label class="lbl" for="m_${i}">Ölçtüğün değer</label>
-      <span class="ui"><input id="m_${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="Ekranda ne yazıyor?" value="${esc(saved['m_' + i] ?? '')}">${unitSel('mu_' + i, kind, saved['mu_' + i])}</span>
+      ${kind === 'G' ? `<div class="fy-opt" role="group" aria-label="Gözlemin">${formula.map((t, k) => `<button class="btn ghost" data-g="${k + 1}">${t}</button>`).join('')}</div>`
+    : kind === 'K' ? `<div class="fy-chk">${formula.map((t, k) => `<label><input type="checkbox" data-c="${k}"><span>${t}</span></label>`).join('')}</div>` : `<label class="lbl" for="m_${i}">Ölçtüğün değer</label>
+      <span class="ui"><input id="m_${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="Ekranda ne yazıyor?" value="${esc(saved['m_' + i] ?? '')}">${unitSel('mu_' + i, kind, saved['mu_' + i])}</span>`}
       <div class="fy-d" aria-live="polite"></div>
-      <div class="btn-row"><button class="btn ghost" data-a="prev">${i ? 'Geri' : 'Hazırlık'}</button><button class="btn" data-a="next">${i < total - 1 ? 'Sonraki ölçüm' : 'Sonucu gör'}</button></div>`;
+      <div class="btn-row"><button class="btn ghost" data-a="prev">${i ? 'Geri' : 'Hazırlık'}</button><button class="btn" data-a="next">${i < total - 1 ? 'Sonraki adım' : 'Sonucu gör'}</button></div>`;
     // Hesaplanan değer ancak ölçüm yazılınca görünür
     const diff = () => {
       const m = read(i, kind), box = $('.fy-d', P('olc'));
-      if (!(m > 0)) { box.innerHTML = '<p class="small muted">Yazınca hesaplanan değerle karşılaştırılır.</p>'; return; }
-      const j = judge(m, calc);
-      box.innerHTML = `<p>Hesaplanan: <b>${si(calc, SYM[kind])}</b> <small class="muted">${formula}</small></p><div class="diff ${j.cls}">Fark ${j.t} · ${j.msg}</div>`;
+      if (kind === 'K') {
+        const c = saved['k_' + i] || '', left = formula.filter((_, k) => c[k] !== '1').length;
+        box.innerHTML = left ? `<p class="small muted">${left} madde kaldı.</p>` : '<div class="diff ok">Çizimin tamam.</div>';
+        return;
+      }
+      if (kind === 'G') {
+        $$('[data-g]', P('olc')).forEach((b) => { b.classList.toggle('ghost', +b.dataset.g !== m); b.setAttribute('aria-pressed', +b.dataset.g === m); });
+        box.innerHTML = !(m > 0) ? '<p class="small muted">Gördüğünü seç.</p>' : m === calc ? '<div class="diff ok">Beklenen sonuç.</div>' : `<div class="diff far">${opt.bad}</div>`;
+        return;
+      }
+      if (!(m > 0)) { box.innerHTML = '<p class="small muted">Yazınca beklenen değerle karşılaştırılır.</p>'; return; }
+      const j = judge(m, calc, opt);
+      box.innerHTML = opt?.range ? `<p>Beklenen: <b>${span(opt, kind)}</b></p><div class="diff ${j.cls}">${j.msg}</div>` : `<p>Hesaplanan: <b>${si(calc, SYM[kind])}</b> <small class="muted">${formula}</small></p><div class="diff ${j.cls}">Fark ${j.t} · ${j.msg}</div>`;
     };
-    $$('input, select', P('olc')).forEach((x) => x.addEventListener('input', () => { set(x); diff(); }));
+    $$('.ui input, .ui select', P('olc')).forEach((x) => x.addEventListener('input', () => { set(x); diff(); }));
+    $$('[data-g]', P('olc')).forEach((x) => x.addEventListener('click', () => { saved['m_' + i] = x.dataset.g; store.set(key, saved); diff(); }));
+    $$('[data-c]', P('olc')).forEach((x) => {
+      x.checked = (saved['k_' + i] || '')[x.dataset.c] === '1';
+      x.addEventListener('change', () => {
+        const c = $$('[data-c]', P('olc')).map((y) => (y.checked ? '1' : '0')).join('');
+        saved['k_' + i] = c; saved['m_' + i] = c.includes('0') ? '' : '1'; store.set(key, saved); diff();
+      });
+    });
     $('[data-a=prev]', P('olc')).addEventListener('click', () => { if (step) { step--; drawStep(true); } else show('hazir', true); });
     $('[data-a=next]', P('olc')).addEventListener('click', () => { if (step < total - 1) { step++; drawStep(true); } else show('sonuc', true); });
     diff();
@@ -159,22 +189,25 @@ export function mountFoy(el, bid, n) {
 
   function drawResult() {
     const rows = ready() ? u.rows(vals()) : [], m = ready() ? measured() : [], cnt = m.filter((x) => x > 0).length;
-    if (!cnt) { P('sonuc').innerHTML = '<div class="tip"><b>Henüz ölçüm yok</b>Ölç bölümünde değerleri yazınca tablo burada oluşur.</div>'; return; }
+    if (!cnt) { P('sonuc').innerHTML = '<div class="tip"><b>Henüz sonuç yok</b>Önceki bölümde adımları yapınca tablo burada oluşur.</div>'; return; }
     const ex = u.extra(m, vals());
-    P('sonuc').innerHTML = `<p>${cnt === total ? 'Bütün ölçümler tamam.' : `${total} ölçümden <b>${cnt}</b> tanesi yapıldı.`}</p>
-      <table class="tbl fy-t"><tr><th></th><th>Hesap</th><th>Ölçüm</th><th>Fark</th></tr>${rows.map(([, kind, calc, s], i) => {
-        if (!(m[i] > 0)) return `<tr><td>${s}</td><td colspan="3"><button class="fy-go" data-i="${i}">Ölç</button></td></tr>`;
-        const j = judge(m[i], calc);
-        return `<tr><td>${s}</td><td>${si(calc, SYM[kind])}</td><td>${si(m[i], SYM[kind])}</td><td class="diff ${j.cls}">${j.t}</td></tr>`;
+    P('sonuc').innerHTML = `<p>${cnt === total ? 'Bütün adımlar tamam.' : `${total} adımdan <b>${cnt}</b> tanesi yapıldı.`}</p>
+      <table class="tbl fy-t"><tr><th></th>${u.tab ? '<th colspan="2">Liste</th><th></th>' : '<th>Beklenen</th><th>Sonuç</th><th>Fark</th>'}</tr>${rows.map(([, kind, calc, s, , , formula, opt], i) => {
+        if (!(m[i] > 0)) return `<tr><td>${s}</td><td colspan="3"><button class="fy-go" data-i="${i}">${kind === 'K' ? 'Çiz' : 'Yap'}</button></td></tr>`;
+        if (kind === 'K') return `<tr><td>${s}</td><td colspan="2">${formula.length} madde</td><td class="diff ok">✓</td></tr>`;
+        if (kind === 'G') return `<tr><td>${s}</td><td>${formula[calc - 1]}</td><td>${formula[m[i] - 1]}</td><td class="diff ${m[i] === calc ? 'ok' : 'far'}">${m[i] === calc ? '✓' : '✗'}</td></tr>`;
+        const j = judge(m[i], calc, opt);
+        return `<tr><td>${s}</td><td>${opt?.range ? span(opt, kind) : si(calc, SYM[kind])}</td><td>${si(m[i], SYM[kind])}</td><td class="diff ${j.cls}">${j.t}</td></tr>`;
       }).join('')}</table>
       ${ex ? `<div class="note fy-ex">${ex}</div>` : ''}
-      <div class="tip"><b>Fark neden olur?</b>Direncin toleransından, kaynaktan ve multimetreden. %5'e kadar fark normaldir.</div>
+      ${u.why === '' ? '' : `<div class="tip fy-ex"><b>Fark neden olur?</b><span>${u.why || 'Direncin toleransından, kaynaktan ve multimetreden. %5\'e kadar fark normaldir.'}</span></div>`}
+      ${u.learn ? `<div class="note fy-ex"><b>Sonuç ne diyor?</b><span>${u.learn}</span></div>` : ''}
       ${u.after ? `<div class="tip fy-ex"><b>Bir de dene</b><span>${u.after}</span></div>` : ''}
-      <div class="btn-row"><button class="btn ghost" data-a="reset">Ölçümleri sil</button><a class="btn" href="#/birim/${b.id}">Birime dön</a></div>`;
+      <div class="btn-row"><button class="btn ghost" data-a="reset">Hepsini sil</button><a class="btn" href="#/birim/${b.id}">Birime dön</a></div>`;
     $$('[data-i]', P('sonuc')).forEach((x) => x.addEventListener('click', () => { step = +x.dataset.i; show('olc', true); }));
     $('[data-a=reset]', P('sonuc')).addEventListener('click', () => {
-      if (!confirm('Yazdığın ölçümler silinsin mi?')) return;
-      Object.keys(saved).forEach((k) => { if (k.startsWith('m')) delete saved[k]; });
+      if (!confirm('Bu föyde yaptıkların silinsin mi?')) return;
+      Object.keys(saved).forEach((k) => { if (/^[mk]/.test(k)) delete saved[k]; });
       store.set(key, saved); step = 0; show('hazir', true);
     });
   }

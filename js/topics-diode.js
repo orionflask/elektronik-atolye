@@ -161,3 +161,5 @@ export const DIODE_TOPIC = {
 
 // Test soruları da kullanır
 export { chips, rows, nb, say, figLamp, figZen, scene as diodeScene, JOBS as DIODE_JOBS };
+// 7. birim föyleri de kullanır
+export { D, BAT, Rs };

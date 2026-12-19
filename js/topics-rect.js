@@ -200,3 +200,5 @@ export const RECT_TOPIC = {
 
 // Test soruları da kullanır
 export { figRect, figFil, outWave, filtered, samples, RECT };
+// 7. birim föyleri de kullanır
+export { coil, trafo };

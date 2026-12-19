@@ -64,6 +64,7 @@ export const UNITS = {
   R: [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6]],
   W: [['mW', 1e-3], ['W', 1], ['kW', 1e3]],
   C: [['pF', 1e-12], ['nF', 1e-9], ['µF', 1e-6]],
+  L: [['µH', 1e-6], ['mH', 1e-3], ['H', 1]],
 };
 
 export function unitField(id, label, kind, defUnit, value = '', placeholder = '') {

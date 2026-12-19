@@ -41,7 +41,6 @@ export const KITAP = {
         'Osiloskopla sinyal ölçmek',
         'Doğrultma, filtre ve regüle devrelerini kurmak',
       ],
-      // bekle: henüz hazırlanan konular. Uygulamalar boşken föy ve birim testi bölümleri görünmez
       bolumler: [
         { no: '7.1', title: 'Elektronik Devre Çizimleri', konular: ['devre-cizimi'] },
         { no: '7.2', title: 'Kondansatörlü Devreler', konular: ['kondansator'], araclar: ['kondansator'] },
@@ -52,7 +51,7 @@ export const KITAP = {
         { no: '7.7', title: 'Osiloskop ile Sinyal Ölçümleri', konular: ['osiloskop'] },
         { no: '7.8', title: 'Doğrultma, Filtre ve Regüle Devreleri', konular: ['dogrultma', 'regulator'], araclar: ['regulator'] },
       ],
-      uygulamalar: [],
+      uygulamalar: [1, 2, 3, 4, 5],
     },
     { no: 8, title: 'Lehimleme ve Baskı Devre Uygulamaları' },
   ],

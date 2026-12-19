@@ -159,3 +159,5 @@ export const BJT_TOPIC = {
 
 // Test soruları da kullanır
 export { Q, figSw, symQ, scene as bjtScene, JOBS as BJT_JOBS };
+// 7. birim föyleri de kullanır
+export { part };

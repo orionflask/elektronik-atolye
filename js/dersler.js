@@ -3,7 +3,7 @@ import { store } from './util.js';
 import { TOPICS } from './topics.js';
 import { CALCS } from './calc.js';
 import { KITAP, birimById, birimTopics } from './kitap.js';
-import { UYG, mountFoy } from './foy.js';
+import { uygOf, mountFoy } from './foy.js';
 
 const topic = (id) => TOPICS.find((t) => t.id === id);
 
@@ -63,10 +63,10 @@ export function renderBirim(el, id) {
         return `<a class="chip" href="#/hesapla/${c.id}">Hesapla: ${c.title}</a>`;
       }).join('')}</div>` : ''}`).join('')}
     ${b.uygulamalar.length ? `<h2 class="unit-title"><span>Atölye</span>Uygulamalar</h2>
-    <p class="small muted" style="margin-top:-4px">Devreyi atölyede kur, ölç, değerleri yaz. Site hesapla karşılaştırır.</p>
+    <p class="small muted" style="margin-top:-4px">Atölyede yap, sonucu yaz. Site beklenen değerle karşılaştırır.</p>
     <div class="list">
       ${b.uygulamalar.map((n) => {
-        const u = UYG[n];
+        const u = uygOf(b.id, n);
         const saved = store.get(`uyg_${b.id}_${n}`, null);
         const filled = saved && Object.entries(saved).some(([k, v]) => k.startsWith('m_') && v !== '');
         return `<a class="row-link" href="#/uygulama/${b.id}/${n}"><span class="num copper">U${n}</span>
@@ -84,6 +84,6 @@ export function renderBirim(el, id) {
 /* ===================== Uygulama föyleri ===================== */
 export function renderUygulama(el, bid, n) {
   const b = birimById(bid);
-  if (!b || !UYG[n] || !b.uygulamalar.includes(+n)) { renderDers(el); return; }
+  if (!b || !uygOf(b.id, n) || !b.uygulamalar.includes(+n)) { renderDers(el); return; }
   mountFoy(el, bid, n);
 }
