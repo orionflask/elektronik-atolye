@@ -29,6 +29,7 @@ import { aid, water, kacFig } from './topics-acil.js';
 import { who } from './topics-kkd.js';
 import { ruler, caliper, vernier, ERR } from './topics-uzun.js';
 import { micro, scaleM, wire, luxFig, distFig } from './topics-mikro.js';
+import { tacho, sound, therm, spotFig } from './topics-cihaz.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -338,4 +339,23 @@ export const QF = [
   { t: 'luksmetre', q: 'Sınıf için en az kaç lüks gerekir?', a: ['300 lx', '30 lx', '50 lx', '3000 lx'], e: 'Uygulama atölyesinde 500 lx gerekir.' },
   { t: 'luksmetre', q: 'HOLD tuşu ne yapar?', a: ['Değeri ekranda tutar', 'Cihazı kapatır', 'Lambayı söndürür', 'Birimi değiştirir'], e: 'Yeni ölçümden önce bir daha basılır.' },
   { t: 'luksmetre', q: 'Ölçerken hangisi sonucu küçültür?', a: ['Gölgenin sensöre düşmesi', 'Sensörü silmek', 'Biraz beklemek', 'Ekran ışığını yakmak'], e: 'Gölge, sensöre gelen ışığı azaltır.' },
+  // 2.5 Takometre, 2.6 Desibelmetre, 2.7 Termometre
+  { t: 'takometre', q: 'Diskte iki yansıtıcı bant var. Gerçek devir kaçtır?', f: () => tacho('2900', 2, { spin: 1 }), a: ['1450 d/dk', '2900 d/dk', '5800 d/dk', '290 d/dk'], e: 'Her turda iki ışık sayılır: 2900 / 2.' },
+  { t: 'takometre', q: 'Yansıtıcı bant ne zaman yapıştırılır?', a: ['Motor dururken', 'Motor dönerken', 'Motor yavaşlarken', 'Ölçüm bitince'], e: 'Enerji kesilir, milin durması beklenir.' },
+  { t: 'takometre', q: 'RPM ne demektir?', a: ['Dakikadaki devir', 'Saniyedeki devir', 'Saatteki devir', 'Motorun gücü'], e: 'Türkçesi d/dk.' },
+  { t: 'takometre', q: 'Etikette 1420 d/dk yazıyor, 1100 ölçtün. Ne düşünürsün?', f: () => tacho('1100', 1, { spin: 1 }), a: ['Motor zorlanıyor olabilir', 'Motor normal', 'Motor çok hızlı', 'Etiket önemsiz'], e: 'Birkaç yüzde fark olur, bu fark çok büyük. Öğretmene söylenir.' },
+  { t: 'takometre', q: 'Temaslı takometre mile çok bastırılırsa ne olur?', a: ['Devir az okunur', 'Devir çok okunur', 'Sıcaklık okunur', 'Hiçbir şey olmaz'], e: 'Bastırmak mili yavaşlatır.' },
+  { t: 'takometre', q: 'Devir ölçerken hangisi yanlıştır?', a: ['Dönen mile yaklaşmak', 'Saçı toplamak', 'Önlüğü iliklemek', 'Lazeri banda dik tutmak'], e: 'Dönen parça saçı ve giysiyi kapar.' },
+  { t: 'desibelmetre', q: 'Bütün gün bu seste çalışılacak. Ne gerekir?', f: () => sound('91'), a: ['Kulaklık takılır', 'Hiçbir şey gerekmez', 'Gözlük yeter', 'Ses açılır'], e: '85 dB ve üstünde kulaklık zorunludur.' },
+  { t: 'desibelmetre', q: '88 dB’lik iki eşit makine birlikte kaç dB eder?', a: ['91 dB', '176 dB', '88 dB', '98 dB'], e: 'Desibel toplanmaz, iki eşit ses 3 dB artırır.' },
+  { t: 'desibelmetre', q: 'İnsan kulağına en yakın ölçü hangisidir?', a: ['dB(A)', 'lx', '°C', 'd/dk'], e: 'Cihazda A ayarı seçilir.' },
+  { t: 'desibelmetre', q: 'Motorun sesi ölçülürken öbür makineler neden kapatılır?', a: ['Cihaz bütün sesleri birlikte ölçer', 'Elektrik azalır', 'Motor hızlanır', 'Pil biter'], e: 'Yalnız motorun sesi istenir.' },
+  { t: 'desibelmetre', q: 'En yüksek sesi görmek için hangi tuşa basılır?', a: ['MAX', 'SLOW', 'ON', 'LUX'], e: 'SLOW, oynayan sayıyı yavaşlatır.' },
+  { t: 'desibelmetre', q: 'Sesten uzaklaşınca ölçü ne olur?', a: ['Azalır', 'Artar', 'Değişmez', 'Sıfır olur'], e: 'Bu yüzden ölçülen uzaklık da yazılır.' },
+  { t: 'termometre', q: 'Cihazda 12:1 yazıyor. 48 cm uzaktan ölçülen leke kaç cm’dir?', a: ['4 cm', '12 cm', '48 cm', '2 cm'], e: '48 / 12 = 4 cm.' },
+  { t: 'termometre', q: 'Bu ölçü neden güvenilir değildir?', f: () => spotFig(96, 4, '41'), a: ['Leke parçadan büyük', 'Parça çok yakın', 'Lazer kapalı', 'Parça mat'], e: 'Cihaz parçanın çevresini de ölçüyor. Yaklaşılır.' },
+  { t: 'termometre', q: 'Kızılötesi termometrede lazer ne işe yarar?', f: () => therm('58'), a: ['Nişan almaya', 'Sıcaklığı ölçmeye', 'Parçayı ısıtmaya', 'Devri ölçmeye'], e: 'Sıcaklığı öndeki algılayıcı ölçer.' },
+  { t: 'termometre', q: 'Parlak metal kızılötesiyle nasıl ölçülür?', a: ['Üzerine mat bant yapıştırılır', 'Cam arkasından', 'Çok uzaktan', 'Islatılarak'], e: 'Parlak yüzey az ışık yayar, sıcaklık düşük görünür.' },
+  { t: 'termometre', q: 'Havya ucunu ölçmek için hangisi uygundur?', a: ['Problu termometre', 'Sıvılı termometre', 'Lüksmetre', 'Takometre'], e: 'Uç küçük ve parlaktır, değerek ölçülür.' },
+  { t: 'termometre', q: 'Motorun sıcaklığı nasıl kontrol edilir?', a: ['Termometreyle', 'Elle dokunarak', 'Su dökerek', 'Koklayarak'], e: '60 °C’lik metal eli yakar.' },
 ];

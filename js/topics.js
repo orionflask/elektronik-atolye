@@ -27,6 +27,7 @@ import { ACCIDENT_TOPIC, FIRE_TOPIC } from './topics-acil.js';
 import { PPE_TOPIC } from './topics-kkd.js';
 import { RULER_TOPIC, CALIPER_TOPIC } from './topics-uzun.js';
 import { MICROMETER_TOPIC, LUX_TOPIC } from './topics-mikro.js';
+import { TACHO_TOPIC, SOUND_TOPIC, THERMO_TOPIC } from './topics-cihaz.js';
 import { CIRCUIT_TOPIC } from './topics-devre.js';
 import { OHM_TOPIC } from './topics-ohm.js';
 import { SP_TOPIC } from './topics-sp.js';
@@ -160,6 +161,9 @@ const ALL = [
   CALIPER_TOPIC,
   MICROMETER_TOPIC,
   LUX_TOPIC,
+  TACHO_TOPIC,
+  SOUND_TOPIC,
+  THERMO_TOPIC,
   CIRCUIT_TOPIC,
   INSTR_TOPIC,
   VOLT_TOPIC,
@@ -230,7 +234,7 @@ export const COURSES = [
     desc: 'Devre temelleri, ölçme, devre elemanları ve entegreler',
     units: [
       { title: 'İş güvenliği', ids: ['atolye-kurallari', 'elektrik-carpmasi', 'elektrik-kazasi', 'yangin-acil', 'koruyucu-donanim'] },
-  { title: 'Fiziksel ölçme', ids: ['metre', 'kumpas', 'mikrometre', 'luksmetre'] },
+  { title: 'Fiziksel ölçme', ids: ['metre', 'kumpas', 'mikrometre', 'luksmetre', 'takometre', 'desibelmetre', 'termometre'] },
       { title: 'Temel kavramlar', ids: ['temel', 'elektrik-devresi', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
       { title: 'Ölçme ve devre kurma', ids: ['devre-cizimi', 'breadboard', 'olcu-aletleri', 'voltmetre', 'ampermetre', 'frekansmetre', 'wattmetre', 'elektrik-sayaci', 'multimetre', 'lcr', 'devre-olcme'] },
       { title: 'Elektrik tesisatı', ids: ['kablolar', 'ek-baglanti', 'zil-tesisati', 'kapi-otomatigi', 'koruma', 'tesisat-semasi', 'anahtarli-lamba', 'priz-tesisati', 'sayactan-prize'] },
