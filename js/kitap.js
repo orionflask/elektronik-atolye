@@ -53,7 +53,23 @@ export const KITAP = {
       ],
       uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9],
     },
-    { no: 8, title: 'Lehimleme ve Baskı Devre Uygulamaları' },
+    {
+      no: 8, id: 'tee9-8', title: 'Lehimleme ve Baskı Devre Uygulamaları',
+      hedefler: [
+        'Lehimleme araçlarını tanımak ve güvenli kullanmak',
+        'Lehim yapmak, lehim hatalarını ayırt etmek ve lehim sökmek',
+        'Şemadan baskı devre paterni çizmek',
+        'Baskı devre plaketi çıkarmak, elemanları takmak ve kartı test etmek',
+      ],
+      // bekle: henüz hazırlanan konular. Uygulamalar boşken föy ve birim testi bölümleri görünmez
+      bolumler: [
+        { no: '8.1', title: 'Lehimleme Uygulamaları', konular: ['lehimleme'] },
+        { no: '8.2', title: 'Baskı Devre Paterni Oluşturma', konular: [], bekle: ['Patern Çizimi'] },
+        { no: '8.3', title: 'Baskı Devre Plaketi Çıkarma', konular: [], bekle: ['Plaket Çıkarma'] },
+        { no: '8.4', title: 'Baskı Devre Uygulamaları', konular: [], bekle: ['Montaj ve Test'] },
+      ],
+      uygulamalar: [],
+    },
   ],
 };
 

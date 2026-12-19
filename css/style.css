@@ -656,3 +656,15 @@ section[data-p] > p:first-child { margin-top: 0; }
 .fy-t .nw, .fy-d .nw { white-space: nowrap; }
 .fy-hv { margin: 12px 0; padding: 8px 12px; font-size: .88rem; }
 @media (max-width: 350px) { .fy-t { font-size: .88rem; } }
+
+/* Lehimleme */
+.ld-fig { padding: 8px; }
+.ld-fig svg, .ld-tools svg { border-radius: 10px; }
+.ld-fig svg { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.ld-tools figure { font-size: .9rem; }
+.ld-tools svg { display: block; margin: 0 auto 6px; }
+.ld-ul { margin: 6px 0 0; padding-left: 1.2em; }
+.ld-ul b { display: inline !important; }
+.ld-say { min-height: 11em; }
+#ldB .kr-rows li { grid-template-columns: 5.6em 1fr; }
+#ldB .kr-rows li b { font-size: 1.05rem; }

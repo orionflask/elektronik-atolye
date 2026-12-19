@@ -14,6 +14,7 @@ import { figLamps, figDrive, relayScene, RELAY_JOBS } from './topics-relay.js';
 import { screen } from './topics-osc.js';
 import { figRect, figFil, outWave, filtered, samples, RECT } from './topics-rect.js';
 import { figReg, pinPic } from './topics-regu.js';
+import { joint } from './topics-solder.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -106,4 +107,16 @@ export const QF = [
   { t: 'regulator', q: 'Çıkış kaç volttur?', f: () => figReg.lm({ name: 'LM317', in: '12 V', out: '?', pot: '240 Ω' }), a: ['2,5 V', '1,25 V', '5 V', '12 V'], e: '1,25 × (1 + 240 / 240) = 2,5 V.' },
   { t: 'regulator', q: 'Potansiyometrenin değeri artırılırsa ne olur?', f: () => figReg.lm({ name: 'LM317', in: '12 V', out: '5 V', pot: '720 Ω' }), a: ['Çıkış gerilimi artar', 'Çıkış gerilimi azalır', 'Çıkış değişmez', 'Giriş gerilimi azalır'], e: 'R2 büyüdükçe 1 + R2 / R1 büyür.' },
   { t: 'regulator', q: 'Giriş gerilimi 14 V olursa voltmetre kaç volt gösterir?', f: () => figReg.zener({ in: '12 V', out: '5,1 V' }), a: ['5,1 V', '7,1 V', '14 V', '8,9 V'], e: 'Zener çıkışı 5,1 V\'ta tutar, fazlasını direnç alır.' },
+
+  // Lehimleme
+  { t: 'lehimleme', q: 'Lehimlemede ısıyı hangi araç sağlar?', a: ['Havya', 'Lehim pompası', 'Emme fitili', 'Multimetre'], e: 'Havya, birleşim yerini ısıtır ve lehimi eritir.' },
+  { t: 'lehimleme', q: 'Lehim teli nereye değdirilmelidir?', a: ['Isınan ped ve bacağa', 'Havyanın ucuna', 'Elemanın gövdesine', 'Plaketin altına'], e: 'Lehim sıcak yüzeye kendisi yayılır.' },
+  { t: 'lehimleme', q: 'Bu lehim noktası nasıldır?', f: () => joint('iyi', 1), a: ['İyi lehim', 'Soğuk lehim', 'Az lehim', 'Fazla lehim'], e: 'Koni biçiminde ve parlak, pedin tamamını kaplıyor.' },
+  { t: 'lehimleme', q: 'Bu lehim hatasının adı nedir?', f: () => joint('soguk', 1), a: ['Soğuk lehim', 'Lehim köprüsü', 'Çatlak lehim', 'Az lehim'], e: 'Mat ve pütürlü yüzey, ısının yetmediğini gösterir.' },
+  { t: 'lehimleme', q: 'Bu hata devrede neye yol açar?', f: () => joint('kopru', 1), a: ['Kısa devreye', 'Açık devreye', 'Direncin artmasına', 'Hiçbir şeye'], e: 'Lehim köprüsü, ayrı kalması gereken iki pedi birleştirir.' },
+  { t: 'lehimleme', q: 'Bu hata neden oluşur?', f: () => joint('catlak', 1), a: ['Lehim donarken eleman kıpırdadığı için', 'Çok lehim verildiği için', 'Pasta sürüldüğü için', 'Bacak uzun olduğu için'], e: 'Donana kadar eleman kıpırdatılmaz.' },
+  { t: 'lehimleme', q: 'Bu lehim hatasının adı nedir?', f: () => joint('az', 1), a: ['Az lehim', 'Fazla lehim', 'Sivri lehim', 'Lehim köprüsü'], e: 'Pedin çoğu açıkta kalmış. Bağlantı zayıftır.' },
+  { t: 'lehimleme', q: 'Lehim pastasının (flux) görevi nedir?', a: ['Yüzeyi temizleyip lehimin yayılmasını sağlamak', 'Lehimi hızlı soğutmak', 'Erimiş lehimi çekmek', 'Plaketi delmek'], e: 'Oksiti temizler, lehim pede daha iyi yapışır.' },
+  { t: 'lehimleme', q: 'Lehim pompasının düğmesine ne zaman basılır?', a: ['Lehim tamamen eriyince', 'Havya değmeden önce', 'Lehim donunca', 'Eleman çıkarıldıktan sonra'], e: 'Pompa yalnız sıvı lehimi çekebilir.' },
+  { t: 'lehimleme', q: 'Emme fitilinin çalışması hangisidir?', a: ['Isınınca erimiş lehimi emer', 'Vakumla lehimi çeker', 'Sıcak hava üfler', 'Lehimi keser'], e: 'Örgülü bakır, sıvı lehimi sünger gibi emer.' },
 ];
