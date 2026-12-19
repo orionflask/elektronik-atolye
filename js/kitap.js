@@ -31,7 +31,23 @@ export const KITAP = {
       ],
       uygulamalar: [1, 2, 3, 4, 5, 6],
     },
-    { no: 5, title: 'Elektrik Tesisat Uygulamaları' },
+    {
+      no: 5, id: 'tee9-5', title: 'Elektrik Tesisat Uygulamaları',
+      hedefler: [
+        'Kabloları tanımak, yerine göre kablo ve kesit seçmek',
+        'Kablo soymak, ek yapmak, klemens ve fiş bağlamak',
+        'Zil, kapı otomatiği ve diyafon tesisatını tanımak',
+        'Anahtarlı lamba ve priz devrelerini okumak ve kurmak',
+        'Sigorta, kaçak akım rölesi ve topraklamanın görevini açıklamak',
+      ],
+      bolumler: [
+        { no: '5.1', title: 'İletken ve Kablo Bağlantıları', konular: ['kablolar', 'ek-baglanti'] },
+        { no: '5.2', title: 'Zil ve Diyafon Tesisat Devreleri', konular: [], bekle: ['Zil Tesisatı', 'Kapı Otomatiği ve Diyafon'] },
+        { no: '5.3', title: 'Aydınlatma ve Priz Tesisat Devreleri', konular: [], bekle: ['Sigorta, Kaçak Akım ve Topraklama', 'Tesisat Şeması', 'Anahtarlı Lamba Devreleri', 'Priz Tesisatı'] },
+        { no: '5.4', title: 'Sayaçlı Elektrik Tesisat Devreleri', konular: [], bekle: ['Sayaçtan Prize'] },
+      ],
+      uygulamalar: [],
+    },
     {
       no: 6, id: 'tee9-6', title: 'Elektronik Devrelerde Temel Ölçmeler',
       hedefler: [

@@ -21,6 +21,7 @@ import { wrongPic, ledPic } from './topics-asm.js';
 import { stateFig, netFig } from './topics-devre.js';
 import { gauge, SCALES } from './topics-alet.js';
 import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
+import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
@@ -206,4 +207,19 @@ export const QF = [
   { t: 'elektrik-sayaci', q: 'Elektrik sayacı neyi ölçer?', a: ['Harcanan enerjiyi', 'Gücü', 'Gerilimi', 'Frekansı'], e: 'Gücü wattmetre ölçer.' },
   { t: 'elektrik-sayaci', q: 'Bu sayaçta 3 numaralı uç nedir?', f: () => kwhFig(4826, 1), a: ['Faz çıkışı', 'Faz girişi', 'Nötr girişi', 'Nötr çıkışı'], e: 'Faz 1’den girer, 3’ten çıkıp eve gider.' },
   { t: 'elektrik-sayaci', q: 'Evdeki sayacın mührünü kim açabilir?', a: ['Elektrik dağıtım şirketi', 'Ev sahibi', 'Her elektrikçi', 'Apartman yöneticisi'], e: 'Sayaç mühürlüdür, yetkisiz açılması yasaktır.' },
+  // 5.1 Kablolar, ek ve bağlantı
+  { t: 'kablolar', q: 'Bu hangi kablodur?', f: () => cable('nym', 1), a: ['NYM (antigron)', 'NYA', 'Koaksiyel', 'Zil teli'], e: 'Dış kılıfı ve tek telli üç damarı var.' },
+  { t: 'kablolar', q: 'Bu hangi kablodur?', f: () => cable('koaks', 1), a: ['Koaksiyel', 'CAT6', 'NYAF', 'TTR'], e: 'Ortada tek iletken, çevresinde örgü ekran var.' },
+  { t: 'kablolar', q: 'Sarı-yeşil damar hangi iletkendir?', a: ['Toprak', 'Faz', 'Nötr', 'Anahtar dönüşü'], e: 'Sarı-yeşil yalnız toprak için kullanılır.' },
+  { t: 'kablolar', q: 'Mavi damar hangi iletkendir?', a: ['Nötr', 'Faz', 'Toprak', 'Zil hattı'], e: 'Faz kahverengi, siyah ya da gri; toprak sarı-yeşildir.' },
+  { t: 'kablolar', q: 'Priz hattında en az kaç mm² bakır kablo kullanılır?', a: ['2,5 mm²', '0,75 mm²', '1,5 mm²', '0,5 mm²'], e: 'Aydınlatma hattında ise en az 1,5 mm² kullanılır.' },
+  { t: 'kablolar', q: '16 A’lik priz hattında 2000 W su ısıtıcı ile 2400 W ütü birlikte çalışıyor. Ne olur?', a: ['Sigorta atar', 'Sorun olmaz', 'Gerilim iki katına çıkar', 'Aletler daha hızlı ısınır'], e: '4400 / 230 = 19,1 A. 16 A aşılır.' },
+  { t: 'kablolar', q: 'Sigortanın daha büyüğüyle değiştirilmesi neden tehlikelidir?', a: ['Kablo yanarken atmayabilir', 'Gerilimi yükseltir', 'Sayacı bozar', 'Lambayı söndürür'], e: 'Sigorta, kablonun taşıyabileceği akıma göre seçilir.' },
+  { t: 'ek-baglanti', q: 'Bu hangi ektir?', f: () => ekFig('te', 1), a: ['T ek', 'Düz ek', 'Çift düz ek', 'Düğümlü T ek'], e: 'Ana hatta dik yönde bir kol bağlanmış.' },
+  { t: 'ek-baglanti', q: 'Çift düz ekte ekler neden kaydırılarak yapılır?', f: () => ekFig('cift', 1), a: ['Faz ile nötr birbirine değmesin diye', 'Kablo uzasın diye', 'Daha az bant gitsin diye', 'Akım artsın diye'], e: 'Ekler yan yana gelirse kısa devre olabilir.' },
+  { t: 'ek-baglanti', q: 'Bu bağlantı elemanının adı nedir?', f: () => bagFig('pabuc', 1), a: ['Kablo pabucu', 'Yüksük', 'Yaylı klemens', 'Ray klemens'], e: 'Deliğinden cıvata geçer.' },
+  { t: 'ek-baglanti', q: 'Yüksük ne işe yarar?', f: () => bagFig('yuksuk', 1), a: ['İnce telleri bir arada tutar', 'Kabloyu yalıtır', 'Akımı azaltır', 'İki kabloyu ekler'], e: 'Çok telli kablonun ucuna takılıp sıkılır.' },
+  { t: 'ek-baglanti', q: 'Gevşek ek neden tehlikelidir?', a: ['Isınır ve yangın çıkarabilir', 'Sayacı hızlandırır', 'Gerilimi artırır', 'Frekansı değiştirir'], e: 'Gevşek yerin direnci büyüktür, akım geçince ısınır.' },
+  { t: 'ek-baglanti', q: 'Topraklı fişte toprak damarı nasıl bırakılır?', f: () => plugFig(3), a: ['Öbürlerinden biraz uzun', 'Öbürlerinden kısa', 'Bağlanmadan', 'Nötre sarılı'], e: 'Kablo çekilirse en son toprak kopar.' },
+  { t: 'ek-baglanti', q: 'Tesisatta ek nerede yapılır?', a: ['Buat içinde', 'Boru içinde', 'Sıva altında', 'Kapı arkasında'], e: 'Ek yeri açılıp kontrol edilebilmelidir.' },
 ];
