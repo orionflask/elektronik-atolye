@@ -2,13 +2,14 @@
 import { store } from './util.js';
 import { TOPICS } from './topics.js';
 import { CALCS } from './calc.js';
-import { KITAP, birimById, birimTopics } from './kitap.js';
+import { kitapById, kitapOf, birimById, birimTopics } from './kitap.js';
 import { uygOf, mountFoy } from './foy.js';
 
 const topic = (id) => TOPICS.find((t) => t.id === id);
 
 /* ===================== Ders sayfası ===================== */
-export function renderDers(el) {
+export function renderDers(el, kid) {
+  const KITAP = kitapById(kid);
   const read = store.get('readTopics', []);
   el.innerHTML = `
     <a class="back" href="#/">← Ana sayfa</a>
@@ -38,11 +39,11 @@ export function renderBirim(el, id) {
   const done = ids.filter((x) => read.includes(x)).length;
   const best = store.get('quizBest', {})['birim:' + b.id];
   el.innerHTML = `
-    <a class="back" href="#/ders">← ${KITAP.sinif} ${KITAP.title}</a>
+    <a class="back" href="#/ders/${kitapOf(b).id}">← ${kitapOf(b).sinif} ${kitapOf(b).title}</a>
     <div class="card course-head">
       <div class="eyebrow">${b.no}. Öğrenme Birimi</div>
       <h1 style="margin:.2em 0">${b.title}</h1>
-      <details class="st"><summary class="small">Bu birimde neler öğreneceksin?</summary>
+      <details class="st"><summary class="small"><span style="flex:1">Bu birimde neler öğreneceksin?</span><span class="chev">›</span></summary>
         <ul class="small" style="margin:.5em 0 0">${b.hedefler.map((h) => `<li>${h}</li>`).join('')}</ul></details>
       <div class="progress" style="margin:10px 0 4px"><i style="width:${(done / ids.length) * 100}%"></i></div>
       <div class="small muted">${done} / ${ids.length} konu okundu${best != null ? ` · Birim testinde en iyi: %${best}` : ''}</div>
@@ -52,11 +53,11 @@ export function renderBirim(el, id) {
       <div class="list">
         ${s.konular.map((tid) => {
           const t = topic(tid);
-          return `<a class="row-link" href="#/konu/${t.id}?birim=${b.id}"><span class="num">${s.no.split('.')[1]}</span>
+          return `<a class="row-link" href="#/konu/${t.id}?birim=${b.id}"><span class="num">${s.no.replace(/\d+\./g, '')}</span>
             <div><b>${t.title}</b><small>${t.short}</small></div>
             ${read.includes(t.id) ? '<span class="badge">Okundu</span>' : '<span class="chev">›</span>'}</a>`;
         }).join('')}
-        ${(s.bekle || []).map((x) => `<div class="row-link off"><span class="num">${s.no.split('.')[1]}</span><div><b>${x}</b><small>Hazırlanıyor</small></div></div>`).join('')}
+        ${(s.bekle || []).map((x) => `<div class="row-link off"><span class="num">${s.no.replace(/\d+\./g, '')}</span><div><b>${x}</b><small>Hazırlanıyor</small></div></div>`).join('')}
       </div>
       ${s.araclar ? `<div class="chips" style="margin:8px 0 0">${s.araclar.map((cid) => {
         const c = CALCS.find((x) => x.id === cid);

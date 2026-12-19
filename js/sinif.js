@@ -1,6 +1,6 @@
 // Öğrenci tarafı: sınıfa katılma, ödevler, test sonucunu öğretmene gönderme
 import { $, store, esc } from './util.js';
-import { birimById } from './kitap.js';
+import { birimById, kitapOf } from './kitap.js';
 import { TOPICS, COURSES } from './topics.js';
 import { ready, rpc } from './supa.js';
 
@@ -22,7 +22,7 @@ function deviceKey() {
 // 'motor' → 'Motor Sürme', 'ders:mikro' → 'Mikrodenetleyiciler (tamamı)', 'hepsi' → 'Tüm konular'
 export function topicName(k) {
   if (k === 'hepsi') return 'Tüm konular';
-  if (k?.startsWith('birim:')) { const b = birimById(k.slice(6)); return b ? `${b.no}. Öğrenme Birimi testi` : k; }
+  if (k?.startsWith('birim:')) { const b = birimById(k.slice(6)); return b ? `${kitapOf(b).sinif} ${b.no}. Öğrenme Birimi testi` : k; }
   if (k?.startsWith('ders:')) return (COURSES.find((c) => 'ders:' + c.id === k)?.title || 'Ders') + ' (tamamı)';
   return TOPICS.find((t) => t.id === k)?.title || k;
 }

@@ -5,6 +5,9 @@ import { OPAMP_TOPIC } from './topics-more.js';
 import { SENSOR_TOPIC } from './topics-reg.js';
 import { REG_TOPIC } from './topics-regu.js';
 import { ARDUINO_TOPIC } from './topics-ard.js';
+import { UNO_TOPIC } from './topics-uno.js';
+import { UPLOAD_TOPIC } from './topics-yukle.js';
+import { ALGO_TOPIC } from './topics-algo.js';
 import { RELAY_TOPIC } from './topics-relay.js';
 import { OSC_TOPIC } from './topics-osc.js';
 import { RECT_TOPIC } from './topics-rect.js';
@@ -216,6 +219,9 @@ const ALL = [
   MOTOR_TOPIC,
   OPAMP_TOPIC,
   SENSOR_TOPIC,
+  UNO_TOPIC,
+  UPLOAD_TOPIC,
+  ALGO_TOPIC,
   ARDUINO_TOPIC,
   T555_TOPIC,
   {
@@ -258,7 +264,7 @@ export const COURSES = [
     id: 'mikro', title: 'Mikrodenetleyiciler', short: 'Mikrodenetleyiciler',
     desc: 'Arduino ile programlama, sensörler, röle ve motorlar',
     units: [
-      { title: 'Arduino ile programlama', ids: ['arduino'] },
+      { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'arduino'] },
       { title: 'Giriş ve çıkış birimleri', ids: ['sensorler', 'role', 'motor'] },
     ],
   },

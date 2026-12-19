@@ -7,7 +7,7 @@ import { renderClass, homeRow } from './sinif.js';
 import { renderTeacher } from './ogretmen.js';
 import { ready } from './supa.js';
 import { renderDers, renderBirim, renderUygulama } from './dersler.js';
-import { KITAP } from './kitap.js';
+import { KITAPLAR } from './kitap.js';
 
 const view = $('#view');
 
@@ -51,10 +51,10 @@ function renderHome(el) {
 
     <h2>Dersler</h2>
     <div class="list">
-      <a class="row-link course-link" href="#/ders">
-        <span class="ico copper">${icon('book')}</span>
-        <div><b>${KITAP.sinif} ${KITAP.title}</b><small>Ders kitabının öğrenme birimleri, kitaptaki sırayla</small></div>
-        <span class="chev">›</span></a>
+      ${KITAPLAR.map((k) => `<a class="row-link course-link" href="#/ders/${k.id}">
+        <span class="ico copper">${icon(k.id === 'mk11' ? 'chip' : 'book')}</span>
+        <div><b>${k.sinif} ${k.title}</b><small>Ders kitabının öğrenme birimleri, kitaptaki sırayla</small></div>
+        <span class="chev">›</span></a>`).join('')}
       ${COURSES.map((c) => {
         const done = c.ids.filter((id) => read.includes(id)).length;
         return `<a class="row-link course-link" href="#/konular?ders=${c.id}">
@@ -140,7 +140,7 @@ function route() {
   else if (a === 'hesapla') { tab = 'hesapla'; b ? renderCalc(view, b) : renderCalcList(view); }
   else if (a === 'konular') { tab = 'konular'; renderTopicList(view, params); }
   else if (a === 'konu') { tab = 'konular'; renderTopic(view, b, params); }
-  else if (a === 'ders') { tab = 'konular'; renderDers(view); }
+  else if (a === 'ders') { tab = 'konular'; renderDers(view, b); }
   else if (a === 'birim') { tab = 'konular'; renderBirim(view, b); }
   else if (a === 'uygulama') { tab = 'konular'; renderUygulama(view, b, parts[2]); }
   else if (a === 'test') { tab = 'test'; renderQuiz(view, params); }

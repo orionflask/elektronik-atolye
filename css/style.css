@@ -687,3 +687,8 @@ section[data-p] > p:first-child { margin-top: 0; }
 .al-ol { padding-left: 22px; }
 .al-ol li { margin: 8px 0; }
 .fy-u { align-self: center; flex: none; padding: 0 6px; color: var(--muted); }
+
+/* Satır numaralı kod ve derleyici mesajı */
+pre.code .ln { display: inline-block; width: 1.9em; color: #7f978a; font-style: normal; user-select: none; }
+pre.code .hl-bad { background: #7a2b22; border-radius: 4px; box-shadow: 0 0 0 3px #7a2b22; }
+.cd-msg { background: #17201c; color: #ff9d8e; border-radius: 12px; padding: 10px 14px; margin: -4px 0 14px; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }

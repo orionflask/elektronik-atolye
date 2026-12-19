@@ -1,6 +1,6 @@
 // Öğretmen paneli: giriş, sınıflar, öğrenciler, ödevler, konu analizi, sonuçlar
 import { $, $$, esc } from './util.js';
-import { KITAP } from './kitap.js';
+import { KITAPLAR } from './kitap.js';
 import { TOPICS, COURSES } from './topics.js';
 import { ready, teacher, signIn, signOut, db } from './supa.js';
 import { topicName, fmtDate } from './sinif.js';
@@ -191,7 +191,7 @@ async function classPage(el, id, tab) {
     const opts = COURSES.map((co) => `<optgroup label="${co.title}">
         <option value="ders:${co.id}">${co.short}: dersin tamamı</option>
         ${co.ids.map((tid) => `<option value="${tid}">${TOPICS.find((t) => t.id === tid).title}</option>`).join('')}
-      </optgroup>`).join('') + `<optgroup label="${KITAP.sinif} ${KITAP.title} (ders kitabı)">${KITAP.birimler.filter((x) => x.id && x.uygulamalar.length).map((x) => `<option value="birim:${x.id}">${x.no}. Öğrenme Birimi testi</option>`).join('')}</optgroup>`;
+      </optgroup>`).join('') + KITAPLAR.map((k) => [k, k.birimler.filter((x) => x.id && x.uygulamalar.length)]).filter(([, l]) => l.length).map(([k, l]) => `<optgroup label="${k.sinif} ${k.title} (ders kitabı)">${l.map((x) => `<option value="birim:${x.id}">${x.no}. Öğrenme Birimi testi</option>`).join('')}</optgroup>`).join('');
     tc.innerHTML = `
       <form class="card" id="hwF">
         <b>Yeni ödev</b>

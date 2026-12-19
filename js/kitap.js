@@ -157,7 +157,46 @@ export const KITAP = {
   ],
 };
 
+// MEB 11. sınıf Mikrodenetleyici ve Kodlama
+export const KITAP11 = {
+  id: 'mk11',
+  sinif: '11. Sınıf',
+  title: 'Mikrodenetleyici ve Kodlama',
+  alan: 'Elektrik-Elektronik Teknolojisi Alanı',
+  birimler: [
+    { no: 1, title: 'Sayı Sistemleri ve Lojik Kapılar' },
+    {
+      no: 2, id: 'mk11-2', title: 'Mikrodenetleyici ve Programlama',
+      hedefler: [
+        'Mikrodenetleyiciyi ve Arduino Uno kartını tanımak',
+        'Arduino programını kullanmak ve karta program yüklemek',
+        'Bir işin algoritmasını yazmak, akış diyagramını çizmek',
+        'Değişken, koşul ve döngü kullanarak program yazmak',
+        'Dijital ve analog giriş çıkış uygulamaları yapmak',
+        'Seri port, kesme ve EEPROM kullanmak',
+      ],
+      bolumler: [
+        { no: '2.1–2.2', title: 'Mikrodenetleyici ve Arduino Uno', konular: ['arduino-uno'] },
+        { no: '2.3–2.4', title: 'Editör ve Program Yükleme', konular: ['program-yukleme'] },
+        { no: '2.5', title: 'Algoritma Hazırlama', konular: ['algoritma'] },
+        { no: '2.6', title: 'Temel Programlama', konular: [], bekle: ['Program Yapısı ve Değişkenler', 'Döngüler', 'Koşullar ve Operatörler', 'Diziler ve Fonksiyonlar'] },
+        { no: '2.7', title: 'Dijital Giriş Çıkış', konular: [], bekle: ['Dijital Çıkış', 'Dijital Giriş', 'Zaman ve Ses'] },
+        { no: '2.8', title: 'Seri Port', konular: [], bekle: ['Seri Port'] },
+        { no: '2.9', title: 'Analog Giriş Çıkış', konular: [], bekle: ['Analog Giriş', 'PWM ile Analog Çıkış'] },
+        { no: '2.10', title: 'Kesme', konular: [], bekle: ['Kesme'] },
+        { no: '2.11', title: 'EEPROM', konular: [], bekle: ['EEPROM'] },
+      ],
+      uygulamalar: [],
+    },
+    { no: 3, title: 'Mikrodenetleyici Uygulamaları' },
+  ],
+};
+export const KITAPLAR = [KITAP, KITAP11];
+export const kitapById = (id) => KITAPLAR.find((k) => k.id === id) || KITAP;
+export const kitapOf = (b) => KITAPLAR.find((k) => k.birimler.includes(b));
+const BIRIMLER = KITAPLAR.flatMap((k) => k.birimler);
+
 // Hazır olmayan birimlerin id'si yok; id verilmeden arama hiçbir birimle eşleşmemeli
-export const birimById = (id) => (id ? KITAP.birimler.find((b) => b.id === id) : undefined);
+export const birimById = (id) => (id ? BIRIMLER.find((b) => b.id === id) : undefined);
 export const birimTopics = (b) => b.bolumler.flatMap((x) => x.konular);
 export const birimName = (b) => `${b.no}. Öğrenme Birimi: ${b.title}`;

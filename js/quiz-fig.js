@@ -33,6 +33,9 @@ import { tacho, sound, therm, spotFig } from './topics-cihaz.js';
 import { markFig, HOLD, cutFig, bitFig, punch, DANGER } from './topics-kesme.js';
 import { headFig, drive, fileFig, fileWork, burr } from './topics-vida.js';
 import { grind, sandFig, bend, BERR, lFig } from './topics-zimpara.js';
+import { board, pins, memFig } from './topics-uno.js';
+import { ide } from './topics-yukle.js';
+import { symFig, flow, JOB } from './topics-algo.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -400,4 +403,23 @@ export const QF = [
   { t: 'bukme', q: 'İnce sac iz kalmadan neyle bükülür?', a: ['Plastik tokmakla', 'Çelik çekiçle', 'Eğeyle', 'Noktayla'], e: 'Plastik baş yüzeyi ezmez.' },
   { t: 'bukme', q: 'Metal aynı yerden birkaç kez bükülürse ne olur?', a: ['Yorulur, kırılır', 'Sağlamlaşır', 'Uzar', 'Yumuşar'], e: 'Yanlış bükülen parça yerine yenisi hazırlanır.' },
   { t: 'bukme', q: 'Bükülen köşenin 90° olduğu neyle kontrol edilir?', a: ['Gönyeyle', 'Kumpasla', 'Mikrometreyle', 'Şerit metreyle'], e: 'Gönye köşeye konur, boşluk var mı bakılır.' },
+  // 11. sınıf 2.1–2.5
+  { t: 'arduino-uno', q: 'Arduino Uno’nun üzerindeki mikrodenetleyici hangisidir?', a: ['ATmega328P', 'L298N', 'LM35', 'HC-05'], e: 'Yazılan program bu çipin içine yüklenir.' },
+  { t: 'arduino-uno', q: 'İşaretli pinlere hangisi bağlanıp ölçülür?', f: () => board('ana', { gizli: 1 }), a: ['LDR’nin gerilimi', 'Adaptör', 'USB kablosu', '12 V lamba'], e: 'A0–A5 analog girişleri 0–5 V arasını ölçer.' },
+  { t: 'arduino-uno', q: 'Turuncu pinlerin ortak özelliği nedir?', f: () => pins(['3', '5', '6', '9', '10', '11']), a: ['PWM çıkışı verirler', 'Analog okurlar', '5 V besleme verirler', 'Yalnız giriş olurlar'], e: 'Yanlarında ~ işareti vardır.' },
+  { t: 'arduino-uno', q: 'Kartın fişi çekilince hangisi silinir?', f: () => memFig('', false), a: ['SRAM’deki değişkenler', 'Flash’taki program', 'EEPROM’daki şifre', 'Hepsi'], e: 'SRAM geçici bellektir.' },
+  { t: 'arduino-uno', q: 'Mikrodenetleyicinin mikroişlemciden farkı nedir?', a: ['Bellek ve giriş çıkış aynı çiptedir', 'Daha hızlıdır', 'Yalnız bilgisayarda kullanılır', 'Programlanamaz'], e: 'Mikroişlemcinin yanına bellek gibi ayrı çipler gerekir.' },
+  { t: 'arduino-uno', q: 'Program yüklenirken hangi pinler boş bırakılmalıdır?', f: () => pins([]), a: ['0 ve 1', '2 ve 3', '9 ve 10', 'A4 ve A5'], e: '0 (RX) ve 1 (TX) yüklemede kullanılır.' },
+  { t: 'program-yukleme', q: 'İşaretli düğme ne yapar?', f: () => ide('yuk', { gizli: 1 }), a: ['Kodu karta yükler', 'Kodu yalnız denetler', 'Dosyayı kaydeder', 'Yeni sayfa açar'], e: 'Yükle düğmesi önce derler, sonra gönderir.' },
+  { t: 'program-yukleme', q: 'Yazım hatalarını karta yüklemeden bulan düğme hangisidir?', a: ['Doğrula', 'Yükle', 'Kaydet', 'Seri ekran'], e: 'Doğrula düğmesi kodu derler, karta göndermez.' },
+  { t: 'program-yukleme', q: 'Kart ve port hangi menüden seçilir?', a: ['Araçlar', 'Dosya', 'Düzenle', 'Yardım'], e: 'Araçlar › Kart ve Araçlar › Port.' },
+  { t: 'program-yukleme', q: 'Derleyici “expected \';\'” diyor. Eksik olan nedir?', a: ['Noktalı virgül', 'Süslü parantez', 'USB kablosu', 'Pin numarası'], e: 'Her komut ; ile biter. Hata bir üst satırda olabilir.' },
+  { t: 'program-yukleme', q: 'Hangi komut doğru yazılmıştır?', a: ['digitalWrite(13, HIGH);', 'digitalwrite(13, HIGH);', 'digitalWrite(13, high);', 'digitalWrite(13, HIGH)'], e: 'Büyük küçük harf önemlidir, sonda ; bulunur.' },
+  { t: 'program-yukleme', q: 'Port menüsünde kart görünmüyor. Hangisi neden olabilir?', a: ['Kablonun yalnız şarj kablosu olması', 'LED’in ters olması', 'Kodun uzun olması', 'Direncin büyük olması'], e: 'Şarj kablosunda veri telleri yoktur.' },
+  { t: 'algoritma', q: 'Bir işin adım adım tarifine ne denir?', a: ['Algoritma', 'Derleme', 'Kütüphane', 'Port'], e: 'Akış diyagramı algoritmanın çizilmiş hâlidir.' },
+  { t: 'algoritma', q: 'Bu sembol ne için kullanılır?', f: () => symFig('kar', ''), a: ['Karar', 'İşlem', 'Başla / Bitir', 'Giriş / çıkış'], e: 'İçine evet ya da hayırla cevaplanan soru yazılır.' },
+  { t: 'algoritma', q: 'Bu sembol ne için kullanılır?', f: () => symFig('bas', ''), a: ['Başla / Bitir', 'Karar', 'İşlem', 'Giriş / çıkış'], e: 'Uçları yuvarlak kutu programın başını ve sonunu gösterir.' },
+  { t: 'algoritma', q: 'Okunan sıcaklık 24 °C ise ne olur?', f: () => flow(JOB.fan), a: ['Fan durur', 'Fan çalışır', 'Program biter', 'Lamba yanar'], e: '24, 30’dan büyük değildir. Hayır yolundan gidilir.' },
+  { t: 'algoritma', q: 'Okunan mesafe 12 cm ise ne olur?', f: () => flow(JOB.prk), a: ['Zil çalar', 'Zil susar', 'Program biter', 'Fan çalışır'], e: '12, 20’den küçüktür. Evet yolundan gidilir.' },
+  { t: 'algoritma', q: '“Butonu oku” hangi sembolün içine yazılır?', a: ['Yatık dörtgen', 'Baklava dilimi', 'Uçları yuvarlak kutu', 'Ok'], e: 'Dışarıdan bilgi almak, giriştir.' },
 ];
