@@ -30,6 +30,7 @@ import { who } from './topics-kkd.js';
 import { ruler, caliper, vernier, ERR } from './topics-uzun.js';
 import { micro, scaleM, wire, luxFig, distFig } from './topics-mikro.js';
 import { tacho, sound, therm, spotFig } from './topics-cihaz.js';
+import { markFig, HOLD, cutFig, bitFig, punch, DANGER } from './topics-kesme.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -358,4 +359,17 @@ export const QF = [
   { t: 'termometre', q: 'Parlak metal kızılötesiyle nasıl ölçülür?', a: ['Üzerine mat bant yapıştırılır', 'Cam arkasından', 'Çok uzaktan', 'Islatılarak'], e: 'Parlak yüzey az ışık yayar, sıcaklık düşük görünür.' },
   { t: 'termometre', q: 'Havya ucunu ölçmek için hangisi uygundur?', a: ['Problu termometre', 'Sıvılı termometre', 'Lüksmetre', 'Takometre'], e: 'Uç küçük ve parlaktır, değerek ölçülür.' },
   { t: 'termometre', q: 'Motorun sıcaklığı nasıl kontrol edilir?', a: ['Termometreyle', 'Elle dokunarak', 'Su dökerek', 'Koklayarak'], e: '60 °C’lik metal eli yakar.' },
+  // 3.1 Ölçme ve Kesme, 3.2 Delme
+  { t: 'olcme-kesme', q: 'Testerenin yediği pay 1 mm. 80 mm ve 60 mm iki parça için lama en az kaç mm olmalı?', a: ['141 mm', '140 mm', '139 mm', '120 mm'], e: '80 + 60 + 1 = 141 mm.' },
+  { t: 'olcme-kesme', q: 'Bu bağlamada yanlış olan nedir?', f: () => HOLD.uza[3](), a: ['Kesim çizgisi çeneden uzak', 'Parça çok kalın', 'Mengene ters', 'Parça ahşap'], e: 'Parça yaylanır, lama kırılabilir.' },
+  { t: 'olcme-kesme', q: 'Testere lamasının dişleri nereye bakar?', a: ['İleri', 'Sapa doğru', 'Yukarı', 'Fark etmez'], e: 'Testere ileri iterken keser.' },
+  { t: 'olcme-kesme', q: 'Metal parça neyle işaretlenir?', f: () => markFig('met'), a: ['Çizecekle', 'Kurşun kalemle', 'Tebeşirle', 'Tornavidayla'], e: 'Çizeceğin ucu sert çeliktir.' },
+  { t: 'olcme-kesme', q: 'Parça kopmaya yaklaşınca ne yapılır?', f: () => cutFig(44), a: ['Az bastırılır, yavaşlanır', 'Hızlanılır', 'Çok bastırılır', 'Parça elle kırılır'], e: 'Birden kopan parça eli yaralar.' },
+  { t: 'olcme-kesme', q: 'İnce metal ray hangi lamayla kesilir?', a: ['İnce dişli', 'Kalın dişli', 'Dişsiz', 'Ahşap testeresiyle'], e: 'Kalın diş ince metale takılır, kırılır.' },
+  { t: 'delme', q: 'Bu uç hangi malzeme içindir?', f: () => bitFig('ahs'), a: ['Ahşap', 'Beton', 'Cam', 'Çelik'], e: 'Ortadaki sivri iğne ahşaba saplanır, uç kaymaz.' },
+  { t: 'delme', q: 'Pano kapağına 22 mm’lik buton yuvası neyle açılır?', a: ['Pançla', 'Beton ucuyla', 'Testereyle', 'Noktayla'], e: 'Geniş yuvarlak delik için panç kullanılır.' },
+  { t: 'delme', q: 'Metal delinmeden önce neden nokta vurulur?', f: () => punch(1), a: ['Uç kaymasın diye', 'Metal yumuşasın diye', 'Delik genişlesin diye', 'Talaş azalsın diye'], e: 'Küçük çukur ucu merkezde tutar.' },
+  { t: 'delme', q: 'Bu resimde tehlikeli olan nedir?', f: () => DANGER.elt[2](), a: ['Parça elle tutuluyor', 'Uç çok kısa', 'Tabla boyasız', 'Işık az'], e: 'Uç takılınca parça döner, eli keser.' },
+  { t: 'delme', q: 'Matkapla çalışırken hangisi takılmaz?', a: ['Eldiven', 'Gözlük', 'Önlük', 'Kulaklık'], e: 'Dönen uç eldiveni yakalar, eli çeker.' },
+  { t: 'delme', q: 'Fayans nasıl delinir?', a: ['Cam-seramik ucuyla, darbesiz', 'Ahşap ucuyla', 'Beton ucuyla, darbeli', 'Pançsız, çekiçle'], e: 'Darbe fayansı çatlatır.' },
 ];

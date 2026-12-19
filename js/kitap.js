@@ -42,7 +42,23 @@ export const KITAP = {
       ],
       uygulamalar: [1, 2, 3, 4, 5],
     },
-    { no: 3, title: 'Temel Mekanik Uygulamaları' },
+    {
+      no: 3, id: 'tee9-3', title: 'Temel Mekanik Uygulamaları',
+      hedefler: [
+        'Parçayı ölçüp işaretlemek, el testeresiyle kesmek',
+        'İşe uygun matkap ucunu seçip güvenle delmek',
+        'Vidaya uygun aleti seçmek',
+        'Eğe ve zımparayla çapakları almak',
+        'Metal parçayı ölçüsünde bükmek',
+      ],
+      bolumler: [
+        { no: '3.1', title: 'Ölçme ve Kesme İşlemleri', konular: ['olcme-kesme'] },
+        { no: '3.2', title: 'Delme ve Vidalama İşlemleri', konular: ['delme'], bekle: ['Vidalama'] },
+        { no: '3.3', title: 'Eğeleme İşlemleri', konular: [], bekle: ['Eğeleme'] },
+        { no: '3.4', title: 'Zımparalama ve Şekil Verme İşlemleri', konular: [], bekle: ['Zımpara ve Taşlama', 'Bükme'] },
+      ],
+      uygulamalar: [],
+    },
     {
       no: 4, id: 'tee9-4', title: 'Elektriksel Ölçme Uygulamaları',
       hedefler: [
