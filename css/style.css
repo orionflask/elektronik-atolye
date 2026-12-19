@@ -607,3 +607,11 @@ section[data-p] > p:first-child { margin-top: 0; }
 
 /* Diyot */
 @media (max-width: 400px) { .dy-tabs button { font-size: .8rem; padding-left: 4px; padding-right: 4px; } }
+
+/* Transistör */
+.bj-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.bj-two figure { margin: 0; padding: 10px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); text-align: center; }
+.bj-two svg { width: 100%; max-width: 170px; }
+.bj-two b { display: block; }
+.bj-rows li:nth-child(2) { min-height: 44px; }
+.warn span b:first-child { display: inline; }

@@ -9,6 +9,7 @@ import { sym, schem, RULES } from './topics-sym.js';
 import { codeFig, figS, figP } from './topics-cap.js';
 import { coilPic, coilS, coilP } from './topics-coil.js';
 import { figLamp, figZen, diodeScene, DIODE_JOBS } from './topics-diode.js';
+import { figSw, symQ, bjtScene, BJT_JOBS } from './topics-bjt.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -58,4 +59,11 @@ export const QF = [
   { t: 'diyot', q: 'Diyot düz yönde böyle ölçüldü, ters yönde OL okundu. Durumu nedir?', f: () => diodeScene(DIODE_JOBS[0], 3), a: ['Sağlam', 'Kısa devre', 'Kopuk', 'Zener bozuk'], e: 'Bir yönde yaklaşık 0,6 V, öbür yönde OL görülürse diyot sağlamdır.' },
   { t: 'diyot', q: 'Bu sembol hangi elemanındır?', f: sy('led'), a: ['LED', 'Kristal diyot', 'Zener diyot', 'LDR'], e: 'Dışarı çıkan oklar ışık verdiğini gösterir.' },
   { t: 'diyot', q: 'Üzerinde 5V1 yazan zenerin gerilimi kaçtır?', a: ['5,1 V', '51 V', '5 V', '1,5 V'], e: 'V harfi virgülün yerini tutar.' },
+  // 7.5 Transistör
+  { t: 'transistor', q: 'Bu transistörün tipi ve okun bulunduğu uç nedir?', f: () => symQ(true, false), a: ['PNP, emiter', 'NPN, emiter', 'PNP, kollektör', 'NPN, beyz'], e: 'Ok emiterdedir ve içeri bakıyor: PNP.' },
+  { t: 'transistor', q: 'S anahtarı açık. Lamba yanar mı?', f: () => figSw(false, false, true), a: ['Yanmaz, beyz akımı yok', 'Yanar, kollektör artıya bağlı', 'Yanar, emiter eksiye bağlı', 'Yanmaz, transistör PNP'], e: 'Beyzden akım geçmeyince transistör kesimdedir.' },
+  { t: 'transistor', q: 'S anahtarı kapalı. Transistör hangi durumdadır?', f: () => figSw(false, true, true), a: ['İletimde, lamba yanar', 'Kesimde, lamba yanmaz', 'Kısa devre, lamba yanmaz', 'Kopuk, lamba yanar'], e: 'Beyzden küçük akım geçer, transistör iletir.' },
+  { t: 'transistor', q: 'Kırmızı prob 2\'de sabitken 1 ve 3 ile değer okundu. 2 numaralı uç ve tip nedir?', f: () => bjtScene(BJT_JOBS[0], 3), a: ['Beyz, NPN', 'Beyz, PNP', 'Emiter, NPN', 'Kollektör, PNP'], e: 'İki uçla da değer veren uç beyzdir. Sabit prob kırmızıysa tip NPN\'dir.' },
+  { t: 'transistor', q: 'C (1) ile E (3) arası iki yönde de böyle ölçülüyor. Transistörün durumu nedir?', f: () => bjtScene(BJT_JOBS[2], 4), a: ['Kısa devre', 'Sağlam', 'Kopuk', 'Kesimde'], e: 'Sağlam transistörde C-E arası iki yönde de OL olur.' },
+  { t: 'transistor', q: 'Beyzden 0,64 V ve 0,66 V okundu. 0,66 V veren uç hangisidir?', a: ['Emiter', 'Kollektör', 'Beyz', 'Anot'], e: 'Büyük değer emiteri, küçük değer kollektörü gösterir.' },
 ];

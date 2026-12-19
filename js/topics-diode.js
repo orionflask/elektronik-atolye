@@ -60,7 +60,7 @@ function mountRun(P) {
     led: () => `<p>Rengi değiştir, LED'in gerilimine bak.</p>${chips('l', Object.entries(GLOW).map(([k, [n]]) => [k, n]), led)}
       <div class="figure">${figLed(led)}</div>
       ${rows([['Kaynak', '12 V'], ['Dirençte', `yaklaşık ${String((12 - +GLOW[led][2].replace(',', '.')).toFixed(1)).replace('.', ',').replace(',0', '')}\u00a0V`], ['LED\'de', `yaklaşık ${GLOW[led][2]}\u00a0V`, 1]])}
-      <div class="warn"><span>LED'i kaynağa <b class="in">dirençsiz bağlama</b>. Akım çok artar, LED yanar.</span></div>
+      <div class="warn"><span>LED'i kaynağa <b>dirençsiz bağlama</b>. Akım çok artar, LED yanar.</span></div>
       <p><a class="btn ghost block" href="#/hesapla/led">Hangi direnç? LED hesaplayıcısı</a></p>`,
   };
   const draw = (f) => {
@@ -160,4 +160,4 @@ export const DIODE_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { figLamp, figZen, scene as diodeScene, JOBS as DIODE_JOBS };
+export { chips, rows, nb, say, figLamp, figZen, scene as diodeScene, JOBS as DIODE_JOBS };

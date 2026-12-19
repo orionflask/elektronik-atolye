@@ -16,6 +16,7 @@ import { DRAW_TOPIC } from './topics-sym.js';
 import { CAP_TOPIC } from './topics-cap.js';
 import { COIL_TOPIC } from './topics-coil.js';
 import { DIODE_TOPIC } from './topics-diode.js';
+import { BJT_TOPIC } from './topics-bjt.js';
 import { birimById, birimTopics } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----
@@ -25,18 +26,6 @@ const battery = (x, cy) => `<path d="M${x - 15} ${cy - 5}h30M${x - 8} ${cy + 5}h
   <text x="${x + 20}" y="${cy - 4}" font-size="13" font-weight="700" fill="currentColor" stroke="none">+</text>`;
 const svg = (vb, body) => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const label = (x, y, t, size = 13) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">${t}</text>`;
-
-const FIG_TRANSISTOR = svg('0 0 260 200', `
-  <circle cx="150" cy="110" r="32"/>
-  <path d="M140 90v40" stroke-width="3.5"/>
-  <path d="M40 110h20"/><path d="${zigH(60, 110)}"/><path d="M120 110h20"/>
-  <path d="M140 100l25 -18V40M140 120l25 18v42"/>
-  <path d="M165 138l-10 -1M165 138l-4 -9" stroke-width="2.6"/>
-  <rect x="150" y="14" width="30" height="26" rx="4"/>${label(165, 31, 'Yük', 11)}
-  <path d="M165 14V4"/>${label(200, 12, '+12 V')}
-  <path d="M152 186h26M157 192h16"/>${label(210, 190, '0 V')}
-  ${label(40, 100, 'Giriş')}${label(90, 96, 'R')}<text x="92" y="100" font-size="9" fill="currentColor" stroke="none">B</text>
-  ${label(128, 100, 'B', 12)}${label(182, 80, 'C', 12)}${label(182, 150, 'E', 12)}`);
 
 // ---- Mantık kapıları ----
 const GATES = {
@@ -156,29 +145,7 @@ const ALL = [
   TRAFO_TOPIC,
   DIODE_TOPIC,
   REG_TOPIC,
-  {
-    id: 'transistor', title: 'Transistör', short: 'NPN/PNP, anahtar olarak kullanım',
-    html: `
-      <p>Transistör, <b>küçük bir akımla büyük bir akımı kontrol eden</b> yarı iletken elemandır. İki temel görevi vardır: <b>anahtarlama</b> ve <b>yükseltme</b>.</p>
-      <h2>Bipolar transistör (BJT)</h2>
-      <p>Üç ucu vardır: <b>Beyz (B)</b>, <b>Kollektör (C)</b>, <b>Emiter (E)</b>. İki tipi vardır: <b>NPN</b> ve <b>PNP</b>. Sembolde emiterdeki ok, NPN'de dışarı (Not Pointing iN), PNP'de içeri doğrudur.</p>
-      <div class="formula">I<sub>C</sub> = β × I<sub>B</sub> &nbsp;&nbsp; I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub></div>
-      <p>β (ya da h<sub>FE</sub>) akım kazancıdır, genelde 50 ile 300 arasındadır. Yani beyze 1 mA verirsen kollektörden 100 mA akabilir.</p>
-      <h2>Çalışma bölgeleri</h2>
-      <ul>
-        <li><b>Kesim:</b> Beyz akımı yok → transistör <b>açık anahtar</b> gibi, akım geçmez.</li>
-        <li><b>Aktif:</b> I<sub>C</sub> = β × I<sub>B</sub> → <b>yükselteç</b> olarak çalışır.</li>
-        <li><b>Doyum:</b> Beyz akımı yeterince büyük → <b>kapalı anahtar</b> gibi, tam iletimde.</li>
-      </ul>
-      <h2>Anahtar olarak NPN</h2>
-      <figure class="figure">${FIG_TRANSISTOR}<figcaption>NPN transistörle bir yükü (LED, röle, motor) anahtarlama</figcaption></figure>
-      <p>Arduino gibi bir kartın çıkışı yalnızca 20–40 mA verebilir. Daha büyük bir yükü sürmek için çıkış, bir R<sub>B</sub> direnciyle transistörün beyzine bağlanır.</p>
-      <div class="example"><b>Örnek: beyz direnci</b>Yük akımı I<sub>C</sub> = 100 mA, β = 100, giriş 5 V.<br>
-        Gereken I<sub>B</sub> = 100 / 100 = 1 mA. Kesin doyum için 2 katını al: 2 mA.<br>
-        R<sub>B</sub> = (5 − 0,7) / 0,002 = 2150 Ω → standart <b>2,2 kΩ</b></div>
-      <div class="warn"><b>Röle sürerken</b>Röle bobinine ters yönde paralel bir diyot (örn. 1N4007) bağla. Transistör kapanınca bobinin oluşturduğu yüksek gerilim transistörü bozabilir.</div>
-      <div class="tip"><b>Sık kullanılanlar</b>BC547 / BC337 (küçük NPN), BC557 (PNP), 2N2222, TIP120 (yüksek akımlı Darlington). Bacak sırası modele göre değişir; datasheet'e bak.</div>`,
-  },
+  BJT_TOPIC,
   RELAY_TOPIC,
   MOTOR_TOPIC,
   OPAMP_TOPIC,
