@@ -57,7 +57,7 @@ export const KITAP = {
         { no: '3.3', title: 'Eğeleme İşlemleri', konular: ['egeleme'] },
         { no: '3.4', title: 'Zımparalama ve Şekil Verme İşlemleri', konular: ['zimpara-taslama', 'bukme'] },
       ],
-      uygulamalar: [],
+      uygulamalar: [1, 2, 3],
     },
     {
       no: 4, id: 'tee9-4', title: 'Elektriksel Ölçme Uygulamaları',

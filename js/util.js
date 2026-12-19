@@ -80,6 +80,7 @@ export const UNITS = {
   P: [['d/dk', 1]],
   B: [['dB', 1]],
   O: [['°C', 1]],
+  Q: [['°', 1]],
 };
 
 export function unitField(id, label, kind, defUnit, value = '', placeholder = '') {
