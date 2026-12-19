@@ -21,6 +21,7 @@ import { wrongPic, ledPic } from './topics-asm.js';
 import { stateFig, netFig } from './topics-devre.js';
 import { gauge, SCALES } from './topics-alet.js';
 import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
+import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -184,4 +185,25 @@ export const QF = [
   { t: 'ampermetre', q: 'Isıtıcı çalışıyor. Pens ampermetre kaç gösterir?', f: () => clampPic('iki', '?'), a: ['0 A', 'Isıtıcının akımını', 'Akımın iki katını', '230 A'], e: 'Faz ve nötr birlikte tutulmuş, manyetik alanları birbirini götürür.' },
   { t: 'ampermetre', q: 'Pens ampermetrenin üstünlüğü nedir?', a: ['Devreyi açmadan ölçer', 'Gerilimi artırır', 'Pilsiz çalışır', 'İki kabloyu birden ölçer'], e: 'Kablonun çevresindeki manyetik alanı ölçer.' },
   { t: 'ampermetre', q: 'Anahtar açıkken seri bağlı ampermetre kaç gösterir?', a: ['0 A', 'En büyük değeri', 'Pilin gerilimini', 'Lambanın gücünü'], e: 'Akım yalnız kapalı devrede geçer.' },
+  { t: 'frekansmetre', q: 'Bu sinyalin frekansı kaçtır?', f: () => sigFig(5, 0.1), a: ['50 Hz', '5 Hz', '10 Hz', '500 Hz'], e: 'Bir saykıl 0,1 / 5 = 0,02 s sürer. f = 1 / 0,02 = 50 Hz.' },
+  { t: 'frekansmetre', q: 'Bu sinyalin periyodu kaçtır?', f: () => sigFig(4, 1), a: ['0,25 s', '4 s', '1 s', '0,5 s'], e: 'Bir saniyede 4 saykıl var. T = 1 / 4 = 0,25 s.' },
+  { t: 'frekansmetre', q: 'Frekans nedir?', a: ['1 saniyedeki saykıl sayısı', 'Bir saykılın süresi', 'Gerilimin en büyük değeri', 'Akımın yönü'], e: 'Bir saykılın süresi periyottur.' },
+  { t: 'frekansmetre', q: 'Anahtar açık, lamba sönük. Frekansmetre kaç gösterir?', f: () => fCon('ac', 0, 0), a: ['50 Hz', '0 Hz', '25 Hz', '230 Hz'], e: 'Şebeke frekansı lambaya bağlı değildir.' },
+  { t: 'frekansmetre', q: 'DC’nin frekansı neden yoktur?', a: ['Zamanla değişmez, saykılı yoktur', 'Gerilimi küçüktür', 'Pilden gelir', 'Akımı çok büyüktür'], e: 'Frekans saykıl sayısıdır. DC’de saykıl olmaz.' },
+  { t: 'frekansmetre', q: 'Frekansmetre devreye nasıl bağlanır?', a: ['Paralel', 'Seri', 'Anahtarın yerine', 'Lambanın yerine'], e: 'Voltmetre gibi iki hat arasına bağlanır.' },
+  { t: 'frekansmetre', q: 'Frekans artarsa periyot nasıl değişir?', a: ['Azalır', 'Artar', 'Değişmez', 'Sıfır olur'], e: 'f = 1 / T. Saykıl sayısı artınca her biri daha kısa sürer.' },
+  { t: 'wattmetre', q: 'Motor 230 V’ta 2 A çekiyor, cosφ 0,8. Gücü kaçtır?', a: ['368 W', '460 W', '575 W', '184 W'], e: 'P = 230 × 2 × 0,8 = 368 W.' },
+  { t: 'wattmetre', q: '12 V DC ile çalışan lamba 1,5 A çekiyor. Gücü kaçtır?', a: ['18 W', '8 W', '13,5 W', '180 W'], e: 'DC’de P = U × I = 12 × 1,5 = 18 W.' },
+  { t: 'wattmetre', q: 'Voltmetre 230 V, ampermetre 3 A, wattmetre 552 W gösteriyor. cosφ kaçtır?', f: () => wConn('hep', 0), a: ['0,8', '0,5', '0,6', '1'], e: '552 / (230 × 3) = 552 / 690 = 0,8.' },
+  { t: 'wattmetre', q: 'cosφ 0,8 olan motor için hangisi doğrudur?', a: ['U × I’nın %80’i gerçek güçtür', 'Motor %80 hızla döner', 'Motor 0,8 A çeker', 'Gerilim %80’e düşer'], e: 'Kalan bölüm güce dönüşmez, kaynağa gidip gelir.' },
+  { t: 'wattmetre', q: 'Wattmetre devreye nasıl bağlanır?', f: () => wConn('w', 0), a: ['Akım uçları seri, gerilim uçları paralel', 'Bütün uçları seri', 'Bütün uçları paralel', 'Yalnız nötre'], e: 'Güç için hem akım hem gerilim ölçülür.' },
+  { t: 'wattmetre', q: 'Grafikteki alıcının güç katsayısı nasıldır?', f: () => phFig(0.5, 'Alıcı'), a: ['1’den küçük', 'Tam 1', '1’den büyük', 'Eksi'], e: 'Akım gerilimden geride kalıyor. Bu yüzden cosφ 1’den küçüktür.' },
+  { t: 'wattmetre', q: 'Güç katsayısı en düşük olan hangisidir?', a: ['Balastlı floresan', 'Ütü', 'Su ısıtıcı', 'Elektrikli soba'], e: 'Isıtan alıcılarda cosφ 1’dir. Balast bobindir, cosφ’yi düşürür.' },
+  { t: 'elektrik-sayaci', q: 'Geçen ay 4576 okundu. Bu ay kaç kWh harcandı?', f: () => kwhFig(4826), a: ['250 kWh', '4826 kWh', '350 kWh', '9402 kWh'], e: '4826 − 4576 = 250 kWh.' },
+  { t: 'elektrik-sayaci', q: '2000 W’lık ısıtıcı 3 saat çalıştı. Kaç kWh harcadı?', a: ['6 kWh', '6000 kWh', '0,6 kWh', '1,5 kWh'], e: '2 kW × 3 saat = 6 kWh.' },
+  { t: 'elektrik-sayaci', q: '10 W’lık lamba 100 saat yandı. Kaç kWh harcadı?', a: ['1 kWh', '10 kWh', '1000 kWh', '0,1 kWh'], e: '0,01 kW × 100 saat = 1 kWh.' },
+  { t: 'elektrik-sayaci', q: '1000 W’lık ütü 30 dakika çalıştı. Kaç kWh harcadı?', a: ['0,5 kWh', '30 kWh', '2 kWh', '5 kWh'], e: '30 dakika 0,5 saattir. 1 kW × 0,5 saat = 0,5 kWh.' },
+  { t: 'elektrik-sayaci', q: 'Elektrik sayacı neyi ölçer?', a: ['Harcanan enerjiyi', 'Gücü', 'Gerilimi', 'Frekansı'], e: 'Gücü wattmetre ölçer.' },
+  { t: 'elektrik-sayaci', q: 'Bu sayaçta 3 numaralı uç nedir?', f: () => kwhFig(4826, 1), a: ['Faz çıkışı', 'Faz girişi', 'Nötr girişi', 'Nötr çıkışı'], e: 'Faz 1’den girer, 3’ten çıkıp eve gider.' },
+  { t: 'elektrik-sayaci', q: 'Evdeki sayacın mührünü kim açabilir?', a: ['Elektrik dağıtım şirketi', 'Ev sahibi', 'Her elektrikçi', 'Apartman yöneticisi'], e: 'Sayaç mühürlüdür, yetkisiz açılması yasaktır.' },
 ];

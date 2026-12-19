@@ -143,3 +143,5 @@ export const AMP_TOPIC = {
 
 // Test soruları da kullanır
 export { vConn, vPlace, aConn, aPlace, clampPic };
+// Frekans, güç ve sayaç sayfaları da kullanır
+export { M, deckOf, tabs, choose, un, GRN, pick };
