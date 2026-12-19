@@ -22,6 +22,7 @@ import { LIGHT_TOPIC } from './topics-lamba.js';
 import { SOCKET_TOPIC, HOME_TOPIC } from './topics-priz.js';
 import { FREQ_TOPIC, WATT_TOPIC, KWH_TOPIC } from './topics-guc.js';
 import { VOLT_TOPIC, AMP_TOPIC } from './topics-vam.js';
+import { RULES_TOPIC, SHOCK_TOPIC } from './topics-isg.js';
 import { CIRCUIT_TOPIC } from './topics-devre.js';
 import { OHM_TOPIC } from './topics-ohm.js';
 import { SP_TOPIC } from './topics-sp.js';
@@ -146,6 +147,8 @@ const ALL = [
       <h2>DC ve AC</h2>
       <p><b>Doğru akım (DC)</b> hep aynı yönde akar: pil, akü, adaptör çıkışı. <b>Alternatif akım (AC)</b> yönü ve büyüklüğü sürekli değişir: şebeke elektriği (Türkiye'de 230 V, 50 Hz).</p>`,
   },
+  RULES_TOPIC,
+  SHOCK_TOPIC,
   CIRCUIT_TOPIC,
   INSTR_TOPIC,
   VOLT_TOPIC,
@@ -215,6 +218,7 @@ export const COURSES = [
     id: 'temel-atolye', title: 'Temel Elektrik Elektronik Atölyesi', short: 'Temel Atölye',
     desc: 'Devre temelleri, ölçme, devre elemanları ve entegreler',
     units: [
+      { title: 'İş güvenliği', ids: ['atolye-kurallari', 'elektrik-carpmasi'] },
       { title: 'Temel kavramlar', ids: ['temel', 'elektrik-devresi', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
       { title: 'Ölçme ve devre kurma', ids: ['devre-cizimi', 'breadboard', 'olcu-aletleri', 'voltmetre', 'ampermetre', 'frekansmetre', 'wattmetre', 'elektrik-sayaci', 'multimetre', 'lcr', 'devre-olcme'] },
       { title: 'Elektrik tesisatı', ids: ['kablolar', 'ek-baglanti', 'zil-tesisati', 'kapi-otomatigi', 'koruma', 'tesisat-semasi', 'anahtarli-lamba', 'priz-tesisati', 'sayactan-prize'] },

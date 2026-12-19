@@ -7,7 +7,21 @@ export const KITAP = {
   title: 'Temel Elektrik-Elektronik',
   alan: 'Elektrik-Elektronik Teknolojisi Alanı',
   birimler: [
-    { no: 1, title: 'Atölye ve İş Güvenliği Kuralları' },
+    {
+      no: 1, id: 'tee9-1', title: 'Atölye ve İş Güvenliği Kuralları',
+      hedefler: [
+        'Atölye kurallarını ve güvenlik levhalarını bilmek',
+        'Elektrik akımının vücuda etkisini açıklamak',
+        'Elektrik kazasında yapılacakları sıralamak',
+        'Yangın tüpünü, ilk yardım dolabını ve acil çıkışı tanımak',
+        'İşe uygun koruyucu donanımı seçmek',
+      ],
+      bolumler: [
+        { no: '1.1', title: 'Çevresel Koruyucu Önlemler', konular: ['atolye-kurallari', 'elektrik-carpmasi'], bekle: ['Elektrik Kazasında Ne Yapılır?', 'Yangın ve Acil Durum'] },
+        { no: '1.2', title: 'Kişisel Koruyucu Donanımlar (KKD)', konular: [], bekle: ['Koruyucu Donanımlar'] },
+      ],
+      uygulamalar: [],
+    },
     { no: 2, title: 'Fiziksel Ölçme Uygulamaları' },
     { no: 3, title: 'Temel Mekanik Uygulamaları' },
     {

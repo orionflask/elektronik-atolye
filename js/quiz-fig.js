@@ -24,6 +24,7 @@ import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
 import { scene, guardFig, symBox, closedFig, openFig } from './topics-kor.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
 import { front, two, home, ALL, KINDS } from './topics-priz.js';
+import { room, sign, body } from './topics-isg.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -274,4 +275,17 @@ export const QF = [
   { t: 'sayactan-prize', q: 'Dağıtım tablosundan odalara giden hatta ne denir?', a: ['Linye hattı', 'Ana kolon', 'Kolon hattı', 'Sorti hattı'], e: 'Sorti, linyeden ayrılıp alıcıya giden son parçadır.' },
   { t: 'sayactan-prize', q: 'Hiçbir alet takılı değilken priz sigortası kaldırılır kaldırılmaz atıyor. Neden?', a: ['Linyede kısa devre var', 'Aşırı yük var', 'Toprak bağlı değil', 'Sayaç bozuk'], e: 'Yük yokken çok akım geçiyorsa faz ile nötr birbirine değiyordur.' },
   { t: 'sayactan-prize', q: 'Ana sigorta indirildi. Hangi hatta hâlâ 230 V vardır?', f: () => home({ ...ALL, e1: 0 }, '', 1), a: ['Ana kolonda', 'Kolon hattında', 'Linyelerde', 'Hiçbirinde'], e: 'Ana kolon sigortadan öncedir, enerjisi kesilmez.' },
+  // 1.1 Atölye kuralları ve elektrik çarpması
+  { t: 'atolye-kurallari', q: 'Bu atölyede hata nedir?', f: () => room(['cikis']), a: ['Acil çıkışın önü kapalı', 'Yangın tüpü yerinde yok', 'Panonun kapağı açık', 'Yer ıslak'], e: 'Çıkışın önüne hiçbir şey konmaz.' },
+  { t: 'atolye-kurallari', q: 'Bu atölyede hata nedir?', f: () => room(['kablo']), a: ['Kablonun yalıtkanı soyulmuş', 'Masada su var', 'Acil çıkışın önü kapalı', 'Yangın tüpü yerinde yok'], e: 'Hasarlı kablo kullanılmaz, öğretmene verilir.' },
+  { t: 'atolye-kurallari', q: 'Bu levha ne diyor?', f: () => sign('elk'), a: ['Elektrik tehlikesi var', 'Elektrik kesik', 'Prize dokunmak serbest', 'Eldiven tak'], e: 'Sarı üçgen, tehlikeyi bildirir.' },
+  { t: 'atolye-kurallari', q: 'Bu levha ne diyor?', f: () => sign('goz'), a: ['Gözlük kullan', 'Gözlük yasak', 'Göz duşu burada', 'Işığı kapat'], e: 'Mavi daire, yapılması zorunlu işi gösterir.' },
+  { t: 'atolye-kurallari', q: 'Yeşil dikdörtgen levhalar neyi gösterir?', a: ['Acil çıkışı ve ilk yardımı', 'Tehlikeyi', 'Yasakları', 'Yangın tüpünü'], e: 'Yangın söndürme araçlarının levhası kırmızı dikdörtgendir.' },
+  { t: 'atolye-kurallari', q: 'İş bitince ilk yapılacak nedir?', a: ['Enerjiyi kesmek', 'Masayı silmek', 'Önlüğü çıkarmak', 'Kabloları toplamak'], e: 'Enerji kesilmeden toplama ve temizlik yapılmaz.' },
+  { t: 'elektrik-carpmasi', q: 'Kaçak akım rölesi bu insanı neden korumaz?', f: () => body('el'), a: ['Giden ve dönen akım eşit', 'Akım çok küçük', 'Gerilim düşük', 'Röle yalnız DC’de çalışır'], e: 'Akım toprağa kaçmıyor, röle fark göremez.' },
+  { t: 'elektrik-carpmasi', q: 'Akım vücutta hangi yoldan geçer?', f: () => body('ayak', 1), a: ['Elden ayağa, oradan yere', 'Elden öbür ele', 'Hiç geçmez', 'Yalnız koldan'], e: 'Yere basan insandan akım yere geçer.' },
+  { t: 'elektrik-carpmasi', q: 'Yaklaşık hangi akımda kaslar kilitlenir, tel bırakılamaz?', a: ['10 mA', '0,1 mA', '10 A', '16 A'], e: 'Temas uzadıkça zarar büyür.' },
+  { t: 'elektrik-carpmasi', q: '230 V’ta vücut direnci 1000 Ω olursa kaç mA geçer?', a: ['230 mA', '23 mA', '2,3 mA', '1000 mA'], e: '230 / 1000 = 0,23 A = 230 mA.' },
+  { t: 'elektrik-carpmasi', q: 'Aynı akımda hangisi daha tehlikelidir?', a: ['50 Hz AC', 'DC', 'İkisi de zararsız', 'Pil akımı'], e: 'AC kasları kilitler, kalbin ritmini daha kolay bozar.' },
+  { t: 'elektrik-carpmasi', q: 'Panoda çalışmadan önce ne yapılır?', a: ['Enerji kesilir, gerilim olmadığı ölçülür', 'Yalnız eldiven takılır', 'Yalnız lamba söndürülür', 'Paspas serilir, hemen başlanır'], e: 'Yanlış sigorta inmiş olabilir. Ölçmeden dokunulmaz.' },
 ];
