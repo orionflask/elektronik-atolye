@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: önce ağdan dene (güncel içerik), ağ yoksa önbellekten ver.
 // Dosya eklenince ya da çıkarılınca VERSION'ı artır.
-const VERSION = 'ea-v84';
+const VERSION = 'ea-v85';
 const FILES = [
   './',
   './index.html',
@@ -43,6 +43,7 @@ const FILES = [
   './js/topics-zil.js',
   './js/topics-kor.js',
   './js/topics-lamba.js',
+  './js/topics-priz.js',
   './js/foy4.js',
   './js/foy7.js',
   './js/foy8.js',

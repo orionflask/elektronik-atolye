@@ -23,6 +23,7 @@ import { gauge, SCALES } from './topics-alet.js';
 import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
 import { scene, guardFig, symBox, closedFig, openFig } from './topics-kor.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
+import { front, two, home, ALL, KINDS } from './topics-priz.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -260,4 +261,17 @@ export const QF = [
   { t: 'anahtarli-lamba', q: 'İmpuls röleli devrede lamba sönük. Butonlara toplam üç kez basıldı. Ne olur?', f: () => imp({ on: 0, p: '' }, 1), a: ['Lamba yanar', 'Lamba sönüktür', 'Lamba yarım yanar', 'Sigorta atar'], e: 'Yanar, söner, yanar. Tek sayıda basışta durum değişir.' },
   { t: 'anahtarli-lamba', q: 'Dimmerli devreye hangi LED lamba takılır?', f: () => dim({ d: '0.5' }, 1), a: ['Üzerinde “dimlenebilir” yazan', 'Her LED lamba', 'Yalnız 12 V’luk LED', 'Dimmere LED takılmaz'], e: 'Uygun olmayan LED lamba titrer ya da bozulur.' },
   { t: 'anahtarli-lamba', q: 'LED sürücünün görevi nedir?', f: () => led({ S1: 0 }, 1), a: ['230 V AC’yi LED’e uygun DC’ye çevirmek', 'Lambayı iki yerden yakmak', 'Kaçak akımı kesmek', 'DC’yi AC’ye çevirmek'], e: 'LED armatür doğru akımla çalışır.' },
+  // 5.3 Priz tesisatı, 5.4 Sayaçtan prize
+  { t: 'priz-tesisati', q: 'Prizin ortadaki ucuna hangi tel bağlanır?', f: () => front(1), a: ['Toprak', 'Faz', 'Nötr', 'Dönüş teli'], e: 'Sarı-yeşil toprak teli ortadaki uca bağlanır.' },
+  { t: 'priz-tesisati', q: 'Hangi prizlerde enerji var?', f: () => two({ R: 1, F1: 0, F2: 1 }, 1), a: ['P3 ve P4', 'P1 ve P2', 'Hepsi', 'Hiçbiri'], e: 'F1 inik, P1 ve P2 kesik. F2 kapalı, P3 ve P4 çalışır.' },
+  { t: 'priz-tesisati', q: 'Prizde faz-nötr 230 V, faz-toprak 0 V ölçüldü. Sonuç nedir?', a: ['Toprak bağlı değil', 'Nötr kopuk', 'Faz gelmiyor', 'Priz sağlam'], e: 'Sağlam prizde faz ile toprak arasında da 230 V ölçülür.' },
+  { t: 'priz-tesisati', q: 'Prizde faz-nötr 0 V, faz-toprak 230 V ölçüldü. Sonuç nedir?', a: ['Nötr kopuk', 'Toprak bağlı değil', 'Sigorta inik', 'Priz sağlam'], e: 'Faz geliyor ama dönüş yolu yok.' },
+  { t: 'priz-tesisati', q: 'Bu priz nerede kullanılır?', f: () => KINDS[2][0], a: ['Banyo ve bahçe gibi nemli yerlerde', 'Yalnız telefon şarjında', 'Dağıtım tablosunun içinde', 'Zil tesisatında'], e: 'Etanj prizin kapağı suya ve toza karşı korur.' },
+  { t: 'priz-tesisati', q: 'Priz linyesinde genellikle hangi sigorta ve kablo kullanılır?', a: ['16 A ve 2,5 mm²', '10 A ve 1,5 mm²', '25 A ve 1,5 mm²', '16 A ve 0,75 mm²'], e: 'Prize çok akım çeken aletler takılır.' },
+  { t: 'sayactan-prize', q: 'Kırmızı hattın adı nedir?', f: () => home(ALL, 'kolon'), a: ['Kolon hattı', 'Ana kolon', 'Linye hattı', 'Sorti hattı'], e: 'Sayaçtan dağıtım tablosuna giden hattır.' },
+  { t: 'sayactan-prize', q: 'Hangisi çalışır?', f: () => home({ ...ALL, R: 0 }, '', 1), a: ['Hiçbiri', 'Yalnız lamba', 'Yalnız prizler', 'Hepsi'], e: 'Röle inik, arkasındaki bütün hatlar kesik.' },
+  { t: 'sayactan-prize', q: 'Lambalar yanmıyor, prizler çalışıyor. Önce nereye bakılır?', f: () => home(ALL, '', 1), a: ['e3 sigortasına', 'e1 sigortasına', 'Sayaca', 'Kaçak akım rölesine'], e: 'Lamba linyesini e3 korur. Prizler çalıştığına göre öncesi sağlam.' },
+  { t: 'sayactan-prize', q: 'Dağıtım tablosundan odalara giden hatta ne denir?', a: ['Linye hattı', 'Ana kolon', 'Kolon hattı', 'Sorti hattı'], e: 'Sorti, linyeden ayrılıp alıcıya giden son parçadır.' },
+  { t: 'sayactan-prize', q: 'Hiçbir alet takılı değilken priz sigortası kaldırılır kaldırılmaz atıyor. Neden?', a: ['Linyede kısa devre var', 'Aşırı yük var', 'Toprak bağlı değil', 'Sayaç bozuk'], e: 'Yük yokken çok akım geçiyorsa faz ile nötr birbirine değiyordur.' },
+  { t: 'sayactan-prize', q: 'Ana sigorta indirildi. Hangi hatta hâlâ 230 V vardır?', f: () => home({ ...ALL, e1: 0 }, '', 1), a: ['Ana kolonda', 'Kolon hattında', 'Linyelerde', 'Hiçbirinde'], e: 'Ana kolon sigortadan öncedir, enerjisi kesilmez.' },
 ];

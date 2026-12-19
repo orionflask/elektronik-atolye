@@ -138,4 +138,4 @@ export const PLAN_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { scene, sigFig as guardFig, brk, symBox, closedFig, openFig };
+export { scene, sigFig as guardFig, brk, SY, symBox, closedFig, openFig };

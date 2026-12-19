@@ -43,8 +43,8 @@ export const KITAP = {
       bolumler: [
         { no: '5.1', title: 'İletken ve Kablo Bağlantıları', konular: ['kablolar', 'ek-baglanti'] },
         { no: '5.2', title: 'Zil ve Diyafon Tesisat Devreleri', konular: ['zil-tesisati', 'kapi-otomatigi'] },
-        { no: '5.3', title: 'Aydınlatma ve Priz Tesisat Devreleri', konular: ['koruma', 'tesisat-semasi', 'anahtarli-lamba'], bekle: ['Priz Tesisatı'] },
-        { no: '5.4', title: 'Sayaçlı Elektrik Tesisat Devreleri', konular: [], bekle: ['Sayaçtan Prize'] },
+        { no: '5.3', title: 'Aydınlatma ve Priz Tesisat Devreleri', konular: ['koruma', 'tesisat-semasi', 'anahtarli-lamba', 'priz-tesisati'] },
+        { no: '5.4', title: 'Sayaçlı Elektrik Tesisat Devreleri', konular: ['sayactan-prize'] },
       ],
       uygulamalar: [],
     },
