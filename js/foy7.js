@@ -17,11 +17,12 @@ const resV = (x, y) => `<path d="M${x} ${y}l6 3.500l-12 7l12 7l-12 7l12 7l-12 7l
 const ledV = (x, y, s = 1) => `<path d="M${x - 10} ${y - 8}H${x + 10}L${x} ${y + 8}Z" fill="var(--card-2)"/><path d="M${x - 11} ${y + 9}H${x + 11}" stroke-width="3"/><path d="M${x + 14 * s} ${y - 3}l${9 * s} -7m0 0h${-6 * s}m${6 * s} 0v6M${x + 16 * s} ${y + 7}l${9 * s} -7m0 0h${-6 * s}m${6 * s} 0v6" stroke-width="1.700"/>`;
 const cpH = (x, y, s) => `<path d="M${x - 5 * s} ${y - 12}v24" stroke-width="3.500"/><path d="M${x + 9 * s} ${y - 12}q${-8 * s} 12 0 24" stroke-width="3.500"/>${L(x - 14 * s, y - 6, '+', 'middle', 15)}`;
 const cpV = (x, y, pol) => `<path d="M${x - 12} ${y - 5}h24" stroke-width="3.500"/><path d="${pol ? `M${x - 12} ${y + 9}q12 -8 24 0` : `M${x - 12} ${y + 5}h24`}" stroke-width="3.500"/>${pol ? L(x - 16, y - 10, '+', 'middle', 15) : ''}`;
-const SCH = {
-  ldr: () => svg('0 0 320 236', `<path d="M36 110V30H214V36M36 126V216H214V190M20 110H52"/><path d="M28 126H44" stroke-width="4.500"/>${L(14, 104, '+', 'middle', 16)}${L(52, 132, '9 V')}
+// ldr: n yazılar, x ek çizim (8. birim föyü başka değerlerle kullanır)
+export const SCH = {
+  ldr: (n = ['R1', '10 kΩ', 'LDR', 'R2', '470 Ω', 'D1', 'T1 BC237', '9 V'], x = '') => svg('0 0 320 236', `<path d="M36 110V30H214V36M36 126V216H214V190M20 110H52"/><path d="M28 126H44" stroke-width="4.500"/>${L(14, 104, '+', 'middle', 16)}${L(52, 132, n[7])}
     <path d="M112 30V66M112 108V158M112 200V216M112 150H160M214 78V84M214 101V110"/>${resV(112, 66)}${resV(112, 158)}<circle cx="112" cy="179" r="25"/><path d="M70 152l15 11m0 0l-2 -8m2 8l-8 0M64 166l15 11m0 0l-2 -8m2 8l-8 0" stroke-width="1.700"/>
     ${resV(214, 36)}${ledV(214, 92)}${Q(200, 150, false, false)}${[[112, 30], [112, 150], [112, 216]].map((p) => nd(...p)).join('')}
-    ${L(126, 84, 'R1')}${L(126, 100, '10 kΩ')}${L(144, 198, 'LDR')}${L(228, 54, 'R2')}${L(228, 70, '470 Ω')}${L(246, 98, 'D1')}${L(234, 155, 'T1 BC237')}`, ' role="img" aria-label="LDR ve transistörle karanlıkta yanan LED devresi"'),
+    ${L(126, 84, n[0])}${L(126, 100, n[1])}${L(144, 198, n[2])}${L(228, 54, n[3])}${L(228, 70, n[4])}${L(246, 98, n[5])}${L(234, 155, n[6])}${x}`, ' role="img" aria-label="LDR ve transistörle karanlıkta yanan LED devresi"'),
   flip: () => svg('0 0 340 250', `<path d="M20 26H280V32M20 234H280V226M60 26V32M60 234V226"/><circle cx="16" cy="26" r="4"/><circle cx="16" cy="234" r="4"/>${L(6, 16, '+9 V')}${L(6, 222, '0 V')}
     <path d="M60 74V82M60 99V146M280 74V82M280 99V146M125 26V36M125 78V186H114M215 26V36M215 78V186H226M60 130H87M101 130H215M280 112H253M239 112H125"/>
     ${resV(60, 32)}${resV(280, 32)}${resV(125, 36)}${resV(215, 36)}${ledV(60, 90, -1)}${ledV(280, 90)}${cpH(92, 130, 1)}${cpH(248, 112, -1)}
@@ -91,9 +92,9 @@ export const UYG7 = {
     amac: 'Üç devrenin şemasını A4 kâğıdına, kurallarına uygun çizmek.',
     malzeme: ['A4 kâğıdı', 'Kurşun kalem', 'Silgi', 'Cetvel ya da sembol şablonu'],
     note: '<b>Nasıl yapılır?</b>Şemayı cetvelle kâğıda çiz. Sonra listedeki maddeleri tek tek kontrol edip işaretle.',
-    start: 'Çizmeye başla', tab: 'Çiz', inputs: [], why: '',
+    start: 'Çizmeye başla', tab: 'Çiz', draw: true, inputs: [], why: '',
     rows: () => [
-      ['LDR\'li devre', 'K', 1, 'LDR\'li devre', 'Karanlıkta LED\'i yakan devre. Kâğıdına çiz, sonra kontrol et.', SCH.ldr, [...RULE, 'Transistörün oku dışarı bakıyor']],
+      ['LDR\'li devre', 'K', 1, 'LDR\'li devre', 'Karanlıkta LED\'i yakan devre. Kâğıdına çiz, sonra kontrol et.', () => SCH.ldr(), [...RULE, 'Transistörün oku dışarı bakıyor']],
       ['Flip flop', 'K', 1, 'Flip flop', 'İki LED\'i sırayla yakan devre. Önce iki transistörü, sonra öbür elemanları yerleştir.', SCH.flip, [...RULE, 'Bağlı olmayan kesişmelerde nokta yok', 'Kondansatörlerin + ucu doğru tarafta']],
       ['Güç kaynağı', 'K', 1, 'Güç kaynağı', '230 V\'tan 5 V elde eden devre. Soldan sağa çiz: trafo, köprü, filtre, regülatör.', SCH.guc, [...RULE, 'C1\'in + ucu üst hatta', '7805\'in orta bacağı alt hatta']],
     ],

@@ -61,14 +61,13 @@ export const KITAP = {
         'Şemadan baskı devre paterni çizmek',
         'Baskı devre plaketi çıkarmak, elemanları takmak ve kartı test etmek',
       ],
-      // bekle: henüz hazırlanan konular. Uygulamalar boşken föy ve birim testi bölümleri görünmez
       bolumler: [
         { no: '8.1', title: 'Lehimleme Uygulamaları', konular: ['lehimleme'] },
         { no: '8.2', title: 'Baskı Devre Paterni Oluşturma', konular: ['patern'] },
         { no: '8.3', title: 'Baskı Devre Plaketi Çıkarma', konular: ['plaket'] },
         { no: '8.4', title: 'Baskı Devre Uygulamaları', konular: ['montaj'] },
       ],
-      uygulamalar: [],
+      uygulamalar: [1, 2],
     },
   ],
 };

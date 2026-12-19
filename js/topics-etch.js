@@ -66,7 +66,8 @@ function mountWay(P) {
 }
 
 /* ---------- Erit ---------- */
-const tray = (o, extra = '') => `<rect x="14" y="20" width="292" height="178" rx="20" fill="#eef2f4" stroke="#8b9499" stroke-width="3"/><rect x="28" y="34" width="264" height="150" rx="12" fill="#a9d3c0"/>${faceAt(o, 54, 41, 0.66)}<rect x="28" y="34" width="264" height="150" rx="12" fill="#7fc0a4" fill-opacity=".22"/>${extra}`;
+// o: kartın durumu (face) ya da hazır çizim
+const tray = (o, extra = '') => `<rect x="14" y="20" width="292" height="178" rx="20" fill="#eef2f4" stroke="#8b9499" stroke-width="3"/><rect x="28" y="34" width="264" height="150" rx="12" fill="#a9d3c0"/>${typeof o === 'string' ? at(54, 41, 0.66, o) : faceAt(o, 54, 41, 0.66)}<rect x="28" y="34" width="264" height="150" rx="12" fill="#7fc0a4" fill-opacity=".22"/>${extra}`;
 const arrows = line('M122 14H62m12 -8l-12 8l12 8M198 14H258m-12 -8l12 8l-12 8', '#c0392b', 4);
 const drop = (x, y) => `<path d="M${x} ${y}q-9 13 0 18q9 -5 0 -18Z" fill="#4f9fd6" stroke="#2f6f9f" stroke-width="1.200"/>`;
 const STEPS = [
@@ -115,5 +116,5 @@ export const ETCH_TOPIC = {
   mount: (el) => { mountWay($('#etA', el)); mountSteps($('#etB', el), STEPS); mountMcq($('#etQ', el), nextQ); mountTabs(el); },
 };
 
-// Test soruları da kullanır
-export { phasePic, wayPic };
+// Test soruları ve föyler de kullanır
+export { phasePic, wayPic, tray, arrows };

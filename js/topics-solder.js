@@ -179,4 +179,4 @@ export const SOLDER_TOPIC = {
 };
 
 // Test soruları ve patern sayfası da kullanır
-export { joint, pic, t, line, stepper, bindStep, INK, CU };
+export { joint, OUT, pic, t, line, stepper, bindStep, INK, CU };

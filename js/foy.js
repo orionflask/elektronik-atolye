@@ -4,6 +4,7 @@ import { birimById } from './kitap.js';
 import { svg, label, zigH } from './topics-b6.js';
 import { dmm, lead, dot, RED } from './topics-measure.js';
 import { UYG7 } from './foy7.js';
+import { UYG8 } from './foy8.js';
 
 /* ---------- Şemalar ---------- */
 const bat = (x) => `<path d="M${x - 16} 108h32" stroke-width="3"/><path d="M${x - 8} 118h16" stroke-width="3"/>${label(x - 20, 101, '+', 15)}`;
@@ -45,6 +46,7 @@ function parallel(at, E, mix) {
 // ek.neg: eksi gerilim. Ölçülen değer eksisiz de yazılabilir, tabloda eksi gösterilir
 // rows(v, g): g(i) önceki adımda ölçülen gerilim. hv: her adımda görünen 230 V uyarısı
 // Tür 'G' gözlem: hesaplanan = doğru şıkkın sırası (1'den), formül = şıklar, ek.bad = uyarı
+// draw: çizim föyü, adımlara "Çizim" denir
 // Tür 'K' kontrol listesi: formül = maddeler. Hepsi işaretlenince tamam sayılır
 const R3 = ['R1', 'R2', 'R3'];
 const volt = (v) => si(v.E, 'V');
@@ -100,7 +102,7 @@ const UYG = {
 };
 
 // Her birimin föyleri kendi içinde 1'den numaralanır
-export const uygOf = (bid, n) => (bid === 'tee9-7' ? UYG7 : UYG)[n];
+export const uygOf = (bid, n) => ({ 'tee9-7': UYG7, 'tee9-8': UYG8 }[bid] || UYG)[n];
 
 /* ---------- Sayfa ---------- */
 const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV' };
@@ -152,7 +154,7 @@ export function mountFoy(el, bid, n) {
   function drawStep(focus) {
     if (!ready()) { P('olc').innerHTML = '<div class="warn"><b>Değer eksik</b>Önce Hazırlık bölümünde kullandığın değerleri yaz.</div>'; return; }
     const [name, kind, calc, , how, fig, formula, opt] = rowsOf()[step], i = step;
-    P('olc').innerHTML = `<div class="q-meta"><span><b>${name}</b></span><span>${kind === 'K' ? 'Çizim' : 'Adım'} ${i + 1} / ${total}</span></div><div class="progress"><i style="width:${((i + 1) / total) * 100}%"></i></div>
+    P('olc').innerHTML = `<div class="q-meta"><span><b>${name}</b></span><span>${u.draw ? 'Çizim' : 'Adım'} ${i + 1} / ${total}</span></div><div class="progress"><i style="width:${((i + 1) / total) * 100}%"></i></div>
       ${u.hv ? `<div class="warn fy-hv"><span>${u.hv}</span></div>` : ''}<div class="figure mt-fig">${fig()}</div><p class="fy-how">${how}</p>
       ${kind === 'G' ? `<div class="fy-opt" role="group" aria-label="Gözlemin">${formula.map((t, k) => `<button class="btn ghost" data-g="${k + 1}">${t}</button>`).join('')}</div>`
     : kind === 'K' ? `<div class="fy-chk">${formula.map((t, k) => `<label><input type="checkbox" data-c="${k}"><span>${t}</span></label>`).join('')}</div>` : `<label class="lbl" for="m_${i}">Ölçtüğün değer</label>
@@ -164,7 +166,7 @@ export function mountFoy(el, bid, n) {
       const m = read(i, kind, opt), box = $('.fy-d', P('olc'));
       if (kind === 'K') {
         const c = saved['k_' + i] || '', left = formula.filter((_, k) => c[k] !== '1').length;
-        box.innerHTML = left ? `<p class="small muted">${left} madde kaldı.</p>` : '<div class="diff ok">Çizimin tamam.</div>';
+        box.innerHTML = left ? `<p class="small muted">${left} madde kaldı.</p>` : `<div class="diff ok">${u.draw ? 'Çizimin' : 'Bu adım'} tamam.</div>`;
         return;
       }
       if (kind === 'G') {
@@ -196,8 +198,8 @@ export function mountFoy(el, bid, n) {
     if (!cnt) { P('sonuc').innerHTML = '<div class="tip"><b>Henüz sonuç yok</b>Önceki bölümde adımları yapınca tablo burada oluşur.</div>'; return; }
     const ex = u.extra(m, vals());
     P('sonuc').innerHTML = `<p>${cnt === total ? 'Bütün adımlar tamam.' : `${total} adımdan <b>${cnt}</b> tanesi yapıldı.`}</p>
-      <table class="tbl fy-t"><tr><th></th>${u.tab ? '<th colspan="2">Liste</th><th></th>' : '<th>Beklenen</th><th>Sonuç</th><th>Fark</th>'}</tr>${rows.map(([, kind, calc, s, , , formula, opt], i) => {
-        if (!(m[i] > 0)) return `<tr><td>${s}</td><td colspan="3"><button class="fy-go" data-i="${i}">${kind === 'K' ? 'Çiz' : 'Yap'}</button></td></tr>`;
+      <table class="tbl fy-t"><tr><th></th>${rows.every((r) => r[1] === 'K') ? '<th colspan="2">Liste</th><th></th>' : '<th>Beklenen</th><th>Sonuç</th><th>Fark</th>'}</tr>${rows.map(([, kind, calc, s, , , formula, opt], i) => {
+        if (!(m[i] > 0)) return `<tr><td>${s}</td><td colspan="3"><button class="fy-go" data-i="${i}">${u.draw ? 'Çiz' : 'Yap'}</button></td></tr>`;
         if (kind === 'K') return `<tr><td>${s}</td><td colspan="2">${formula.length} madde</td><td class="diff ok">✓</td></tr>`;
         if (kind === 'G') return `<tr><td>${s}</td><td>${formula[calc - 1]}</td><td>${formula[m[i] - 1]}</td><td class="diff ${m[i] === calc ? 'ok' : 'far'}">${m[i] === calc ? '✓' : '✗'}</td></tr>`;
         const j = judge(m[i], calc, opt);
