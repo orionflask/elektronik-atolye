@@ -11,7 +11,7 @@ import { board, fig } from './topics-uno.js';
 const OR = '#e07b1f', TEAL = '#007c82', TEAL2 = '#0b979e', HOT = '#ff8a78';
 const tx = (x, y, s, z, c, a = 'start', m = 0) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="700" fill="${c}" text-anchor="${a}"${m ? ' font-family="Consolas, monospace"' : ''}>${s}</text>`;
 // Satır numaralı kod; mark: işaretlenecek satır (1'den başlar)
-const codeN = (src, mark = 0, cls = 'hl-bad') => code(src).replace(/<code>([\s\S]*)<\/code>/, (_, c) => `<code>${[...c.split('\n'), ...Array(Math.max(0, src.split('\n').length - c.split('\n').length)).fill(' ')].map((l, i) => `<i class="ln">${i + 1}</i>${i + 1 === mark ? `<span class="${cls}">${l}</span>` : l}`).join('\n')}</code>`);
+const codeN = (s, mark = 0, cls = 'hl-bad', src = s.replace(/^\n+/, '')) => code(src).replace(/<code>([\s\S]*)<\/code>/, (_, c) => `<code>${[...c.split('\n'), ...Array(Math.max(0, src.split('\n').length - c.split('\n').length)).fill(' ')].map((l, i) => { const d = /^ */.exec(l)[0].length, x = l.slice(d).replace(/--/g, '<span class="nw">--</span>') || ' '; return `<span class="cl" style="--d:${d}"><i class="ln">${i + 1}</i>${i + 1 === mark ? `<span class="${cls}">${x}</span>` : x}</span>`; }).join('')}</code>`);
 
 /* ===================== Editör ===================== */
 const IC = {

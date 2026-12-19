@@ -8,6 +8,8 @@ import { ARDUINO_TOPIC } from './topics-ard.js';
 import { UNO_TOPIC } from './topics-uno.js';
 import { UPLOAD_TOPIC } from './topics-yukle.js';
 import { ALGO_TOPIC } from './topics-algo.js';
+import { PROG_TOPIC, LOOP_TOPIC } from './topics-prog.js';
+import { OUT_TOPIC } from './topics-cikis.js';
 import { RELAY_TOPIC } from './topics-relay.js';
 import { OSC_TOPIC } from './topics-osc.js';
 import { RECT_TOPIC } from './topics-rect.js';
@@ -222,6 +224,9 @@ const ALL = [
   UNO_TOPIC,
   UPLOAD_TOPIC,
   ALGO_TOPIC,
+  PROG_TOPIC,
+  LOOP_TOPIC,
+  OUT_TOPIC,
   ARDUINO_TOPIC,
   T555_TOPIC,
   {
@@ -264,7 +269,7 @@ export const COURSES = [
     id: 'mikro', title: 'Mikrodenetleyiciler', short: 'Mikrodenetleyiciler',
     desc: 'Arduino ile programlama, sensörler, röle ve motorlar',
     units: [
-      { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'arduino'] },
+      { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'program-yapisi', 'donguler', 'dijital-cikis', 'arduino'] },
       { title: 'Giriş ve çıkış birimleri', ids: ['sensorler', 'role', 'motor'] },
     ],
   },
@@ -340,7 +345,7 @@ export function renderTopic(el, id, params = {}) {
     <div class="btn-row">
       <a class="btn" href="#/test?konu=${t.id}">Bu konudan test çöz</a>
       ${next ? `<a class="btn ghost" href="#/konu/${next.id}${q}">Sonraki: ${next.title} ›</a>`
-        : seq ? `<a class="btn ghost" href="#/birim/${b.id}">${b.uygulamalar.length ? 'Uygulamalar ve birim testi' : 'Birime dön'} ›</a>` : `<a class="btn ghost" href="#/test?ders=${c.id}">Dersin tamamından test ›</a>`}
+        : seq ? `<a class="btn ghost" href="#/birim/${b.id}">${b.uygulamalar.length ? (b.testYok ? 'Uygulamalar' : 'Uygulamalar ve birim testi') : 'Birime dön'} ›</a>` : `<a class="btn ghost" href="#/test?ders=${c.id}">Dersin tamamından test ›</a>`}
     </div>`;
   if (t.mount) t.mount(el);
   const read = store.get('readTopics', []);

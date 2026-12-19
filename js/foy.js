@@ -10,6 +10,8 @@ import { UYG3 } from './foy3.js';
 import { UYG5 } from './foy5.js';
 import { UYG7 } from './foy7.js';
 import { UYG8 } from './foy8.js';
+import { UYG11 } from './foy11.js';
+import { codeBox } from './topics-sim.js';
 
 /* ---------- Şemalar ---------- */
 const bat = (x) => `<path d="M${x - 16} 108h32" stroke-width="3"/><path d="M${x - 8} 118h16" stroke-width="3"/>${label(x - 20, 101, '+', 15)}`;
@@ -50,6 +52,7 @@ function parallel(at, E, mix) {
 // ek: { tol: [uyumlu %, kabul %] } ya da { range: [en az, en çok], far: uyarı }
 // ek.exp, ek.bad, ek.lbl, ek.ph: "Hesaplanan", büyük fark uyarısı, kutu başlığı ve ipucu yerine geçer. ek.dig: aralığın basamak sayısı
 // ek.du: kutuda seçili gelen birim
+// ek.kod: yönergenin altında kopyalanabilen program
 // ek.free: beklenen değeri yok, yalnız yazılır
 // ek.neg: eksi gerilim. Ölçülen değer eksisiz de yazılabilir, tabloda eksi gösterilir
 // rows(v, g): g(i, tür, ek.du) önceki adımda ölçülen değer, tür yazılmazsa gerilim. hv: ölçüm adımlarında görünen 230 V uyarısı
@@ -111,7 +114,7 @@ const UYG = {
 };
 
 // Her birimin föyleri kendi içinde 1'den numaralanır
-export const uygOf = (bid, n) => ({ 'tee9-1': UYG1, 'tee9-2': UYG2, 'tee9-3': UYG3, 'tee9-4': UYG4, 'tee9-5': UYG5, 'tee9-7': UYG7, 'tee9-8': UYG8 }[bid] || UYG)[n];
+export const uygOf = (bid, n) => ({ 'tee9-1': UYG1, 'tee9-2': UYG2, 'tee9-3': UYG3, 'tee9-4': UYG4, 'tee9-5': UYG5, 'tee9-7': UYG7, 'tee9-8': UYG8, 'mk11-2': UYG11 }[bid] || UYG)[n];
 
 /* ---------- Sayfa ---------- */
 const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV', W: 'W', H: 'Hz', E: 'kWh', X: '', N: 'kez', J: 'imp/kWh', D: 'dk', U: 'm', S: 'm²', Z: 'mm', Y: 'lx', P: 'd/dk', B: 'dB', O: '°C', Q: '°' };
@@ -168,7 +171,7 @@ export function mountFoy(el, bid, n) {
     if (!ready()) { P('olc').innerHTML = `<div class="warn"><b>Değer eksik</b>Önce Hazırlık bölümünde ${u.inH ? 'kitaptaki ölçüleri' : 'kullandığın değerleri'} yaz.</div>`; return; }
     const [name, kind, calc, , how, fig, formula, opt] = rowsOf()[step], i = step;
     P('olc').innerHTML = `<div class="q-meta"><span><b>${name}</b></span><span>${u.draw ? 'Çizim' : 'Adım'} ${i + 1} / ${total}</span></div><div class="progress"><i style="width:${((i + 1) / total) * 100}%"></i></div>
-      ${u.hv && kind !== 'K' ? `<div class="warn fy-hv"><span>${u.hv}</span></div>` : ''}<div class="figure mt-fig">${fig()}</div><p class="fy-how">${how}</p>
+      ${u.hv && kind !== 'K' ? `<div class="warn fy-hv"><span>${u.hv}</span></div>` : ''}<div class="figure mt-fig">${fig()}</div><p class="fy-how">${how}</p>${opt?.kod ? codeBox(opt.kod) : ''}
       ${kind === 'G' ? `<div class="fy-opt" role="group" aria-label="Gözlemin">${formula.map((t, k) => `<button class="btn ghost" data-g="${k + 1}">${t}</button>`).join('')}</div>`
     : kind === 'K' ? `<div class="fy-chk">${formula.map((t, k) => `<label><input type="checkbox" data-c="${k}"><span>${t}</span></label>`).join('')}</div>` : `<label class="lbl" for="m_${i}">${opt?.lbl || 'Ölçtüğün değer'}</label>
       <span class="ui"><input id="m_${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="${opt?.ph || (hand ? 'Sayıyı yaz' : 'Ekranda ne yazıyor?')}" value="${esc(saved['m_' + i] ?? '')}">${unitSel('mu_' + i, kind, saved['mu_' + i], opt?.du)}</span>`}

@@ -2,7 +2,7 @@
 import { $, si, num, esc } from './util.js';
 
 /* ===================== Kod bloğu ===================== */
-const KW = /\b(void|int|const|if|else|for|while|bool|float|long|unsigned|return|HIGH|LOW|OUTPUT|INPUT|INPUT_PULLUP|true|false)\b/g;
+const KW = /\b(void|int|byte|char|double|const|if|else|for|while|do|break|switch|case|default|bool|float|long|unsigned|return|HIGH|LOW|OUTPUT|INPUT|INPUT_PULLUP|true|false)\b/g;
 const FN = /\b(pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|millis|map|setup|loop|Serial|begin|println|print)\b/g;
 export function code(src) {
   const lines = src.trim().split('\n').map((raw) => {

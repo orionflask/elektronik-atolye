@@ -689,6 +689,18 @@ section[data-p] > p:first-child { margin-top: 0; }
 .fy-u { align-self: center; flex: none; padding: 0 6px; color: var(--muted); }
 
 /* Satır numaralı kod ve derleyici mesajı */
-pre.code .ln { display: inline-block; width: 1.9em; color: #7f978a; font-style: normal; user-select: none; }
+pre.code .cl { display: block; padding-left: calc(1.9em + var(--d) * 1ch + 2ch); text-indent: calc(-1.9em - var(--d) * 1ch - 2ch); }
+pre.code .nw { white-space: nowrap; }
+pre.code .ln { display: inline-block; text-indent: 0; width: calc(1.9em + var(--d) * 1ch); color: #7f978a; font-style: normal; user-select: none; }
 pre.code .hl-bad { background: #7a2b22; border-radius: 4px; box-shadow: 0 0 0 3px #7a2b22; }
 .cd-msg { background: #17201c; color: #ff9d8e; border-radius: 12px; padding: 10px 14px; margin: -4px 0 14px; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+
+/* Satır satır çalıştırma ve kopyalanan kod */
+pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3px #8a5a00; }
+.sm-re { margin-top: 10px; }
+.fy-how code { white-space: nowrap; }
+.sm-say { display: grid; align-items: center; min-height: 66px; margin: 0 0 12px; padding: 8px 14px; border-radius: 12px; background: var(--accent-soft); font-weight: 700; line-height: 1.4; }
+.sm-b .btn { flex: 1; padding-left: 8px; padding-right: 8px; }
+.sm-b [data-step] { flex: 1.5; }
+.cd-box { margin: 0 0 14px; }
+.cd-box pre.code { margin-bottom: 8px; }

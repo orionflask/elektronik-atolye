@@ -22,6 +22,8 @@ import { stateFig, netFig } from './topics-devre.js';
 import { gauge, SCALES } from './topics-alet.js';
 import { vConn, vPlace, aConn, aPlace, clampPic } from './topics-vam.js';
 import { scene, guardFig, symBox, closedFig, openFig } from './topics-kor.js';
+import { forFig } from './topics-prog.js';
+import { ledFig } from './topics-sim.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
 import { front, two, home, ALL, KINDS } from './topics-priz.js';
 import { room, sign, body } from './topics-isg.js';
@@ -422,4 +424,23 @@ export const QF = [
   { t: 'algoritma', q: 'Okunan sıcaklık 24 °C ise ne olur?', f: () => flow(JOB.fan), a: ['Fan durur', 'Fan çalışır', 'Program biter', 'Lamba yanar'], e: '24, 30’dan büyük değildir. Hayır yolundan gidilir.' },
   { t: 'algoritma', q: 'Okunan mesafe 12 cm ise ne olur?', f: () => flow(JOB.prk), a: ['Zil çalar', 'Zil susar', 'Program biter', 'Fan çalışır'], e: '12, 20’den küçüktür. Evet yolundan gidilir.' },
   { t: 'algoritma', q: '“Butonu oku” hangi sembolün içine yazılır?', a: ['Yatık dörtgen', 'Baklava dilimi', 'Uçları yuvarlak kutu', 'Ok'], e: 'Dışarıdan bilgi almak, giriştir.' },
+  // 11. sınıf 2.6 ve 2.7
+  { t: 'program-yapisi', q: '<code>setup</code> bölümü kaç kez çalışır?', a: ['Bir kez', 'Sürekli', 'Hiç', 'Saniyede bir'], e: 'Kart açılınca bir kez çalışır, ardından loop başlar.' },
+  { t: 'program-yapisi', q: '<code>int x = 4;</code> satırından sonra <code>x = x + 3;</code> yazılırsa x kaç olur?', a: ['7', '4', '3', '43'], e: 'Sağ taraf hesaplanır, sonuç x’e konur: 4 + 3 = 7.' },
+  { t: 'program-yapisi', q: 'Hangisi geçerli bir değişken adıdır?', a: ['ledPin', '2led', 'led pin', 'led-pin'], e: 'Ad rakamla başlamaz, içinde boşluk ve eksi işareti olmaz.' },
+  { t: 'program-yapisi', q: 'Virgüllü sayı saklamak için hangi tür kullanılır?', a: ['float', 'int', 'byte', 'bool'], e: 'int ve byte tam sayı, bool doğru ya da yanlış tutar.' },
+  { t: 'program-yapisi', q: 'Komutların sonuna hangi işaret konur?', a: [';', ':', '.', ','], e: 'Noktalı virgül unutulursa program derlenmez.' },
+  { t: 'program-yapisi', q: 'byte türündeki değişken en çok kaç olabilir?', a: ['255', '100', '1023', '32 767'], e: '1 bayt 0 ile 255 arasını tutar.' },
+  { t: 'donguler', q: '<code>for (int i = 0; i &lt; 5; i++)</code> döngüsü kaç kez döner?', a: ['5 kez', '4 kez', '6 kez', '1 kez'], e: 'i sırayla 0, 1, 2, 3, 4 olur.' },
+  { t: 'donguler', q: '<code>for (int i = 2; i &lt;= 5; i++)</code> döngüsü kaç kez döner?', a: ['4 kez', '3 kez', '5 kez', '2 kez'], e: 'i sırayla 2, 3, 4, 5 olur.' },
+  { t: 'donguler', q: 'Turuncu bölüm ne zaman çalışır?', f: () => forFig('art'), a: ['Her turun sonunda', 'Yalnız ilk başta', 'Yalnız en sonda', 'Hiçbir zaman'], e: 'i++ sayacı her turun sonunda 1 artırır.' },
+  { t: 'donguler', q: 'Turuncu bölüm ne işe yarar?', f: () => forFig('kos'), a: ['Dönüp dönmeyeceğine karar verir', 'Sayacı kurar', 'Sayacı artırır', 'LED’i yakar'], e: 'Koşul doğruysa içeri girilir, yanlışsa döngü biter.' },
+  { t: 'donguler', q: 'İçindeki komutlar en az bir kez çalışan döngü hangisidir?', a: ['do – while', 'while', 'for', 'Hiçbiri'], e: 'Koşula işi yaptıktan sonra bakar.' },
+  { t: 'donguler', q: '<code>while (true)</code> döngüsü ne yapar?', a: ['Sonsuza kadar döner', 'Bir kez döner', 'Hiç dönmez', 'Kartı kapatır'], e: 'Koşul hiç yanlış olmaz.' },
+  { t: 'dijital-cikis', q: '13 numaralı pini çıkış yapan komut hangisidir?', a: ['pinMode(13, OUTPUT);', 'digitalWrite(13, OUTPUT);', 'pinMode(13, HIGH);', 'delay(13);'], e: 'pinMode, setup içine bir kez yazılır.' },
+  { t: 'dijital-cikis', q: '<code>digitalWrite(13, HIGH);</code> ne yapar?', f: () => ledFig([[13, 'k']], { pins: {} }), a: ['Pine 5 V verir', 'Pini 0 V yapar', '13 saniye bekler', 'Pini okur'], e: 'HIGH 5 V, LOW 0 V demektir.' },
+  { t: 'dijital-cikis', q: '<code>delay(500);</code> ne kadar bekletir?', a: ['Yarım saniye', '5 saniye', '50 saniye', '500 saniye'], e: '1000 ms 1 saniyedir.' },
+  { t: 'dijital-cikis', q: 'LED 5 V’a bağlı. Pin hangi durumdayken yanar?', f: () => ledFig([[13, 'k']], { pins: {} }, { low: 1 }), a: ['LOW', 'HIGH', 'İkisinde de', 'Hiçbirinde'], e: 'Akım 5 V’tan pine akar, pin 0 V olmalıdır.' },
+  { t: 'dijital-cikis', q: 'Röle modülünün IN ucu nereye bağlanır?', a: ['Uno’nun dijital pinine', '12 V’a', 'Lambaya', 'GND’ye'], e: 'Pin işaret verir, röle lambayı açar.' },
+  { t: 'dijital-cikis', q: '12 V’luk lamba neden doğrudan pine bağlanmaz?', a: ['Pin yeterli gerilim ve akım vermez', 'Lamba çok yavaştır', 'Pin yalnız giriş olur', 'Program silinir'], e: 'Pin 5 V’tur, en çok 20 mA verir. Araya röle konur.' },
 ];
