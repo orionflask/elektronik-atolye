@@ -31,6 +31,7 @@ import { ruler, caliper, vernier, ERR } from './topics-uzun.js';
 import { micro, scaleM, wire, luxFig, distFig } from './topics-mikro.js';
 import { tacho, sound, therm, spotFig } from './topics-cihaz.js';
 import { markFig, HOLD, cutFig, bitFig, punch, DANGER } from './topics-kesme.js';
+import { headFig, drive, fileFig, fileWork, burr } from './topics-vida.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
@@ -372,4 +373,17 @@ export const QF = [
   { t: 'delme', q: 'Bu resimde tehlikeli olan nedir?', f: () => DANGER.elt[2](), a: ['Parça elle tutuluyor', 'Uç çok kısa', 'Tabla boyasız', 'Işık az'], e: 'Uç takılınca parça döner, eli keser.' },
   { t: 'delme', q: 'Matkapla çalışırken hangisi takılmaz?', a: ['Eldiven', 'Gözlük', 'Önlük', 'Kulaklık'], e: 'Dönen uç eldiveni yakalar, eli çeker.' },
   { t: 'delme', q: 'Fayans nasıl delinir?', a: ['Cam-seramik ucuyla, darbesiz', 'Ahşap ucuyla', 'Beton ucuyla, darbeli', 'Pançsız, çekiçle'], e: 'Darbe fayansı çatlatır.' },
+  // 3.2 Vidalama, 3.3 Eğeleme
+  { t: 'vidalama', q: 'Bu vida hangi aletle sıkılır?', f: () => headFig('aly'), a: ['Alyan anahtarı', 'Düz tornavida', 'Açık ağız anahtar', 'Pense'], e: 'Başın içi altıgen çukurdur.' },
+  { t: 'vidalama', q: 'Bu vida başı hangisidir?', f: () => headFig('pz'), a: ['PZ', 'PH', 'Düz', 'Alyan'], e: 'Artının arasında ince çizgiler vardır.' },
+  { t: 'vidalama', q: 'İki metal lama en sağlam neyle birleşir?', a: ['Cıvata ve somunla', 'Ağaç vidasıyla', 'Çiviyle', 'Bantla'], e: 'Cıvata öbür yandan somunla sıkılır, sökülüp takılır.' },
+  { t: 'vidalama', q: 'M4 somun kaç numara anahtarla sıkılır?', a: ['7 mm', '4 mm', '10 mm', '13 mm'], e: 'Anahtar numarası somunun genişliğidir.' },
+  { t: 'vidalama', q: 'Ahşaba vida takmadan önce ne yapılır?', f: () => drive(0, 0, { only: 1, hole: 56 }), a: ['Vidadan ince delik açılır', 'Vidadan geniş delik açılır', 'Ahşap ıslatılır', 'Vida ısıtılır'], e: 'Kılavuz delik ahşabın çatlamasını önler.' },
+  { t: 'vidalama', q: 'Tornavida ucu vida başında oynarsa ne olur?', a: ['Baş sıyrılır', 'Vida uzar', 'Vida kendiliğinden sıkılır', 'Hiçbir şey'], e: 'Başa tam oturan uç seçilir.' },
+  { t: 'egeleme', q: 'Kesiti görünen eğe nerede kullanılır?', f: () => fileFig('yuv'), a: ['Delik içinde', 'Düz kenarda', 'Dar köşede', 'Geniş düz yüzeyde'], e: 'Yuvarlak eğe deliğin çapağını alır.' },
+  { t: 'egeleme', q: 'Bu resimde tehlike nedir?', f: () => burr(0), a: ['Çapak yalıtkanı soyuyor', 'Kablo çok kalın', 'Sac çok kalın', 'Kablo çok uzun'], e: 'Bakır saca değer: kısa devre ya da çarpılma olur.' },
+  { t: 'egeleme', q: 'Eğe ne zaman bastırılır?', f: () => fileWork({ x: 14 }), a: ['İleri iterken', 'Geri çekerken', 'İki yönde de', 'Hiç bastırılmaz'], e: 'Dişler ileri giderken keser.' },
+  { t: 'egeleme', q: 'Sapsız eğe neden kullanılmaz?', a: ['Sivri kuyruğu avuca batar', 'Daha yavaş keser', 'Ses çıkarır', 'Çabuk paslanır'], e: 'Sapın sağlamlığı işe başlamadan kontrol edilir.' },
+  { t: 'egeleme', q: 'Son düzeltmede hangi eğe seçilir?', a: ['İnce dişli', 'İri dişli', 'Dişsiz', 'Sapsız'], e: 'İnce diş düzgün yüzey bırakır.' },
+  { t: 'egeleme', q: 'Eğenin dişleri talaşla dolarsa ne yapılır?', a: ['Tel fırçayla temizlenir', 'Yağlanır', 'Çekiçle vurulur', 'Üflenir'], e: 'Dolu eğe kesmez, yüzeyi çizer.' },
 ];
