@@ -11,6 +11,7 @@ import { coilPic, coilS, coilP } from './topics-coil.js';
 import { figLamp, figZen, diodeScene, DIODE_JOBS } from './topics-diode.js';
 import { figSw, symQ, bjtScene, BJT_JOBS } from './topics-bjt.js';
 import { figLamps, figDrive, relayScene, RELAY_JOBS } from './topics-relay.js';
+import { screen } from './topics-osc.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -73,4 +74,15 @@ export const QF = [
   { t: 'role', q: 'Rölenin A1–A2 uçları böyle ölçülüyor. Durumu nedir?', f: () => relayScene(RELAY_JOBS[1], 2), a: ['Bobin kopuk', 'Bobin sağlam', 'Bobin kısa devre', 'Kontak yapışmış'], e: 'Sağlam bobinin belirli bir direnci olur. OL, kopuk demektir.' },
   { t: 'role', q: 'Röle enerjisiz. COM–NO arası böyle ölçülüyor. Ne anlarsın?', f: () => relayScene(RELAY_JOBS[2], 4), a: ['Kontak yapışmış', 'Kontak sağlam', 'Bobin kopuk', 'Multimetre bozuk'], e: 'Enerji yokken COM–NO açık olmalı, yani OL görülmelidir.' },
   { t: 'role', q: 'Rölenin üstünde "10 A 250 V AC" yazıyor. Bu neyi anlatır?', a: ['Kontağın dayandığı en yüksek değeri', 'Bobine verilecek gerilimi', 'Bobinin çektiği akımı', 'Rölenin ürettiği gerilimi'], e: 'Yükün akımı ve gerilimi bu değeri aşmamalıdır.' },
+  // 7.7 Osiloskop
+  { t: 'osiloskop', q: 'Sinyalin tepeden tepeye gerilimi kaçtır?', f: () => screen({ k: 'sin', a: 6, T: 4, vd: 2, td: 1, x0: 1 }), a: ['12 V', '6 V', '24 V', '3 V'], e: 'Dikey 6 kare × 2 V = 12 V.' },
+  { t: 'osiloskop', q: 'Sinyalin U<sub>max</sub> değeri kaçtır?', f: () => screen({ k: 'sin', a: 10, T: 5, vd: 5, td: 1, x0: 1 }), a: ['10 V', '20 V', '5 V', '4 V'], e: 'U<sub>tt</sub> = 4 × 5 V = 20 V. Yarısı 10 V.' },
+  { t: 'osiloskop', q: 'Ekrandaki DC gerilim kaç volttur?', f: () => screen({ k: 'dc', a: 5, T: 4, vd: 2, td: 1 }), a: ['5 V', '2,5 V', '10 V', '2 V'], e: 'Orta çizgiden 2,5 kare × 2 V = 5 V.' },
+  { t: 'osiloskop', q: 'Sinyalin periyodu kaçtır?', f: () => screen({ k: 'kare', a: 2, T: 2, vd: 1, td: 0.5, x0: 1 }), a: ['2 ms', '4 ms', '0,5 ms', '1 ms'], e: 'Bir periyot 4 kare × 0,5 ms = 2 ms.' },
+  { t: 'osiloskop', q: 'Sinyalin frekansı kaçtır?', f: () => screen({ k: 'sin', a: 3, T: 20, vd: 1, td: 5, x0: 1 }), a: ['50 Hz', '20 Hz', '100 Hz', '200 Hz'], e: 'T = 4 × 5 ms = 20 ms. f = 1 / 0,02 = 50 Hz.' },
+  { t: 'osiloskop', q: 'Ekrandaki sinyalin şekli nedir?', f: () => screen({ k: 'ucgen', a: 2, T: 4, vd: 1, td: 1, x0: 1 }), a: ['Üçgen dalga', 'Kare dalga', 'Sinüs dalga', 'DC gerilim'], e: 'Gerilim düz çizgilerle artıp azalıyor.' },
+  { t: 'osiloskop', q: 'Dalga ekranda çok küçük. Hangi ayar onu büyütür?', f: () => screen({ k: 'sin', a: 1, T: 4, vd: 2, td: 1 }), a: ['V/div değerini küçültmek', 'V/div değerini büyütmek', 'Time/div değerini büyütmek', 'Y-POS düğmesini çevirmek'], e: 'V/div küçüldükçe dalga dikeyde büyür.' },
+  { t: 'osiloskop', q: 'Osiloskop devreye nasıl bağlanır?', a: ['Paralel', 'Seri', 'Yalnız kaynağa seri', 'Devre açılarak araya'], e: 'Voltmetre gibi ölçülecek iki noktaya paralel bağlanır.' },
+  { t: 'osiloskop', q: 'Aynı AC gerilimde U<sub>max</sub> 17 V iken voltmetre 12 V gösteriyor. Neden?', a: ['Voltmetre etkin değeri gösterir', 'Voltmetre bozuktur', 'Osiloskop gerilimi yükseltir', 'Prob ters bağlıdır'], e: 'Etkin değer = 17 × 0,707 ≈ 12 V.' },
+  { t: 'osiloskop', q: 'Osiloskop probu neden doğrudan prize bağlanmaz?', a: ['Siyah kıskaç topraklıdır, kısa devre olabilir', 'Ekran AC sinyali gösteremez', 'Prizde frekans yoktur', 'Gerilim çok küçüktür'], e: 'Topraklı kıskaç faza değerse kısa devre olur.' },
 ];

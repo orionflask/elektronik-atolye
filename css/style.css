@@ -615,3 +615,13 @@ section[data-p] > p:first-child { margin-top: 0; }
 .bj-two b { display: block; }
 .bj-rows li:nth-child(2) { min-height: 44px; }
 .warn span b:first-child { display: inline; }
+
+/* Osiloskop */
+.os-scr { display: block; width: 100%; max-width: 400px; margin: 12px auto; }
+.os-dev { max-width: 400px; }
+.os-knob { display: grid; grid-template-columns: 1fr 46px 4.2em 46px; align-items: center; gap: 6px; margin: 8px 0; font-weight: 700; }
+.os-knob b { text-align: center; font-size: 1.1rem; }
+.os-knob .btn { padding: 0; min-width: 0; min-height: 44px; font-size: 1.4rem; margin: 0; }
+.os-say { min-height: 4.6em; margin: 12px 0; }
+.os-l { white-space: nowrap; }
+.os-f { line-height: 1.8; }
