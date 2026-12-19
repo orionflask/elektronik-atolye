@@ -6,6 +6,7 @@ import { REG_TOPIC, SENSOR_TOPIC } from './topics-reg.js';
 import { ARDUINO_TOPIC } from './topics-ard.js';
 import { RELAY_TOPIC } from './topics-relay.js';
 import { OSC_TOPIC } from './topics-osc.js';
+import { RECT_TOPIC } from './topics-rect.js';
 import { MOTOR_TOPIC } from './topics-motor.js';
 import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC } from './topics-b6.js';
 import { OHM_TOPIC } from './topics-ohm.js';
@@ -150,6 +151,7 @@ const ALL = [
   BJT_TOPIC,
   RELAY_TOPIC,
   OSC_TOPIC,
+  RECT_TOPIC,
   MOTOR_TOPIC,
   OPAMP_TOPIC,
   SENSOR_TOPIC,
@@ -181,7 +183,7 @@ export const COURSES = [
     units: [
       { title: 'Temel kavramlar', ids: ['temel', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
       { title: 'Ölçme ve devre kurma', ids: ['devre-cizimi', 'breadboard', 'multimetre', 'lcr', 'devre-olcme'] },
-      { title: 'Kondansatör, bobin ve alternatif akım', ids: ['kondansator', 'bobin', 'ac', 'osiloskop', 'trafo'] },
+      { title: 'Kondansatör, bobin ve alternatif akım', ids: ['kondansator', 'bobin', 'ac', 'osiloskop', 'trafo', 'dogrultma'] },
       { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },
       { title: 'Entegre devreler ve dijital', ids: ['opamp', '555', 'lojik'] },
     ],

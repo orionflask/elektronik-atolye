@@ -203,7 +203,8 @@ export const TRAFO_TOPIC = {
       <li><b>Filtre:</b> Büyük elektrolitik kondansatör dalgalanmayı azaltır</li>
       <li><b>Regülatör:</b> 7805 gibi entegre, çıkışı sabit 5 V yapar</li>
     </ol>
-    <div class="tip"><b>Dikkat</b>Filtre kondansatörü <b>tepe değere</b> dolar. 12 V AC trafo, köprü doğrultucudan sonra yaklaşık 12 × 1,414 − 1,4 ≈ <b>15,6 V DC</b> verir. Kondansatörün gerilim değerini buna göre seç (en az 25 V).</div>`,
+    <div class="tip"><b>Dikkat</b>Filtre kondansatörü <b>tepe değere</b> dolar. 12 V AC trafo, köprü doğrultucudan sonra yaklaşık 12 × 1,414 − 1,4 ≈ <b>15,6 V DC</b> verir. Kondansatörün gerilim değerini buna göre seç (en az 25 V).</div>
+    <p><a href="#/konu/dogrultma">Doğrultma ve Filtre konusuna git</a></p>`,
   mount: mountTrafoCalc,
 };
 

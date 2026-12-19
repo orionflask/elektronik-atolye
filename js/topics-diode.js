@@ -153,7 +153,7 @@ export const DIODE_TOPIC = {
     <section data-p="calis"><div id="dyA"></div>
       <details class="fold"><summary>Ek bilgi: LED direnci nasıl bulunur?</summary><div class="formula">R = (V<sub>kaynak</sub> − V<sub>LED</sub>) / I</div>
         <p>Örnek: 5 V kaynak, 2 V LED, 20 mA için (5 − 2) / 0,02 = <b>150 Ω</b>.</p></details>
-      <details class="fold"><summary>Başka nerede kullanılır?</summary><p><b>Doğrultma:</b> AC gerilimi DC'ye çevirir.</p><p><b>Röle koruması:</b> Bobinin ters gerilimini söndürür. <a href="#/konu/role">Röle konusuna git</a></p></details></section>
+      <details class="fold"><summary>Başka nerede kullanılır?</summary><p><b>Doğrultma:</b> AC gerilimi DC'ye çevirir. <a href="#/konu/dogrultma">Konuya git</a></p><p><b>Röle koruması:</b> Bobinin ters gerilimini söndürür. <a href="#/konu/role">Röle konusuna git</a></p></details></section>
     <section data-p="test"><div id="dyB"></div>${SUM}</section>
     <section data-p="soru"><div id="dyQ"></div></section>`,
   mount: (el) => { mountRun($('#dyA', el)); mountTest($('#dyB', el)); mountMcq($('#dyQ', el), nextQ); mountTabs(el); },

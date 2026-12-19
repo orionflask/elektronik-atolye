@@ -12,6 +12,7 @@ import { figLamp, figZen, diodeScene, DIODE_JOBS } from './topics-diode.js';
 import { figSw, symQ, bjtScene, BJT_JOBS } from './topics-bjt.js';
 import { figLamps, figDrive, relayScene, RELAY_JOBS } from './topics-relay.js';
 import { screen } from './topics-osc.js';
+import { figRect, figFil, outWave, filtered, samples, RECT } from './topics-rect.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
 const dev = (body, h, name) => () => `<svg viewBox="0 0 240 ${h}" style="max-width:190px" role="img" aria-label="${name}">${body}</svg>`;
@@ -85,4 +86,15 @@ export const QF = [
   { t: 'osiloskop', q: 'Osiloskop devreye nasıl bağlanır?', a: ['Paralel', 'Seri', 'Yalnız kaynağa seri', 'Devre açılarak araya'], e: 'Voltmetre gibi ölçülecek iki noktaya paralel bağlanır.' },
   { t: 'osiloskop', q: 'Aynı AC gerilimde U<sub>max</sub> 17 V iken voltmetre 12 V gösteriyor. Neden?', a: ['Voltmetre etkin değeri gösterir', 'Voltmetre bozuktur', 'Osiloskop gerilimi yükseltir', 'Prob ters bağlıdır'], e: 'Etkin değer = 17 × 0,707 ≈ 12 V.' },
   { t: 'osiloskop', q: 'Osiloskop probu neden doğrudan prize bağlanmaz?', a: ['Siyah kıskaç topraklıdır, kısa devre olabilir', 'Ekran AC sinyali gösteremez', 'Prizde frekans yoktur', 'Gerilim çok küçüktür'], e: 'Topraklı kıskaç faza değerse kısa devre olur.' },
+  // 7.8 Doğrultma ve filtre
+  { t: 'dogrultma', q: 'Şemadaki devrenin adı nedir?', f: () => figRect('kopru'), a: ['Köprü tipi tam dalga doğrultma', 'Yarım dalga doğrultma', 'Orta uçlu trafolu tam dalga doğrultma', 'Pi filtre'], e: 'Dört diyot kare biçiminde bağlanmış: köprü.' },
+  { t: 'dogrultma', q: 'Trafo uçları şekildeki gibiyken hangi diyotlar iletir?', f: () => figRect('kopru', '+', true), a: ['D1 ve D2', 'D3 ve D4', 'D1 ve D3', 'D2 ve D4'], e: 'Akım D1 ile yüke gider, D2 ile trafoya döner.' },
+  { t: 'dogrultma', q: 'Trafo uçları şekildeki gibiyken yükte ne olur?', f: () => figRect('yarim', '−', true), a: ['Gerilim olmaz, diyot geçirmez', 'Tepe gerilim oluşur', 'Akım ters yönde akar', 'Gerilim iki katına çıkar'], e: 'Diyodun anodu eksiye bağlı: ters polarma.' },
+  { t: 'dogrultma', q: 'Bu çıkış hangi devreye aittir?', f: () => outWave(samples(RECT.yarim), false, 'Çıkış: aralıklı tepeler'), a: ['Yarım dalga doğrultma', 'Tam dalga doğrultma', 'Kondansatörlü filtre', 'Regüle'], e: 'Tepelerin arası boş: dalganın yarısı geçmemiş.' },
+  { t: 'dogrultma', q: 'Bu çıkış hangi devreye aittir?', f: () => outWave(filtered(100, 180), false, 'Çıkış: sıfıra inmeyen dalga'), a: ['Tam dalga doğrultma + kondansatör', 'Filtresiz tam dalga doğrultma', 'Filtresiz yarım dalga doğrultma', 'Yalnız trafo'], e: 'Kondansatör gerilimin sıfıra inmesini önler.' },
+  { t: 'dogrultma', q: 'Şemada kondansatörün görevi nedir?', f: () => figFil(470, '1 kΩ'), a: ['Dalgalanmayı azaltmak', 'AC\'yi tek yöne çevirmek', 'Gerilimi iki katına çıkarmak', 'Yükün akımını kesmek'], e: 'Tepede dolar, gerilim düşerken boşalıp yükü besler.' },
+  { t: 'dogrultma', q: 'Trafo 12 V, çıkışta filtre kondansatörü var. Çıkış yaklaşık kaç volttur?', f: () => figRect('kopru'), a: ['15,6 V', '12 V', '10,6 V', '24 V'], e: '12 × 1,414 = 17 V. İki diyotta 1,4 V düşer: 15,6 V.' },
+  { t: 'dogrultma', q: 'Güç kaynağında doğru sıra hangisidir?', a: ['Trafo → doğrultma → filtre → regüle', 'Trafo → filtre → doğrultma → regüle', 'Doğrultma → trafo → regüle → filtre', 'Regüle → trafo → doğrultma → filtre'], e: 'Önce gerilim düşürülür, sonra tek yöne çevrilir, düzeltilir ve sabitlenir.' },
+  { t: 'dogrultma', q: 'Aynı kondansatörde yük daha çok akım çekerse ne olur?', a: ['Dalgalanma artar', 'Dalgalanma azalır', 'Dalgalanma değişmez', 'Çıkış AC olur'], e: 'Kondansatör daha çabuk boşalır.' },
+  { t: 'dogrultma', q: 'Köprü diyotun ~ işaretli bacaklarına ne bağlanır?', a: ['Trafonun AC uçları', 'Yükün iki ucu', 'Kondansatörün uçları', 'Şase'], e: 'AC ~ bacaklardan girer, DC + ve − bacaklardan çıkar.' },
 ];

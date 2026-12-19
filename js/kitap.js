@@ -50,7 +50,7 @@ export const KITAP = {
         { no: '7.5', title: 'Transistörlü Devreler', konular: ['transistor'] },
         { no: '7.6', title: 'Röleli Devreler', konular: ['role'] },
         { no: '7.7', title: 'Osiloskop ile Sinyal Ölçümleri', konular: ['osiloskop'] },
-        { no: '7.8', title: 'Doğrultma, Filtre ve Regüle Devreleri', konular: ['regulator'], bekle: ['Doğrultma ve Filtre'], araclar: ['regulator'] },
+        { no: '7.8', title: 'Doğrultma, Filtre ve Regüle Devreleri', konular: ['dogrultma', 'regulator'], araclar: ['regulator'] },
       ],
       uygulamalar: [],
     },
