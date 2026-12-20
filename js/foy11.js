@@ -7,6 +7,7 @@ import { btnFig, reedFig, optoFig, S_UP, S_DOWN } from './topics-giris.js';
 import { segFig, segPin, SEG, S_SEG } from './topics-dizi.js';
 import { linkFig, S_HI, S_MIL, S_BTN, S_AB, S_STR, S_INT } from './topics-seri.js';
 import { potFig, divFig, micFig, S_POT, S_VOLT, S_SURE, S_LDR, S_NTC, S_MIC, S_FADE, S_MAP } from './topics-analog.js';
+import { irqFig, S_F17, S_F17B, S_SAY, S_SAY2 } from './topics-irq.js';
 
 const OKAY = 'Öğretmenim kontrol etti', USB = 'USB kablosu takılı değil';
 const SAFE = 'Devreyi <b class="in">USB kablosu takılı değilken</b> kur. 5 V ile GND birbirine değmesin. Öğretmenin kontrol edince kabloyu tak.';
@@ -337,5 +338,24 @@ export const UYG11 = {
     extra: () => '',
     learn: '<b>Oku, çevir, yaz:</b> analogRead 0 – 1023 verir, map 0 – 255’e çevirir, analogWrite pine yazar.',
     after: 'Pot yerine <b>LDR</b> bağla. Oda karardıkça LED daha parlak yansın.',
+  },
+  17: {
+    title: 'Kesme ile Buton', short: 'Program beklerken butonu yakalama',
+    amac: 'Program delay ile beklerken butona basışı kesmeyle yakalamak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'Buton', 'İki LED ve iki 220 Ω direnç', 'Bağlantı kabloları'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Butonun kontağı basınca titrer. Kesme çok hızlı olduğu için titremeleri de sayar.',
+    rows: () => [
+      list('Devreyi kur', 'Kurulum', 'Butonu <b>2</b> ile <b>GND</b> arasına bağla. LED’leri 220 Ω ile <b>12</b> ve <b>13</b>’e bağla.', () => irqFig(), [USB, 'Buton 2 numaralı pinde', 'Her LED’in kendi direnci var', OKAY]),
+      load(S_F17),
+      see('Butona basmadan izle', 'loop', '13’teki LED’e bak.', () => irqFig(0, { 13: 1, 12: 0 }), ['Saniyede bir yanar, söner', 'Hep yanık kalır', 'Hiç yanmaz'], 'LED’in yönünü ve pinini kontrol et.'),
+      see('Butona kısa bas', 'Kesme', 'Farklı anlarda birkaç kez <b>kısa kısa</b> bas. 12’deki LED ne zaman yanıyor?', () => irqFig(1, { 12: 1, 13: 1 }), ['Bastığım anda', 'Öbür LED sönünce', 'Yanmıyor'], 'Buton 2 numaralı pinde olmalı. Programda attachInterrupt satırını kontrol et.'),
+      see('Ne kadar yanık kalıyor?', 'Süre', '12’deki LED’in yanık kalma süresini karşılaştır.', () => irqFig(0, { 12: 1, 13: 0 }), ['Her basışta farklı, en çok 2 saniye', 'Hep 1 saniye', 'Hiç sönmüyor'], 'Söndürme komutu loop’un sonunda. Oraya ne kadar kaldıysa o kadar yanar.'),
+      see('Kesmesiz dene', 'Kesme yok', 'Bu programı yükle. Yine farklı anlarda <b>kısa kısa</b> bas.', () => irqFig(1, { 12: 0, 13: 1 }), ['Çoğu basışta yanmaz', 'Her basışta hemen yanar'], 'Kısa bas, basılı tutma. Doğru programın yüklendiğini kontrol et.', 1, S_F17B),
+      ['10 basış kaç sayılıyor?', 'I', 10, 'Sayaç', 'Bu programı yükle, seri ekranı aç. Butona <b>10 kez</b> bas, son sayıyı yaz.', () => irqFig(1), '', { range: [10, 200], far: '10’dan az olmamalı. Butona sonuna kadar bas.', lbl: 'Ekrandaki sayı', ph: 'Sayı', kod: S_SAY }],
+      ['Titremeyi süz', 'I', 10, 'Süzülmüş', 'Bu program 200 ms içindeki tekrarları saymaz. Yükle, yine <b>10 kez</b> bas.', () => irqFig(1), '', { tol: [10, 20], exp: 'Beklenen', lbl: 'Ekrandaki sayı', ph: 'Sayı', bad: 'Saniyede en çok iki kez bas, basılı tutma.', kod: S_SAY2 }],
+    ],
+    extra: (m) => (m[6] > 10 ? `<span>Süzmeden 10 basış <b>${m[6]}</b> sayıldı. Fazlası buton titremesi.</span>` : ''),
+    learn: 'Kesme, delay’in bitmesini beklemez. İşlevi <b>kısa</b> olmalı, değişen değişkene <b>volatile</b> yazılmalı.',
+    after: 'Her basışta 12’deki LED <b>durum değiştirsin</b>. Titreme süzmeyi de ekle.',
   },
 };

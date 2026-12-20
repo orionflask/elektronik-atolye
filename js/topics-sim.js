@@ -18,7 +18,7 @@ function lex(src) {
 }
 const BIN = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
 export function parse(source) {
-  const src = source.trim(), T = lex(src); let i = 0;
+  const src = source.trim(), T = lex(src.replace(/^#.*$/gm, (s) => `//${s.slice(2)}`)); let i = 0;
   const is = (s) => T[i]?.s === s, eat = (s) => { if (!is(s)) throw Error(`${T[i]?.ln}. satır: ${s} bekleniyor`); return T[i++]; };
   const type = () => { const w = []; while (T[i] && TYPE.has(T[i].s)) w.push(T[i++].s); const h = (x) => w.includes(x); return h('float') || h('double') ? 'float' : h('long') ? (h('unsigned') ? 'ulong' : 'long') : h('byte') ? 'byte' : h('bool') || h('boolean') ? 'bool' : h('char') ? 'char' : h('String') ? 'str' : h('unsigned') || h('word') ? 'uint' : 'int'; };
   const prim = () => {
@@ -69,10 +69,18 @@ const sec = (ms) => (ms >= 1000 ? `${num(ms / 1000)} saniye` : `${ms} ms`);
 const trn = (b) => (b ? 'doğru' : 'yanlış');
 // c: çalışma durumu. pins: çıkışlar, in: girişi veren işlev, ser: seri ekran, wait: son delay
 export function* run(P, c) {
-  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0 });
+  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {} }); c.ee ??= { d: {}, n: 0 };
   const find = (e, n) => { for (let x = e; x; x = x.up) if (n in x.m) return x.m[n]; throw Error(`${n} tanımlı değil`); };
   const show = (x) => (x.s ? x.v : x.c ? `'${String.fromCharCode(x.v)}'` : String(+x.v.toPrecision(10)).replace('.', ','));
+  const eeW = (a, v, upd) => { const x = Math.trunc(v.v) & 255; if (upd && (c.ee.d[a.v] ?? 255) === x) { c.say = `${a.v}. adreste zaten ${x} var, yazılmadı`; return; } c.ee.d[a.v] = x; c.ee.n += 1; c.say = `${a.v}. adrese ${x} yazıldı`; };
   const LIB = {
+    digitalPinToInterrupt: ([p]) => ({ v: p.v - 2 }),
+    attachInterrupt: ([n, f, m]) => { c.isr[n.v + 2] = { fn: f.fn, m: m.v }; c.say = `${n.v + 2} numaralı pine kesme kuruldu: ${f.fn}`; },
+    detachInterrupt: ([n]) => { delete c.isr[n.v + 2]; c.say = `${n.v + 2} numaralı pindeki kesme kapandı`; },
+    'EEPROM.read': ([a]) => ({ v: c.ee.d[a.v] ?? 255 }),
+    'EEPROM.write': ([a, v]) => eeW(a, v),
+    'EEPROM.update': ([a, v]) => eeW(a, v, 1),
+    'EEPROM.length': () => ({ v: 1024 }),
     pinMode: ([p, m]) => { c.mode[p.v] = m.v; c.pins[p.v] ??= 0; c.say = `${p.v} numaralı pin ${m.v === 1 ? 'çıkış' : 'giriş'} yapıldı`; },
     digitalWrite: ([p, v]) => { c.pins[p.v] = v.v ? 1 : 0; delete c.pwm[p.v]; c.say = `${p.v} numaralı pin ${v.v ? 'HIGH, 5\u00a0V' : 'LOW, 0\u00a0V'}`; },
     analogWrite: ([p, v]) => { const x = (p.v === 9 || p.v === 10) && v.v > 255 ? 255 : Math.trunc(v.v) & 255; /* 9 ve 10: 16 bitlik sayaç, 255 üstü hep açık */ delete c.pins[p.v]; c.pwm[p.v] = x; c.say = `${p.v} numaralı pine PWM ${x}${x !== v.v ? ` (${v.v} sığmaz)` : ''}`; },
@@ -106,7 +114,7 @@ export function* run(P, c) {
   const ev = function* (e, E) {
     switch (e.k) {
       case 'num': return e.v;
-      case 'var': return e.n in CONST ? { v: CONST[e.n] } : find(E, e.n).v;
+      case 'var': return e.n in CONST ? { v: CONST[e.n] } : P.f[e.n] ? { v: 0, fn: e.n } : find(E, e.n).v;
       case 'idx': return (yield* lv(e, E)).get();
       case 'cast': return wrap(e.ty, yield* ev(e.x, E));
       case 'un': { const x = yield* ev(e.x, E); return e.o === '!' ? { v: +!x.v } : e.o === '-' ? { v: -x.v, f: x.f } : { v: ~x.v }; }
@@ -143,6 +151,8 @@ export function* run(P, c) {
     }
   };
   c.vars = () => { const o = {}; for (const x of [c.G, ...(() => { const l = []; for (let e = c.env; e && e !== c.G; e = e.up) l.unshift(e); return l; })()]) for (const n in x.m) o[n] = x.m[n].a ? x.m[n].a.map((y) => show(y || { v: 0 })).join(', ') : show(x.m[n].v); return o; };
+  // Kesme işlevi: ana programın durumunu saklar, bitince geri verir
+  c.fire = function* (fn) { const { env, wait } = c; c.say = `Kesme: ana program durdu, ${fn} çalışır`; yield P.f[fn].ln; yield* body(P.f[fn].b, c.G); c.env = env; c.wait = wait; c.say = 'Kesme bitti, program kaldığı yerden sürer'; };
   for (const g of P.g) yield* st(g, c.G);
   if (P.f.setup) { c.say = 'setup başlar, bir kez çalışır'; c.env = c.G; yield P.f.setup.ln; yield* body(P.f.setup.b, c.G); }
   if (!P.f.loop?.b.length) { c.env = c.G; c.say = 'Program bitti'; c.end = 1; if (P.f.loop) yield P.f.loop.ln; return; }
@@ -167,10 +177,11 @@ export const monitor = (s, baud = 9600, n = 5) => { const l = s.split('\n'); if 
 // dials(sel): kaydırıcıyla değişen analog girişler [[pin, ad, en az, en çok, ilk, yazı(x), okunan(x)]]. tap(sel): bir kez okunan darbe [pin, yazı, değer]
 // mon(sel): seri ekran göster. send(sel): gönderilecek yazılar. ses(sel): ses düğmesi. tick: adım adım giderken her turda geçen ms
 // keys(sel): basılıp bırakılan girişler [[pin, 'bas yazısı', 'bırak yazısı', boştaki değer]]
+// pow: Baştan düğmesi enerjiyi kesip verir (EEPROM hep korunur)
 // groups: choose'daki gibi seçenekler. src(sel) kod, view(c, sel) çizim, info(c, sel) ek satırlar
-export function mountRun(box, { groups = [], src, view, info = () => [], live = [], keys = () => [], dials = () => [], tap = () => null, mon = () => 0, send = () => [], ses = () => 0, tick = 0 }) {
-  const down = {}, dv = {}, sel = groups.map(([, o]) => o[0][0]);
-  let c, gen, ln, tm = 0;
+export function mountRun(box, { groups = [], src, view, info = () => [], live = [], keys = () => [], dials = () => [], tap = () => null, mon = () => 0, send = () => [], ses = () => 0, tick = 0, pow = 0 }) {
+  const ee = { d: {}, n: 0 }, down = {}, dv = {}, sel = groups.map(([, o]) => o[0][0]);
+  let c, gen, ln, tm = 0, isr = null, back = 0, due = 0;
   const hid = () => !box.isConnected;
   const stop = () => { clearTimeout(tm); tm = 0; beep(0); const b = $('[data-run]', box); if (b) b.textContent = 'Çalıştır'; };
   const upd = () => {
@@ -182,8 +193,18 @@ export function mountRun(box, { groups = [], src, view, info = () => [], live = 
     $('[data-r]', box).innerHTML = `<div class="sm-say" aria-live="polite">${(c.say || 'Çalıştı').replace(/</g, '&lt;')}</div>${((x) => (x.length ? rows(x) : ''))(info(c, sel))}`;
     $('[data-step]', box).disabled = !!c.end && !gen;
   };
-  const one = () => { const r = gen?.next(); if (!r || r.done) { gen = null; return false; } ln = r.value; return true; };
-  const reset = () => { stop(); c = { in: (p) => { const k = keys(sel).find((x) => x[0] === p); if (k) return down[p] ? 1 - k[3] : k[3]; const q = tap(sel); if (q && q[0] === p && c.vur) { c.vur = 0; return q[2]; } const d = dials(sel).find((x) => x[0] === p); return d ? Math.round((d[6] || ((x) => x))(dv[d[1]] ?? d[4])) : q && q[0] === p ? q[3] : 0; }, dial: (n) => dv[n] ?? dials(sel).find((x) => x[1] === n)?.[4] }; gen = run(parse(src(sel)), c); ln = 0; c.pins = {}; c.vars = () => ({}); c.say = 'Başlamadı'; };
+  const one = () => { if (isr) { const q = isr.next(); if (q.done) { isr = null; ln = back; } else ln = q.value; return true; } const r = gen?.next(); if (!r || r.done) { gen = null; return false; } ln = r.value; return true; };
+  // Basma ya da bırakma kesmeye uyuyorsa: çalışırken hemen, adım adım giderken sıradaki satırda
+  const irq = (p) => {
+    const q = c.isr?.[p], up = c.in(p); if (!q || isr || !gen || !(q.m === 1 || q.m === (up ? 3 : 2))) return false;
+    back = ln; isr = c.fire(q.fn);
+    if (!tm) { c.say = `Kesme geldi. Sıradaki satır ${q.fn} içinde`; return false; }
+    const rem = Math.max(0, due - performance.now()), say = c.say; c.ms -= rem; one(); const at = ln; while (isr) one(); c.ms += rem;
+    clearTimeout(tm); ln = at; c.say = `Kesme: ${q.fn} çalıştı`; upd(); due = performance.now() + Math.max(rem, 500); const id = setTimeout(play, Math.max(rem, 500)); tm = id;
+    if (rem > 900) setTimeout(() => { if (tm === id) { ln = back; c.say = say; upd(); } }, 800);
+    return true;
+  };
+  const reset = () => { stop(); isr = null; c = { ee, in: (p) => { const k = keys(sel).find((x) => x[0] === p); if (k) return down[p] ? 1 - k[3] : k[3]; const q = tap(sel); if (q && q[0] === p && c.vur) { c.vur = 0; return q[2]; } const d = dials(sel).find((x) => x[0] === p); return d ? Math.round((d[6] || ((x) => x))(dv[d[1]] ?? d[4])) : q && q[0] === p ? q[3] : 0; }, dial: (n) => dv[n] ?? dials(sel).find((x) => x[1] === n)?.[4] }; gen = run(parse(src(sel)), c); ln = 0; c.pins = {}; c.vars = () => ({}); c.say = 'Başlamadı'; };
   const play = () => {
     if (hid()) { clearTimeout(tm); beep(0); return; }
     if (!box.offsetParent) { stop(); return; }
@@ -194,21 +215,21 @@ export function mountRun(box, { groups = [], src, view, info = () => [], live = 
     const free = !c.wait; if (free) { ln = 0; c.say = 'Çalışıyor, sürekli okuyor'; }
     upd(); if (free) c.ms += 60;
     if (ses(sel)) { const f = sesOn ? tonNow(c) : 0; beep(f, f && c.ton.end ? Math.max(1, c.ton.end - c.ms + c.wait) : 0); }
-    tm = setTimeout(play, free ? 60 : c.wait);
+    due = performance.now() + (free ? 60 : c.wait); tm = setTimeout(play, free ? 60 : c.wait);
   };
   const go = (foc) => {
     box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${dials(sel).map((d, i) => `<label class="sm-dial"><span>${d[1]}</span><b></b><input type="range" min="${d[2]}" max="${d[3]}" value="${dv[d[1]] ?? d[4]}" data-dial="${i}"></label>`).join('')}${tap(sel) ? `<button class="btn ghost block sm-key" data-tap>${tap(sel)[1]}</button>` : ''}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
-      <div class="btn-row sm-b"><button class="btn ghost" data-run>Çalıştır</button><button class="btn" data-step>Sonraki satır</button></div><button class="btn ghost block sm-re" data-re>Baştan</button>`;
+      <div class="btn-row sm-b"><button class="btn ghost" data-run>Çalıştır</button><button class="btn" data-step>Sonraki satır</button></div><button class="btn ghost block sm-re" data-re>${pow ? 'Enerjiyi kes, ver' : 'Baştan'}</button>`;
     upd();
     groups.forEach(([g], i) => $$(`[data-${g}]`, box).forEach((b) => b.addEventListener('click', () => { sel[i] = b.dataset[g]; reset(); go(`[data-${g}="${sel[i]}"]`); })));
-    $$('[data-key]', box).forEach((b) => b.addEventListener('click', () => { const p = keys(sel)[b.dataset.key][0]; down[p] = !down[p]; upd(); }));
+    $$('[data-key]', box).forEach((b) => b.addEventListener('click', () => { const p = keys(sel)[b.dataset.key][0]; down[p] = !down[p]; if (!irq(p)) upd(); }));
     $$('[data-dial]', box).forEach((b) => { const d = dials(sel)[b.dataset.dial], f = () => { b.previousElementSibling.textContent = d[5](+b.value); }; f(); b.addEventListener('input', () => { dv[d[1]] = +b.value; f(); upd(); }); });
     $('[data-tap]', box)?.addEventListener('click', () => { c.vur = 1; upd(); });
     $$('[data-snd]', box).forEach((b) => b.addEventListener('click', () => { if (!gen) reset(); c.rx = (c.rx || '') + b.dataset.snd; upd(); }));
     const sb = $('[data-ses]', box), st = () => { sb.textContent = sesOn ? 'Sesi kapat' : 'Sesi aç'; sb.setAttribute('aria-pressed', sesOn); };
     if (sb) { st(); sb.addEventListener('click', () => { sesOn = !sesOn; st(); if (!AC && sesOn) beep(440, 1); beep(sesOn && tm ? tonNow(c) : 0); }); }
     $('[data-step]', box).addEventListener('click', () => { stop(); const t0 = c.tur || 0; c.wait = 0; one(); if (tick && t0 && c.tur > t0) c.ms += tick; upd(); });
-    $('[data-re]', box).addEventListener('click', () => { reset(); upd(); });
+    $('[data-re]', box).addEventListener('click', () => { reset(); upd(); if (pow) $('[data-run]', box).click(); });
     $('[data-run]', box).addEventListener('click', () => { if (tm) { stop(); return; } if (!gen) reset(); $('[data-run]', box).textContent = 'Durdur'; tm = 1; play(); });
     if (foc) $(foc, box).focus({ preventScroll: true });
   };

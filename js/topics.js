@@ -4,7 +4,6 @@ import { AC_TOPIC, TRAFO_TOPIC, T555_TOPIC } from './topics-extra.js';
 import { OPAMP_TOPIC } from './topics-more.js';
 import { SENSOR_TOPIC } from './topics-reg.js';
 import { REG_TOPIC } from './topics-regu.js';
-import { ARDUINO_TOPIC } from './topics-ard.js';
 import { UNO_TOPIC } from './topics-uno.js';
 import { UPLOAD_TOPIC } from './topics-yukle.js';
 import { ALGO_TOPIC } from './topics-algo.js';
@@ -16,6 +15,7 @@ import { ARR_TOPIC } from './topics-dizi.js';
 import { TIME_TOPIC } from './topics-zaman.js';
 import { SER_TOPIC } from './topics-seri.js';
 import { AIN_TOPIC, PWM_TOPIC } from './topics-analog.js';
+import { IRQ_TOPIC, EEP_TOPIC } from './topics-irq.js';
 import { RELAY_TOPIC } from './topics-relay.js';
 import { OSC_TOPIC } from './topics-osc.js';
 import { RECT_TOPIC } from './topics-rect.js';
@@ -240,7 +240,8 @@ const ALL = [
   SER_TOPIC,
   AIN_TOPIC,
   PWM_TOPIC,
-  ARDUINO_TOPIC,
+  IRQ_TOPIC,
+  EEP_TOPIC,
   T555_TOPIC,
   {
     id: 'lojik', title: 'Lojik Kapılar', short: 'VE, VEYA, DEĞİL ve doğruluk tabloları',
@@ -282,7 +283,7 @@ export const COURSES = [
     id: 'mikro', title: 'Mikrodenetleyiciler', short: 'Mikrodenetleyiciler',
     desc: 'Arduino ile programlama, sensörler, röle ve motorlar',
     units: [
-      { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'program-yapisi', 'donguler', 'kosullar', 'dizi-fonksiyon', 'dijital-cikis', 'dijital-giris', 'zaman-ses', 'seri-port', 'analog-giris', 'pwm-cikis', 'arduino'] },
+      { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'program-yapisi', 'donguler', 'kosullar', 'dizi-fonksiyon', 'dijital-cikis', 'dijital-giris', 'zaman-ses', 'seri-port', 'analog-giris', 'pwm-cikis', 'dis-kesme', 'eeprom'] },
       { title: 'Giriş ve çıkış birimleri', ids: ['sensorler', 'role', 'motor'] },
     ],
   },
@@ -338,6 +339,7 @@ export function renderTopicList(el, params = {}) {
 
 export function renderTopic(el, id, params = {}) {
   const t = byId[id];
+  if (id === 'arduino') { location.replace('#/birim/mk11-2'); return; } // kaldırılan eski sayfa
   if (!t) { renderTopicList(el); return; }
   const c = courseOf(id);
   const u = unitOf(c, id);

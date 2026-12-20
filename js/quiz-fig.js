@@ -27,6 +27,7 @@ import { ledFig } from './topics-sim.js';
 import { btnFig, optoFig } from './topics-giris.js';
 import { buzFig } from './topics-zaman.js';
 import { potFig, divFig, pwmFig } from './topics-analog.js';
+import { edgeFig, timeFig, powFig } from './topics-irq.js';
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
@@ -493,4 +494,17 @@ export const QF = [
   { t: 'pwm-cikis', q: 'analogWrite’a en büyük kaç yazılır?', a: ['255', '1023', '5', '100'], e: '8 bittir: 0 – 255.' },
   { t: 'pwm-cikis', q: '0 – 1023 aralığını 0 – 255’e çeviren komut hangisidir?', a: ['map', 'delay', 'tone', 'pinMode'], e: 'map(deger, 0, 1023, 0, 255).' },
   { t: 'pwm-cikis', q: 'LED’i en parlak yakan hangisidir?', a: ['analogWrite(9, 250)', 'analogWrite(9, 120)', 'analogWrite(9, 25)', 'analogWrite(9, 0)'], e: 'Sayı büyüdükçe doluluk artar.' },
+  // 11. sınıf 2.10–2.11
+  { t: 'dis-kesme', q: 'Kesme geldiğinde ana program ne yapar?', f: () => timeFig('irq'), a: ['Durur, kesme işlevi çalışır, sonra kaldığı yerden sürer', 'Baştan başlar', 'delay bitene kadar bekler', 'Tamamen kapanır'], e: 'Kesme kısa bir aradır, ana program kaldığı yeri unutmaz.' },
+  { t: 'dis-kesme', q: 'Uno’da dış kesme pinleri hangileridir?', a: ['2 ve 3', '0 ve 1', '9 ve 10', 'A4 ve A5'], e: 'attachInterrupt yalnız bu iki pinle kullanılır.' },
+  { t: 'dis-kesme', q: 'Pull-up bağlı butonda kesme <b>basma anında</b> çalışsın. Mod ne olmalı?', a: ['FALLING', 'RISING', 'OUTPUT', 'HIGH'], e: 'Basınca pin 5 V’tan 0 V’a iner.' },
+  { t: 'dis-kesme', q: 'İşaretli anlarda çalışan mod hangisidir?', f: () => edgeFig(2, 'CHANGE'), a: ['CHANGE', 'FALLING', 'RISING', 'INPUT'], e: 'Hem inerken hem çıkarken çalışıyor.' },
+  { t: 'dis-kesme', q: 'Kesmeyi kuran komut hangisidir?', a: ['attachInterrupt', 'digitalRead', 'Serial.begin', 'analogWrite'], e: 'Pin, işlev adı ve mod yazılır.' },
+  { t: 'dis-kesme', q: 'Kesme işlevi nasıl olmalıdır?', a: ['Kısa, delay olmadan', 'Uzun, çok işli', 'İçinde delay ile', 'İçinde sonsuz döngü ile'], e: 'Ana program o sırada bekler.' },
+  { t: 'eeprom', q: 'EEPROM’un RAM’den farkı nedir?', f: () => powFig('off'), a: ['Enerji kesilince silinmez', 'Daha hızlıdır', 'Yalnız harf tutar', 'Yazma ömrü sınırsızdır'], e: 'Ayar ve sayaç gibi bilgiler EEPROM’da saklanır.' },
+  { t: 'eeprom', q: 'EEPROM’un bir hücresine en büyük kaç yazılır?', a: ['255', '1023', '100', '65535'], e: 'Bir hücre 1 bayttır.' },
+  { t: 'eeprom', q: '<code>EEPROM.write(5, 20);</code> ne yapar?', a: ['5. adrese 20 yazar', '20. adrese 5 yazar', '5 ile 20’yi toplar', '20 hücre siler'], e: 'Önce adres, sonra değer yazılır.' },
+  { t: 'eeprom', q: 'Hücrede aynı değer varsa yazmayan komut hangisidir?', a: ['EEPROM.update', 'EEPROM.write', 'EEPROM.read', 'EEPROM.length'], e: 'Gereksiz yazmayı önler, ömrü uzatır.' },
+  { t: 'eeprom', q: 'int türü sayı kaç EEPROM hücresi kaplar?', a: ['2', '1', '4', '8'], e: 'Uno’da int 2 bayttır.' },
+  { t: 'eeprom', q: 'EEPROM’a saniyede bir aynı adrese yazmak neden kötüdür?', a: ['Hücrenin ömrü bir iki günde biter', 'Program silinir', 'Uno ısınıp kapanır', 'RAM dolar'], e: '100.000 saniye yaklaşık 28 saattir.' },
 ];

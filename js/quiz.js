@@ -109,12 +109,7 @@ const Q = [
   { t: 'motor', q: 'Servo motor 90°\'ye gitmesi için yaklaşık kaç ms genişliğinde darbe ister?', a: ['1,5 ms', '1 ms', '2 ms', '20 ms'], e: 'Yaklaşık 1 ms → 0°, 1,5 ms → 90°, 2 ms → 180°. Darbeler 20 ms\'de bir tekrarlanır.' },
   { t: 'motor', q: 'Adım açısı 1,8° olan step motor bir turu kaç adımda tamamlar?', a: ['200', '180', '360', '100'], e: '360 / 1,8 = 200 adım.' },
   // arduino
-  { t: 'arduino', q: 'Arduino programında yalnızca bir kez, açılışta çalışan fonksiyon hangisidir?', a: ['setup()', 'loop()', 'main()', 'start()'], e: 'setup() bir kez çalışır; loop() sürekli tekrar eder.' },
-  { t: 'arduino', q: 'Arduino Uno\'da analogRead() hangi aralıkta değer döndürür?', a: ['0 – 1023', '0 – 255', '0 – 5', '0 – 100'], e: '10 bitlik dönüştürücü: 2¹⁰ = 1024 basamak, 0–1023.' },
-  { t: 'arduino', q: 'analogRead(A0) 614 değerini okudu. Pindeki gerilim yaklaşık kaçtır?', a: ['3 V', '6,1 V', '2,4 V', '1,2 V'], e: 'V = 614 × 5 / 1023 ≈ 3 V.' },
-  { t: 'arduino', q: 'analogWrite(9, 127) komutunda doluluk oranı yaklaşık kaçtır?', a: ['%50', '%12,7', '%25', '%100'], e: '127 / 255 ≈ 0,5 → %50. Ortalama gerilim yaklaşık 2,5 V.' },
-  { t: 'arduino', q: 'pinMode(2, INPUT_PULLUP) ile bağlanan butona basılınca digitalRead(2) ne okur?', a: ['LOW', 'HIGH', '1023', 'Belirsiz'], e: 'Pull-up pini HIGH\'da tutar; buton pini GND\'ye bağladığı için basılınca LOW okunur.' },
-  { t: 'arduino', q: 'Arduino Uno\'da hangisi PWM çıkışı verebilen bir pindir?', a: ['9', '13', '2', '7'], e: 'Uno\'da PWM pinleri: 3, 5, 6, 9, 10, 11 (kartta ~ işaretli).' },
+  { t: 'analog-giris', q: 'analogRead(A0) 614 değerini okudu. Pindeki gerilim yaklaşık kaçtır?', a: ['3 V', '6,1 V', '2,4 V', '1,2 V'], e: 'V = 614 × 5 / 1023 ≈ 3 V.' },
   // 555
   { t: '555', q: '555 entegresinin çıkış bacağı hangisidir?', a: ['3', '2', '6', '7'], e: '1 GND, 2 Tetikleme, 3 Çıkış, 4 Reset, 5 Kontrol, 6 Eşik, 7 Deşarj, 8 V<sub>cc</sub>.' },
   { t: '555', q: '555\'in 4. bacağı (Reset) kullanılmıyorsa nereye bağlanır?', a: ['V<sub>cc</sub>\'ye', 'Toprağa', 'Çıkışa', 'Boşta bırakılır'], e: 'Reset 0 olursa çıkış 0 olur. Kullanılmıyorsa V<sub>cc</sub>\'ye bağlanır.' },
@@ -152,6 +147,7 @@ export function renderQuiz(el, params) {
     if (sel === 'hepsi') return true;
     if (sel.startsWith('ders:')) return COURSES.find((c) => 'ders:' + c.id === sel).ids.includes(q.t);
     if (isBirim()) return birimTopics(birimById(sel.slice(6)) || { bolumler: [] }).includes(q.t);
+    if (sel === 'arduino') return birimTopics(birimById('mk11-2')).includes(q.t); // kaldırılan konuya verilmiş eski ödevler
     return q.t === sel;
   };
 

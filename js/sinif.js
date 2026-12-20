@@ -24,7 +24,7 @@ export function topicName(k) {
   if (k === 'hepsi') return 'Tüm konular';
   if (k?.startsWith('birim:')) { const b = birimById(k.slice(6)); return b ? `${kitapOf(b).sinif} ${b.no}. Öğrenme Birimi testi` : k; }
   if (k?.startsWith('ders:')) return (COURSES.find((c) => 'ders:' + c.id === k)?.title || 'Ders') + ' (tamamı)';
-  return TOPICS.find((t) => t.id === k)?.title || k;
+  return TOPICS.find((t) => t.id === k)?.title || (k === 'arduino' ? 'Arduino Temelleri' : k);
 }
 
 export const fmtDate = (d) => new Date(d).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
