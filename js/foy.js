@@ -11,6 +11,7 @@ import { UYG5 } from './foy5.js';
 import { UYG7 } from './foy7.js';
 import { UYG8 } from './foy8.js';
 import { UYG11 } from './foy11.js';
+import { UYG12 } from './foy12.js';
 import { codeBox } from './topics-sim.js';
 
 /* ---------- Şemalar ---------- */
@@ -114,7 +115,7 @@ const UYG = {
 };
 
 // Her birimin föyleri kendi içinde 1'den numaralanır
-export const uygOf = (bid, n) => ({ 'tee9-1': UYG1, 'tee9-2': UYG2, 'tee9-3': UYG3, 'tee9-4': UYG4, 'tee9-5': UYG5, 'tee9-7': UYG7, 'tee9-8': UYG8, 'mk11-2': UYG11 }[bid] || UYG)[n];
+export const uygOf = (bid, n) => ({ 'tee9-1': UYG1, 'tee9-2': UYG2, 'tee9-3': UYG3, 'tee9-4': UYG4, 'tee9-5': UYG5, 'tee9-7': UYG7, 'tee9-8': UYG8, 'mk11-2': UYG11, 'mk11-3': UYG12 }[bid] || UYG)[n];
 
 /* ---------- Sayfa ---------- */
 const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV', W: 'W', H: 'Hz', E: 'kWh', X: '', N: 'kez', J: 'imp/kWh', D: 'dk', U: 'm', S: 'm²', Z: 'mm', Y: 'lx', P: 'd/dk', B: 'dB', O: '°C', Q: '°', I: '' };
@@ -214,7 +215,7 @@ export function mountFoy(el, bid, n) {
   function drawResult() {
     const rows = ready() ? rowsOf() : [], m = ready() ? measured() : [], cnt = m.filter((x) => x > 0).length;
     if (!cnt) { P('sonuc').innerHTML = '<div class="tip"><b>Henüz sonuç yok</b>Önceki bölümde adımları yapınca tablo burada oluşur.</div>'; return; }
-    const ex = u.extra(m, vals());
+    const ex = u.extra?.(m, vals());
     P('sonuc').innerHTML = `<p>${cnt === total ? 'Bütün adımlar tamam.' : `${total} adımdan <b>${cnt}</b> tanesi yapıldı.`}</p>
       <table class="tbl fy-t"><tr><th></th>${rows.every((r) => r[1] === 'K') ? '<th colspan="2">Liste</th><th></th>' : '<th>Beklenen</th><th>Sonuç</th><th>Fark</th>'}</tr>${rows.map(([, kind, calc, s, , , formula, opt], i) => {
         if (!(m[i] > 0)) return `<tr><td>${s}</td><td colspan="3"><button class="fy-go" data-i="${i}">${u.draw ? 'Çiz' : 'Yap'}</button></td></tr>`;

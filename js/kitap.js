@@ -188,7 +188,26 @@ export const KITAP11 = {
       ],
       uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
     },
-    { no: 3, title: 'Mikrodenetleyici Uygulamaları' },
+    {
+      no: 3, id: 'mk11-3', title: 'Mikrodenetleyici Uygulamaları',
+      hedefler: [
+        'Kütüphane kurup programda kullanmak',
+        'Tuş takımı ve LCD ekran bağlamak',
+        'Sensörlerle sıcaklık, ışık, hareket ve mesafe ölçmek',
+        'DC, step ve servo motor sürmek',
+        'Bluetooth, kızılötesi, RFID ve Wi-Fi ile haberleşmek',
+        'Robot araç yapmak ve programlamak',
+      ],
+      bolumler: [
+        { no: '3.1', title: 'Kütüphane Dosyası Yükleme', konular: ['kutuphane'] },
+        { no: '3.2', title: 'Keypad Uygulamaları', konular: ['tus-takimi'] },
+        { no: '3.3', title: 'LCD Ekran Uygulamaları', konular: ['lcd'] },
+        { no: '3.4', title: 'Sensör Uygulamaları', konular: [], bekle: ['Sıcaklık ve Nem', 'Işık ve Hareket', 'Mesafe Ölçme'] },
+        { no: '3.5', title: 'Elektrik Motor Uygulamaları', konular: [], bekle: ['DC Motor', 'Step Motor', 'Servo Motor'] },
+        { no: '3.6', title: 'Haberleşme Uygulamaları', konular: [], bekle: ['Haberleşme Türleri', 'Bluetooth', 'Kızılötesi Kumanda', 'RFID', 'Wi-Fi', 'Robot Araç', 'Kablosuz Modül', 'İvme Sensörü', 'Çizgi İzleyen Robot'] },
+      ],
+      uygulamalar: [1, 2], testYok: true, // birim testi son adımda açılacak
+    },
   ],
 };
 export const KITAPLAR = [KITAP, KITAP11];

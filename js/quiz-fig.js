@@ -28,6 +28,7 @@ import { btnFig, optoFig } from './topics-giris.js';
 import { buzFig } from './topics-zaman.js';
 import { potFig, divFig, pwmFig } from './topics-analog.js';
 import { edgeFig, timeFig, powFig } from './topics-irq.js';
+import { mgr, padFig, lcdFig, L2 } from './topics-ekran.js';
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
@@ -507,4 +508,23 @@ export const QF = [
   { t: 'eeprom', q: 'Hücrede aynı değer varsa yazmayan komut hangisidir?', a: ['EEPROM.update', 'EEPROM.write', 'EEPROM.read', 'EEPROM.length'], e: 'Gereksiz yazmayı önler, ömrü uzatır.' },
   { t: 'eeprom', q: 'int türü sayı kaç EEPROM hücresi kaplar?', a: ['2', '1', '4', '8'], e: 'Uno’da int 2 bayttır.' },
   { t: 'eeprom', q: 'EEPROM’a saniyede bir aynı adrese yazmak neden kötüdür?', a: ['Hücrenin ömrü bir iki günde biter', 'Program silinir', 'Uno ısınıp kapanır', 'RAM dolar'], e: '100.000 saniye yaklaşık 28 saattir.' },
+  // 11. sınıf 3.1–3.3
+  { t: 'kutuphane', q: 'Kütüphane ne işe yarar?', a: ['Bir parçayı hazır komutlarla kullanmayı sağlar', 'Kartın hızını artırır', 'Programı yedekler', 'Kartın gerilimini ölçer'], e: 'Uzun işler tek komuta iner.' },
+  { t: 'kutuphane', q: 'Kütüphaneyi programa katan satır hangisidir?', a: ['#include &lt;Keypad.h&gt;', 'Keypad.begin();', 'pinMode(Keypad);', 'void Keypad()'], e: 'En üste yazılır, sonuna noktalı virgül konmaz.' },
+  { t: 'kutuphane', q: 'Derleyici <b>No such file or directory</b> yazdı. Ne yaparsın?', a: ['Kütüphaneyi kurarım', 'Port değiştiririm', 'USB’yi çıkarırım', 'Baud hızını değiştiririm'], e: 'Kütüphane dosyası bilgisayarda bulunamadı.' },
+  { t: 'kutuphane', q: 'Yöneticide bu ekranda hangi düğmeye basılır?', f: () => mgr('keypad', 'Keypad', 'Mark Stanley, Alexander Brevig'), a: ['Kur', 'Aç', 'Kaydet', 'Doğrula'], e: 'Kurulum bitince yanında Kuruldu yazar.' },
+  { t: 'kutuphane', q: 'İndirilen .zip kütüphane dosyası seçilmeden önce ne yapılır?', a: ['Hiçbir şey, açılmadan seçilir', 'İçi boşaltılır', 'Adı .ino yapılır', 'Yazdırılır'], e: 'Arduino programı dosyayı kendisi açar.' },
+  { t: 'kutuphane', q: 'Hangisi Arduino programıyla hazır gelir?', a: ['LiquidCrystal', 'Keypad', 'NewPing', 'MFRC522'], e: 'LCD ekran kütüphanesi hazırdır, öbürleri kurulur.' },
+  { t: 'tus-takimi', q: '4x4 tuş takımı Uno’da kaç pin kullanır?', a: ['8', '16', '4', '12'], e: '4 satır + 4 sütun = 8.' },
+  { t: 'tus-takimi', q: 'Yeşil tuşa basılınca hangi teller birleşir?', f: () => padFig([1, 2], { gizli: 1 }), a: ['R2 ve C3', 'R3 ve C2', 'R2 ve C2', 'R3 ve C3'], e: '6 tuşu 2. satır ile 3. sütundadır.' },
+  { t: 'tus-takimi', q: 'Basılan tuşu okuyan komut hangisidir?', a: ['pad.getKey()', 'pad.begin()', 'analogRead(A0)', 'Serial.read()'], e: 'Basılan tuşun karakterini verir.' },
+  { t: 'tus-takimi', q: 'Tuşa basılmadığında <code>getKey</code> ne verir?', a: ['Boş değer', 'Son basılan tuşu', '1', 'Hata'], e: 'Bu yüzden <code>if (tus)</code> ile kontrol edilir.' },
+  { t: 'tus-takimi', q: 'Tuş takımının uçlarını bulmak için hangi kademe kullanılır?', a: ['Buzzer', 'DCV', 'ACV', 'DCA'], e: 'Tuşa basınca birleşen iki uç öter.' },
+  { t: 'tus-takimi', q: 'Ekranda yazan karakter nereden gelir?', a: ['Programdaki tuş tablosundan', 'Tuşun üstündeki yazıdan', 'Seri ekranın ayarından', 'Kartın belleğindeki saatten'], e: 'Tabloyu değiştirirsen aynı tuş başka karakter yazar.' },
+  { t: 'lcd', q: 'İşaretli kutuya yazmak için hangi komut gerekir?', f: () => lcdFig(L2(), { hot: [4, 1] }), a: ['lcd.setCursor(4, 1);', 'lcd.setCursor(1, 4);', 'lcd.setCursor(5, 2);', 'lcd.setCursor(4, 0);'], e: 'Önce sütun, sonra satır. İkisi de 0’dan başlar.' },
+  { t: 'lcd', q: 'Ekranın yazı koyuluğu neyle ayarlanır?', a: ['V0’a bağlı potansiyometreyle', 'Baud hızıyla', 'delay süresiyle', 'USB kablosuyla'], e: 'V0 gerilimi karşıtlığı belirler.' },
+  { t: 'lcd', q: 'Ekran böyle kaldı. Nereye bakarsın?', f: () => lcdFig(null), a: ['begin satırına ve RS, E, veri tellerine', 'Yazının rengine', 'Seri ekrana', 'Tuş takımına'], e: 'Ekran besleniyor ama başlatılmamış.' },
+  { t: 'lcd', q: 'I²C modülünün SDA ve SCL uçları Uno’da nereye gider?', a: ['A4 ve A5', '0 ve 1', '12 ve 11', '5 V ve GND'], e: 'SDA A4, SCL A5.' },
+  { t: 'lcd', q: '100’den sonra aynı yere 99 yazılınca ekranda ne görünür?', a: ['990', '99', '100', '9'], e: 'Son rakam silinmez, boşluk yazmak gerekir.' },
+  { t: 'lcd', q: 'Kendi şeklini ekrana tanıtan komut hangisidir?', a: ['lcd.createChar', 'lcd.clear', 'lcd.setCursor', 'lcd.begin'], e: 'En çok 8 şekil saklanır.' },
 ];

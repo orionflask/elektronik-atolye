@@ -3,7 +3,7 @@ import { esc } from './util.js';
 
 /* ===================== Kod bloğu ===================== */
 const KW = /\b(void|int|byte|char|double|const|if|else|for|while|do|break|switch|case|default|bool|float|long|unsigned|volatile|String|return|HIGH|LOW|OUTPUT|INPUT|INPUT_PULLUP|FALLING|RISING|CHANGE|true|false)\b/g;
-const FN = /\b(pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|delayMicroseconds|millis|micros|tone|noTone|map|constrain|attachInterrupt|detachInterrupt|digitalPinToInterrupt|EEPROM|write|update|put|get|length|abs|log|setup|loop|Serial|begin|println|print|available|readString|parseInt|read)\b/g;
+const FN = /\b(pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|delayMicroseconds|millis|micros|tone|noTone|map|constrain|attachInterrupt|detachInterrupt|digitalPinToInterrupt|EEPROM|LiquidCrystal|LiquidCrystal_I2C|Keypad|makeKeymap|getKey|setCursor|createChar|init|backlight|clear|scrollDisplayLeft|write|update|put|get|length|abs|log|setup|loop|Serial|begin|println|print|available|readString|parseInt|read)\b/g;
 export function code(src) {
   const lines = src.trim().split('\n').map((raw) => {
     const line = raw.replace(/\s{2,}\/\//, ' //');

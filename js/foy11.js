@@ -32,6 +32,7 @@ void loop() {
 }`;
 const bb = (l) => () => wireFig(l);
 
+export { list, see, load, SAFE, OKAY, USB };
 export const UYG11 = {
   1: {
     title: 'LED ile Dijital Çıkış', short: 'LED yakıp söndürme, gerilim ölçme',

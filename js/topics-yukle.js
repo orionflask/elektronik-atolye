@@ -110,4 +110,4 @@ export const UPLOAD_TOPIC = {
     mountMcq($('#pysoru', el), yNext); mountTabs(el);
   },
 };
-export { ide, codeN };
+export { ide, codeN, menu };

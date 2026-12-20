@@ -16,6 +16,7 @@ import { TIME_TOPIC } from './topics-zaman.js';
 import { SER_TOPIC } from './topics-seri.js';
 import { AIN_TOPIC, PWM_TOPIC } from './topics-analog.js';
 import { IRQ_TOPIC, EEP_TOPIC } from './topics-irq.js';
+import { KUT_TOPIC, PAD_TOPIC, LCD_TOPIC } from './topics-ekran.js';
 import { RELAY_TOPIC } from './topics-relay.js';
 import { OSC_TOPIC } from './topics-osc.js';
 import { RECT_TOPIC } from './topics-rect.js';
@@ -242,6 +243,9 @@ const ALL = [
   PWM_TOPIC,
   IRQ_TOPIC,
   EEP_TOPIC,
+  KUT_TOPIC,
+  PAD_TOPIC,
+  LCD_TOPIC,
   T555_TOPIC,
   {
     id: 'lojik', title: 'Lojik Kapılar', short: 'VE, VEYA, DEĞİL ve doğruluk tabloları',
@@ -281,10 +285,10 @@ export const COURSES = [
   },
   {
     id: 'mikro', title: 'Mikrodenetleyiciler', short: 'Mikrodenetleyiciler',
-    desc: 'Arduino ile programlama, sensörler, röle ve motorlar',
+    desc: 'Arduino ile programlama, tuş takımı, LCD, sensörler, röle ve motorlar',
     units: [
       { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'program-yapisi', 'donguler', 'kosullar', 'dizi-fonksiyon', 'dijital-cikis', 'dijital-giris', 'zaman-ses', 'seri-port', 'analog-giris', 'pwm-cikis', 'dis-kesme', 'eeprom'] },
-      { title: 'Giriş ve çıkış birimleri', ids: ['sensorler', 'role', 'motor'] },
+      { title: 'Giriş ve çıkış birimleri', ids: ['kutuphane', 'tus-takimi', 'lcd', 'sensorler', 'role', 'motor'] },
     ],
   },
 ];

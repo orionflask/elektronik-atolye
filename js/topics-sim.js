@@ -7,7 +7,7 @@ import { fig } from './topics-uno.js';
 
 /* ===================== Yorumlayıcı ===================== */
 const TYPE = new Set(['int', 'byte', 'long', 'unsigned', 'float', 'double', 'bool', 'boolean', 'char', 'String', 'void', 'const', 'static', 'volatile', 'short', 'word']);
-const TOK = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|\n|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)'|0x[\da-f]+|B[01]+\b|\d+\.\d+|\d+|[A-Za-z_]\w*|\+\+|--|[-+*/%=!<>]=|&&|\|\||<<|>>|[^\s\w]/gi;
+const TOK = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|\n|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)'|0x[\da-f]+|0b[01]+|B[01]+\b|\d+\.\d+|\d+|[A-Za-z_]\w*|\+\+|--|[-+*/%=!<>]=|&&|\|\||<<|>>|[^\s\w]/gi;
 function lex(src) {
   const out = []; let ln = 1, m; TOK.lastIndex = 0;
   while ((m = TOK.exec(src))) {
@@ -16,6 +16,7 @@ function lex(src) {
   }
   return out;
 }
+const CLS = new Set(['LiquidCrystal', 'LiquidCrystal_I2C', 'Keypad']); // kütüphane nesneleri
 const BIN = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
 export function parse(source) {
   const src = source.trim(), T = lex(src.replace(/^#.*$/gm, (s) => `//${s.slice(2)}`)); let i = 0;
@@ -38,7 +39,7 @@ export function parse(source) {
   const unary = () => { const s = T[i].s; if (s === '!' || s === '-' || s === '~') { i += 1; return { k: 'un', o: s, x: unary() }; } if (s === '++' || s === '--') { i += 1; return { k: 'inc', x: unary(), d: s === '++' ? 1 : -1 }; } return post(); };
   const bin = (l) => { if (l === BIN.length) return unary(); let a = bin(l + 1); while (T[i] && BIN[l].includes(T[i].s)) { const o = T[i++].s; a = { k: 'bin', o, a, b: bin(l + 1) }; } return a; };
   const expr = () => { const s = i, a = bin(0); let e = a; if (T[i] && /^[-+*/%]?=$/.test(T[i].s)) { const o = T[i++].s; e = { k: 'set', x: a, o, b: expr() }; } e.src = src.slice(T[s].a, T[i - 1].b); return e; };
-  const decl = () => { const ln = T[i].ln, ty = type(), l = []; do { if (is(',')) i += 1; const n = T[i++].s; let len = 0, arr = false, e = null; if (is('[')) { arr = true; i += 1; if (!is(']')) len = expr(); eat(']'); } if (is('=')) { i += 1; e = expr(); } l.push({ n, arr, len, e }); } while (is(',')); eat(';'); return { k: 'decl', ln, ty, l }; };
+  const decl = () => { const ln = T[i].ln, ty = type(), l = []; do { if (is(',')) i += 1; const n = T[i++].s; let len = 0, arr = false, e = null; if (is('[')) { arr = true; i += 1; if (!is(']')) len = expr(); eat(']'); while (is('[')) { i += 1; expr(); eat(']'); } } if (is('=')) { i += 1; e = expr(); } l.push({ n, arr, len, e }); } while (is(',')); eat(';'); return { k: 'decl', ln, ty, l }; };
   const block = () => { if (!is('{')) return [stmt()]; i += 1; const l = []; while (!is('}')) l.push(stmt()); i += 1; return l; };
   const stmt = () => {
     const ln = T[i].ln, s = T[i].s;
@@ -55,6 +56,7 @@ export function parse(source) {
   };
   const g = [], f = {};
   while (i < T.length) {
+    if (CLS.has(T[i].s)) { const ln = T[i].ln, cls = T[i++].s, n = T[i++].s; if (is('=')) i += 2; const a = []; if (is('(')) { i += 1; while (!is(')')) { a.push(expr()); if (is(',')) i += 1; } i += 1; } eat(';'); g.push({ k: 'obj', ln, cls, n, a }); continue; }
     let j = i; while (TYPE.has(T[j]?.s)) j += 1;
     if (T[j + 1]?.s === '(') { const ln = T[i].ln; type(); const n = T[i++].s; eat('('); const p = []; while (!is(')')) { const ty = type(); p.push({ ty, n: T[i++].s }); if (is(',')) i += 1; } i += 1; f[n] = { ln, p, b: block(), end: T[i - 1].ln }; } else g.push(decl());
   }
@@ -69,11 +71,31 @@ const sec = (ms) => (ms >= 1000 ? `${num(ms / 1000)} saniye` : `${ms} ms`);
 const trn = (b) => (b ? 'doğru' : 'yanlış');
 // c: çalışma durumu. pins: çıkışlar, in: girişi veren işlev, ser: seri ekran, wait: son delay
 export function* run(P, c) {
-  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {} }); c.ee ??= { d: {}, n: 0 };
+  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {}, obj: {}, lcd: null, kq: null }); c.ee ??= { d: {}, n: 0 };
   const find = (e, n) => { for (let x = e; x; x = x.up) if (n in x.m) return x.m[n]; throw Error(`${n} tanımlı değil`); };
-  const show = (x) => (x.s ? x.v : x.c ? `'${String.fromCharCode(x.v)}'` : String(+x.v.toPrecision(10)).replace('.', ','));
+  const show = (x) => (x.s ? x.v : x.c && !x.v ? 'boş' : x.c ? `'${String.fromCharCode(x.v)}'` : String(+x.v.toPrecision(10)).replace('.', ','));
   const eeW = (a, v, upd) => { const x = Math.trunc(v.v) & 255; if (upd && (c.ee.d[a.v] ?? 255) === x) { c.say = `${a.v}. adreste zaten ${x} var, yazılmadı`; return; } c.ee.d[a.v] = x; c.ee.n += 1; c.say = `${a.v}. adrese ${x} yazıldı`; };
+  // Ekrana ya da porta basılan yazı
+  const prt = (x, b) => (b ? (x.f ? x.v.toFixed(b.v) : x.v.toString(b.v).toUpperCase()) : x.s ? x.v : x.f ? x.v.toFixed(2) : x.c ? String.fromCharCode(x.v) : String(x.v));
+  const lcdNew = () => { c.lcd = { mem: [[], []], x: 0, y: 0, sh: 0, ch: c.lcd?.ch || {}, bl: 1 }; };
+  const lcdPut = (k) => { const l = c.lcd; if (!l) return; l.mem[l.y][l.x] = k; if (++l.x === 40) { l.x = 0; l.y = 1 - l.y; } };
+  const LCD = {
+    begin: () => { lcdNew(); c.say = 'Ekran başladı: 16 sütun, 2 satır'; }, init: () => { lcdNew(); c.lcd.bl = 0; c.say = 'Ekran başladı'; },
+    backlight: () => { if (c.lcd) c.lcd.bl = 1; c.say = 'Ekran ışığı yandı'; }, noBacklight: () => { if (c.lcd) c.lcd.bl = 0; c.say = 'Ekran ışığı söndü'; },
+    clear: () => { if (c.lcd) Object.assign(c.lcd, { mem: [[], []], x: 0, y: 0, sh: 0 }); c.say = 'Ekran silindi, imleç başa döndü'; },
+    setCursor: ([x, y]) => { if (c.lcd) { c.lcd.x = x.v; c.lcd.y = y.v ? 1 : 0; } c.say = `İmleç ${x.v}. sütun, ${y.v}. satırda`; },
+    print: ([x, b]) => { const s = prt(x, b); (x.c ? [x.v & 255] : [...new TextEncoder().encode(s)]).forEach(lcdPut); c.say = `Ekrana yazar: ${s}`; },
+    write: ([x]) => { lcdPut(x.v & 255); c.say = `${x.v} numaralı karakteri yazar`; },
+    createChar: ([n, a]) => { if (c.lcd) c.lcd.ch[n.v & 7] = a.arr.map((r) => r.v); c.say = `${n.v} numaralı karakter tanımlandı`; },
+    scrollDisplayLeft: () => { if (c.lcd) c.lcd.sh = (c.lcd.sh + 1) % 40; c.say = 'Yazı 1 kutu sola kayar'; }, scrollDisplayRight: () => { if (c.lcd) c.lcd.sh = (c.lcd.sh + 39) % 40; c.say = 'Yazı 1 kutu sağa kayar'; },
+  };
+  const OBJ = {
+    LiquidCrystal: LCD, LiquidCrystal_I2C: LCD,
+    Keypad: { getKey: (a, o) => { const k = c.kq; c.kq = null; if (!k) { c.say = 'Basılan tuş yok'; return { v: 0, c: 1, no: 1 }; } const r = o.a[0].arr[k[0]].arr[k[1]]; c.say = `${k[0] + 1}. satır, ${k[1] + 1}. sütun: ${show(r)}`; return r; } },
+  };
+  const STR = { length: (s) => ({ v: s.v.length }) };
   const LIB = {
+    makeKeymap: ([m]) => m,
     digitalPinToInterrupt: ([p]) => ({ v: p.v - 2 }),
     attachInterrupt: ([n, f, m]) => { c.isr[n.v + 2] = { fn: f.fn, m: m.v }; c.say = `${n.v + 2} numaralı pine kesme kuruldu: ${f.fn}`; },
     detachInterrupt: ([n]) => { delete c.isr[n.v + 2]; c.say = `${n.v + 2} numaralı pindeki kesme kapandı`; },
@@ -95,7 +117,7 @@ export function* run(P, c) {
     'Serial.readString': () => { const s = c.rx || ''; c.rx = ''; return { v: s, s: 1 }; },
     'Serial.parseInt': () => { const m = /^\D*?(-?\d+)/.exec(c.rx || ''); c.rx = m ? c.rx.slice(m[0].length) : ''; return { v: m ? +m[1] : 0 }; },
     'Serial.begin': () => { c.say = 'Seri haberleşme başladı'; },
-    'Serial.print': ([x, b]) => { const s = b ? (x.f ? x.v.toFixed(b.v) : x.v.toString(b.v).toUpperCase()) : x.s ? x.v : x.f ? x.v.toFixed(2) : x.c ? String.fromCharCode(x.v) : String(x.v); c.ser += s; c.say = `Ekrana yazar: ${s}`; },
+    'Serial.print': ([x, b]) => { const s = prt(x, b); c.ser += s; c.say = `Ekrana yazar: ${s}`; },
     'Serial.println': (a) => { if (a.length) { LIB['Serial.print'](a); c.say += ', alt satıra geçer'; } else c.say = 'Alt satıra geçer'; c.ser = `${c.ser}\n`.slice(-600); },
     constrain: ([x, a, b]) => ({ ...x, v: Math.min(Math.max(x.v, a.v), b.v) }),
     abs: ([x]) => ({ ...x, v: Math.abs(x.v) }),
@@ -103,7 +125,7 @@ export function* run(P, c) {
   };
   const lv = function* (x, E) { const o = find(E, x.n); if (x.k === 'idx') { const j = (yield* ev(x.x, E)).v; return { get: () => o.a[j] || { v: 0 }, set: (v) => { o.a[j] = wrap(o.ty, v); }, nm: `${x.n}[${j}]` }; } return { get: () => o.v, set: (v) => { o.v = wrap(o.ty, v); }, nm: x.n }; };
   const op = (o, a, b) => {
-    if (o === '+' && (a.s || b.s)) return { v: `${a.s ? a.v : show(a)}${b.s ? b.v : show(b)}`, s: 1 };
+    if (o === '+' && (a.s || b.s)) return { v: prt(a) + prt(b), s: 1 };
     const x = a.v, y = b.v, f = a.f || b.f, r = (v) => ({ v, f });
     switch (o) {
       case '+': return r(x + y); case '-': return r(x - y); case '*': return r(x * y); case '/': return r(f ? x / y : Math.trunc(x / y)); case '%': return r(x % y);
@@ -114,7 +136,8 @@ export function* run(P, c) {
   const ev = function* (e, E) {
     switch (e.k) {
       case 'num': return e.v;
-      case 'var': return e.n in CONST ? { v: CONST[e.n] } : P.f[e.n] ? { v: 0, fn: e.n } : find(E, e.n).v;
+      case 'var': return e.n in CONST ? { v: CONST[e.n] } : P.f[e.n] ? { v: 0, fn: e.n } : ((o) => (o.a ? { v: 0, arr: o.a } : o.v))(find(E, e.n));
+      case 'list': { const l = []; for (const x of e.l) l.push(yield* ev(x, E)); return { v: 0, arr: l }; }
       case 'idx': return (yield* lv(e, E)).get();
       case 'cast': return wrap(e.ty, yield* ev(e.x, E));
       case 'un': { const x = yield* ev(e.x, E); return e.o === '!' ? { v: +!x.v } : e.o === '-' ? { v: -x.v, f: x.f } : { v: ~x.v }; }
@@ -125,6 +148,9 @@ export function* run(P, c) {
         const a = []; for (const x of e.a) a.push(yield* ev(x, E));
         const F = P.f[e.n];
         if (F) { const N = { m: {}, up: c.G }; F.p.forEach((p, j) => { N.m[p.n] = { ty: p.ty, v: wrap(p.ty, a[j]) }; }); c.say = `${e.n} çağrıldı`; yield F.ln; const s = yield* body(F.b, N); c.env = E; c.say = `${e.n} bitti, çağrıldığı yere döner`; return s?.r || { v: 0 }; }
+        const [on, me] = e.n.split('.'), ob = c.obj[on];
+        if (ob) { const M = OBJ[ob.cls][me]; if (!M) throw Error(`${e.n} bilinmiyor`); return M(a, ob) || { v: 0 }; }
+        if (me && STR[me] && !LIB[e.n]) return STR[me](find(E, on).v, a);
         if (!LIB[e.n]) throw Error(`${e.n} bilinmiyor`);
         return LIB[e.n](a) || { v: 0 };
       }
@@ -136,9 +162,10 @@ export function* run(P, c) {
   const st = function* (s, E) {
     switch (s.k) {
       case 'decl': for (const d of s.l) {
-        if (d.arr) { const x = d.e ? d.e.l : [], a = []; for (const y of x) a.push(wrap(s.ty, yield* ev(y, E))); if (d.len) { const n = (yield* ev(d.len, E)).v; while (a.length < n) a.push({ v: 0 }); } E.m[d.n] = { ty: s.ty, a }; c.say = `${d.n} dizisi kuruldu`; } else { E.m[d.n] = { ty: s.ty, v: d.e ? wrap(s.ty, yield* ev(d.e, E)) : { v: 0 } }; c.say = `${d.n} = ${show(E.m[d.n].v)}`; }
+        if (d.arr) { const x = d.e ? d.e.l : [], a = []; for (const y of x) { const v = yield* ev(y, E); a.push(v.arr ? v : wrap(s.ty, v)); } if (d.len) { const n = (yield* ev(d.len, E)).v; while (a.length < n) a.push({ v: 0 }); } E.m[d.n] = { ty: s.ty, a }; c.say = `${d.n} dizisi kuruldu`; } else { E.m[d.n] = { ty: s.ty, v: d.e ? wrap(s.ty, yield* ev(d.e, E)) : s.ty === 'str' ? { v: '', s: 1 } : { v: 0 } }; c.say = `${d.n} = ${show(E.m[d.n].v)}`; }
       } yield s.ln; return null;
       case 'expr': c.say = ''; yield* ev(s.e, E); yield s.ln; return null;
+      case 'obj': { const a = []; for (const x of s.a) a.push(yield* ev(x, E)); c.obj[s.n] = { cls: s.cls, a }; c.say = `${s.n} nesnesi kuruldu`; yield s.ln; return null; }
       case 'block': return yield* body(s.l, E);
       case 'if': { const v = yield* cond(s.c, E, s.ln, 'içine girer', s.b ? 'else’e geçer' : 'atlar'); return v ? yield* body(s.a, E) : s.b ? yield* body(s.b, E) : null; }
       case 'while': while (yield* cond(s.c, E, s.ln, 'içine girer', 'döngü biter')) { const r = yield* body(s.a, E); if (r === 'b') break; if (r) return r; } return null;
@@ -178,8 +205,9 @@ export const monitor = (s, baud = 9600, n = 5) => { const l = s.split('\n'); if 
 // mon(sel): seri ekran göster. send(sel): gönderilecek yazılar. ses(sel): ses düğmesi. tick: adım adım giderken her turda geçen ms
 // keys(sel): basılıp bırakılan girişler [[pin, 'bas yazısı', 'bırak yazısı', boştaki değer]]
 // pow: Baştan düğmesi enerjiyi kesip verir (EEPROM hep korunur)
+// pad(sel): tuş takımı düğmeleri, satır satır [['1', '2', …], …]
 // groups: choose'daki gibi seçenekler. src(sel) kod, view(c, sel) çizim, info(c, sel) ek satırlar
-export function mountRun(box, { groups = [], src, view, info = () => [], live = [], keys = () => [], dials = () => [], tap = () => null, mon = () => 0, send = () => [], ses = () => 0, tick = 0, pow = 0 }) {
+export function mountRun(box, { groups = [], src, view, info = () => [], live = [], keys = () => [], pad = () => null, dials = () => [], tap = () => null, mon = () => 0, send = () => [], ses = () => 0, tick = 0, pow = 0 }) {
   const ee = { d: {}, n: 0 }, down = {}, dv = {}, sel = groups.map(([, o]) => o[0][0]);
   let c, gen, ln, tm = 0, isr = null, back = 0, due = 0;
   const hid = () => !box.isConnected;
@@ -218,12 +246,13 @@ export function mountRun(box, { groups = [], src, view, info = () => [], live = 
     due = performance.now() + (free ? 60 : c.wait); tm = setTimeout(play, free ? 60 : c.wait);
   };
   const go = (foc) => {
-    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${dials(sel).map((d, i) => `<label class="sm-dial"><span>${d[1]}</span><b></b><input type="range" min="${d[2]}" max="${d[3]}" value="${dv[d[1]] ?? d[4]}" data-dial="${i}"></label>`).join('')}${tap(sel) ? `<button class="btn ghost block sm-key" data-tap>${tap(sel)[1]}</button>` : ''}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
+    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${pad(sel) ? `<div class="kp" role="group" aria-label="Tuş takımı" style="--k:${pad(sel)[0].length}">${pad(sel).map((r, i) => r.map((k, j) => `<button data-pad="${i},${j}" class="${/\d/.test(k) ? '' : 'alt'}">${k}</button>`).join('')).join('')}</div>` : ''}${dials(sel).map((d, i) => `<label class="sm-dial"><span>${d[1]}</span><b></b><input type="range" min="${d[2]}" max="${d[3]}" value="${dv[d[1]] ?? d[4]}" data-dial="${i}"></label>`).join('')}${tap(sel) ? `<button class="btn ghost block sm-key" data-tap>${tap(sel)[1]}</button>` : ''}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
       <div class="btn-row sm-b"><button class="btn ghost" data-run>Çalıştır</button><button class="btn" data-step>Sonraki satır</button></div><button class="btn ghost block sm-re" data-re>${pow ? 'Enerjiyi kes, ver' : 'Baştan'}</button>`;
     upd();
     groups.forEach(([g], i) => $$(`[data-${g}]`, box).forEach((b) => b.addEventListener('click', () => { sel[i] = b.dataset[g]; reset(); go(`[data-${g}="${sel[i]}"]`); })));
     $$('[data-key]', box).forEach((b) => b.addEventListener('click', () => { const p = keys(sel)[b.dataset.key][0]; down[p] = !down[p]; if (!irq(p)) upd(); }));
     $$('[data-dial]', box).forEach((b) => { const d = dials(sel)[b.dataset.dial], f = () => { b.previousElementSibling.textContent = d[5](+b.value); }; f(); b.addEventListener('input', () => { dv[d[1]] = +b.value; f(); upd(); }); });
+    $$('[data-pad]', box).forEach((b) => b.addEventListener('click', () => { if (!gen) reset(); c.kq = b.dataset.pad.split(',').map(Number); if (!tm) c.say = `${b.textContent} tuşuna basıldı, getKey satırında okunacak`; upd(); }));
     $('[data-tap]', box)?.addEventListener('click', () => { c.vur = 1; upd(); });
     $$('[data-snd]', box).forEach((b) => b.addEventListener('click', () => { if (!gen) reset(); c.rx = (c.rx || '') + b.dataset.snd; upd(); }));
     const sb = $('[data-ses]', box), st = () => { sb.textContent = sesOn ? 'Sesi kapat' : 'Sesi aç'; sb.setAttribute('aria-pressed', sesOn); };
