@@ -2,6 +2,7 @@
 import { list, see, load, SAFE, OKAY, USB } from './foy11.js';
 import { linkFig } from './topics-seri.js';
 import { mgr, padFig, padWire, lcdFig, lcdPin, L2, S_KEY, S_KEYX, S_SIFRE, S_LCD, S_GERI, S_GERI2, S_KALP } from './topics-ekran.js';
+import { lmFig, dhtFig, pirPin, hcPin, isiFig, ldrFig, pirFig, mesFig, S_LM, S_LML, S_LMU, S_DHT, S_LAM, S_PIR, S_MES, S_PARK } from './topics-algi.js';
 
 const lcd = (a, b, o) => () => lcdFig(L2(a, b), o);
 
@@ -44,5 +45,93 @@ export const UYG12 = {
     ],
     learn: 'Ekran, yeni yazıyı eskisinin <b>üstüne</b> yazar, kalanı silmez. Yazı görünmüyorsa önce <b>potansiyometreye</b> bakılır.',
     after: 'Üst satıra adını <b>ortalayarak</b> yaz, alt satırda saniye saysın.',
+  },
+  3: {
+    title: 'LM35 ile Termometre', short: 'Sıcaklığı ölçme, LCD’de gösterme, uyarı',
+    amac: 'Sıcaklığı LM35 ile ölçüp ekrana yazdırmak, ısınınca LED yakmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'LM35', '16x2 LCD ekran', '10 kΩ potansiyometre', 'İki 220 Ω direnç', 'LED', 'Bağlantı kabloları', 'Multimetre'],
+    warn: `${SAFE} LM35 ters takılırsa <b class="in">çok ısınır</b>. Isınıyorsa dokunma, USB’yi çıkar.`, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Uno’nun 5 V’u tam 5 V değildir. Sensör de yarım derece kadar yanılabilir.',
+    rows: (v, g) => [
+      list('Devreyi kur', 'Kurulum', 'LM35’in <b>düz yüzü</b> sana baksın. Bacakları soldan sağa 5 V, A0, GND.', lmFig, [USB, 'Sol bacak 5 V’ta', 'Sağ bacak GND’de', OKAY]),
+      load(S_LM, ' LM35’in ısınmadığını kontrol et.'),
+      ['Çıkış gerilimi', 'V', 0.25, 'OUT', '<b>A0 ile GND</b> arasını ölç. Kademe: <b>DCV</b>, en küçük.', lmFig, '', { range: [0.1, 0.4], du: 'mV', far: 'Oda sıcaklığında 200 – 300 mV olmalı. Bacakları kontrol et.' }],
+      ['Ekrandaki sıcaklık', 'O', g(2, 'V', 'mV') * 100, 'Sıcaklık', 'Seri ekranı aç, yazan <b>dereceyi</b> yaz.', () => isiFig(24, ['? °C']), 'Gerilim × 100', { tol: [6, 12], lbl: 'Ekrandaki sayı', ph: 'Derece', bad: 'Gerilimi yeniden ölç. Program ile bağlantı aynı pini mi kullanıyor?' }],
+      see('Parmağınla ısıt', 'Isıtma', 'LM35’i iki parmağınla <b>30 saniye</b> tut, ekrana bak.', () => isiFig(31, ['31 °C']), ['Sayı yavaş yavaş artar', 'Sayı azalır', 'Değişmez'], 'OUT bacağı A0’da mı?'),
+      list('LCD’yi ekle', 'LCD', 'USB’yi çıkar. Ekranı <b>2. uygulamadaki</b> gibi bağla.', () => lcdPin('ver'), [USB, 'LCD bağlandı', 'LM35 yerinde duruyor', OKAY]),
+      see('LCD’li termometre', 'Ekran', 'Programı yükle, ekrana bak.', lcd('Sicaklik', [50, 52, 46, 52, 52, 223, 67]), ['Alt satırda sıcaklık yazıyor', 'Dolu kutular', 'Boş'], 'Potansiyometreyi çevir. Sonra RS, E ve veri tellerini kontrol et.', 1, S_LML),
+      see('Uyarı LED’i', 'Uyarı', 'LED’i 220 Ω ile <b>13</b>’e bağla, programı yükle. LM35’i ısıt, sonra bırak.', () => isiFig(31, ['31 °C'], 1), ['30’u geçince yanar, 28’in altında söner', '30’da hızla yanıp söner', 'Hep yanık'], 'Oda 28 °C’den sıcaksa programdaki iki eşiği 3 derece artır.', 1, S_LMU),
+    ],
+    learn: 'LM35 <b>1 °C için 10 mV</b> verir. Uyarıda iki ayrı eşik kullanılırsa LED sınırda titremez.',
+    after: 'Sıcaklık 35 °C’yi geçince LCD’nin üst satırında <b>DIKKAT</b> yazsın.',
+  },
+  4: {
+    title: 'Kendiliğinden Kısılan Lamba', short: 'LDR ile LED parlaklığını ayarlama',
+    amac: 'Ortam karardıkça LED’i daha parlak yakmak, LDR’nin yerinin etkisini görmek.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'LDR', '10 kΩ direnç', 'LED ve 220 Ω direnç', 'Bağlantı kabloları'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Odanın ışığı ve LDR’nin modeli sayıyı değiştirir.',
+    rows: (v, g) => [
+      list('Devreyi kur', 'Kurulum', 'LDR 5 V tarafında, 10 kΩ GND tarafında. Orta nokta <b>A0</b>’a. LED 220 Ω ile <b>3</b>’e.', () => ldrFig(1), [USB, 'LDR’nin bir ucu 5 V’ta', 'LED 3 numaralı pinde', OKAY]),
+      load(S_LAM),
+      ['Aydınlıkta sayı', 'I', 700, 'Aydınlık', 'Seri ekranı aç. LDR açıkken yazan sayıyı yaz.', () => ldrFig(1), '', { range: [300, 1023], dig: 4, far: 'Sayı küçükse LDR ile direnç yer değiştirmiş olabilir.', lbl: 'Ekrandaki sayı', ph: 'Sayı' }],
+      ['Karanlıkta sayı', 'I', 100, 'Karanlık', 'LDR’yi avucunla <b>tamamen kapat</b>, sayıyı yaz.', () => ldrFig(1), '', { range: [1, 299], far: 'Işık sızmasın, kalem kapağı da kullanabilirsin.', lbl: 'Ekrandaki sayı', ph: 'Sayı' }],
+      see('LED’e bak', 'LED', 'LDR’yi yavaşça kapat. LED ne yapıyor?', () => ldrFig(1, 120, 0.88), ['Yavaşça parlaklaşıyor', 'Yavaşça sönüyor', 'Birden yanıyor'], 'Sönüyorsa LDR GND tarafındadır. Birden yanıyorsa pin 3 yerine PWM olmayan pin kullanılmıştır.'),
+      see('LDR’nin yerini değiştir', 'Ters devre', 'USB’yi çıkar, <b>LDR ile 10 kΩ</b> direncin yerini değiştir. Program aynı kalsın. LDR’yi yine kapat.', () => ldrFig(0), ['LED sönükleşir', 'LED parlaklaşır', 'LED hep yanar'], 'LDR şimdi GND tarafında mı?'),
+      see('Programı düzelt', 'Düzeltme', 'Bu programda <b>255 −</b> yok. Yükle, LDR’yi kapat.', () => ldrFig(0, 900, 0.88), ['LED parlaklaşır', 'LED sönükleşir', 'Değişmez'], 'Yeni programı yüklediğinden emin ol.', 1, S_LAM.replace('255 - isik / 4', 'isik / 4')),
+    ],
+    extra: (m) => (m[2] > 0 && m[3] > 0 ? `<span>Aydınlık ile karanlık arasındaki fark <b>${Math.round(m[2] - m[3])}</b>. Eşik için ikisinin ortası uygundur: <b>${Math.round((m[2] + m[3]) / 2)}</b>.</span>` : ''),
+    learn: 'LDR’nin yeri değişince sayı <b>ters yönde</b> değişir. Devre ile program birbirine uymalıdır.',
+    after: 'Ortam çok aydınlıkken LED tamamen sönsün.',
+  },
+  5: {
+    title: 'DHT11 ile Nem Ölçme', short: 'Sıcaklık ve nemi birlikte okuma',
+    amac: 'DHT11 sensörüyle odanın sıcaklığını ve nemini okumak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'DHT11 modülü', 'Bağlantı kabloları'],
+    warn: `${SAFE} Sensöre <b class="in">su değdirme</b>.`, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'DHT11 sıcaklıkta 2 °C, nemde %5 yanılabilir.',
+    rows: () => [
+      list('Kütüphaneyi kur', 'Kütüphane', 'Kütüphane yöneticisinde <b>dht sensor library</b> ara. Adafruit’inkini kur.', () => mgr('dht sensor library', 'DHT sensor library', 'Adafruit', 2), ['Adafruit’in kütüphanesini seçtim', 'Yanında istediği kütüphaneyi de kurdum']),
+      list('Devreyi kur', 'Kurulum', 'Modülün üstündeki yazılara göre bağla. DATA <b>7</b> numaralı pine gider.', dhtFig, [USB, 'VCC 5 V’ta', 'DATA 7 numaralı pinde', OKAY]),
+      load(S_DHT),
+      ['Odanın sıcaklığı', 'O', 24, 'Sıcaklık', 'Seri ekranı aç, <b>sıcaklığı</b> yaz.', () => isiFig(24, ['? °C']), '', { range: [8, 42], far: 'Sensörü elinle tutma, birkaç dakika bekle.', lbl: 'Ekrandaki sayı', ph: 'Derece' }],
+      ['Odanın nemi', 'I', 45, 'Nem', 'Aynı satırdaki <b>nemi</b> yaz.', () => isiFig(24, ['Nem %?']), '', { range: [15, 95], far: 'DHT11 %20’nin altını doğru ölçemez.', lbl: 'Nem (%)', ph: 'Sayı' }],
+      see('Üfle', 'Nefes', 'Sensöre yakından <b>yavaşça hohla</b>. Nem nasıl değişiyor?', () => isiFig(27, ['Nem %80']), ['Hızla artar, sonra yavaşça iner', 'Azalır', 'Değişmez'], 'Biraz daha yakından hohla, 4 saniye bekle.'),
+      see('Teli çıkar', 'Hata', '<b>DATA</b> telini çıkar, ekrana bak. Sonra geri tak.', dhtFig, ['Okunamadi yazar', 'Son sayı kalır', 'Program durur'], 'Çıkardığın tel DATA olmalı. 2 saniye bekle.'),
+    ],
+    learn: 'DHT11 ölçtüğünü <b>dijital</b> olarak gönderir, kütüphane çözer. Sayı gelmezse program bunu <b>isnan</b> ile anlar.',
+    after: 'Nem %70’i geçince bir LED yansın.',
+  },
+  6: {
+    title: 'Hareket Sensörü', short: 'PIR ile hareket algılama, süre ayarı',
+    amac: 'PIR sensörüyle hareketi algılayıp LED yakmak, ayarlarını denemek.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'HC-SR501 PIR sensörü', 'LED ve 220 Ω direnç', 'Küçük tornavida', 'Bağlantı kabloları', 'Saat'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Süre ayarı tam ölçekli değildir, her sensörde biraz farklı çıkar.',
+    rows: () => [
+      list('Ayarları yap', 'Ayar', 'Süre ayarını <b>en aza</b>, jumperı <b>H</b> konumuna getir.', pirPin, ['Süre en azda', 'Jumper H’de', 'Tornavidayla zorlamadım']),
+      list('Devreyi kur', 'Kurulum', 'OUT ucunu <b>2</b>’ye, LED’i 220 Ω ile <b>13</b>’e bağla. Uçların adı beyaz kubbenin altında yazabilir.', pirPin, [USB, 'VCC 5 V’ta', 'OUT 2 numaralı pinde', OKAY]),
+      load(S_PIR),
+      see('İlk dakika', 'Isınma', 'Sensörün önünden çekil, <b>1 dakika</b> bekle. LED ne yaptı?', () => pirFig(0, 0), ['Önce yanıp söndü, sonra durdu', 'Hep sönüktü', 'Hiç sönmüyor'], 'Hep sönük kaldıysa da olur. Hiç sönmüyorsa süre ayarını azalt, önünde hareket olmasın.'),
+      see('Önünden geç', 'Hareket', 'Yaklaşık <b>2 metre</b> öteden yürü.', () => pirFig(1, 1), ['LED yanar, ekrana 1 yazılır', 'Yalnız ekrana yazılır', 'Hiçbir şey olmaz'], 'VCC, OUT ve GND uçlarını kontrol et. Mesafe ayarını biraz artır.'),
+      ['Ne kadar yanıyor?', 'T', 4, 'Süre', 'Bir kez geç, sonra <b>hiç kıpırdama</b>. LED’in yanık kaldığı süreyi ölç.', () => pirFig(0, 1), '', { range: [1, 12], du: 's', far: 'Süre ayarı en azda mı? Sen ya da arkadaşların kıpırdıyor olabilir.', ph: 'Saniye' }],
+      see('Sürekli hareket, H', 'H konumu', 'Sensörün önünde <b>20 saniye</b> durmadan hareket et.', () => pirFig(1, 1), ['LED hiç sönmez', 'Arada söner', 'Hiç yanmaz'], 'Jumper H konumunda mı?'),
+      see('Sürekli hareket, L', 'L konumu', 'USB’yi çıkar, jumperı <b>L</b>’ye al, yeniden tak. 1 dakika bekle, yine 20 saniye hareket et.', () => pirFig(1, 0), ['Arada söner, yeniden yanar', 'LED hiç sönmez', 'Hiç yanmaz'], 'Jumper L konumunda mı? Isınma süresini bekledin mi?'),
+    ],
+    learn: 'PIR yalnız <b>hareketi</b> algılar, duran kişiyi algılamaz. Lamba için <b>H</b> konumu uygundur.',
+    after: 'Hareket olunca buzzer <b>üç kez</b> ötsün.',
+  },
+  7: {
+    title: 'Ultrasonik Mesafe', short: 'Cetvelle karşılaştırma, park sensörü',
+    amac: 'HC-SR04 ile mesafe ölçüp cetvelle karşılaştırmak, park sensörü yapmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'HC-SR04 sensör', 'Buzzer', 'Cetvel ya da metre', 'Karton kutu', 'Sünger ya da kalın kumaş', 'Bağlantı kabloları'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Sıcaklık sesin hızını değiştirir. Program virgülden sonrasını da atar, 1 cm eksik görünebilir.',
+    rows: () => [
+      list('Devreyi kur', 'Kurulum', 'Trig <b>9</b>, Echo <b>8</b> numaralı pine gider.', hcPin, [USB, 'VCC 5 V’ta', 'Trig ile Echo karışmadı', OKAY]),
+      load(S_MES),
+      ['10 cm', 'I', 10, '10 cm', 'Kutuyu cetvelle <b>10 cm</b> öteye koy. Seri ekrandaki sayıyı yaz.', () => mesFig(10), '', { tol: [10, 20], exp: 'Cetvelle', lbl: 'Ekrandaki sayı (cm)', ph: 'cm', bad: 'Cetveli silindirlerin ucundan başlat. Kutu dik dursun.' }],
+      ['30 cm', 'I', 30, '30 cm', 'Kutuyu <b>30 cm</b>’ye al.', () => mesFig(30), '', { tol: [5, 10], exp: 'Cetvelle', lbl: 'Ekrandaki sayı (cm)', ph: 'cm', bad: 'Masanın üstünde başka cisim olmasın, kutu dik dursun.' }],
+      ['100 cm', 'I', 100, '100 cm', 'Sensörü <b>1 metre</b> ötedeki duvara çevir.', () => mesFig(100), '', { tol: [4, 8], exp: 'Cetvelle', lbl: 'Ekrandaki sayı (cm)', ph: 'cm', bad: 'Sensör duvara dik bakmalı. Arada cisim olmasın.' }],
+      see('Engeli eğ', 'Eğik', 'Kutuyu 30 cm’de tut, yaklaşık <b>45°</b> çevir.', () => mesFig(30, { gizli: 1 }), ['Sayı bozulur, oynar', 'Hep 30 kalır', 'Hep 0 yazar'], 'Biraz daha eğ. Ses yana sekip dönmemeli.'),
+      see('Park sensörü', 'Park', 'Buzzer’ı <b>7</b> ile GND arasına bağla, programı yükle. Elini yavaşça yaklaştır.', () => mesFig(20, { buz: 1 }), ['Ses sıklaşır', 'Ses seyrekleşir', 'Hiç ötmez'], 'Buzzer’ın artı ucu 7 numarada mı? 1 metreden yakın olmalısın.', 1, S_PARK),
+    ],
+    learn: 'Sensör, sesin gidip gelme süresini ölçer. Engel <b>düz, sert ve dik</b> olursa sonuç doğru çıkar.',
+    after: 'Mesafe 10 cm’nin altına inince ses <b>hiç kesilmesin</b>.',
   },
 };

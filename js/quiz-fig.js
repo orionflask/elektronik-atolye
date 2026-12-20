@@ -29,6 +29,7 @@ import { buzFig } from './topics-zaman.js';
 import { potFig, divFig, pwmFig } from './topics-analog.js';
 import { edgeFig, timeFig, powFig } from './topics-irq.js';
 import { mgr, padFig, lcdFig, L2 } from './topics-ekran.js';
+import { lmFig, ldrFig, pirFig, mesFig } from './topics-algi.js';
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
@@ -527,4 +528,23 @@ export const QF = [
   { t: 'lcd', q: 'I²C modülünün SDA ve SCL uçları Uno’da nereye gider?', a: ['A4 ve A5', '0 ve 1', '12 ve 11', '5 V ve GND'], e: 'SDA A4, SCL A5.' },
   { t: 'lcd', q: '100’den sonra aynı yere 99 yazılınca ekranda ne görünür?', a: ['990', '99', '100', '9'], e: 'Son rakam silinmez, boşluk yazmak gerekir.' },
   { t: 'lcd', q: 'Kendi şeklini ekrana tanıtan komut hangisidir?', a: ['lcd.createChar', 'lcd.clear', 'lcd.setCursor', 'lcd.begin'], e: 'En çok 8 şekil saklanır.' },
+  // 11. sınıf 3.4
+  { t: 'sicaklik-nem', q: 'LM35 her 1 °C için kaç mV verir?', a: ['10 mV', '1 mV', '100 mV', '5 mV'], e: '25 °C’de 250 mV ölçülür.' },
+  { t: 'sicaklik-nem', q: 'LM35’in çıkışında 320 mV var. Sıcaklık kaçtır?', a: ['32 °C', '3,2 °C', '320 °C', '16 °C'], e: '320 / 10 = 32.' },
+  { t: 'sicaklik-nem', q: 'LM35’in sol bacağı nereye bağlanır?', f: () => lmFig(), a: ['5 V', 'GND', 'A0', 'Pin 7'], e: 'Düz yüzü sana bakarken soldan sağa: 5 V, çıkış, GND.' },
+  { t: 'sicaklik-nem', q: 'Sıfırın altındaki sıcaklığı hangisi ölçer?', a: ['DHT22', 'DHT11', 'LDR', 'PIR'], e: 'DHT22 −40 °C’ye kadar ölçer.' },
+  { t: 'sicaklik-nem', q: 'DHT11 ne ölçer?', a: ['Sıcaklık ve nem', 'Yalnız nem', 'Işık ve nem', 'Mesafe'], e: 'İkisini tek telden dijital gönderir.' },
+  { t: 'sicaklik-nem', q: '<code>isnan(nem)</code> ne zaman doğru olur?', a: ['Sensörden sayı gelmeyince', 'Nem 0 olunca', 'Nem %100 olunca', 'Program başlayınca'], e: 'Tel çıktığında ya da pin yanlışken böyle olur.' },
+  { t: 'isik-hareket', q: 'Karanlıkta bu devrede A0 sayısı ne olur?', f: () => ldrFig(1), a: ['Küçülür', 'Büyür', 'Değişmez', '1023 olur'], e: 'LDR’nin direnci artar, A0 GND’ye yaklaşır.' },
+  { t: 'isik-hareket', q: 'PIR sensörü neyi algılar?', f: () => pirFig(1, 1), a: ['Kızılötesi ışımanın değişimini', 'Sesin yankısını', 'Havanın nemini', 'Cismin rengini'], e: 'Sıcak bir canlı hareket edince çıkış 1 olur.' },
+  { t: 'isik-hareket', q: 'PIR’in çıkışı hangi komutla okunur?', a: ['digitalRead', 'analogRead', 'analogWrite', 'tone'], e: 'Çıkışı yalnız 0 ya da 1’dir.' },
+  { t: 'isik-hareket', q: 'PIR’e enerji verince neden beklenir?', a: ['Ortama alışması 30 – 60 saniye sürer', 'Pili dolar', 'Programı siler', 'Merceği açılır'], e: 'Bu sürede yanlış algılama yapabilir.' },
+  { t: 'isik-hareket', q: 'Hareket sürdükçe çıkışın kesilmemesi için jumper nerede olur?', a: ['H', 'L', 'Takılmaz', 'GND'], e: 'H’de her hareket süreyi yeniden başlatır.' },
+  { t: 'isik-hareket', q: 'LDR ile direncin yeri değişti. Programda ne değişir?', a: ['Karşılaştırma işareti', 'Baud hızı', 'Pin türü', 'Kütüphane'], e: 'Sayı artık ters yönde değişir.' },
+  { t: 'mesafe', q: 'Ultrasonik sensör mesafeyi nasıl bulur?', f: () => mesFig(80), a: ['Sesin gidip gelme süresinden', 'Işığın renginden', 'Cismin sıcaklığından', 'Havanın neminden'], e: 'Süre uzadıkça cisim uzaktır.' },
+  { t: 'mesafe', q: 'Mesafe hesabında süre neden 2’ye bölünür?', a: ['Ses gidip geldiği için', 'İki pin olduğu için', 'Ses yavaşladığı için', '5 V kullanıldığı için'], e: 'Süre iki yolun toplamıdır.' },
+  { t: 'mesafe', q: 'HC-SR04’te ses göndermeyi başlatan uç hangisidir?', a: ['Trig', 'Echo', 'VCC', 'GND'], e: '10 µs’lik darbe yeter.' },
+  { t: 'mesafe', q: 'Echo süresi 1.166 µs. Mesafe yaklaşık kaçtır?', a: ['20 cm', '40 cm', '10 cm', '117 cm'], e: '1.166 × 0,0343 / 2 ≈ 20.' },
+  { t: 'mesafe', q: 'Hangi engelin yankısı en zayıftır?', a: ['Sünger', 'Duvar', 'Karton', 'Cam'], e: 'Yumuşak yüzey sesi yutar.' },
+  { t: 'mesafe', q: 'HC-SR04 yaklaşık hangi aralığı ölçer?', a: ['2 – 400 cm', '0 – 10 cm', '5 – 50 m', '1 – 20 mm'], e: '2 cm’den yakında sonuç yanlıştır.' },
 ];

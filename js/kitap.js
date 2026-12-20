@@ -202,11 +202,11 @@ export const KITAP11 = {
         { no: '3.1', title: 'Kütüphane Dosyası Yükleme', konular: ['kutuphane'] },
         { no: '3.2', title: 'Keypad Uygulamaları', konular: ['tus-takimi'] },
         { no: '3.3', title: 'LCD Ekran Uygulamaları', konular: ['lcd'] },
-        { no: '3.4', title: 'Sensör Uygulamaları', konular: [], bekle: ['Sıcaklık ve Nem', 'Işık ve Hareket', 'Mesafe Ölçme'] },
+        { no: '3.4', title: 'Sensör Uygulamaları', konular: ['sicaklik-nem', 'isik-hareket', 'mesafe'] },
         { no: '3.5', title: 'Elektrik Motor Uygulamaları', konular: [], bekle: ['DC Motor', 'Step Motor', 'Servo Motor'] },
         { no: '3.6', title: 'Haberleşme Uygulamaları', konular: [], bekle: ['Haberleşme Türleri', 'Bluetooth', 'Kızılötesi Kumanda', 'RFID', 'Wi-Fi', 'Robot Araç', 'Kablosuz Modül', 'İvme Sensörü', 'Çizgi İzleyen Robot'] },
       ],
-      uygulamalar: [1, 2], testYok: true, // birim testi son adımda açılacak
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7], testYok: true, // birim testi son adımda açılacak
     },
   ],
 };

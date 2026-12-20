@@ -16,7 +16,7 @@ function lex(src) {
   }
   return out;
 }
-const CLS = new Set(['LiquidCrystal', 'LiquidCrystal_I2C', 'Keypad']); // kütüphane nesneleri
+const CLS = new Set(['LiquidCrystal', 'LiquidCrystal_I2C', 'Keypad', 'DHT']); // kütüphane nesneleri
 const BIN = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
 export function parse(source) {
   const src = source.trim(), T = lex(src.replace(/^#.*$/gm, (s) => `//${s.slice(2)}`)); let i = 0;
@@ -66,17 +66,17 @@ const wrap = (ty, x) => {
   if (x.s) return x; const v = x.v;
   return ty === 'float' ? { v: Math.fround(v), f: 1 } : ty === 'bool' ? { v: v ? 1 : 0 } : ty === 'byte' ? { v: Math.trunc(v) & 255 } : ty === 'uint' ? { v: Math.trunc(v) & 65535 } : ty === 'long' ? { v: Math.trunc(v) | 0 } : ty === 'ulong' ? { v: Math.trunc(v) >>> 0 } : ty === 'char' ? { v: Math.trunc(v), c: 1 } : { v: ((Math.trunc(v) + 32768) & 65535) - 32768 };
 };
-const CONST = { HIGH: 1, LOW: 0, OUTPUT: 1, INPUT: 0, INPUT_PULLUP: 2, true: 1, false: 0, LED_BUILTIN: 13, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, RISING: 3, FALLING: 2, CHANGE: 1, BIN: 2, DEC: 10, HEX: 16 };
+const CONST = { HIGH: 1, LOW: 0, OUTPUT: 1, INPUT: 0, INPUT_PULLUP: 2, true: 1, false: 0, LED_BUILTIN: 13, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, RISING: 3, FALLING: 2, CHANGE: 1, BIN: 2, DEC: 10, HEX: 16, DHT11: 11, DHT22: 22 };
 const sec = (ms) => (ms >= 1000 ? `${num(ms / 1000)} saniye` : `${ms} ms`);
 const trn = (b) => (b ? 'doğru' : 'yanlış');
 // c: çalışma durumu. pins: çıkışlar, in: girişi veren işlev, ser: seri ekran, wait: son delay
 export function* run(P, c) {
   Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {}, obj: {}, lcd: null, kq: null }); c.ee ??= { d: {}, n: 0 };
   const find = (e, n) => { for (let x = e; x; x = x.up) if (n in x.m) return x.m[n]; throw Error(`${n} tanımlı değil`); };
-  const show = (x) => (x.s ? x.v : x.c && !x.v ? 'boş' : x.c ? `'${String.fromCharCode(x.v)}'` : String(+x.v.toPrecision(10)).replace('.', ','));
+  const show = (x) => (x.s ? x.v : x.c && !x.v ? 'boş' : x.c ? `'${String.fromCharCode(x.v)}'` : Number.isNaN(x.v) ? 'nan' : String(+x.v.toPrecision(10)).replace('.', ','));
   const eeW = (a, v, upd) => { const x = Math.trunc(v.v) & 255; if (upd && (c.ee.d[a.v] ?? 255) === x) { c.say = `${a.v}. adreste zaten ${x} var, yazılmadı`; return; } c.ee.d[a.v] = x; c.ee.n += 1; c.say = `${a.v}. adrese ${x} yazıldı`; };
   // Ekrana ya da porta basılan yazı
-  const prt = (x, b) => (b ? (x.f ? x.v.toFixed(b.v) : x.v.toString(b.v).toUpperCase()) : x.s ? x.v : x.f ? x.v.toFixed(2) : x.c ? String.fromCharCode(x.v) : String(x.v));
+  const prt = (x, b) => (b ? (x.f ? x.v.toFixed(b.v) : x.v.toString(b.v).toUpperCase()) : x.s ? x.v : x.f ? (Number.isNaN(x.v) ? 'nan' : x.v.toFixed(2)) : x.c ? String.fromCharCode(x.v) : String(x.v));
   const lcdNew = () => { c.lcd = { mem: [[], []], x: 0, y: 0, sh: 0, ch: c.lcd?.ch || {}, bl: 1 }; };
   const lcdPut = (k) => { const l = c.lcd; if (!l) return; l.mem[l.y][l.x] = k; if (++l.x === 40) { l.x = 0; l.y = 1 - l.y; } };
   const LCD = {
@@ -93,9 +93,15 @@ export function* run(P, c) {
     LiquidCrystal: LCD, LiquidCrystal_I2C: LCD,
     Keypad: { getKey: (a, o) => { const k = c.kq; c.kq = null; if (!k) { c.say = 'Basılan tuş yok'; return { v: 0, c: 1, no: 1 }; } const r = o.a[0].arr[k[0]].arr[k[1]]; c.say = `${k[0] + 1}. satır, ${k[1] + 1}. sütun: ${show(r)}`; return r; } },
   };
+  // DHT: c.in('T') sıcaklık, c.in('N') nem, c.in('K') veri teli çıkık
+  const dht = (k) => () => ({ v: c.in?.('K') ? NaN : c.in?.(k) ?? 0, f: 1 });
+  OBJ.DHT = { begin: () => { c.say = 'Sensör başladı'; }, readTemperature: dht('T'), readHumidity: dht('N') };
   const STR = { length: (s) => ({ v: s.v.length }) };
   const LIB = {
     makeKeymap: ([m]) => m,
+    isnan: ([x]) => ({ v: +Number.isNaN(x.v) }),
+    delayMicroseconds: ([d]) => { c.say = `${d.v} µs bekler`; },
+    pulseIn: () => ({ v: c.in?.('cm') > 400 ? 38000 : Math.ceil(((c.in?.('cm') || 0) * 2) / 0.0343) }), // Echo darbesi, µs
     digitalPinToInterrupt: ([p]) => ({ v: p.v - 2 }),
     attachInterrupt: ([n, f, m]) => { c.isr[n.v + 2] = { fn: f.fn, m: m.v }; c.say = `${n.v + 2} numaralı pine kesme kuruldu: ${f.fn}`; },
     detachInterrupt: ([n]) => { delete c.isr[n.v + 2]; c.say = `${n.v + 2} numaralı pindeki kesme kapandı`; },
