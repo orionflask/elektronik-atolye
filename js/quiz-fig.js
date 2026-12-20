@@ -31,6 +31,7 @@ import { edgeFig, timeFig, powFig } from './topics-irq.js';
 import { mgr, padFig, lcdFig, L2 } from './topics-ekran.js';
 import { lmFig, ldrFig, pirFig, mesFig } from './topics-algi.js';
 import { nokFig } from './topics-nokia.js';
+import { hFig, l298, bobFig, stPin, svFig, svPin } from './topics-mot.js';
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
@@ -555,4 +556,23 @@ export const QF = [
   { t: 'nokia-5110', q: 'VCC ucu Uno’nun hangi pinine bağlanır?', a: ['3.3V', '5V', 'Vin', '13'], e: 'Ekran 3,3 V ile çalışır.' },
   { t: 'nokia-5110', q: 'Boy 2 yazıda bir harf kaç nokta genişliğindedir?', a: ['12', '6', '16', '2'], e: 'Boy 1’de harf 6 noktadır, boy 2’de iki katına çıkar.' },
   { t: 'nokia-5110', q: 'Ekran baştan sona koyu. Hangi komutla ayarlanır?', a: ['setContrast', 'setTextSize', 'drawRect', 'setCursor'], e: 'Sayı azaltılınca ekran açılır.' },
+  // 11. sınıf 3.5
+  { t: 'dc-motor', q: 'Bu köprüde akım motordan hangi yönde geçer?', f: () => hFig('il'), a: ['Soldan sağa', 'Sağdan sola', 'Geçmez', 'İki yöne birden'], e: 'S1 ile S4 kapalıdır.' },
+  { t: 'dc-motor', q: 'L298N’de motorun hızını hangi uç ayarlar?', f: () => l298('kon'), a: ['ENA', 'IN1', 'OUT2', '12V'], e: 'ENA’ya PWM verilir.' },
+  { t: 'dc-motor', q: 'IN1 HIGH, IN2 HIGH olursa motor ne yapar?', a: ['Fren yapar', 'İleri döner', 'Geri döner', 'Hızlanır'], e: 'Motorun iki ucu aynı gerilimdedir.' },
+  { t: 'dc-motor', q: 'Motor neden sürücüyle kullanılır?', a: ['Pinin verebileceğinden çok akım çeker', 'Pinden az akım çeker', 'Ses çıkarır', 'Yalnız AC ile çalışır'], e: 'Uno pini en çok 40 mA verir.' },
+  { t: 'dc-motor', q: 'Pil ile Uno’nun hangi uçları birleştirilir?', a: ['GND uçları', 'Artı uçları', 'A0 ile artı', 'Hiçbiri'], e: 'Ortak GND olmadan sinyal algılanmaz.' },
+  { t: 'dc-motor', q: 'Hız ayarı için ENA’daki jumper ne yapılır?', a: ['Çıkarılır', 'Ters takılır', 'IN1’e takılır', 'Lehimlenir'], e: 'Jumper takılıyken motor hep tam güçte çalışır.' },
+  { t: 'step-motor', q: '28BYJ-48 bir turu yaklaşık kaç adımda atar?', a: ['2048', '200', '360', '32'], e: 'Dişli kutusu adımı çok küçültür.' },
+  { t: 'step-motor', q: 'Hangi bobin enerjili?', f: () => bobFig(2), a: ['IN3', 'IN1', 'IN2', 'IN4'], e: 'Rotor enerjili bobine yönelir.' },
+  { t: 'step-motor', q: 'Çeyrek tur için kaç adım yazılır?', a: ['512', '1024', '90', '256'], e: '2048 / 4 = 512.' },
+  { t: 'step-motor', q: 'Motoru ters yöne döndürmek için step içine ne yazılır?', a: ['Eksi sayı', '0', 'Daha büyük sayı', 'HIGH'], e: 'Örneğin motor.step(-512).' },
+  { t: 'step-motor', q: '28BYJ-48 motor hangi kartla sürülür?', f: () => stPin(), a: ['ULN2003', 'DHT11', 'HC-SR04', 'Bluetooth modülü'], e: 'Kart, bobinlerin akımını karşılar.' },
+  { t: 'step-motor', q: 'setSpeed(10) ise bir tur kaç saniye sürer?', a: ['6', '10', '60', '1'], e: '60 / 10 = 6.' },
+  { t: 'servo-motor', q: 'Servonun açısını ne belirler?', a: ['Darbenin süresi', 'Telin uzunluğu', 'Pilin büyüklüğü', 'Seri ekran'], e: 'Yaklaşık 1 – 2 ms arası darbe gönderilir.' },
+  { t: 'servo-motor', q: 'Kolu bu konuma getiren satır hangisidir?', f: () => svFig(90), a: ['kol.write(90);', 'kol.write(180);', 'kol.attach(90);', 'kol.write(0);'], e: 'write içine açı yazılır.' },
+  { t: 'servo-motor', q: 'Servonun kırmızı teli nereye bağlanır?', f: () => svPin(), a: ['5 V', 'GND', 'Pin 9', 'A0'], e: 'Kahverengi GND, turuncu sinyaldir.' },
+  { t: 'servo-motor', q: 'Servonun içindeki potansiyometre ne işe yarar?', a: ['Kolun yerini bildirir', 'Sesi ayarlar', 'Pili doldurur', 'Pini seçer'], e: 'Kontrol devresi bu bilgiyle motoru durdurur.' },
+  { t: 'servo-motor', q: 'Kol 60°’deyken kol.write(90) çalıştı. Kol kaç derece döner?', a: ['30', '90', '150', '60'], e: '90 − 60 = 30. write gidilecek yeri söyler.' },
+  { t: 'servo-motor', q: 'Servo kütüphanesi kullanılırken hangi pinlerde analogWrite çalışmaz?', a: ['9 ve 10', '3 ve 11', '5 ve 6', '0 ve 1'], e: 'Kütüphane bu pinlerin zamanlayıcısını kullanır.' },
 ];

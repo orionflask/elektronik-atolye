@@ -3,6 +3,7 @@ import { list, see, load, SAFE, OKAY, USB } from './foy11.js';
 import { linkFig } from './topics-seri.js';
 import { mgr, padFig, padWire, lcdFig, lcdPin, L2, S_KEY, S_KEYX, S_SIFRE, S_LCD, S_GERI, S_GERI2, S_KALP } from './topics-ekran.js';
 import { lmFig, dhtFig, pirPin, hcPin, isiFig, ldrFig, pirFig, mesFig, S_LM, S_LML, S_LMU, S_DHT, S_LAM, S_PIR, S_MES, S_PARK } from './topics-algi.js';
+import { l298, dcFig, hFig, bobFig, stPin, milFig, svFig, svPin, S_DC, S_TAM, S_HIZ, S_BOB, S_TUR, S_CEY, S_UC, S_SPOT, S_BAR } from './topics-mot.js';
 
 const lcd = (a, b, o) => () => lcdFig(L2(a, b), o);
 
@@ -133,5 +134,57 @@ export const UYG12 = {
     ],
     learn: 'Sensör, sesin gidip gelme süresini ölçer. Engel <b>düz, sert ve dik</b> olursa sonuç doğru çıkar.',
     after: 'Mesafe 10 cm’nin altına inince ses <b>hiç kesilmesin</b>.',
+  },
+  8: {
+    title: 'DC Motor Sürme', short: 'L298N ile yön ve hız',
+    amac: 'DC motoru L298N ile iki yöne döndürmek, hızını PWM ile ayarlamak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'L298N sürücü', 'DC motor ve tekerlek', '6 – 9 V pil yuvası ya da adaptör', '10 kΩ potansiyometre', 'Bağlantı kabloları', 'Multimetre'],
+    warn: `${SAFE} Kablo değiştirmeden önce <b class="in">pili de çıkar</b>. Dönen tekerleğe dokunma.`, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'L298N’deki kayıp akıma göre 1 – 3 V arasında değişir. Multimetre PWM’in ortalamasını gösterir.',
+    rows: (v, g) => [
+      list('Gücü bağla', 'Güç', 'Pilin artısı <b>12V</b>, eksisi <b>GND</b> vidasına. Uno’nun GND’si de aynı GND vidasına girer.', () => l298('guc'), [USB, 'Pil henüz takılı değil', 'Uno’nun GND’si bağlı']),
+      list('Motoru ve pinleri bağla', 'Kontrol', '<b>ENA jumperını çıkar.</b> ENA 9’a, IN1 8’e, IN2 7’ye. Motoru OUT1 ile OUT2’ye bağla.', () => l298('kon'), ['ENA jumperı çıktı', 'Motor OUT1 ve OUT2’de', OKAY]),
+      load(S_DC, ' Sonra pili tak.'),
+      see('Yönü izle', 'Yön', 'Motorun hareketini izle.', () => dcFig({ e: 200, i1: 1, i2: 0, v: 0.78 }), ['Bir yöne döner, durur, ters döner', 'Hep aynı yöne döner', 'Hiç dönmez'], 'Aynı yöne dönüyorsa IN1 ve IN2 tellerine, hiç dönmüyorsa GND’ye ve pile bak.'),
+      ['Kaynak gerilimi', 'V', 9, 'Kaynak', 'Motor dönerken <b>12V ile GND</b> vidalarının arasını ölç. Kademe: <b>DCV 20</b>.', () => l298('guc'), '', { range: [4.5, 13], far: 'Pil zayıf olabilir ya da problar vidaya değmiyor.' }],
+      ['Tam hızda motor', 'V', g(4) - 2, 'PWM 255', 'Programı yükle. <b>OUT1 ile OUT2</b> arasını ölç.', () => l298('mot'), 'Kaynak − 2 V', { tol: [20, 40], exp: 'Yaklaşık', kod: S_TAM(255), bad: 'Motor dönüyor mu? Kaynağı yeniden ölç.' }],
+      ['Yarım güçte motor', 'V', g(5) / 2, 'PWM 128', 'Bu programda hız <b>128</b>. Yükle, aynı yeri ölç.', () => l298('mot'), 'Önceki / 2', { tol: [25, 50], exp: 'Yaklaşık', kod: S_TAM(128), bad: 'Yeni programın yüklendiğinden emin ol. ENA jumperı takılı kalırsa gerilim düşmez.' }],
+      see('Potla hız', 'Pot', 'Potun orta ucunu <b>A0</b>’a, kenarlarını 5 V ve GND’ye bağla. Programı yükle, potu yavaşça aç.', () => dcFig({ e: 90, i1: 1, i2: 0, v: 0.35 }), ['Bir süre durur, sonra hızlanarak döner', 'Hemen tam hızda döner', 'Hiç dönmez'], 'ENA jumperı çıkmış mı, pot A0’da mı?', 1, S_HIZ),
+    ],
+    learn: 'Yönü <b>IN1 ile IN2</b>, hızı <b>ENA</b>’daki PWM belirler. Motor küçük PWM değerinde kalkamaz.',
+    after: 'Motor 5 saniyede yavaş yavaş hızlansın, sonra fren yapsın.',
+  },
+  9: {
+    title: 'Step Motor', short: 'Bobin sırası, bir tur, çeyrek tur',
+    amac: '28BYJ-48 step motoru ULN2003 ile sürmek, adım sayısı ile açıyı karşılaştırmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', '28BYJ-48 step motor', 'ULN2003 sürücü kartı', 'Bağlantı kabloları', 'Bant ya da kâğıt ibre', 'İletki', 'Saat'],
+    warn: `${SAFE} Motor uzun süre enerjili kalırsa <b class="in">ısınır</b>, iş bitince USB’yi çıkar.`, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Motorun dişlilerinde küçük bir boşluk vardır. Gerçek tur 2038 adım kadardır.',
+    rows: () => [
+      list('Devreyi kur', 'Kurulum', 'IN1 – IN4’ü sırayla <b>8, 9, 10, 11</b>’e bağla. Mile bantla bir <b>ibre</b> yapıştır.', stPin, [USB, 'Motorun soketi karta oturdu', 'Artı 5 V’ta, eksi GND’de', OKAY]),
+      load(S_BOB()),
+      see('LED’leri izle', 'Sıra', 'Kartın üstündeki dört LED’e bak.', () => bobFig(1), ['Sırayla yanıyor', 'Hepsi birden yanıyor', 'Biri hiç yanmıyor'], 'Yanmayan LED’in telini ve pinini kontrol et.'),
+      see('Hızlandır', '3 ms', 'Bu programda bekleme <b>3 ms</b>. Yükle, mile bak.', () => bobFig(2), ['Mil yavaşça döner', 'Mil yerinde durur', 'Mil çok hızlı döner'], 'Motor soketini ve 5 V’u kontrol et.', 1, S_BOB(3)),
+      ['Bir tur kaç saniye?', 'T', 6, 'Tur süresi', 'Programı yükle. İbrenin <b>bir turunun</b> süresini ölç.', () => milFig({ pos: 2048 }), '60 / 10', { du: 's', tol: [10, 20], ph: 'Saniye', bad: 'Motor takılıyorsa ya da titriyorsa pin sırasını kontrol et.', kod: S_TUR() }],
+      ['512 adım kaç derece?', 'Q', 90, '512 adım', 'Programı yükle. İletkiyle ibrenin <b>bir hareketini</b> ölç.', () => milFig({ pos: 512 }), '360 × 512 / 2048', { tol: [6, 12], lbl: 'Ölçülen açı', ph: 'Derece', bad: 'İletkinin ortası milin tam üstünde olsun.', kod: S_CEY }],
+      see('Sırayı boz', 'Yanlış sıra', 'Bu programda pin sırası <b>8, 9, 10, 11</b>. Yükle, izle.', () => milFig({ pos: 0 }), ['Titrer, düzgün dönmez', 'Daha hızlı döner', 'Ters döner'], 'Teller 8, 9, 10, 11 sırasıyla mı takılı?', 1, S_TUR('8, 9, 10, 11')),
+    ],
+    learn: 'Milin açısı <b>adım sayısıyla</b> belirlenir. 2048 adım bir turdur.',
+    after: 'Motor saat ibresi gibi her saniye <b>6°</b> dönsün.',
+  },
+  10: {
+    title: 'Servo Motor', short: 'Açı verme, potla kontrol, bariyer',
+    amac: 'Servoyu istenen açıya götürmek, potla yönetmek, düğmeyle açılan bariyer yapmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'SG90 servo motor ve kolu', '10 kΩ potansiyometre', 'Buton', 'İletki', 'Karton şerit', 'Bağlantı kabloları'],
+    warn: `${SAFE} Enerjiliyken kolu <b class="in">elinle çevirme</b>.`, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Kol dişliye tam istenen açıda oturmaz. Ucuz servolar 5 – 10 derece yanılabilir.',
+    rows: () => [
+      list('Devreyi kur', 'Kurulum', 'Kahverengi GND, kırmızı 5 V, turuncu <b>9</b>.', svPin, [USB, 'Kırmızı tel 5 V’ta', 'Turuncu tel 9 numaralı pinde', OKAY]),
+      load(S_UC),
+      see('Üç konum', 'Hareket', 'Kolu izle.', () => svFig(90), ['Üç ayrı yerde durur', 'Durmadan döner', 'Yalnız titrer'], 'Titriyorsa besleme zayıftır, USB’yi doğrudan bilgisayara tak. Dönmüyorsa turuncu tele bak.'),
+      ['0’dan 90’a', 'Q', 90, '0 → 90', 'Kolun ilk ve ikinci durağı arasındaki açıyı <b>iletkiyle</b> ölç.', () => svFig(90), '', { tol: [8, 15], exp: 'Beklenen', lbl: 'Ölçülen açı', ph: 'Derece', bad: 'İletkinin ortası kolun mili üstünde olsun.' }],
+      ['0’dan 180’e', 'Q', 180, '0 → 180', 'İlk ve son durak arasındaki açıyı ölç.', () => svFig(180), '', { tol: [8, 15], exp: 'Beklenen', lbl: 'Ölçülen açı', ph: 'Derece', bad: 'Bazı servolar 180°’ye tam ulaşamaz. Öğretmenine göster.' }],
+      see('Potla kontrol', 'Pot', 'Potun orta ucunu <b>A0</b>’a bağla, programı yükle, potu çevir.', () => svFig(60), ['Kol potu izler', 'Kol ters yöne kaçar', 'Kol durur'], 'Ters gidiyorsa potun kenar uçlarını değiştir. Duruyorsa A0 teline bak.', 1, S_SPOT),
+      see('Bariyer', 'Bariyer', 'Kola karton şerit tak. Butonu <b>2</b> ile GND arasına bağla, programı yükle, butona bas.', () => svFig(90), ['Açılır, 3 saniye sonra kapanır', 'Açık kalır', 'Hiç açılmaz'], 'Buton 2 ile GND arasında mı?', 1, S_BAR),
+    ],
+    learn: 'Servo, <b>write</b> ile verilen açıya gider ve orada kalır.',
+    after: 'Bariyer açılırken yavaş hareket etsin ve buzzer ötsün.',
   },
 };
