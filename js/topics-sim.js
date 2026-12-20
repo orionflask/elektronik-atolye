@@ -17,7 +17,7 @@ function lex(src) {
   }
   return out;
 }
-const CLS = new Set(['LiquidCrystal', 'LiquidCrystal_I2C', 'Keypad', 'DHT', 'Adafruit_PCD8544', 'Servo', 'Stepper', 'SoftwareSerial', 'MFRC522']); // kütüphane nesneleri
+const CLS = new Set(['LiquidCrystal', 'LiquidCrystal_I2C', 'Keypad', 'DHT', 'Adafruit_PCD8544', 'Servo', 'Stepper', 'SoftwareSerial', 'MFRC522', 'ESP8266WebServer']); // kütüphane nesneleri
 const BIN = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
 // RFID kartları ve kumanda tuşlarının kodları (1–9)
 export const KART = [['Beyaz kart', [0x3C, 0x8A, 0x05, 0xB2]], ['Anahtarlık', [0x91, 0x4D, 0x7E, 0x20]]];
@@ -70,12 +70,13 @@ const wrap = (ty, x) => {
   if (x.s) return x; const v = x.v;
   return ty === 'float' ? { v: Math.fround(v), f: 1 } : ty === 'bool' ? { v: v ? 1 : 0 } : ty === 'byte' ? { v: Math.trunc(v) & 255 } : ty === 'uint' ? { v: Math.trunc(v) & 65535 } : ty === 'long' ? { v: Math.trunc(v) | 0 } : ty === 'ulong' ? { v: Math.trunc(v) >>> 0 } : ty === 'char' ? { v: Math.trunc(v), c: 1 } : { v: ((Math.trunc(v) + 32768) & 65535) - 32768 };
 };
-const CONST = { HIGH: 1, LOW: 0, OUTPUT: 1, INPUT: 0, INPUT_PULLUP: 2, true: 1, false: 0, LED_BUILTIN: 13, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, RISING: 3, FALLING: 2, CHANGE: 1, BIN: 2, DEC: 10, HEX: 16, DHT11: 11, DHT22: 22, BLACK: 1, WHITE: 0 };
+const CONST = { HIGH: 1, LOW: 0, OUTPUT: 1, INPUT: 0, INPUT_PULLUP: 2, true: 1, false: 0, LED_BUILTIN: 13, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, RISING: 3, FALLING: 2, CHANGE: 1, BIN: 2, DEC: 10, HEX: 16, DHT11: 11, DHT22: 22, BLACK: 1, WHITE: 0, D0: 16, D1: 5, D2: 4, D3: 0, D4: 2, D5: 14, D6: 12, D7: 13, D8: 15 };
+const DPIN = { 16: 'D0', 5: 'D1', 4: 'D2', 0: 'D3', 2: 'D4', 14: 'D5', 12: 'D6', 13: 'D7', 15: 'D8' };
 const sec = (ms) => (ms >= 1000 ? `${num(ms / 1000)} saniye` : `${ms} ms`);
 const trn = (b) => (b ? 'doğru' : 'yanlış');
 // c: çalışma durumu. pins: çıkışlar, in: girişi veren işlev, ser: seri ekran, wait: son delay
 export function* run(P, c) {
-  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {}, obj: {}, lcd: null, kq: null, nok: null, srv: null, stp: null, tel: '', uid: null, kart: -1, ir: 0 }); c.ee ??= { d: {}, n: 0 };
+  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {}, obj: {}, lcd: null, kq: null, nok: null, srv: null, stp: null, tel: '', uid: null, kart: -1, ir: 0, yol: [], web: '' }); c.ee ??= { d: {}, n: 0 };
   const find = (e, n) => { for (let x = e; x; x = x.up) if (n in x.m) return x.m[n]; throw Error(`${n} tanımlı değil`); };
   const show = (x) => (x.s ? x.v : x.c && !x.v ? 'boş' : x.c ? `'${String.fromCharCode(x.v)}'` : Number.isNaN(x.v) ? 'nan' : String(+x.v.toPrecision(10)).replace('.', ','));
   const eeW = (a, v, upd) => { const x = Math.trunc(v.v) & 255; if (upd && (c.ee.d[a.v] ?? 255) === x) { c.say = `${a.v}. adreste zaten ${x} var, yazılmadı`; return; } c.ee.d[a.v] = x; c.ee.n += 1; c.say = `${a.v}. adrese ${x} yazıldı`; };
@@ -116,18 +117,22 @@ export function* run(P, c) {
     PICC_IsNewCardPresent: () => { const k = c.kq; c.kq = null; if (!k) { c.say = 'Yeni kart yok'; return { v: 0 }; } c.kart = k[0] * 2 + k[1]; c.uid = KART[c.kart][1]; c.say = 'Yeni kart var'; return { v: 1 }; },
     PICC_ReadCardSerial: () => { c.say = 'Kartın kimliği okundu'; return { v: 1 }; }, PICC_HaltA: () => { c.say = 'Kartla iş bitti'; },
   };
+  // NodeMCU sayfası: c.yol server.on adresleri, c.web gönderilen sayfa. handleClient ev içinde
+  const esp = P.g.some((x) => x.cls === 'ESP8266WebServer'), pn = (p) => (esp ? `${DPIN[p]} pini` : `${p} numaralı pin`), volt = esp ? '3,3' : '5';
+  OBJ.ESP8266WebServer = { on: ([a, f]) => { c.yol.push([a.v, f.fn]); c.say = `${a.v} adresi ${f.fn} işlevine bağlandı`; }, begin: () => { c.say = 'Sayfa yayında'; }, send: ([, , s]) => { c.web = s.v; c.say = 'Sayfa telefona gönderildi'; } };
   // c.ir: son gelen tuş kodu
   const VAL = (n) => (n === 'IrReceiver.decodedIRData.command' ? { v: c.ir } : null);
   const STR = { length: (s) => ({ v: s.v.length }), toInt: (s) => ({ v: parseInt(s.v, 10) || 0 }) };
   const LIB = {
     makeKeymap: ([m]) => m,
+    'WiFi.softAP': ([a, s]) => { c.say = s && s.v.length < 8 ? 'Şifre kısa, ağ kurulmadı' : `${a.v} ağı kuruldu`; },
     'SPI.begin': () => { c.say = 'SPI hattı başladı'; },
     'IrReceiver.begin': ([p]) => { c.say = `Kızılötesi alıcı ${p.v} numaralı pinde`; },
     'IrReceiver.decode': () => { const k = c.kq; c.kq = null; if (!k) { c.say = 'Kumandadan sinyal yok'; return { v: 0 }; } c.ir = IRK[k[0] * 3 + k[1]]; c.say = 'Kumandadan kod geldi'; return { v: 1 }; },
     'IrReceiver.resume': () => { c.say = 'Yeni kod beklenir'; },
     isnan: ([x]) => ({ v: +Number.isNaN(x.v) }),
     delayMicroseconds: ([d]) => { c.say = `${d.v} µs bekler`; },
-    pulseIn: () => ({ v: c.in?.('cm') > 400 ? 38000 : Math.ceil(((c.in?.('cm') || 0) * 2) / 0.0343) }), // Echo darbesi, µs
+    pulseIn: (a) => { const cm = c.mes ? c.mes() : c.in?.('cm') || 0; return { v: cm > 400 ? (a[2] ? 0 : 38000) : Math.ceil((cm * 2) / 0.0343) }; }, // Echo darbesi, µs
     digitalPinToInterrupt: ([p]) => ({ v: p.v - 2 }),
     attachInterrupt: ([n, f, m]) => { c.isr[n.v + 2] = { fn: f.fn, m: m.v }; c.say = `${n.v + 2} numaralı pine kesme kuruldu: ${f.fn}`; },
     detachInterrupt: ([n]) => { delete c.isr[n.v + 2]; c.say = `${n.v + 2} numaralı pindeki kesme kapandı`; },
@@ -135,8 +140,8 @@ export function* run(P, c) {
     'EEPROM.write': ([a, v]) => eeW(a, v),
     'EEPROM.update': ([a, v]) => eeW(a, v, 1),
     'EEPROM.length': () => ({ v: 1024 }),
-    pinMode: ([p, m]) => { c.mode[p.v] = m.v; c.pins[p.v] ??= 0; c.say = `${p.v} numaralı pin ${m.v === 1 ? 'çıkış' : 'giriş'} yapıldı`; },
-    digitalWrite: ([p, v]) => { c.pins[p.v] = v.v ? 1 : 0; delete c.pwm[p.v]; c.say = `${p.v} numaralı pin ${v.v ? 'HIGH, 5\u00a0V' : 'LOW, 0\u00a0V'}`; },
+    pinMode: ([p, m]) => { c.mode[p.v] = m.v; c.pins[p.v] ??= 0; c.say = `${pn(p.v)} ${m.v === 1 ? 'çıkış' : 'giriş'} yapıldı`; },
+    digitalWrite: ([p, v]) => { c.pins[p.v] = v.v ? 1 : 0; delete c.pwm[p.v]; c.say = `${pn(p.v)} ${v.v ? `HIGH, ${volt}\u00a0V` : 'LOW, 0\u00a0V'}`; },
     analogWrite: ([p, v]) => { const x = (p.v === 9 || p.v === 10) && v.v > 255 ? 255 : Math.trunc(v.v) & 255; /* 9 ve 10: 16 bitlik sayaç, 255 üstü hep açık */ delete c.pins[p.v]; c.pwm[p.v] = x; c.say = `${p.v} numaralı pine PWM ${x}${x !== v.v ? ` (${v.v} sığmaz)` : ''}`; },
     digitalRead: ([p]) => ({ v: c.in && c.mode[p.v] !== 1 ? (c.in(p.v) ? 1 : 0) : c.pins[p.v] || 0 }),
     analogRead: ([p]) => ({ v: c.in ? c.in(p.v) : 0 }),
@@ -181,6 +186,7 @@ export function* run(P, c) {
         const F = P.f[e.n];
         if (F) { const N = { m: {}, up: c.G }; F.p.forEach((p, j) => { N.m[p.n] = { ty: p.ty, v: wrap(p.ty, a[j]) }; }); c.say = `${e.n} çağrıldı`; yield F.ln; const s = yield* body(F.b, N); c.env = E; c.say = `${e.n} bitti, çağrıldığı yere döner`; return s?.r || { v: 0 }; }
         const [on, me] = e.n.split('.'), ob = c.obj[on];
+        if (ob && me === 'handleClient') { const k = c.kq; c.kq = null; const y = k && c.yol[k[1]]; if (!y) { c.say = 'Bağlanan yok'; return { v: 0 }; } c.say = `Telefon ${y[0]} adresini istedi, ${y[1]} çalışır`; yield P.f[y[1]].ln; yield* body(P.f[y[1]].b, c.G); c.env = E; return { v: 0 }; }
         if (ob) { const M = OBJ[ob.cls][me]; if (!M) throw Error(`${e.n} bilinmiyor`); return M(a, ob) || { v: 0 }; }
         if (me && STR[me] && !LIB[e.n]) return STR[me](find(E, on).v, a);
         if (!LIB[e.n]) throw Error(`${e.n} bilinmiyor`);
@@ -278,7 +284,7 @@ export function mountRun(box, { groups = [], src, view, info = () => [], live = 
     due = performance.now() + (free ? 60 : c.wait); tm = setTimeout(play, free ? 60 : c.wait);
   };
   const go = (foc) => {
-    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${pad(sel) ? `<div class="kp" role="group" aria-label="${pad(sel).ad || 'Tuş takımı'}" style="--k:${pad(sel)[0].length}">${pad(sel).map((r, i) => r.map((k, j) => `<button data-pad="${i},${j}" class="${/\d/.test(k) ? '' : 'alt'}">${k}</button>`).join('')).join('')}</div>` : ''}${dials(sel).map((d, i) => `<label class="sm-dial"><span>${d[1]}</span><b></b><input type="range" min="${d[2]}" max="${d[3]}" value="${dv[d[1]] ?? d[4]}" data-dial="${i}"></label>`).join('')}${tap(sel) ? `<button class="btn ghost block sm-key" data-tap>${tap(sel)[1]}</button>` : ''}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
+    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${pad(sel) ? `<div class="kp" role="group" aria-label="${pad(sel).ad || 'Tuş takımı'}" style="--k:${pad(sel)[0].length}">${pad(sel).map((r, i) => r.map((k, j) => `<button data-pad="${i},${j}" class="${/\d/.test(k) || pad(sel).mavi ? '' : 'alt'}">${k}</button>`).join('')).join('')}</div>` : ''}${dials(sel).map((d, i) => `<label class="sm-dial"><span>${d[1]}</span><b></b><input type="range" min="${d[2]}" max="${d[3]}" value="${dv[d[1]] ?? d[4]}" data-dial="${i}"></label>`).join('')}${tap(sel) ? `<button class="btn ghost block sm-key" data-tap>${tap(sel)[1]}</button>` : ''}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
       <div class="btn-row sm-b"><button class="btn ghost" data-run>Çalıştır</button><button class="btn" data-step>Sonraki satır</button></div><button class="btn ghost block sm-re" data-re>${pow ? 'Enerjiyi kes, ver' : 'Baştan'}</button>`;
     upd();
     groups.forEach(([g], i) => $$(`[data-${g}]`, box).forEach((b) => b.addEventListener('click', () => { sel[i] = b.dataset[g]; reset(); go(`[data-${g}="${sel[i]}"]`); })));

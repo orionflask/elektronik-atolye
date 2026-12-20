@@ -1,10 +1,12 @@
 // 11. sınıf 3. öğrenme birimi föyleri (satır yapısı foy.js içinde anlatılıyor)
+import { ide } from './topics-yukle.js';
 import { list, see, load, SAFE, OKAY, USB } from './foy11.js';
 import { linkFig } from './topics-seri.js';
 import { mgr, padFig, padWire, lcdFig, lcdPin, L2, S_KEY, S_KEYX, S_SIFRE, S_LCD, S_GERI, S_GERI2, S_KALP } from './topics-ekran.js';
 import { lmFig, dhtFig, pirPin, hcPin, isiFig, ldrFig, pirFig, mesFig, S_LM, S_LML, S_LMU, S_DHT, S_LAM, S_PIR, S_MES, S_PARK } from './topics-algi.js';
 import { l298, dcFig, hFig, bobFig, stPin, milFig, svFig, svPin, S_DC, S_TAM, S_HIZ, S_BOB, S_TUR, S_CEY, S_UC, S_SPOT, S_BAR } from './topics-mot.js';
 import { btPin, bolFig, telFig, irPin, irFig, rfPin, rfFig, S_BAB, S_BPW, S_IRK, S_IRL, S_RFK, S_RFG, S_RFS } from './topics-hab.js';
+import { webFig, SAY, nodFig, ndhFig, kartFig, robFig, harFig, drvFig, gozFig, S_WLED, S_WDHT, S_DNE, S_KAC, S_BAR2 } from './topics-wifi.js';
 
 const lcd = (a, b, o) => () => lcdFig(L2(a, b), o);
 
@@ -244,5 +246,62 @@ export const UYG12 = {
     ],
     learn: 'Her kartın ayrı bir <b>kimliği</b> vardır. Program kimliğin <b>dört sayısını</b> da karşılaştırır.',
     after: 'Geçersiz kart okutulunca buzzer uzun ötsün.',
+  },
+  14: {
+    title: 'Wi-Fi ile LED ve Sıcaklık', short: 'NodeMCU, telefondan açılan sayfa',
+    amac: 'NodeMCU’ya kendi ağını kurdurmak, telefondaki sayfadan LED yakmak ve sıcaklığı görmek.',
+    malzeme: ['NodeMCU kartı', 'Veri taşıyan mikro USB kablo', 'DHT11 modülü', 'Breadboard ve kablolar', 'Telefon', 'Metre'],
+    warn: 'NodeMCU pinlerine <b class="in">5 V verme</b>, pinler 3,3 V’luktur.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Wi-Fi uzaklığı duvarlara ve kartın duruşuna göre çok değişir.',
+    rows: () => [
+      list('Kartı tanıt', 'Tanıtma', 'Wi-Fi konusundaki adresi <b>Tercihler</b>’e yapıştır. Kart Yöneticisi’nden <b>esp8266</b> kur.', kartFig, ['Adresi yapıştırdım', 'esp8266 kuruldu']),
+      list('Kartı seç', 'Kart', 'Kart: <b>NodeMCU 1.0 (ESP-12E Module)</b>. Portu da seç.', () => nodFig(4), ['NodeMCU 1.0 seçili', 'Port seçili']),
+      list('Programı yükle', 'Yükleme', 'Önce <b>Atolye-1</b> adını ve şifreyi grubuna göre değiştir. Şifre en az <b>8</b> karakter olsun.', () => ide('yuk', { m: ['Yükleme tamamlandı.'] }), ['Ağın adı başka gruplarda yok', 'Şifre en az 8 karakter', 'Hata çıkmadı'], S_WLED),
+      list('Telefonu bağla', 'Telefon', 'Mobil veriyi kapat, kendi ağına bağlan. Tarayıcıya <b>192.168.4.1</b> yaz.', () => webFig(SAY, 0), ['Mobil veri kapalı', 'Kendi ağıma bağlandım', 'Sayfa açıldı']),
+      see('LED’i yak', 'LED', 'Önce <b>YAK</b>’a, sonra <b>SONDUR</b>’e dokun. Karttaki mavi LED’e bak.', () => webFig(SAY, 1), ['YAK yakar, SONDUR söndürür', 'Tam tersi çalışır', 'Hiç değişmez'], 'Tersse programda LOW ile HIGH yer değişmiştir.'),
+      see('İkinci telefon', 'İki telefon', 'Bir arkadaşın da aynı ağa bağlansın, sayfayı açsın.', () => webFig(SAY, 1), ['İkisi de LED’i yönetir', 'Yalnız ilk telefon yönetir'], 'İkinci telefonun da mobil verisi kapalı olsun.'),
+      ['Ne kadar uzaktan?', 'U', 20, 'Uzaklık', 'Kartı masada bırak, uzaklaş. LED’i yakabildiğin <b>en uzak yeri</b> ölç.', () => webFig(SAY, 1), '', { range: [2, 100], far: 'Telefon ağdan düştü mü, kontrol et.', ph: 'Metre' }],
+      list('DHT11’i bağla', 'DHT11', 'USB’yi çıkar. DATA ucunu <b>D2</b>’ye bağla.', ndhFig, [USB, 'VCC 3V3 pininde', 'DATA D2’de', OKAY]),
+      see('Sıcaklığı gör', 'Sıcaklık', 'Ağ adını yine değiştirip yükle. Sayfayı aç, sensöre <b>hohla</b>, sayfayı yenile.', () => webFig('<h1>24.00 C</h1><h1>%45.00</h1>'), ['Nem yükseldi', 'Hiç değişmedi', 'nan yazıyor'], 'nan yazıyorsa DATA telini ve 3V3’ü kontrol et. DHT11 saniyede bir ölçer.', 1, S_WDHT),
+    ],
+    learn: 'NodeMCU kendi ağını kurar ve telefona <b>sayfa</b> gönderir. Sayfadaki her bağlantı bir <b>işlevi</b> çalıştırır.',
+    after: 'LED’i yakan bağlantılar ile sıcaklık aynı sayfada görünsün.',
+  },
+  15: {
+    title: 'Engelden Kaçan Robot', short: 'İki motorlu araç ve mesafe sensörü',
+    amac: 'İki motorlu aracı kurmak, önüne engel çıkınca geri gidip dönmesini sağlamak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'İki motorlu robot şasisi', 'L298N', 'HC-SR04', 'İki 18650 pil ve yuvası', 'Anahtar', 'Multimetre', 'Cetvel', 'Kutu ya da kitap (engel)'],
+    warn: `Pil uçlarını <b class="in">birbirine değdirme</b>. Devreyi anahtar kapalıyken kur. Öğretmenin kontrol etmeden anahtarı açma.`, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Robot ölçtükten sonra durana kadar biraz daha ilerler. Hız arttıkça bu yol uzar.',
+    rows: () => [
+      ['Pili ölç', 'V', 7.4, 'Pil', 'İki pil yuvadayken uçlarını ölç. Kademe: <b>DCV 20</b>.', () => drvFig('guc'), '', { range: [6.8, 8.5], far: '6,8 V’un altındaysa pili şarj et.' }],
+      list('Sol motoru bağla', 'Sol', 'ENA <b>9</b>, IN1 <b>8</b>, IN2 <b>7</b>. Motor OUT1 ve OUT2’ye.', () => drvFig('sol'), ['Anahtar kapalı', 'ENA jumper’ı çıktı', 'Sol motor OUT1 ve OUT2’de']),
+      list('Sağ motoru bağla', 'Sağ', 'IN3 <b>5</b>, IN4 <b>4</b>, ENB <b>3</b>. Motor OUT3 ve OUT4’e.', () => drvFig('sag'), ['ENB jumper’ı çıktı', 'Sağ motor OUT3 ve OUT4’te']),
+      list('Gücü bağla', 'Güç', 'Pilin + ucu anahtardan geçip <b>12V</b> ve Uno <b>Vin</b>’e. Eksi ucu <b>GND</b>’ye.', () => drvFig('guc'), ['Anahtar kapalı', 'Artı ve eksi doğru', 'Uno GND ortak', OKAY]),
+      load(S_DNE, ' Yüklerken anahtar kapalı olsun.'),
+      see('Havada dene', 'Yön', 'USB’yi çıkar. Robotu <b>havada tut</b>, anahtarı aç. İlk 2 saniyeye bak.', () => harFig(150, 150), ['İki tekerlek de ileri döner', 'Biri geri döner', 'Hiç dönmez'], 'Geri dönen motorun OUT uçlarındaki iki teli değiştir.'),
+      list('Sensörü bağla', 'Sensör', 'Anahtarı kapat. Trig <b>12</b>, Echo <b>13</b>.', gozFig, ['Anahtar kapalı', 'VCC 5 V’ta', 'Sensör öne bakıyor', OKAY]),
+      see('Yere bırak', 'Kaçma', 'Programı yükle, USB’yi çıkar. Robotu yere koy, önüne <b>kutu</b> koy.', () => robFig({}, { son: 1, yazi: 0 }), ['Engelde geri gidip döner', 'Engele çarpar', 'Hep döner durur'], 'Çarpıyorsa sensörü, hep dönüyorsa sensörün yere bakıp bakmadığını kontrol et.', 1, S_KAC),
+      ['Ne kadar kala döndü?', 'Z', 200, 'Uzaklık', 'Robotu kutuya doğru düz gönder. Geri gitmeye başladığı yerin kutuya uzaklığını <b>cetvelle</b> ölç.', () => robFig({}, { son: 1, yazi: 0 }), '', { range: [80, 270], far: 'Sensör 25 cm’de karar verir. Engel düz ve geniş olsun.', ph: 'Milimetre' }],
+      see('Yumuşak engel', 'Kumaş', 'Kutunun önüne <b>kalın kumaş</b> as, tekrar dene.', () => robFig({}, { son: 1, yazi: 0 }), ['Daha geç görür ya da çarpar', 'Daha erken görür', 'Hiç fark olmaz'], 'Kalın ve yumuşak bir kumaş kullan. Ceket olabilir.'),
+    ],
+    learn: 'Robotun yönünü iki motorun <b>güç farkı</b> belirler. Sensör engeli görür, program ne yapılacağına karar verir.',
+    after: 'Robot her engelde sırayla bir sağa, bir sola dönsün.',
+  },
+  16: {
+    title: 'Bluetooth’lu Araç', short: 'Aracı telefondan sürme',
+    amac: 'Robot aracı telefondan gönderilen harflerle sürmek.',
+    malzeme: ['15. uygulamadaki robot', 'HC-05 modülü', '1 kΩ ve 2 kΩ direnç', 'Bağlantı kabloları', 'Android telefon', 'Metre'],
+    warn: 'Aracı <b class="in">yerde</b> sür. Bağlantı koparsa araç son komutla gitmeye devam eder.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Uzaklık aradaki insanlara ve duvarlara göre değişir.',
+    rows: () => [
+      list('Modülü bağla', 'HC-05', 'Anahtar kapalıyken TXD <b>10</b>’a, RXD <b>gerilim bölücüye</b>.', btPin, ['Anahtar kapalı', 'TXD 10 numarada', 'RXD bölücünün ortasında', OKAY]),
+      list('Bölücüyü kontrol et', 'Bölücü', '11 numaralı pinden 1 kΩ, oradan GND’ye 2 kΩ.', bolFig, ['1 kΩ 11 numaralı pinde', '2 kΩ GND’de']),
+      load(S_BAR2, ' Yüklerken anahtar kapalı olsun.'),
+      list('Telefonu bağla', 'Telefon', 'USB’yi çıkar, anahtarı aç. Terminal uygulamasından <b>HC-05</b>’e bağlan.', () => telFig('', ''), ['HC-05 bağlı', 'Araç havada']),
+      see('a gönder', 'İleri', 'Araç havadayken <b>a</b>, sonra <b>e</b> gönder.', () => harFig(180, 180), ['İki tekerlek ileri döner, durur', 'Biri geri döner', 'Hiç dönmez'], 'Küçük harf gönder. Ters dönen motorun tellerini değiştir.'),
+      see('c gönder', 'Sol', 'Aracı yere koy, <b>c</b> gönder, sonra <b>e</b>.', () => harFig(-130, 130), ['Olduğu yerde sola döner', 'Olduğu yerde sağa döner', 'İleri gider'], 'Sağa dönüyorsa sol ve sağ motor yer değişmiştir.'),
+      see('Yol çiz', 'Yol', 'Yere iki kitap koy. Aracı <b>a, b, c, d, e</b> ile kitapların çevresinden geçir.', () => robFig({}, { yazi: 0 }), ['Kitaplara değmeden geçti', 'Kitaba değdi'], 'Dönüş hızlıysa programdaki 130’u azalt.'),
+      ['Ne kadar uzaktan?', 'U', 10, 'Uzaklık', 'Araçtan uzaklaş. Komutun çalıştığı <b>en uzak yeri</b> ölç. Yanında biri aracı tutsun.', () => telFig('', 'a'), '', { range: [2, 40], far: 'Telefonun HC-05’e bağlı olduğunu kontrol et.', ph: 'Metre' }],
+    ],
+    learn: 'Telefondan gelen her <b>harf</b> bir harekete karşılık gelir. Araç yeni harf gelene kadar son komutu uygular.',
+    after: '<b>k</b> harfi korna çalsın, <b>f</b> harfi farları yaksın.',
   },
 };

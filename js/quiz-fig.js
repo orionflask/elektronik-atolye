@@ -32,6 +32,7 @@ import { mgr, padFig, lcdFig, L2 } from './topics-ekran.js';
 import { lmFig, ldrFig, pirFig, mesFig } from './topics-algi.js';
 import { nokFig } from './topics-nokia.js';
 import { hFig, l298, bobFig, stPin, svFig, svPin } from './topics-mot.js';
+import { nodFig, webFig, SAY, harFig, drvFig } from './topics-wifi.js';
 import { turFig, sigFig as uartFig, bolFig, irFig, rfFig, rfPin } from './topics-hab.js';
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
@@ -601,4 +602,16 @@ export const QF = [
   { t: 'rfid', q: 'Kart ile okuyucu arasına ne girerse okuma olmaz?', a: ['Metal', 'Kâğıt', 'Plastik', 'Kumaş'], e: 'Metal, okuyucunun alanını bozar.' },
   { t: 'rfid', q: 'Seri ekranda 5 görünen sayı programa nasıl yazılır?', a: ['0x05', '0x50', '5x0', '50'], e: 'Ekran baştaki 0’ı yazmaz.' },
   { t: 'rfid', q: 'RC522 takılıyken servo hangi pine bağlanabilir?', a: ['6', '9', '11', '13'], e: '9 – 13 arası pinleri modül kullanır.' },
+  { t: 'wifi', q: 'NodeMCU kartında hangi işlemci vardır?', f: () => nodFig(4), a: ['ESP8266', 'ATmega328P', 'L298N', 'RC522'], e: 'Wi-Fi bu işlemcinin içindedir.' },
+  { t: 'wifi', q: 'NodeMCU pinlerinin gerilimi kaç volttur?', a: ['3,3 V', '5 V', '9 V', '12 V'], e: '5 V pini bozar.' },
+  { t: 'wifi', q: 'Kartın kendi ağını kuran satır hangisidir?', a: ['WiFi.softAP(…);', 'server.begin();', 'server.send(…);', 'pinMode(D4, OUTPUT);'], e: 'Ağın adı ve şifresi bu satıra yazılır.' },
+  { t: 'wifi', q: 'Kendi ağını kuran NodeMCU’nun sayfası hangi adreste açılır?', f: () => webFig(''), a: ['192.168.4.1', '127.0.0.1', '8.8.8.8', '0x27'], e: 'Tarayıcının adres çubuğuna yazılır.' },
+  { t: 'wifi', q: 'Karttaki mavi LED ne zaman yanar?', f: () => webFig(SAY, 1), a: ['D4 LOW iken', 'D4 HIGH iken', 'A0 LOW iken', 'Her zaman'], e: 'LED’in öteki ucu 3,3 V’tadır.' },
+  { t: 'wifi', q: 'loop içinde server.handleClient() yazılmazsa ne olur?', a: ['Sayfa açılmaz', 'LED hep yanar', 'Ağın adı değişir', 'Kart bozulur'], e: 'Gelen isteklere bu satır bakar.' },
+  { t: 'robot-arac', q: 'Bu güçlerle robot ne yapar?', f: () => harFig(150, -150), a: ['Olduğu yerde sağa döner', 'Düz ileri gider', 'Olduğu yerde sola döner', 'Düz geri gider'], e: 'Sol ileri, sağ geri dönerse robot sağa döner.' },
+  { t: 'robot-arac', q: 'Robotun düz ileri gitmesi için motorlar nasıl olmalıdır?', a: ['İkisi de ileri, aynı güçte', 'Yalnız sol ileri', 'Biri ileri biri geri', 'İkisi de kapalı'], e: 'Güçler farklı olursa robot kıvrılır.' },
+  { t: 'robot-arac', q: 'L298N’de hız hangi uçlarla ayarlanır?', f: () => drvFig('sol'), a: ['ENA ve ENB', 'IN1 ve IN2', 'OUT1 ve OUT2', '12V ve GND'], e: 'Bu uçlara PWM verilir.' },
+  { t: 'robot-arac', q: 'Engelden kaçan robot engeli hangi parçayla algılar?', a: ['HC-SR04', 'HC-05', 'L298N', 'DHT11'], e: 'Ses dalgasının gidip gelme süresini ölçer.' },
+  { t: 'robot-arac', q: 'Robot ileri yerine olduğu yerde dönüyorsa ne yapılır?', a: ['Bir motorun telleri değiştirilir', 'Pil çıkarılır', 'Sensör sökülür', 'Hız artırılır'], e: 'Motorlardan biri ters dönüyordur.' },
+  { t: 'robot-arac', q: 'L298N, pil ve Uno’nun hangi uçları ortak olmalıdır?', f: () => drvFig('guc'), a: ['GND', '5 V', 'ENA', 'Pin 13'], e: 'Ortak GND olmazsa sinyal anlaşılmaz.' },
 ];

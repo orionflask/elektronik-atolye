@@ -20,6 +20,7 @@ import { KUT_TOPIC, PAD_TOPIC, LCD_TOPIC } from './topics-ekran.js';
 import { NOK_TOPIC } from './topics-nokia.js';
 import { DC_TOPIC, STEP_TOPIC, SERVO_TOPIC } from './topics-mot.js';
 import { HAB_TOPIC, BT_TOPIC, IR_TOPIC, RF_TOPIC } from './topics-hab.js';
+import { WIFI_TOPIC, ROB_TOPIC } from './topics-wifi.js';
 import { ISI_TOPIC, PIR_TOPIC, MES_TOPIC } from './topics-algi.js';
 import { RELAY_TOPIC } from './topics-relay.js';
 import { OSC_TOPIC } from './topics-osc.js';
@@ -261,6 +262,8 @@ const ALL = [
   BT_TOPIC,
   IR_TOPIC,
   RF_TOPIC,
+  WIFI_TOPIC,
+  ROB_TOPIC,
   T555_TOPIC,
   {
     id: 'lojik', title: 'Lojik Kapılar', short: 'VE, VEYA, DEĞİL ve doğruluk tabloları',
@@ -303,7 +306,7 @@ export const COURSES = [
     desc: 'Arduino ile programlama, tuş takımı, LCD, sensörler, röle ve motorlar',
     units: [
       { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'program-yapisi', 'donguler', 'kosullar', 'dizi-fonksiyon', 'dijital-cikis', 'dijital-giris', 'zaman-ses', 'seri-port', 'analog-giris', 'pwm-cikis', 'dis-kesme', 'eeprom'] },
-      { title: 'Giriş ve çıkış birimleri', ids: ['kutuphane', 'tus-takimi', 'lcd', 'nokia-5110', 'sensorler', 'sicaklik-nem', 'isik-hareket', 'mesafe', 'role', 'motor', 'dc-motor', 'step-motor', 'servo-motor', 'haberlesme', 'bluetooth', 'kizilotesi', 'rfid'] },
+      { title: 'Giriş ve çıkış birimleri', ids: ['kutuphane', 'tus-takimi', 'lcd', 'nokia-5110', 'sensorler', 'sicaklik-nem', 'isik-hareket', 'mesafe', 'role', 'motor', 'dc-motor', 'step-motor', 'servo-motor', 'haberlesme', 'bluetooth', 'kizilotesi', 'rfid', 'wifi', 'robot-arac'] },
     ],
   },
 ];
