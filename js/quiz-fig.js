@@ -25,6 +25,8 @@ import { scene, guardFig, symBox, closedFig, openFig } from './topics-kor.js';
 import { forFig } from './topics-prog.js';
 import { ledFig } from './topics-sim.js';
 import { btnFig, optoFig } from './topics-giris.js';
+import { buzFig } from './topics-zaman.js';
+import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
 import { front, two, home, ALL, KINDS } from './topics-priz.js';
@@ -464,4 +466,17 @@ export const QF = [
   { t: 'dizi-fonksiyon', q: 'Geriye değer vermeyen fonksiyon hangi kelimeyle başlar?', a: ['void', 'int', 'return', 'float'], e: 'setup ve loop da void ile başlar.' },
   { t: 'dizi-fonksiyon', q: 'Göstergede hangi rakam var?', f: () => segFig(SEG[5]), a: ['5', '2', '6', '9'], e: 'a, f, g, c, d yanıyor: 5.' },
   { t: 'dizi-fonksiyon', q: '1 yazmak için hangi segmentler yanar?', f: () => segFig(null, { gizli: 1 }), a: ['b ve c', 'a ve b', 'e ve f', 'a ve d'], e: 'Sağdaki iki dikey segment yanar.' },
+  // 11. sınıf 2.7.4 ve 2.8
+  { t: 'zaman-ses', q: '<code>millis()</code> neyi verir?', a: ['Program başlayalı geçen ms', 'Saati', 'Beklenecek süreyi', 'Pinin gerilimini'], e: 'Kart sıfırlanınca 0’dan başlar.' },
+  { t: 'zaman-ses', q: '<code>delay(3000);</code> sürerken butona basıp bırakırsan ne olur?', a: ['Program görmez', 'LED hemen yanar', 'delay biter', 'Kart sıfırlanır'], e: 'delay boyunca program başka satır çalıştırmaz.' },
+  { t: 'zaman-ses', q: 'millis() = 5200, onceki = 4000. Kaç ms geçmiş?', a: ['1200', '9200', '5200', '4000'], e: '5200 − 4000 = 1200 ms.' },
+  { t: 'zaman-ses', q: '<code>tone(7, 500);</code> ile bir dalga kaç ms sürer?', a: ['2 ms', '5 ms', '0,5 ms', '500 ms'], e: '1000 / 500 = 2 ms.' },
+  { t: 'zaman-ses', q: 'Buzzerı susturan komut hangisidir?', f: () => buzFig(0), a: ['noTone(7)', 'tone(7)', 'delay(7)', 'pinMode(7, INPUT)'], e: 'Parantez içine buzzerın pini yazılır.' },
+  { t: 'zaman-ses', q: 'Frekans büyürse ses nasıl olur?', a: ['İncelir', 'Kalınlaşır', 'Susar', 'Yavaşlar'], e: 'Saniyedeki dalga sayısı artar.' },
+  { t: 'seri-port', q: 'Yazıp alt satıra geçen komut hangisidir?', a: ['Serial.println()', 'Serial.print()', 'Serial.begin()', 'Serial.read()'], e: 'ln, “line” yani satır sözcüğünden gelir.' },
+  { t: 'seri-port', q: 'Seri ekranda anlamsız işaretler çıkıyor. Neden?', a: ['Hızlar farklı', 'LED ters', 'Kablo uzun', 'Program boş'], e: 'Ekrandaki hız, Serial.begin içindeki sayıyla aynı olmalı.' },
+  { t: 'seri-port', q: 'Seri port hangi pinleri kullanır?', f: () => linkFig('tx'), a: ['0 ve 1', '2 ve 3', '11 ve 12', 'A4 ve A5'], e: '0 RX (alır), 1 TX (gönderir).' },
+  { t: 'seri-port', q: 'Gelen veri olup olmadığını hangisi söyler?', f: () => linkFig('rx'), a: ['Serial.available()', 'Serial.print()', 'Serial.begin()', 'delay()'], e: 'Bekleyen karakter sayısını verir.' },
+  { t: 'seri-port', q: '<code>if (gelen == "yak")</code> tutmuyor. Yazı doğru. Seri ekranda neye bakarsın?', a: ['Satır sonu yok seçili mi', 'Ekran büyük mü', 'Yazı rengi ne', 'Pencere açık mı'], e: 'Satır sonu eklenirse gelen yazı "yak" ile aynı olmaz.' },
+  { t: 'seri-port', q: 'Arka arkaya <code>Serial.print(4);</code> ve <code>Serial.print(2);</code> ekrana ne yazar?', a: ['42', '4 2', '6', '4 ve altında 2'], e: 'print satır değiştirmez, araya boşluk da koymaz.' },
 ];

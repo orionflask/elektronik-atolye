@@ -64,12 +64,12 @@ const wrap = (ty, x) => {
   if (x.s) return x; const v = x.v;
   return ty === 'float' ? { v: Math.fround(v), f: 1 } : ty === 'bool' ? { v: v ? 1 : 0 } : ty === 'byte' ? { v: Math.trunc(v) & 255 } : ty === 'uint' ? { v: Math.trunc(v) & 65535 } : ty === 'long' ? { v: Math.trunc(v) | 0 } : ty === 'ulong' ? { v: Math.trunc(v) >>> 0 } : ty === 'char' ? { v: Math.trunc(v), c: 1 } : { v: ((Math.trunc(v) + 32768) & 65535) - 32768 };
 };
-const CONST = { HIGH: 1, LOW: 0, OUTPUT: 1, INPUT: 0, INPUT_PULLUP: 2, true: 1, false: 0, LED_BUILTIN: 13, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, RISING: 3, FALLING: 2, CHANGE: 1 };
+const CONST = { HIGH: 1, LOW: 0, OUTPUT: 1, INPUT: 0, INPUT_PULLUP: 2, true: 1, false: 0, LED_BUILTIN: 13, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, RISING: 3, FALLING: 2, CHANGE: 1, BIN: 2, DEC: 10, HEX: 16 };
 const sec = (ms) => (ms >= 1000 ? `${num(ms / 1000)} saniye` : `${ms} ms`);
 const trn = (b) => (b ? 'doğru' : 'yanlış');
 // c: çalışma durumu. pins: çıkışlar, in: girişi veren işlev, ser: seri ekran, wait: son delay
 export function* run(P, c) {
-  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0 });
+  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0 });
   const find = (e, n) => { for (let x = e; x; x = x.up) if (n in x.m) return x.m[n]; throw Error(`${n} tanımlı değil`); };
   const show = (x) => (x.s ? x.v : x.c ? `'${String.fromCharCode(x.v)}'` : String(+x.v.toPrecision(10)).replace('.', ','));
   const LIB = {
@@ -78,11 +78,17 @@ export function* run(P, c) {
     analogWrite: ([p, v]) => { c.pwm[p.v] = v.v; c.say = `${p.v} numaralı pin ${v.v}`; },
     digitalRead: ([p]) => ({ v: c.in ? (c.in(p.v) ? 1 : 0) : c.pins[p.v] || 0 }),
     analogRead: ([p]) => ({ v: c.in ? c.in(p.v) : 0 }),
-    delay: ([d]) => { c.ms += d.v; c.wait = d.v; c.say = `${sec(d.v)} bekler`; },
+    delay: ([d]) => { c.ms += d.v; c.wait = d.v; c.dt = c.tur; c.say = `${sec(d.v)} bekler`; },
     millis: () => ({ v: c.ms }),
+    tone: ([p, f, d]) => { c.ton = { p: p.v, f: f.v, end: d ? c.ms + d.v : 0 }; c.say = `${p.v} numaralı pinden ${f.v} Hz ses${d ? `, ${sec(d.v)}` : ''}`; },
+    noTone: ([p]) => { c.ton = null; c.say = `${p.v} numaralı pinde ses kesilir`; },
+    'Serial.available': () => ({ v: (c.rx || '').length }),
+    'Serial.read': () => { const s = c.rx || ''; if (!s) return { v: -1 }; c.rx = s.slice(1); return { v: s.charCodeAt(0), c: 1 }; },
+    'Serial.readString': () => { const s = c.rx || ''; c.rx = ''; return { v: s, s: 1 }; },
+    'Serial.parseInt': () => { const m = /^\D*?(-?\d+)/.exec(c.rx || ''); c.rx = m ? c.rx.slice(m[0].length) : ''; return { v: m ? +m[1] : 0 }; },
     'Serial.begin': () => { c.say = 'Seri haberleşme başladı'; },
-    'Serial.print': ([x]) => { const s = x.s ? x.v : x.f ? x.v.toFixed(2) : x.c ? String.fromCharCode(x.v) : String(x.v); c.ser += s; c.say = `Ekrana yazar: ${s}`; },
-    'Serial.println': ([x]) => { if (x) LIB['Serial.print']([x]); c.ser += '\n'; },
+    'Serial.print': ([x, b]) => { const s = b ? (x.f ? x.v.toFixed(b.v) : x.v.toString(b.v).toUpperCase()) : x.s ? x.v : x.f ? x.v.toFixed(2) : x.c ? String.fromCharCode(x.v) : String(x.v); c.ser += s; c.say = `Ekrana yazar: ${s}`; },
+    'Serial.println': (a) => { if (a.length) { LIB['Serial.print'](a); c.say += ', alt satıra geçer'; } else c.say = 'Alt satıra geçer'; c.ser = `${c.ser}\n`.slice(-600); },
     map: ([x, a, b, d, e]) => ({ v: Math.trunc(((x.v - a.v) * (e.v - d.v)) / (b.v - a.v)) + d.v }),
   };
   const lv = function* (x, E) { const o = find(E, x.n); if (x.k === 'idx') { const j = (yield* ev(x.x, E)).v; return { get: () => o.a[j] || { v: 0 }, set: (v) => { o.a[j] = wrap(o.ty, v); }, nm: `${x.n}[${j}]` }; } return { get: () => o.v, set: (v) => { o.v = wrap(o.ty, v); }, nm: x.n }; };
@@ -141,18 +147,34 @@ export function* run(P, c) {
   while (true) { c.tur += 1; c.env = c.G; c.say = c.tur === 1 ? 'loop başlar' : `loop başa döndü, ${c.tur}. tur`; yield P.f.loop.ln; yield* body(P.f.loop.b, c.G); }
 }
 
+/* ===================== Ses ve seri ekran ===================== */
+let AC = null, OSC, GN, sesOn = false;
+// f: Hz (0 susturur), ms: süre. Çıkış pini gibi kare dalga
+export function beep(f, ms = 0) {
+  if (!f) { if (GN) { GN.gain.cancelScheduledValues(0); GN.gain.value = 0; } return; }
+  if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); OSC = AC.createOscillator(); GN = AC.createGain(); OSC.type = 'square'; GN.gain.value = 0; OSC.connect(GN).connect(AC.destination); OSC.start(); }
+  AC.resume(); GN.gain.cancelScheduledValues(0); OSC.frequency.value = f; GN.gain.value = 0.05;
+  if (ms) GN.gain.setValueAtTime(0, AC.currentTime + ms / 1000);
+}
+// Çalan ses: frekans ya da 0
+export const tonNow = (c) => (c.ton && (!c.ton.end || c.ton.end > c.ms - (c.wait || 0)) ? c.ton.f : 0);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+export const monitor = (s, baud = 9600, n = 5) => { const l = s.split('\n'); if (l.length > 1 && !l.at(-1)) l.pop(); return `<div class="sr-mon"><div class="sr-h"><span>Seri ekran</span><span>${baud} baud</span></div><pre style="--n:${n}">${esc(l.slice(-n).join('\n')) || ' '}</pre></div>`; };
+
 /* ===================== Çalıştırma kutusu ===================== */
+// mon(sel): seri ekran göster. send(sel): gönderilecek yazılar. ses(sel): ses düğmesi. tick: adım adım giderken her turda geçen ms
 // keys(sel): basılıp bırakılan girişler [[pin, 'bas yazısı', 'bırak yazısı', boştaki değer]]
 // groups: choose'daki gibi seçenekler. src(sel) kod, view(c, sel) çizim, info(c, sel) ek satırlar
-export function mountRun(box, { groups = [], src, view, info = () => [], live = [], keys = () => [] }) {
+export function mountRun(box, { groups = [], src, view, info = () => [], live = [], keys = () => [], mon = () => 0, send = () => [], ses = () => 0, tick = 0 }) {
   const down = {}, sel = groups.map(([, o]) => o[0][0]);
   let c, gen, ln, tm = 0;
   const hid = () => !box.isConnected;
-  const stop = () => { clearTimeout(tm); tm = 0; const b = $('[data-run]', box); if (b) b.textContent = 'Çalıştır'; };
+  const stop = () => { clearTimeout(tm); tm = 0; beep(0); const b = $('[data-run]', box); if (b) b.textContent = 'Çalıştır'; };
   const upd = () => {
     c.ln = ln;
     $$('[data-key]', box).forEach((b) => { const k = keys(sel)[b.dataset.key]; b.textContent = down[k[0]] ? k[2] : k[1]; b.classList.toggle('ghost', !down[k[0]]); b.setAttribute('aria-pressed', !!down[k[0]]); });
     const f = $('[data-vw]', box); if (f) f.innerHTML = view(c, sel);
+    const m = $('[data-m]', box); if (m) m.innerHTML = monitor(c.ser || '');
     $('[data-c]', box).innerHTML = codeN(src(sel), ln, 'hl-now');
     $('[data-r]', box).innerHTML = `<div class="sm-say" aria-live="polite">${(c.say || 'Çalıştı').replace(/</g, '&lt;')}</div>${((x) => (x.length ? rows(x) : ''))(info(c, sel))}`;
     $('[data-step]', box).disabled = !!c.end && !gen;
@@ -160,21 +182,27 @@ export function mountRun(box, { groups = [], src, view, info = () => [], live = 
   const one = () => { const r = gen?.next(); if (!r || r.done) { gen = null; return false; } ln = r.value; return true; };
   const reset = () => { stop(); c = { in: (p) => { const k = keys(sel).find((x) => x[0] === p); return k ? (down[p] ? 1 - k[3] : k[3]) : 0; } }; gen = run(parse(src(sel)), c); ln = 0; c.pins = {}; c.vars = () => ({}); c.say = 'Başlamadı'; };
   const play = () => {
-    if (hid()) { clearTimeout(tm); return; }
+    if (hid()) { clearTimeout(tm); beep(0); return; }
     if (!box.offsetParent) { stop(); return; }
     // delay'siz loop'ta her tur bir kez çizilir, satır işaretlenmez
-    let k = 0; c.wait = 0; const t0 = c.tur || 0;
-    while (k < 500 && !c.wait && !(t0 && c.tur > t0)) { if (!one()) { upd(); stop(); return; } k += 1; }
-    const free = !c.wait && k > 0; if (free) { ln = 0; c.say = 'Çalışıyor, sürekli okuyor'; }
-    upd(); tm = setTimeout(play, free ? 60 : c.wait);
+    let k = 1; c.wait = 0; if (!one()) { upd(); stop(); return; }
+    const t0 = Math.max(c.tur || 0, 1);
+    while (k < 500 && !c.wait && !(c.tur > t0 && c.dt !== c.tur - 1)) { if (!one()) { upd(); stop(); return; } k += 1; }
+    const free = !c.wait; if (free) { ln = 0; c.say = 'Çalışıyor, sürekli okuyor'; }
+    upd(); if (free) c.ms += 60;
+    if (ses(sel)) { const f = sesOn ? tonNow(c) : 0; beep(f, f && c.ton.end ? Math.max(1, c.ton.end - c.ms + c.wait) : 0); }
+    tm = setTimeout(play, free ? 60 : c.wait);
   };
   const go = (foc) => {
-    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}<div data-c></div><div data-r></div>
+    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
       <div class="btn-row sm-b"><button class="btn ghost" data-run>Çalıştır</button><button class="btn" data-step>Sonraki satır</button></div><button class="btn ghost block sm-re" data-re>Baştan</button>`;
     upd();
     groups.forEach(([g], i) => $$(`[data-${g}]`, box).forEach((b) => b.addEventListener('click', () => { sel[i] = b.dataset[g]; reset(); go(`[data-${g}="${sel[i]}"]`); })));
     $$('[data-key]', box).forEach((b) => b.addEventListener('click', () => { const p = keys(sel)[b.dataset.key][0]; down[p] = !down[p]; upd(); }));
-    $('[data-step]', box).addEventListener('click', () => { stop(); one(); upd(); });
+    $$('[data-snd]', box).forEach((b) => b.addEventListener('click', () => { if (!gen) reset(); c.rx = (c.rx || '') + b.dataset.snd; upd(); }));
+    const sb = $('[data-ses]', box), st = () => { sb.textContent = sesOn ? 'Sesi kapat' : 'Sesi aç'; sb.setAttribute('aria-pressed', sesOn); };
+    if (sb) { st(); sb.addEventListener('click', () => { sesOn = !sesOn; st(); if (!AC && sesOn) beep(440, 1); beep(sesOn && tm ? tonNow(c) : 0); }); }
+    $('[data-step]', box).addEventListener('click', () => { stop(); const t0 = c.tur || 0; c.wait = 0; one(); if (tick && t0 && c.tur > t0) c.ms += tick; upd(); });
     $('[data-re]', box).addEventListener('click', () => { reset(); upd(); });
     $('[data-run]', box).addEventListener('click', () => { if (tm) { stop(); return; } if (!gen) reset(); $('[data-run]', box).textContent = 'Durdur'; tm = 1; play(); });
     if (foc) $(foc, box).focus({ preventScroll: true });

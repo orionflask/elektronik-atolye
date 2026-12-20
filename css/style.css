@@ -697,7 +697,7 @@ pre.code .hl-bad { background: #7a2b22; border-radius: 4px; box-shadow: 0 0 0 3p
 
 /* Satır satır çalıştırma ve kopyalanan kod */
 pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3px #8a5a00; }
-.sm-re { margin-top: 10px; }
+.sm-re { margin: 10px 0 14px; }
 .sm-key { margin: 0 0 12px; }
 .fy-how code, .note code { white-space: nowrap; }
 .sm-say { display: grid; align-items: center; min-height: 66px; margin: 0 0 12px; padding: 8px 14px; border-radius: 12px; background: var(--accent-soft); font-weight: 700; line-height: 1.4; }
@@ -705,3 +705,11 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .sm-b [data-step] { flex: 1.5; }
 .cd-box { margin: 0 0 14px; }
 .cd-box pre.code { margin-bottom: 8px; }
+
+/* Seri ekran */
+.sr-mon { margin: 0 0 12px; border: 2px solid #007c82; border-radius: 12px; overflow: hidden; background: #fff; color: #16211c; }
+.sr-h { display: flex; justify-content: space-between; padding: 7px 12px; background: #007c82; color: #fff; font-weight: 700; font-size: .9rem; }
+.sr-mon pre { margin: 0; padding: 8px 12px; min-height: calc(var(--n) * 1.5em + 16px); font: 600 15px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: none; color: inherit; }
+.sr-snd { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-weight: 700; }
+.sr-snd .btn { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; }
+.sr-out { font-family: var(--mono); line-height: 1.4; }

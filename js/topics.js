@@ -13,6 +13,8 @@ import { OUT_TOPIC } from './topics-cikis.js';
 import { IF_TOPIC } from './topics-kosul.js';
 import { IN_TOPIC } from './topics-giris.js';
 import { ARR_TOPIC } from './topics-dizi.js';
+import { TIME_TOPIC } from './topics-zaman.js';
+import { SER_TOPIC } from './topics-seri.js';
 import { RELAY_TOPIC } from './topics-relay.js';
 import { OSC_TOPIC } from './topics-osc.js';
 import { RECT_TOPIC } from './topics-rect.js';
@@ -233,6 +235,8 @@ const ALL = [
   ARR_TOPIC,
   OUT_TOPIC,
   IN_TOPIC,
+  TIME_TOPIC,
+  SER_TOPIC,
   ARDUINO_TOPIC,
   T555_TOPIC,
   {
@@ -275,7 +279,7 @@ export const COURSES = [
     id: 'mikro', title: 'Mikrodenetleyiciler', short: 'Mikrodenetleyiciler',
     desc: 'Arduino ile programlama, sensörler, röle ve motorlar',
     units: [
-      { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'program-yapisi', 'donguler', 'kosullar', 'dizi-fonksiyon', 'dijital-cikis', 'dijital-giris', 'arduino'] },
+      { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'program-yapisi', 'donguler', 'kosullar', 'dizi-fonksiyon', 'dijital-cikis', 'dijital-giris', 'zaman-ses', 'seri-port', 'arduino'] },
       { title: 'Giriş ve çıkış birimleri', ids: ['sensorler', 'role', 'motor'] },
     ],
   },

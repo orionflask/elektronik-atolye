@@ -5,6 +5,7 @@ import { blink, S_TRAFIK, TL, AD } from './topics-cikis.js';
 import { S_KARA } from './topics-prog.js';
 import { btnFig, reedFig, optoFig, S_UP, S_DOWN } from './topics-giris.js';
 import { segFig, segPin, SEG, S_SEG } from './topics-dizi.js';
+import { linkFig, S_HI, S_MIL, S_BTN, S_AB, S_STR, S_INT } from './topics-seri.js';
 
 const OKAY = 'Öğretmenim kontrol etti', USB = 'USB kablosu takılı değil';
 const SAFE = 'Devreyi <b class="in">USB kablosu takılı değilken</b> kur. 5 V ile GND birbirine değmesin. Öğretmenin kontrol edince kabloyu tak.';
@@ -168,5 +169,44 @@ export const UYG11 = {
     extra: (m, v) => (m[7] > 0 ? `<span>Optokuplörün LED’inden geçen akım: ${String(Math.round(m[7] * 100) / 100).replace('.', ',')} V / ${v.R / 1000} kΩ ≈ <b>${Math.round((m[7] / v.R) * 1000)} mA</b>.</span>` : ''),
     learn: 'Buton ile Uno arasında <b>kablo yok</b>, işareti ışık taşıyor. Buton tarafında yüksek gerilim oluşsa bile Uno korunur.',
     after: 'Pil yerine 12 V kaynak kullan. Akım aynı kalsın diye direnç kaç Ω olmalı?',
+  },
+  9: {
+    title: 'Seri Ekrana Yazma', short: 'Yazı, süre ve buton durumunu ekranda görme',
+    amac: 'Uno’dan bilgisayara yazı göndermek, butonun durumunu seri ekranda izlemek.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'Buton', 'Bağlantı kabloları', 'Saat'],
+    warn: SAFE + ' <b class="in">0 ve 1</b> numaralı pinlere bir şey bağlama.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Saati elle başlatmak ve yazının gönderilme süresi küçük farklar yapar.',
+    rows: () => [
+      load(S_HI),
+      see('Seri ekranı aç', 'Merhaba', 'Editörde sağ üstteki <b>Seri ekran</b> simgesine bas. Hız listesinden <b>9600</b>’ü seç.', () => ide('seri'), ['Merhaba yazar', 'Anlamsız işaretler çıkar', 'Boş kalır'], 'Anlamsız işaret varsa hızı 9600 yap. Boşsa portu kontrol et.'),
+      ['30 saniyede kaç satır?', 'N', 30, '30 saniye', 'Saati başlat, <b>30 saniyede</b> gelen satırları say.', () => linkFig('tx'), '30 / 1', { tol: [7, 12], exp: 'Beklenen', lbl: 'Saydığın', ph: 'Sayıyı yaz', bad: 'delay değeri 1000 olmalı.' }],
+      see('Hızı değiştir', 'Farklı hız', 'Seri ekranda hızı <b>115200</b> yap. Ne görürsün?', () => linkFig('tx'), ['Yazı okunmaz', 'Yazı hızlanır', 'Değişmez'], 'Programa dokunma, yalnız ekrandaki listeyi değiştir. Sonra 9600’e geri dön.'),
+      see('println yerine print', 'print', '<code>println</code> yerine <code>print</code> yaz, yükle.', () => linkFig('tx'), ['Hepsi yan yana yazılır', 'Alt alta yazılır', 'Hiç yazmaz'], 'Programı yeniden yüklediğini kontrol et.'),
+      ['İki sayının farkı', 'T', 1, 'millis farkı', 'Bu programı yükle. Art arda gelen <b>iki sayıyı</b> çıkar.', () => linkFig('tx'), 'delay(1000)', { du: 'ms', tol: [2, 5], exp: 'Beklenen', ph: 'Farkı yaz', bad: 'Yan yana değil, alt alta gelen iki sayıyı çıkar.', kod: S_MIL }],
+      list('Butonu bağla', 'Buton', 'USB’yi çıkar. Butonu <b>2 ile GND</b> arasına bağla.', () => btnFig('up', 0, null), [USB, 'Butonun çapraz iki bacağı kullanıldı', '0 ve 1 numaralı pinler boş', OKAY]),
+      see('Butonu izle', 'Basılı', 'Bu programı yükle, butona <b>basılı tut</b>. Ekrana ne yazar?', () => btnFig('up', 1, null, { gizli: 1 }), ['0', '1'], 'Pull-up bağlantıda basılı buton 0 okunur. Butonun GND ucunu kontrol et.', 1, S_BTN),
+    ],
+    extra: () => '',
+    learn: 'Seri ekran, pinin ve değişkenin <b>o anki değerini</b> gösterir. Programdaki hız ile ekrandaki hız aynı olmalı.',
+    after: '<code>if</code> kullan: ekrana 0 ve 1 yerine <b>“Basıldı”</b> ve <b>“Bırakıldı”</b> yazsın.',
+  },
+  10: {
+    title: 'Bilgisayardan Veri Alma', short: 'LED’i seri ekrandan yakma',
+    amac: 'Seri ekrandan harf, yazı ve sayı gönderip LED’i yönetmek.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'LED ve 220 Ω direnç', 'Bağlantı kabloları'],
+    warn: SAFE + ' <b class="in">0 ve 1</b> numaralı pinlere bir şey bağlama.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'readString ve parseInt yazının bittiğini anlamak için kısa bir süre bekler.',
+    rows: () => [
+      list('Devreyi kur', 'Kurulum', 'LED’i 220 Ω ile <b>13</b> numaralı pine bağla.', bb(LED1), [USB, 'LED’in kısa bacağı GND’de', '0 ve 1 numaralı pinler boş', OKAY]),
+      load(S_AB),
+      list('Seri ekranı hazırla', 'Ayar', 'Seri ekranı aç. Alttaki iki listeyi ayarla.', () => ide('seri'), ['Satır sonu yok seçili', '9600 baud seçili']),
+      see('A gönder', 'A', 'Üstteki kutuya <b>A</b> yaz, <b>Gönder</b>’e bas.', () => linkFig('rx'), ['LED yanar', 'LED sönük'], 'Büyük harf yazdığını ve hızın 9600 olduğunu kontrol et.'),
+      see('B gönder', 'B', 'Şimdi <b>B</b> gönder.', () => linkFig('rx'), ['LED söner', 'LED yanık kalır'], 'Büyük harf yazdığını kontrol et.'),
+      see('Küçük a gönder', 'a', 'Küçük <b>a</b> gönder.', () => linkFig('rx'), ['Hiçbir şey olmaz', 'LED yanar'], 'a ile A farklı karakterdir. Büyük harf yazmış olabilirsin.'),
+      see('BA gönder', 'BA', 'LED sönükken <b>BA</b> yaz, gönder. LED sonunda nasıl kalır?', () => linkFig('rx'), ['Yanık', 'Sönük'], 'Karakterler sırayla okunur: önce B, sonra A.'),
+      see('Yazı gönder', 'yak', 'Bu programı yükle. <b>yak</b> yazıp gönder.', () => linkFig('rx'), ['Yaklaşık 1 saniye sonra yanar', 'Hemen yanar', 'Yanmaz'], 'Yanmıyorsa listede <b>Satır sonu yok</b> seçili mi, bak.', 1, S_STR),
+      ['Sayı gönder', 'N', 5, '5 gönder', 'Bu programı yükle, <b>5</b> gönder. LED kaç kez yanar?', () => linkFig('rx'), 'gönderilen sayı', { tol: [1, 2], exp: 'Beklenen', lbl: 'Saydığın', ph: 'Sayıyı yaz', bad: 'Programın yüklendiğini ve yalnız 5 yazdığını kontrol et.', kod: S_INT }],
+    ],
+    extra: () => '',
+    learn: '<b>read</b> tek karakter, <b>readString</b> yazının tamamını, <b>parseInt</b> sayıyı alır. Büyük ve küçük harf farklıdır.',
+    after: 'İki LED bağla. <b>1</b> gönderince birinci, <b>2</b> gönderince ikinci LED yansın, <b>0</b> ikisini de söndürsün.',
   },
 };
