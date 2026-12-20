@@ -182,11 +182,11 @@ export const KITAP11 = {
         { no: '2.6', title: 'Temel Programlama', konular: ['program-yapisi', 'donguler', 'kosullar', 'dizi-fonksiyon'] },
         { no: '2.7', title: 'Dijital Giriş Çıkış', konular: ['dijital-cikis', 'dijital-giris', 'zaman-ses'] },
         { no: '2.8', title: 'Seri Port', konular: ['seri-port'] },
-        { no: '2.9', title: 'Analog Giriş Çıkış', konular: [], bekle: ['Analog Giriş', 'PWM ile Analog Çıkış'] },
+        { no: '2.9', title: 'Analog Giriş Çıkış', konular: ['analog-giris', 'pwm-cikis'] },
         { no: '2.10', title: 'Kesme', konular: [], bekle: ['Kesme'] },
         { no: '2.11', title: 'EEPROM', konular: [], bekle: ['EEPROM'] },
       ],
-      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], testYok: true, // birim testi son adımda açılacak
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], testYok: true, // birim testi son adımda açılacak
     },
     { no: 3, title: 'Mikrodenetleyici Uygulamaları' },
   ],

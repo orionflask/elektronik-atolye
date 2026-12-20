@@ -81,6 +81,7 @@ export const UNITS = {
   B: [['dB', 1]],
   O: [['°C', 1]],
   Q: [['°', 1]],
+  I: [['', 1]], // analogRead sayısı
 };
 
 export function unitField(id, label, kind, defUnit, value = '', placeholder = '') {

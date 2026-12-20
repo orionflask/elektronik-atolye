@@ -26,6 +26,7 @@ import { forFig } from './topics-prog.js';
 import { ledFig } from './topics-sim.js';
 import { btnFig, optoFig } from './topics-giris.js';
 import { buzFig } from './topics-zaman.js';
+import { potFig, divFig, pwmFig } from './topics-analog.js';
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
@@ -479,4 +480,17 @@ export const QF = [
   { t: 'seri-port', q: 'Gelen veri olup olmadığını hangisi söyler?', f: () => linkFig('rx'), a: ['Serial.available()', 'Serial.print()', 'Serial.begin()', 'delay()'], e: 'Bekleyen karakter sayısını verir.' },
   { t: 'seri-port', q: '<code>if (gelen == "yak")</code> tutmuyor. Yazı doğru. Seri ekranda neye bakarsın?', a: ['Satır sonu yok seçili mi', 'Ekran büyük mü', 'Yazı rengi ne', 'Pencere açık mı'], e: 'Satır sonu eklenirse gelen yazı "yak" ile aynı olmaz.' },
   { t: 'seri-port', q: 'Arka arkaya <code>Serial.print(4);</code> ve <code>Serial.print(2);</code> ekrana ne yazar?', a: ['42', '4 2', '6', '4 ve altında 2'], e: 'print satır değiştirmez, araya boşluk da koymaz.' },
+  // 11. sınıf 2.9
+  { t: 'analog-giris', q: 'analogRead hangi aralıkta sayı verir?', a: ['0 – 1023', '0 – 255', '0 – 5', '0 – 100'], e: 'Çevirici 10 bittir, 1024 farklı değer verir.' },
+  { t: 'analog-giris', q: 'Potun orta ucunda 5 V var. <code>analogRead(A3)</code> kaç verir?', f: () => potFig(1023, null, { gizli: 1 }), a: ['1023', '5', '255', '512'], e: '5 V en büyük sayıya karşılık gelir.' },
+  { t: 'analog-giris', q: 'Okunan sayı 512 ise gerilim yaklaşık kaç volttur?', a: ['2,5 V', '5 V', '1 V', '512 V'], e: '512, 1023’ün yaklaşık yarısıdır.' },
+  { t: 'analog-giris', q: 'LDR karanlıkta kalınca okunan sayı ne olur?', f: () => divFig('ldr', 0, null, { gizli: 1 }), a: ['Azalır', 'Artar', 'Değişmez', 'Eksi olur'], e: 'LDR’nin direnci büyür, A0’daki gerilim düşer.' },
+  { t: 'analog-giris', q: 'NTC ısınınca direnci ne olur?', f: () => divFig('ntc', 0, null, { gizli: 1 }), a: ['Azalır', 'Artar', 'Değişmez', 'Sıfırlanıp kalır'], e: 'NTC, sıcaklıkla direnci azalan elemandır.' },
+  { t: 'analog-giris', q: 'Analog pine en çok kaç volt verilir?', a: ['5 V', '9 V', '12 V', '230 V'], e: 'Daha büyük gerilim pini bozar.' },
+  { t: 'pwm-cikis', q: '<code>analogWrite(9, 127);</code> yazılırsa ortalama gerilim yaklaşık kaçtır?', a: ['2,5 V', '5 V', '1,27 V', '127 V'], e: '127 / 255 ≈ %50, 5 V’un yarısı.' },
+  { t: 'pwm-cikis', q: 'Hangi pinden PWM alınır?', a: ['~ işaretli pinlerden', 'Bütün pinlerden', 'Yalnız A0’dan', 'GND’den'], e: 'Uno’da 3, 5, 6, 9, 10 ve 11.' },
+  { t: 'pwm-cikis', q: 'Sinyalin 5 V’ta kaldığı sürenin oranına ne denir?', f: () => pwmFig(191), a: ['Doluluk oranı', 'Baud', 'Frekans', 'Eşik'], e: 'Oran büyüdükçe ortalama gerilim artar.' },
+  { t: 'pwm-cikis', q: 'analogWrite’a en büyük kaç yazılır?', a: ['255', '1023', '5', '100'], e: '8 bittir: 0 – 255.' },
+  { t: 'pwm-cikis', q: '0 – 1023 aralığını 0 – 255’e çeviren komut hangisidir?', a: ['map', 'delay', 'tone', 'pinMode'], e: 'map(deger, 0, 1023, 0, 255).' },
+  { t: 'pwm-cikis', q: 'LED’i en parlak yakan hangisidir?', a: ['analogWrite(9, 250)', 'analogWrite(9, 120)', 'analogWrite(9, 25)', 'analogWrite(9, 0)'], e: 'Sayı büyüdükçe doluluk artar.' },
 ];

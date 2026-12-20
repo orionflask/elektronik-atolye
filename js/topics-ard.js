@@ -3,7 +3,7 @@ import { $, si, num, esc } from './util.js';
 
 /* ===================== Kod bloğu ===================== */
 const KW = /\b(void|int|byte|char|double|const|if|else|for|while|do|break|switch|case|default|bool|float|long|unsigned|String|return|HIGH|LOW|OUTPUT|INPUT|INPUT_PULLUP|true|false)\b/g;
-const FN = /\b(pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|delayMicroseconds|millis|micros|tone|noTone|map|setup|loop|Serial|begin|println|print|available|readString|parseInt|read)\b/g;
+const FN = /\b(pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|delayMicroseconds|millis|micros|tone|noTone|map|constrain|abs|log|setup|loop|Serial|begin|println|print|available|readString|parseInt|read)\b/g;
 export function code(src) {
   const lines = src.trim().split('\n').map((raw) => {
     const line = raw.replace(/\s{2,}\/\//, ' //');

@@ -75,7 +75,7 @@ export function* run(P, c) {
   const LIB = {
     pinMode: ([p, m]) => { c.mode[p.v] = m.v; c.pins[p.v] ??= 0; c.say = `${p.v} numaralı pin ${m.v === 1 ? 'çıkış' : 'giriş'} yapıldı`; },
     digitalWrite: ([p, v]) => { c.pins[p.v] = v.v ? 1 : 0; delete c.pwm[p.v]; c.say = `${p.v} numaralı pin ${v.v ? 'HIGH, 5\u00a0V' : 'LOW, 0\u00a0V'}`; },
-    analogWrite: ([p, v]) => { c.pwm[p.v] = v.v; c.say = `${p.v} numaralı pin ${v.v}`; },
+    analogWrite: ([p, v]) => { const x = (p.v === 9 || p.v === 10) && v.v > 255 ? 255 : Math.trunc(v.v) & 255; /* 9 ve 10: 16 bitlik sayaç, 255 üstü hep açık */ delete c.pins[p.v]; c.pwm[p.v] = x; c.say = `${p.v} numaralı pine PWM ${x}${x !== v.v ? ` (${v.v} sığmaz)` : ''}`; },
     digitalRead: ([p]) => ({ v: c.in ? (c.in(p.v) ? 1 : 0) : c.pins[p.v] || 0 }),
     analogRead: ([p]) => ({ v: c.in ? c.in(p.v) : 0 }),
     delay: ([d]) => { c.ms += d.v; c.wait = d.v; c.dt = c.tur; c.say = `${sec(d.v)} bekler`; },
@@ -89,6 +89,8 @@ export function* run(P, c) {
     'Serial.begin': () => { c.say = 'Seri haberleşme başladı'; },
     'Serial.print': ([x, b]) => { const s = b ? (x.f ? x.v.toFixed(b.v) : x.v.toString(b.v).toUpperCase()) : x.s ? x.v : x.f ? x.v.toFixed(2) : x.c ? String.fromCharCode(x.v) : String(x.v); c.ser += s; c.say = `Ekrana yazar: ${s}`; },
     'Serial.println': (a) => { if (a.length) { LIB['Serial.print'](a); c.say += ', alt satıra geçer'; } else c.say = 'Alt satıra geçer'; c.ser = `${c.ser}\n`.slice(-600); },
+    constrain: ([x, a, b]) => ({ ...x, v: Math.min(Math.max(x.v, a.v), b.v) }),
+    abs: ([x]) => ({ ...x, v: Math.abs(x.v) }),
     map: ([x, a, b, d, e]) => ({ v: Math.trunc(((x.v - a.v) * (e.v - d.v)) / (b.v - a.v)) + d.v }),
   };
   const lv = function* (x, E) { const o = find(E, x.n); if (x.k === 'idx') { const j = (yield* ev(x.x, E)).v; return { get: () => o.a[j] || { v: 0 }, set: (v) => { o.a[j] = wrap(o.ty, v); }, nm: `${x.n}[${j}]` }; } return { get: () => o.v, set: (v) => { o.v = wrap(o.ty, v); }, nm: x.n }; };
@@ -162,11 +164,12 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const monitor = (s, baud = 9600, n = 5) => { const l = s.split('\n'); if (l.length > 1 && !l.at(-1)) l.pop(); return `<div class="sr-mon"><div class="sr-h"><span>Seri ekran</span><span>${baud} baud</span></div><pre style="--n:${n}">${esc(l.slice(-n).join('\n')) || ' '}</pre></div>`; };
 
 /* ===================== Çalıştırma kutusu ===================== */
+// dials(sel): kaydırıcıyla değişen analog girişler [[pin, ad, en az, en çok, ilk, yazı(x), okunan(x)]]. tap(sel): bir kez okunan darbe [pin, yazı, değer]
 // mon(sel): seri ekran göster. send(sel): gönderilecek yazılar. ses(sel): ses düğmesi. tick: adım adım giderken her turda geçen ms
 // keys(sel): basılıp bırakılan girişler [[pin, 'bas yazısı', 'bırak yazısı', boştaki değer]]
 // groups: choose'daki gibi seçenekler. src(sel) kod, view(c, sel) çizim, info(c, sel) ek satırlar
-export function mountRun(box, { groups = [], src, view, info = () => [], live = [], keys = () => [], mon = () => 0, send = () => [], ses = () => 0, tick = 0 }) {
-  const down = {}, sel = groups.map(([, o]) => o[0][0]);
+export function mountRun(box, { groups = [], src, view, info = () => [], live = [], keys = () => [], dials = () => [], tap = () => null, mon = () => 0, send = () => [], ses = () => 0, tick = 0 }) {
+  const down = {}, dv = {}, sel = groups.map(([, o]) => o[0][0]);
   let c, gen, ln, tm = 0;
   const hid = () => !box.isConnected;
   const stop = () => { clearTimeout(tm); tm = 0; beep(0); const b = $('[data-run]', box); if (b) b.textContent = 'Çalıştır'; };
@@ -180,7 +183,7 @@ export function mountRun(box, { groups = [], src, view, info = () => [], live = 
     $('[data-step]', box).disabled = !!c.end && !gen;
   };
   const one = () => { const r = gen?.next(); if (!r || r.done) { gen = null; return false; } ln = r.value; return true; };
-  const reset = () => { stop(); c = { in: (p) => { const k = keys(sel).find((x) => x[0] === p); return k ? (down[p] ? 1 - k[3] : k[3]) : 0; } }; gen = run(parse(src(sel)), c); ln = 0; c.pins = {}; c.vars = () => ({}); c.say = 'Başlamadı'; };
+  const reset = () => { stop(); c = { in: (p) => { const k = keys(sel).find((x) => x[0] === p); if (k) return down[p] ? 1 - k[3] : k[3]; const q = tap(sel); if (q && q[0] === p && c.vur) { c.vur = 0; return q[2]; } const d = dials(sel).find((x) => x[0] === p); return d ? Math.round((d[6] || ((x) => x))(dv[d[1]] ?? d[4])) : q && q[0] === p ? q[3] : 0; }, dial: (n) => dv[n] ?? dials(sel).find((x) => x[1] === n)?.[4] }; gen = run(parse(src(sel)), c); ln = 0; c.pins = {}; c.vars = () => ({}); c.say = 'Başlamadı'; };
   const play = () => {
     if (hid()) { clearTimeout(tm); beep(0); return; }
     if (!box.offsetParent) { stop(); return; }
@@ -194,11 +197,13 @@ export function mountRun(box, { groups = [], src, view, info = () => [], live = 
     tm = setTimeout(play, free ? 60 : c.wait);
   };
   const go = (foc) => {
-    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
+    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${dials(sel).map((d, i) => `<label class="sm-dial"><span>${d[1]}</span><b></b><input type="range" min="${d[2]}" max="${d[3]}" value="${dv[d[1]] ?? d[4]}" data-dial="${i}"></label>`).join('')}${tap(sel) ? `<button class="btn ghost block sm-key" data-tap>${tap(sel)[1]}</button>` : ''}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
       <div class="btn-row sm-b"><button class="btn ghost" data-run>Çalıştır</button><button class="btn" data-step>Sonraki satır</button></div><button class="btn ghost block sm-re" data-re>Baştan</button>`;
     upd();
     groups.forEach(([g], i) => $$(`[data-${g}]`, box).forEach((b) => b.addEventListener('click', () => { sel[i] = b.dataset[g]; reset(); go(`[data-${g}="${sel[i]}"]`); })));
     $$('[data-key]', box).forEach((b) => b.addEventListener('click', () => { const p = keys(sel)[b.dataset.key][0]; down[p] = !down[p]; upd(); }));
+    $$('[data-dial]', box).forEach((b) => { const d = dials(sel)[b.dataset.dial], f = () => { b.previousElementSibling.textContent = d[5](+b.value); }; f(); b.addEventListener('input', () => { dv[d[1]] = +b.value; f(); upd(); }); });
+    $('[data-tap]', box)?.addEventListener('click', () => { c.vur = 1; upd(); });
     $$('[data-snd]', box).forEach((b) => b.addEventListener('click', () => { if (!gen) reset(); c.rx = (c.rx || '') + b.dataset.snd; upd(); }));
     const sb = $('[data-ses]', box), st = () => { sb.textContent = sesOn ? 'Sesi kapat' : 'Sesi aç'; sb.setAttribute('aria-pressed', sesOn); };
     if (sb) { st(); sb.addEventListener('click', () => { sesOn = !sesOn; st(); if (!AC && sesOn) beep(440, 1); beep(sesOn && tm ? tonNow(c) : 0); }); }
@@ -221,11 +226,11 @@ const strip = (xs, L, w, val) => `<rect x="6" y="6" width="308" height="62" rx="
 // leds: [[pin, renk], …]; low: LED 5 V’a bağlı, pin 0 olunca yanar
 export const ledFig = (leds, c, o = {}) => {
   const n = leds.length, xs = leds.map((_, i) => (n === 1 ? 160 : n === 2 ? 100 + i * 120 : n === 3 ? 50 + i * 98 : 26 + i * (268 / (n - 1)))), big = n < 4;
-  const v = leds.map(([p]) => c.pins[p]), col = (x, i) => {
-    const on = o.low ? v[i] === 0 : v[i] === 1, C = LC[leds[i][1]], w = line(`M${x} 68V84L${x - 8} 88L${x + 8} 95L${x - 8} 102L${x + 8} 109L${x - 8} 116L${x} 120V204`, INK, 2.5);
-    return `${on ? `<circle cx="${x}" cy="152" r="${big ? 25 : 19}" fill="${C}" opacity=".35"/>` : ''}${w}<path d="${o.low ? `M${x - 13} 164H${x + 13}L${x} 140Z` : `M${x - 13} 140H${x + 13}L${x} 164Z`}" fill="${on ? C : '#fff'}" stroke="${INK}" stroke-width="2.5"/>${line(`M${x - 13} ${o.low ? 140 : 164}H${x + 13}`, INK, 3)}${big ? `${t(x + 16, 107, '220 Ω', 'start', 13)}${t(x + (on ? 29 : 20), 157, o.ad?.[i] || 'LED', 'start', 13)}` : ''}`;
+  const pw = leds.map(([p]) => c.pwm?.[p]), v = leds.map(([p], i) => pw[i] ?? c.pins[p]), col = (x, i) => {
+    const f = pw[i] == null ? 1 : pw[i] / 255, on = pw[i] == null ? (o.low ? v[i] === 0 : v[i] === 1) : pw[i] > 0, C = LC[leds[i][1]], w = line(`M${x} 68V84L${x - 8} 88L${x + 8} 95L${x - 8} 102L${x + 8} 109L${x - 8} 116L${x} 120V204`, INK, 2.5);
+    return `${on ? `<circle cx="${x}" cy="152" r="${big ? 25 : 19}" fill="${C}" opacity="${f < 1 ? (f * 0.35).toFixed(2) : '.35'}"/>` : ''}${w}${on && f < 1 ? `<path d="M${x - 13} 140H${x + 13}L${x} 164Z" fill="#fff"/>` : ''}<path d="${o.low ? `M${x - 13} 164H${x + 13}L${x} 140Z` : `M${x - 13} 140H${x + 13}L${x} 164Z`}" fill="${on ? C : '#fff'}"${on && f < 1 ? ` fill-opacity="${(0.15 + f * 0.85).toFixed(2)}"` : ''} stroke="${INK}" stroke-width="2.5"/>${line(`M${x - 13} ${o.low ? 140 : 164}H${x + 13}`, INK, 3)}${big ? `${t(x + 16, 107, '220 Ω', 'start', 13)}${t(x + (on ? 29 : 20), 157, o.ad?.[i] || 'LED', 'start', 13)}` : ''}`;
   };
-  return pic(320, 240, `${strip(xs, leds.map(([p]) => p), big ? 50 : 32, v.map((x) => (x == null ? '–' : x ? '5 V' : '0 V')))}${big && n < 3 ? tw(16, 60, 'UNO', 13, '#cfeef0', 'start').replace('y="60"', 'y="32"') : ''}${xs.map(col).join('')}${line(`M${Math.min(...xs)} 204H${Math.max(...xs)}`, INK, 2.5)}${line('M160 204V214', INK, 2.5)}${o.low ? `<circle cx="160" cy="217" r="4" fill="${INK}"/>${t(172, 230, '5 V', 'start', 15)}` : `${line('M146 214H174M152 220H168M157 226H163', INK, 3)}${t(182, 230, 'GND', 'start', 15)}`}`, `Uno pinlerine bağlı ${n} LED`);
+  return pic(320, 240, `${strip(xs, leds.map(([p]) => p), big ? 50 : 32, v.map((x, i) => (pw[i] != null ? `PWM ${x}` : x == null ? '–' : x ? '5 V' : '0 V')))}${big && n < 3 ? tw(16, 60, 'UNO', 13, '#cfeef0', 'start').replace('y="60"', 'y="32"') : ''}${xs.map(col).join('')}${line(`M${Math.min(...xs)} 204H${Math.max(...xs)}`, INK, 2.5)}${line('M160 204V214', INK, 2.5)}${o.low ? `<circle cx="160" cy="217" r="4" fill="${INK}"/>${t(172, 230, '5 V', 'start', 15)}` : `${line('M146 214H174M152 220H168M157 226H163', INK, 3)}${t(182, 230, 'GND', 'start', 15)}`}`, `Uno pinlerine bağlı ${n} LED`);
 };
 
 /* ---------- Breadboard üzerinde kurulum (en çok 3 LED) ---------- */

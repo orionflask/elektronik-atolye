@@ -6,6 +6,7 @@ import { S_KARA } from './topics-prog.js';
 import { btnFig, reedFig, optoFig, S_UP, S_DOWN } from './topics-giris.js';
 import { segFig, segPin, SEG, S_SEG } from './topics-dizi.js';
 import { linkFig, S_HI, S_MIL, S_BTN, S_AB, S_STR, S_INT } from './topics-seri.js';
+import { potFig, divFig, micFig, S_POT, S_VOLT, S_SURE, S_LDR, S_NTC, S_MIC, S_FADE, S_MAP } from './topics-analog.js';
 
 const OKAY = 'Öğretmenim kontrol etti', USB = 'USB kablosu takılı değil';
 const SAFE = 'Devreyi <b class="in">USB kablosu takılı değilken</b> kur. 5 V ile GND birbirine değmesin. Öğretmenin kontrol edince kabloyu tak.';
@@ -14,6 +15,20 @@ const see = (n, s, how, fig, opts, bad, ok = 1, kod) => [n, 'G', ok, s, how, fig
 const load = (kod, x = '') => list('Programı yükle', 'Yükleme', `Programı editöre yaz, <b>Yükle</b> düğmesine bas.${x}`, () => ide('yuk', { m: ['Yükleme tamamlandı.'] }), ['Kart: Arduino Uno', 'Doğru port seçili', 'Hata çıkmadı'], kod);
 const LED1 = [[13, 'k']], L8 = [2, 3, 4, 5, 6, 7, 8, 9].map((p) => [p, 'k']);
 const one = (v, o) => () => ledFig(LED1, { pins: v == null ? {} : { 13: v } }, o);
+const pw = (n) => () => ledFig([[9, 'k']], { pins: {}, pwm: { 9: n } }), pl = (a, n) => () => potFig(a, { p: 3, v: '', f: n / 255 }, { gizli: 1 });
+const S_DERECE = `
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  float x = analogRead(A0);
+  float r = 10000.0 * (1023 - x) / x;
+  float y = log(r);
+  y = 1 / (0.001129148 + 0.000234125 * y + 0.0000000876741 * y * y * y);
+  Serial.println(y - 273.15);
+  delay(500);
+}`;
 const bb = (l) => () => wireFig(l);
 
 export const UYG11 = {
@@ -208,5 +223,119 @@ export const UYG11 = {
     extra: () => '',
     learn: '<b>read</b> tek karakter, <b>readString</b> yazının tamamını, <b>parseInt</b> sayıyı alır. Büyük ve küçük harf farklıdır.',
     after: 'İki LED bağla. <b>1</b> gönderince birinci, <b>2</b> gönderince ikinci LED yansın, <b>0</b> ikisini de söndürsün.',
+  },
+  11: {
+    title: 'Potansiyometre ile Analog Giriş', short: 'analogRead, kendi voltmetreni yapma',
+    amac: 'Potansiyometrenin gerilimini Uno ile okumak, multimetreyle karşılaştırmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', '10 kΩ potansiyometre', 'LED ve 220 Ω direnç', 'Bağlantı kabloları', 'Multimetre'],
+    warn: SAFE + ' Potun <b class="in">orta ucunu</b> 5 V’a bağlama.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'USB’nin gerilimi tam 5 V değildir. Uno, 5 V pinini ölçü alır.',
+    rows: (v, g) => [
+      list('Devreyi kur', 'Kurulum', 'Potun bir kenar ucunu <b>GND</b>’ye, öbür kenarını <b>5V</b>’a, orta ucunu <b>A3</b>’e bağla.', () => potFig(512, null, { gizli: 1 }), [USB, 'Orta uç A3’te', 'Kenar uçlar GND ve 5V’ta', OKAY]),
+      load(S_POT),
+      see('Potu iki uca çevir', 'Uçlar', 'Seri ekranı aç. Potu bir uçtan öbür uca çevir.', () => potFig(1023, null, { gizli: 1 }), ['0’dan 1023’e gider', 'Hiç değişmez', 'Yalnız 0 ve 1023 olur'], 'Orta ucun A3’e bağlı olduğunu kontrol et.'),
+      ['Sayı 512 iken gerilim', 'V', 2.5, '512', 'Potu çevir, ekranda <b>512’ye yakın</b> bir sayı görün. <b>A3 ile GND</b> arasını ölç. Kademe: <b>DCV</b>.', () => potFig(512, null, { gizli: 1 }), '512 × 5 / 1023', { tol: [5, 10] }],
+      ['Sayı 205 iken gerilim', 'V', 1, '205', 'Aynısını <b>205</b> civarında yap.', () => potFig(205, null, { gizli: 1 }), '205 × 5 / 1023', { tol: [8, 15] }],
+      ['Kendi voltmetren', 'V', g(6), 'Seri ekran', 'Bu programı yükle. Potu ortalarda bir yerde bırak, <b>ekranda yazan</b> gerilimi yaz. Sonraki adımda multimetreyle ölçeceksin, potu oynatma.', () => potFig(614, null, { gizli: 1 }), '', { free: 1, lbl: 'Ekrandaki değer', kod: S_VOLT }],
+      ['Multimetreyle ölç', 'V', g(5), 'Multimetre', 'Potu oynatmadan <b>A3 ile GND</b> arasını ölç.', () => potFig(614, null, { gizli: 1 }), 'ekranda yazan', { tol: [4, 8], exp: 'Beklenen', bad: 'Pot oynamış olabilir, iki değeri yeniden al.' }],
+      see('LED’in hızı', 'Hız', '13 numaralı pine dirençli bir LED bağla, bu programı yükle. Potu çevir.', () => potFig(300, { p: 13, v: '', f: 1 }, { gizli: 1 }), ['Yanıp sönme hızı değişir', 'Parlaklık değişir', 'Değişmez'], 'Programda delay içinde sure değişkeni olmalı.', 1, S_SURE),
+    ],
+    extra: () => '',
+    learn: 'Analog pin gerilimi <b>0 – 1023</b> arası sayıya çevirir. Sayıyı 5 / 1023 ile çarpınca volt bulunur.',
+    after: 'Gerilim <b>3 V’u geçince</b> LED yansın.',
+  },
+  12: {
+    title: 'LDR ile Gece Lambası', short: 'Karanlıkta yanan LED',
+    amac: 'Işığı LDR ile ölçmek, hava kararınca LED’i yakmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'LDR', '10 kΩ direnç', 'LED ve 220 Ω direnç', 'Bağlantı kabloları', 'Multimetre'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Elin gölgesi ve odanın ışığı sürekli değişir, sayı biraz oynar.',
+    rows: (v, g) => [
+      list('Devreyi kur', 'Kurulum', 'LDR ile 10 kΩ’u <b>seri</b> bağla. LDR’nin boş ucu <b>5V</b>’a, direncin boş ucu GND’ye, orta nokta <b>A0</b>’a.', () => divFig('ldr', 0, { p: 13, v: '', f: 0 }, { gizli: 1 }), [USB, 'Orta nokta A0’da', 'LED 13’e 220 Ω ile bağlı', OKAY]),
+      load(S_LDR),
+      ['Aydınlıkta okunan', 'I', 0, 'Aydınlık', 'Seri ekranı aç. LDR’nin üstü <b>açıkken</b> görünen sayıyı yaz.', () => divFig('ldr', 0, null, { gizli: 1 }), '', { free: 1, lbl: 'Okunan sayı', ph: '0 – 1023' }],
+      ['Orta nokta gerilimi', 'V', (g(2, 'I') * 5) / 1023, 'A0', 'LDR açıkken <b>A0 ile GND</b> arasını ölç. Kademe: <b>DCV</b>.', () => divFig('ldr', 0, null, { gizli: 1 }), 'sayı × 5 / 1023', { tol: [7, 14] }],
+      ['Karanlıkta okunan', 'I', 0, 'Karanlık', 'LDR’nin üstünü <b>elinle kapat</b>, sayıyı yaz.', () => divFig('ldr', 0, null, { gizli: 1 }), '', { free: 1, lbl: 'Okunan sayı', ph: '0 – 1023' }],
+      ['Eşik değeri', 'I', (g(2, 'I') + g(4, 'I')) / 2, 'Eşik', 'İki sayının <b>ortasını</b> hesapla. Programda <code>esik</code> yerine bunu yaz, yükle.', () => divFig('ldr', 0, { p: 13, v: '', f: 0 }, { gizli: 1 }), '(aydınlık + karanlık) / 2', { tol: [3, 10], lbl: 'Hesapladığın', ph: 'Eşik' }],
+      see('Elinle kapat', 'Kapalı', 'LDR’nin üstünü kapat, LED’e bak.', () => divFig('ldr', 0, { p: 13, v: '', f: 0 }, { gizli: 1 }), ['LED yanar', 'LED sönük kalır'], 'Eşik, karanlıkta okunan sayıdan büyük olmalı.'),
+      see('Elini çek', 'Açık', 'LDR’nin üstünü aç.', () => divFig('ldr', 0, { p: 13, v: '', f: 0 }, { gizli: 1 }), ['LED söner', 'LED yanık kalır'], 'Eşik, aydınlıkta okunan sayıdan küçük olmalı. LED’in ışığı LDR’ye vuruyorsa uzaklaştır.'),
+    ],
+    extra: (m) => (m[2] > 0 && m[2] < 1023 ? `<span>Aydınlıkta LDR’nin direnci ≈ <b>${String(Math.round(((10 * (1023 - m[2])) / m[2]) * 10) / 10).replace('.', ',')} kΩ</b>${m[4] > 0 ? `, karanlıkta ≈ <b>${String(Math.round(((10 * (1023 - m[4])) / m[4]) * 10) / 10).replace('.', ',')} kΩ</b>` : ''}.</span>` : ''),
+    learn: 'LDR ile direnç <b>gerilim bölücü</b> yapar. Eşik, iki durumun ortasından seçilir.',
+    after: 'LED aydınlıkta yansın, karanlıkta sönsün. Tek işareti değiştirmen yeter.',
+  },
+  13: {
+    title: 'NTC ile Sıcaklık', short: 'Isınınca uyarı veren LED',
+    amac: 'Sıcaklık değişimini NTC ile okumak, eşik geçilince uyarı vermek.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', '10 kΩ NTC', '10 kΩ direnç', 'LED ve 220 Ω direnç', 'Bağlantı kabloları', 'Multimetre', 'Termometre'],
+    warn: SAFE + ' NTC’yi yalnız <b class="in">parmağınla</b> ısıt, çakmak ve havya kullanma.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'NTC’nin direnci üretimde %5 – 10 farklı olabilir.',
+    rows: (v, g) => [
+      ['NTC’yi ölç', 'R', 10000, 'Direnç', 'NTC devrede değilken direncini ölç. Elinle tutma. Kademe: <b>Ω</b>.', () => divFig('ntc', 0, null, { gizli: 1 }), '', { range: [7000, 14000], far: 'Üstünde 103 yazan, 10 kΩ’luk NTC kullan.' }],
+      list('Devreyi kur', 'Kurulum', 'NTC ile 10 kΩ’u <b>seri</b> bağla. NTC’nin boş ucu <b>5V</b>’a, direncin boş ucu GND’ye, orta nokta <b>A0</b>’a.', () => divFig('ntc', 0, { p: 13, v: '', f: 0 }, { gizli: 1 }), [USB, 'Orta nokta A0’da', 'LED 13’e 220 Ω ile bağlı', OKAY]),
+      load(S_NTC),
+      ['Oda sıcaklığında okunan', 'I', 512, 'Soğuk', 'Seri ekranda görünen sayıyı yaz.', () => divFig('ntc', 0, null, { gizli: 1 }), '', { range: [400, 620], far: 'NTC ile direncin yerini ve değerini kontrol et.', lbl: 'Okunan sayı', ph: '0 – 1023' }],
+      see('Parmağınla ısıt', 'Isıtma', 'NTC’yi iki parmağınla tut, sayıyı izle.', () => divFig('ntc', 0, null, { gizli: 1 }), ['Artar', 'Azalır', 'Değişmez'], 'Azalıyorsa NTC ile direncin yeri ters. NTC 5V tarafında olmalı.'),
+      ['Isınınca okunan', 'I', 0, 'Sıcak', '<b>30 saniye</b> tut, sayıyı yaz.', () => divFig('ntc', 0, null, { gizli: 1 }), '', { free: 1, lbl: 'Okunan sayı', ph: '0 – 1023' }],
+      ['Eşik değeri', 'I', (g(3, 'I') + g(5, 'I')) / 2, 'Eşik', 'İki sayının <b>ortasını</b> hesapla. Programda <code>esik</code> yerine yaz, yükle.', () => divFig('ntc', 0, { p: 13, v: '', f: 0 }, { gizli: 1 }), '(soğuk + sıcak) / 2', { tol: [2, 6], lbl: 'Hesapladığın', ph: 'Eşik' }],
+      see('Uyarı LED’i', 'Uyarı', 'NTC soğuduktan sonra yeniden parmağınla ısıt.', () => divFig('ntc', 0, { p: 13, v: '', f: 0 }, { gizli: 1 }), ['Bir süre sonra LED yanar', 'LED hep yanık', 'LED hiç yanmaz'], 'Hep yanıksa eşiği büyüt, hiç yanmıyorsa küçült.'),
+      ['Sıcaklığı °C olarak oku', 'O', 25, '°C', 'Bu programı yükle. NTC soğukken ekranda yazan sıcaklığı yaz, termometreyle karşılaştır.', () => divFig('ntc', 0, null, { gizli: 1 }), '', { range: [12, 38], far: 'NTC’nin 10 kΩ olduğunu ve 5V tarafında durduğunu kontrol et.', kod: S_DERECE }],
+    ],
+    extra: () => '',
+    learn: 'NTC <b>ısındıkça direnci azalır</b>. 5V tarafında olduğu için A0’daki gerilim ve okunan sayı artar.',
+    after: 'Uyarıda LED ile birlikte <b>buzzer</b> da ötsün.',
+  },
+  14: {
+    title: 'Alkışla Yanan LED', short: 'Mikrofon modülüyle LED açıp kapama',
+    amac: 'Mikrofon modülünün sayısını okuyup alkışla LED’i açıp kapatmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Analog çıkışlı mikrofon modülü', 'LED ve 220 Ω direnç', 'Bağlantı kabloları'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Ses çok kısa sürer. Program bazen sıçramanın tepesini yakalayamaz.',
+    rows: (v, g) => [
+      list('Devreyi kur', 'Kurulum', 'Modülün <b>A0</b> ucunu A0’a, <b>G</b> ucunu GND’ye, <b>+</b> ucunu 5V’a bağla. D0 ucu boş kalsın.', () => micFig(0, { p: 13, v: '', f: 0 }), [USB, 'A0 ucu kullanıldı, D0 değil', 'LED 13’e 220 Ω ile bağlı', OKAY]),
+      list('Sayıyı izle', 'Yükleme', 'Bu programı yükle. <b>Araçlar › Seri Çizici</b>’yi aç: sayılar grafik olur.', () => micFig(0), ['Kart ve port doğru', 'Grafik akıyor'], 'void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  Serial.println(analogRead(A0));\n}'),
+      ['Sessizken okunan', 'I', 0, 'Sessiz', 'Sınıf sessizken görünen sayıyı yaz.', () => micFig(0), '', { free: 1, lbl: 'Okunan sayı', ph: '0 – 1023' }],
+      ['Alkışta okunan', 'I', 0, 'Alkış', 'Birkaç kez alkışla. Gördüğün <b>en büyük</b> sayıyı yaz.', () => micFig(1), '', { free: 1, lbl: 'En büyük sayı', ph: '0 – 1023' }],
+      ['Eşik değeri', 'I', (g(2, 'I') + g(3, 'I')) / 2, 'Eşik', 'İki sayının <b>ortasını</b> hesapla. Bu programda <code>esik</code> yerine yaz, yükle.', () => micFig(0, { p: 13, v: '', f: 0 }), '(sessiz + alkış) / 2', { tol: [3, 10], lbl: 'Hesapladığın', ph: 'Eşik', kod: S_MIC }],
+      see('Bir kez alkışla', '1. alkış', 'Modülün yakınında alkışla.', () => micFig(1, { p: 13, v: '', f: 0 }), ['LED yanar', 'Değişmez'], 'Eşiği biraz küçült ya da modüldeki vidayı yavaşça çevir.'),
+      see('Bir daha alkışla', '2. alkış', 'Yeniden alkışla.', () => micFig(1, { p: 13, v: '', f: 0 }), ['LED söner', 'Yanık kalır'], 'Bir alkış iki kez sayılıyorsa delay değerini 300 yap.'),
+    ],
+    extra: (m) => (m[2] > 0 && m[3] > 0 && m[3] - m[2] < 20 ? '<span>Sessiz ile alkış arasındaki fark çok küçük. Modüldeki <b>vidayı</b> çevirip yeniden dene.</span>' : ''),
+    learn: '<b>durum = !durum</b> her alkışta LED’i tersine çevirir. Eşik, sessizlik ile alkışın arasında olmalı.',
+    after: 'Alkışla yanan LED <b>5 saniye</b> sonra kendiliğinden sönsün.',
+  },
+  15: {
+    title: 'PWM ile LED Parlaklığı', short: 'analogWrite, ortalama gerilimi ölçme',
+    amac: 'LED’in parlaklığını PWM ile değiştirmek, ortalama gerilimi ölçmek.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'LED ve 220 Ω direnç', 'Bağlantı kabloları', 'Multimetre', 'Saat'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Multimetre hızlı açılıp kapanan gerilimin ortalamasını gösterir. Ucuz aletlerde fark büyür.',
+    rows: () => [
+      list('Devreyi kur', 'Kurulum', 'LED’i 220 Ω ile <b>9</b> numaralı pine bağla.', bb([[9, 'k']]), [USB, '9 numaralı pin (~ işaretli)', 'LED’in kısa bacağı GND’de', OKAY]),
+      load(S_FADE),
+      see('LED’i izle', 'Parlaklık', 'LED’e bak.', pw(127), ['Yavaşça parlar, yavaşça söner', 'Birden yanıp söner', 'Hep aynı yanar'], 'LED 9’da mı? Programda analogWrite yazmalı.'),
+      ['10 turun süresi', 'T', 31.2, '10 tur', 'LED’in <b>10 kez</b> parlayıp sönme süresini ölç.', pw(255), '10 × 104 × 30 ms', { du: 's', tol: [6, 12], exp: 'Beklenen', ph: 'Saniye', bad: 'delay değerleri 30, artış 5 olmalı.' }],
+      ['PWM 127', 'V', (127 * 5) / 255, 'PWM 127', 'Bu programı yükle. <b>9 ile GND</b> arasını ölç. Kademe: <b>DCV</b>.', pw(127), '127 / 255 × 5', { tol: [7, 14], kod: 'void setup() {\n  analogWrite(9, 127);\n}\n\nvoid loop() { }' }],
+      ['PWM 51', 'V', 1, 'PWM 51', 'Sayıyı <b>51</b> yap, yükle, yeniden ölç.', pw(51), '51 / 255 × 5', { tol: [10, 20] }],
+      ['PWM 204', 'V', 4, 'PWM 204', 'Sayıyı <b>204</b> yap, yükle, yeniden ölç.', pw(204), '204 / 255 × 5', { tol: [7, 14] }],
+      see('~ olmayan pin', 'Pin 8', 'LED’i <b>8</b> numaralı pine al. Bu programı yükle.', () => ledFig([[8, 'k']], { pins: {} }), ['LED hiç yanmaz', 'Yarım parlaklıkta yanar', 'Tam parlak yanar'], '8 numaralı pin PWM veremez. 128’den küçük sayıda pin LOW olur.', 1, 'void setup() {\n  pinMode(8, OUTPUT);\n  analogWrite(8, 100);\n}\n\nvoid loop() { }'),
+    ],
+    extra: () => '',
+    learn: 'Pin aslında ya 0 V ya 5 V verir. <b>Açık kalma oranı</b> arttıkça ortalama gerilim ve parlaklık artar.',
+    after: 'Parlaklığı 5’er değil <b>1’er</b> artır. Tur süresi aynı kalsın diye delay kaç olmalı?',
+  },
+  16: {
+    title: 'Potla Parlaklık Ayarı', short: 'analogRead, map ve analogWrite birlikte',
+    amac: 'Pottan okunan sayıyı map ile çevirip LED’in parlaklığını ayarlamak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', '10 kΩ potansiyometre', 'LED ve 220 Ω direnç', 'Bağlantı kabloları', 'Multimetre'],
+    warn: SAFE + ' Potun <b class="in">orta ucunu</b> 5 V’a bağlama.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Pot tam ortada duramaz, sayı bir iki oynar.',
+    rows: () => [
+      list('Devreyi kur', 'Kurulum', 'Potun orta ucunu <b>A3</b>’e, kenarlarını GND ve 5V’a bağla. LED’i 220 Ω ile <b>3</b>’e bağla.', pl(512, 127), [USB, 'Potun orta ucu A3’te', 'LED 3 numaralı pinde', OKAY]),
+      load(S_MAP),
+      see('Potu çevir', 'Parlaklık', 'Potu bir uçtan öbür uca yavaşça çevir.', pl(700, 174), ['LED sönükten parlağa gider', 'LED birden yanar', 'LED değişmez'], 'Potun orta ucunu ve LED’in pinini kontrol et.'),
+      ['Uçtaki en büyük sayı', 'I', 255, 'En büyük', 'Seri ekranda görünen <b>en büyük</b> sayıyı yaz.', pl(1023, 255), '', { range: [250, 255], far: 'map satırındaki son sayı 255 olmalı.', lbl: 'Okunan sayı', ph: '0 – 255' }],
+      ['127 iken gerilim', 'V', (127 * 5) / 255, '3 numaralı pin', 'Ekranda <b>127’ye yakın</b> sayı görünene kadar çevir. <b>3 ile GND</b> arasını ölç.', pl(512, 127), '127 / 255 × 5', { tol: [8, 16] }],
+      ['Aynı anda A3', 'V', 2.5, 'A3', 'Potu oynatma. Şimdi <b>A3 ile GND</b> arasını ölç.', pl(512, 127), '512 × 5 / 1023', { tol: [5, 10] }],
+      see('map’i kaldır', 'map yok', '<code>analogWrite(3, pwm);</code> yerine <code>analogWrite(3, pot);</code> yaz, yükle. Potu baştan sona çevir.', pl(300, 44), ['LED 4 kez sönükten parlağa gider', 'Bir kez parlar', 'Hiç yanmaz'], 'Potu yavaş çevir. Sayı 255’i geçince başa döner.'),
+      see('Tersine çevir', 'Ters map', 'map satırını geri getir, son iki sayıyı yer değiştir: <code>map(pot, 0, 1023, 255, 0)</code>. Ne değişir?', pl(1023, 0), ['Pot açıldıkça LED söner', 'Pot açıldıkça LED parlar', 'LED hep yanar'], 'Son iki sayı 255, 0 sırasında olmalı. analogWrite içinde pwm yazmalı.'),
+    ],
+    extra: () => '',
+    learn: '<b>Oku, çevir, yaz:</b> analogRead 0 – 1023 verir, map 0 – 255’e çevirir, analogWrite pine yazar.',
+    after: 'Pot yerine <b>LDR</b> bağla. Oda karardıkça LED daha parlak yansın.',
   },
 };
