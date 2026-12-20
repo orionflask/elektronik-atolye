@@ -204,9 +204,9 @@ export const KITAP11 = {
         { no: '3.3', title: 'LCD Ekran Uygulamaları', konular: ['lcd', 'nokia-5110'] },
         { no: '3.4', title: 'Sensör Uygulamaları', konular: ['sicaklik-nem', 'isik-hareket', 'mesafe'] },
         { no: '3.5', title: 'Elektrik Motor Uygulamaları', konular: ['dc-motor', 'step-motor', 'servo-motor'] },
-        { no: '3.6', title: 'Haberleşme Uygulamaları', konular: [], bekle: ['Haberleşme Türleri', 'Bluetooth', 'Kızılötesi Kumanda', 'RFID', 'Wi-Fi', 'Robot Araç', 'Kablosuz Modül', 'İvme Sensörü', 'Çizgi İzleyen Robot'] },
+        { no: '3.6', title: 'Haberleşme Uygulamaları', konular: ['haberlesme', 'bluetooth', 'kizilotesi', 'rfid'], bekle: ['Wi-Fi', 'Robot Araç', 'Kablosuz Modül', 'İvme Sensörü', 'Çizgi İzleyen Robot'] },
       ],
-      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], testYok: true, // birim testi son adımda açılacak
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], testYok: true, // birim testi son adımda açılacak
     },
   ],
 };

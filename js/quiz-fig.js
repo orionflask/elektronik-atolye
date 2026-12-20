@@ -32,6 +32,7 @@ import { mgr, padFig, lcdFig, L2 } from './topics-ekran.js';
 import { lmFig, ldrFig, pirFig, mesFig } from './topics-algi.js';
 import { nokFig } from './topics-nokia.js';
 import { hFig, l298, bobFig, stPin, svFig, svPin } from './topics-mot.js';
+import { turFig, sigFig as uartFig, bolFig, irFig, rfFig, rfPin } from './topics-hab.js';
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
@@ -575,4 +576,29 @@ export const QF = [
   { t: 'servo-motor', q: 'Servonun içindeki potansiyometre ne işe yarar?', a: ['Kolun yerini bildirir', 'Sesi ayarlar', 'Pili doldurur', 'Pini seçer'], e: 'Kontrol devresi bu bilgiyle motoru durdurur.' },
   { t: 'servo-motor', q: 'Kol 60°’deyken kol.write(90) çalıştı. Kol kaç derece döner?', a: ['30', '90', '150', '60'], e: '90 − 60 = 30. write gidilecek yeri söyler.' },
   { t: 'servo-motor', q: 'Servo kütüphanesi kullanılırken hangi pinlerde analogWrite çalışmaz?', a: ['9 ve 10', '3 ve 11', '5 ve 6', '0 ve 1'], e: 'Kütüphane bu pinlerin zamanlayıcısını kullanır.' },
+  // 11. sınıf 3.6
+  { t: 'haberlesme', q: 'Bu hangi haberleşme türüdür?', f: () => turFig('i2c'), a: ['I²C', 'UART', 'SPI', 'Paralel'], e: 'Cihazlar aynı iki tele bağlı, her birinin adresi var.' },
+  { t: 'haberlesme', q: 'UART’ta Uno’nun TX ucu modülün hangi ucuna bağlanır?', a: ['RX', 'TX', 'GND', 'VCC'], e: 'Birinin gönderdiğini öteki alır.' },
+  { t: 'haberlesme', q: 'SPI’de cihazı seçen tel hangisidir?', a: ['SS', 'MOSI', 'SCK', 'SDA'], e: 'SS’i LOW olan cihaz konuşur.' },
+  { t: 'haberlesme', q: 'Saat teli olmayan haberleşme hangisidir?', a: ['UART', 'I²C', 'SPI', 'Hepsi'], e: 'İki tarafta aynı baud hızı yazılır.' },
+  { t: 'haberlesme', q: 'UART bir harf için kaç bit gönderir?', f: () => uartFig('A'), a: ['10', '8', '2', '16'], e: 'Başlama, 8 veri ve bitiş biti.' },
+  { t: 'haberlesme', q: 'I²C hattında iki cihazın adresi aynı olursa ne olur?', a: ['Doğru çalışmaz', 'Daha hızlı çalışır', 'Sorun olmaz', 'Adres silinir'], e: 'Her cihazın adresi farklı olmalıdır.' },
+  { t: 'bluetooth', q: 'HC-05’in RXD ucu kaç volt içindir?', f: () => bolFig(), a: ['3,3 V', '5 V', '12 V', '9 V'], e: 'Bu yüzden gerilim bölücü kullanılır.' },
+  { t: 'bluetooth', q: 'HC-05, Uno ile hangi yolla haberleşir?', a: ['UART', 'SPI', 'I²C', 'PWM'], e: 'TXD ve RXD uçları vardır.' },
+  { t: 'bluetooth', q: 'HC-05’in TXD ucu programda hangi pine karşılık gelir? SoftwareSerial bt(10, 11);', a: ['10', '11', '0', '13'], e: 'İlk sayı alan pindir.' },
+  { t: 'bluetooth', q: '0 ve 1 numaralı pinlere modül takılıyken program yüklenirse ne olur?', a: ['Yükleme hata verir', 'Daha hızlı yüklenir', 'Modül şarj olur', 'Bir şey değişmez'], e: 'USB de bu pinleri kullanır.' },
+  { t: 'bluetooth', q: 'HC-05 hangi telefonla çalışır?', a: ['Android', 'iPhone', 'Yalnız tuşlu telefon', 'Hiçbiri'], e: 'iPhone bu modülün kullandığı Bluetooth türünü desteklemez.' },
+  { t: 'bluetooth', q: 'Telefondan gelen yazıyı sayıya çeviren komut hangisidir?', a: ['toInt', 'println', 'available', 'begin'], e: '"200" yazısı 200 sayısı olur.' },
+  { t: 'kizilotesi', q: 'Kumandanın gönderdiği ışığı neden göremeyiz?', f: () => irFig(1), a: ['Kızılötesi olduğu için', 'Çok zayıf olduğu için', 'Mavi olduğu için', 'Çok kısa sürdüğü için'], e: 'Telefon kamerası çoğunlukla görür.' },
+  { t: 'kizilotesi', q: 'Program hangi tuşa basıldığını nereden anlar?', a: ['Tuşun kodundan', 'Işığın renginden', 'Kumandanın uzaklığından', 'Pilin geriliminden'], e: 'Her tuşun kodu farklıdır.' },
+  { t: 'kizilotesi', q: 'Yeni tuş okumak için hangi komut yazılır?', a: ['IrReceiver.resume();', 'Serial.println();', 'IrReceiver.begin(2);', 'delay(100);'], e: 'Yazılmazsa yalnız ilk tuş okunur.' },
+  { t: 'kizilotesi', q: 'Kızılötesi alıcı hangi frekansta yanıp sönen ışığı seçer?', a: ['38 kHz', '50 Hz', '13,56 MHz', '2,4 GHz'], e: 'Böylece lamba ve güneş ışığı elenir.' },
+  { t: 'kizilotesi', q: 'Alıcı neden algılamıyor?', f: () => irFig(1, [], { engel: 1 }), a: ['Araya engel girmiş', 'Tuş yanlış', 'Program bitmiş', 'LED ters'], e: 'Kızılötesi ışık kartondan geçmez.' },
+  { t: 'kizilotesi', q: '0x18 sayısı onlukta kaçtır?', a: ['24', '18', '12', '81'], e: '1 × 16 + 8 = 24.' },
+  { t: 'rfid', q: 'RFID kartın içinde hangisi yoktur?', f: () => rfFig(0), a: ['Pil', 'Çip', 'Anten', 'Kimlik numarası'], e: 'Gücünü okuyucunun alanından alır.' },
+  { t: 'rfid', q: 'RC522 Uno’nun hangi besleme pinine bağlanır?', f: () => rfPin('bes'), a: ['3.3V', '5V', 'Vin', 'A0'], e: '5 V modülü bozar.' },
+  { t: 'rfid', q: 'RC522 hangi haberleşme yolunu kullanır?', f: () => rfPin('spi'), a: ['SPI', 'UART', 'PWM', 'Kızılötesi'], e: 'SDA, SCK, MOSI ve MISO uçları vardır.' },
+  { t: 'rfid', q: 'Kart ile okuyucu arasına ne girerse okuma olmaz?', a: ['Metal', 'Kâğıt', 'Plastik', 'Kumaş'], e: 'Metal, okuyucunun alanını bozar.' },
+  { t: 'rfid', q: 'Seri ekranda 5 görünen sayı programa nasıl yazılır?', a: ['0x05', '0x50', '5x0', '50'], e: 'Ekran baştaki 0’ı yazmaz.' },
+  { t: 'rfid', q: 'RC522 takılıyken servo hangi pine bağlanabilir?', a: ['6', '9', '11', '13'], e: '9 – 13 arası pinleri modül kullanır.' },
 ];

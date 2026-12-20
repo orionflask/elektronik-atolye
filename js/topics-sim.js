@@ -17,8 +17,11 @@ function lex(src) {
   }
   return out;
 }
-const CLS = new Set(['LiquidCrystal', 'LiquidCrystal_I2C', 'Keypad', 'DHT', 'Adafruit_PCD8544', 'Servo', 'Stepper']); // kütüphane nesneleri
+const CLS = new Set(['LiquidCrystal', 'LiquidCrystal_I2C', 'Keypad', 'DHT', 'Adafruit_PCD8544', 'Servo', 'Stepper', 'SoftwareSerial', 'MFRC522']); // kütüphane nesneleri
 const BIN = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
+// RFID kartları ve kumanda tuşlarının kodları (1–9)
+export const KART = [['Beyaz kart', [0x3C, 0x8A, 0x05, 0xB2]], ['Anahtarlık', [0x91, 0x4D, 0x7E, 0x20]]];
+export const IRK = [0x0C, 0x18, 0x5E, 0x08, 0x1C, 0x5A, 0x42, 0x52, 0x4A];
 export function parse(source) {
   const src = source.trim(), T = lex(src.replace(/^#.*$/gm, (s) => `//${s.slice(2)}`)); let i = 0;
   const is = (s) => T[i]?.s === s, eat = (s) => { if (!is(s)) throw Error(`${T[i]?.ln}. satır: ${s} bekleniyor`); return T[i++]; };
@@ -31,7 +34,7 @@ export function parse(source) {
     if (s[0] === '\'') return { k: 'num', v: { v: s.charCodeAt(1), c: 1 } };
     if (/^B[01]+$/.test(s)) return { k: 'num', v: { v: parseInt(s.slice(1), 2) } };
     if (/^\d/.test(s)) return { k: 'num', v: { v: Number(s), f: s.includes('.') } };
-    let n = s; if (is('.')) { i += 1; n += '.' + T[i++].s; }
+    let n = s; while (is('.')) { i += 1; n += '.' + T[i++].s; }
     if (is('(')) { i += 1; const a = []; while (!is(')')) { a.push(expr()); if (is(',')) i += 1; } i += 1; return { k: 'call', n, a }; }
     if (is('[')) { i += 1; const x = expr(); eat(']'); return { k: 'idx', n, x }; }
     return { k: 'var', n };
@@ -72,7 +75,7 @@ const sec = (ms) => (ms >= 1000 ? `${num(ms / 1000)} saniye` : `${ms} ms`);
 const trn = (b) => (b ? 'doğru' : 'yanlış');
 // c: çalışma durumu. pins: çıkışlar, in: girişi veren işlev, ser: seri ekran, wait: son delay
 export function* run(P, c) {
-  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {}, obj: {}, lcd: null, kq: null, nok: null, srv: null, stp: null }); c.ee ??= { d: {}, n: 0 };
+  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {}, obj: {}, lcd: null, kq: null, nok: null, srv: null, stp: null, tel: '', uid: null, kart: -1, ir: 0 }); c.ee ??= { d: {}, n: 0 };
   const find = (e, n) => { for (let x = e; x; x = x.up) if (n in x.m) return x.m[n]; throw Error(`${n} tanımlı değil`); };
   const show = (x) => (x.s ? x.v : x.c && !x.v ? 'boş' : x.c ? `'${String.fromCharCode(x.v)}'` : Number.isNaN(x.v) ? 'nan' : String(+x.v.toPrecision(10)).replace('.', ','));
   const eeW = (a, v, upd) => { const x = Math.trunc(v.v) & 255; if (upd && (c.ee.d[a.v] ?? 255) === x) { c.say = `${a.v}. adreste zaten ${x} var, yazılmadı`; return; } c.ee.d[a.v] = x; c.ee.n += 1; c.say = `${a.v}. adrese ${x} yazıldı`; };
@@ -104,9 +107,24 @@ export function* run(P, c) {
     setSpeed: ([v]) => { c.stp = { pos: 0, rpm: v.v, ms: 0 }; c.say = `Hız dakikada ${v.v} tur`; },
     step: ([n], o) => { const s = (c.stp ??= { pos: 0, rpm: 10, ms: 0 }); s.ms = Math.round((Math.abs(n.v) * 60000) / (o.a[0].v * s.rpm)); s.pos += n.v; c.ms += s.ms; c.wait = s.ms; c.dt = c.tur; c.say = `${Math.abs(n.v)} adım ${n.v < 0 ? 'geri' : 'ileri'}, ${sec(s.ms)} sürer`; },
   };
-  const STR = { length: (s) => ({ v: s.v.length }) };
+  // Bluetooth: gelen c.rx, telefona giden c.tel
+  const btp = (x, b, nl) => { const s = x ? prt(x, b) : ''; c.tel = `${c.tel}${s}${nl ? '\n' : ''}`.slice(-200); c.say = `Telefona gönderir: ${s}`; };
+  OBJ.SoftwareSerial = { begin: ([b]) => { c.say = `Bluetooth hattı ${b.v} baud`; }, available: () => ({ v: (c.rx || '').length }), read: () => LIB['Serial.read'](), readString: () => LIB['Serial.readString'](), print: ([x, b]) => btp(x, b), println: ([x, b]) => btp(x, b, 1) };
+  // RFID: pad düğmesiyle okutulan kart c.kq, kimlik c.uid
+  OBJ.MFRC522 = {
+    PCD_Init: () => { c.say = 'Okuyucu başladı'; },
+    PICC_IsNewCardPresent: () => { const k = c.kq; c.kq = null; if (!k) { c.say = 'Yeni kart yok'; return { v: 0 }; } c.kart = k[0] * 2 + k[1]; c.uid = KART[c.kart][1]; c.say = 'Yeni kart var'; return { v: 1 }; },
+    PICC_ReadCardSerial: () => { c.say = 'Kartın kimliği okundu'; return { v: 1 }; }, PICC_HaltA: () => { c.say = 'Kartla iş bitti'; },
+  };
+  // c.ir: son gelen tuş kodu
+  const VAL = (n) => (n === 'IrReceiver.decodedIRData.command' ? { v: c.ir } : null);
+  const STR = { length: (s) => ({ v: s.v.length }), toInt: (s) => ({ v: parseInt(s.v, 10) || 0 }) };
   const LIB = {
     makeKeymap: ([m]) => m,
+    'SPI.begin': () => { c.say = 'SPI hattı başladı'; },
+    'IrReceiver.begin': ([p]) => { c.say = `Kızılötesi alıcı ${p.v} numaralı pinde`; },
+    'IrReceiver.decode': () => { const k = c.kq; c.kq = null; if (!k) { c.say = 'Kumandadan sinyal yok'; return { v: 0 }; } c.ir = IRK[k[0] * 3 + k[1]]; c.say = 'Kumandadan kod geldi'; return { v: 1 }; },
+    'IrReceiver.resume': () => { c.say = 'Yeni kod beklenir'; },
     isnan: ([x]) => ({ v: +Number.isNaN(x.v) }),
     delayMicroseconds: ([d]) => { c.say = `${d.v} µs bekler`; },
     pulseIn: () => ({ v: c.in?.('cm') > 400 ? 38000 : Math.ceil(((c.in?.('cm') || 0) * 2) / 0.0343) }), // Echo darbesi, µs
@@ -120,7 +138,7 @@ export function* run(P, c) {
     pinMode: ([p, m]) => { c.mode[p.v] = m.v; c.pins[p.v] ??= 0; c.say = `${p.v} numaralı pin ${m.v === 1 ? 'çıkış' : 'giriş'} yapıldı`; },
     digitalWrite: ([p, v]) => { c.pins[p.v] = v.v ? 1 : 0; delete c.pwm[p.v]; c.say = `${p.v} numaralı pin ${v.v ? 'HIGH, 5\u00a0V' : 'LOW, 0\u00a0V'}`; },
     analogWrite: ([p, v]) => { const x = (p.v === 9 || p.v === 10) && v.v > 255 ? 255 : Math.trunc(v.v) & 255; /* 9 ve 10: 16 bitlik sayaç, 255 üstü hep açık */ delete c.pins[p.v]; c.pwm[p.v] = x; c.say = `${p.v} numaralı pine PWM ${x}${x !== v.v ? ` (${v.v} sığmaz)` : ''}`; },
-    digitalRead: ([p]) => ({ v: c.in ? (c.in(p.v) ? 1 : 0) : c.pins[p.v] || 0 }),
+    digitalRead: ([p]) => ({ v: c.in && c.mode[p.v] !== 1 ? (c.in(p.v) ? 1 : 0) : c.pins[p.v] || 0 }),
     analogRead: ([p]) => ({ v: c.in ? c.in(p.v) : 0 }),
     delay: ([d]) => { c.ms += d.v; c.wait = d.v; c.dt = c.tur; c.say = `${sec(d.v)} bekler`; },
     millis: () => ({ v: c.ms }),
@@ -150,9 +168,9 @@ export function* run(P, c) {
   const ev = function* (e, E) {
     switch (e.k) {
       case 'num': return e.v;
-      case 'var': return e.n in CONST ? { v: CONST[e.n] } : P.f[e.n] ? { v: 0, fn: e.n } : ((o) => (o.a ? { v: 0, arr: o.a } : o.v))(find(E, e.n));
+      case 'var': return VAL(e.n) || (e.n in CONST ? { v: CONST[e.n] } : P.f[e.n] ? { v: 0, fn: e.n } : ((o) => (o.a ? { v: 0, arr: o.a } : o.v))(find(E, e.n)));
       case 'list': { const l = []; for (const x of e.l) l.push(yield* ev(x, E)); return { v: 0, arr: l }; }
-      case 'idx': return (yield* lv(e, E)).get();
+      case 'idx': if (e.n.endsWith('.uid.uidByte')) return { v: c.uid?.[(yield* ev(e.x, E)).v] ?? 0 }; return (yield* lv(e, E)).get();
       case 'cast': return wrap(e.ty, yield* ev(e.x, E));
       case 'un': { const x = yield* ev(e.x, E); return e.o === '!' ? { v: +!x.v } : e.o === '-' ? { v: -x.v, f: x.f } : { v: ~x.v }; }
       case 'inc': { const r = yield* lv(e.x, E), a = r.get(); r.set({ ...a, v: a.v + e.d }); c.say = `${r.nm} = ${show(r.get())}`; return e.post ? a : r.get(); }
@@ -260,13 +278,13 @@ export function mountRun(box, { groups = [], src, view, info = () => [], live = 
     due = performance.now() + (free ? 60 : c.wait); tm = setTimeout(play, free ? 60 : c.wait);
   };
   const go = (foc) => {
-    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${pad(sel) ? `<div class="kp" role="group" aria-label="Tuş takımı" style="--k:${pad(sel)[0].length}">${pad(sel).map((r, i) => r.map((k, j) => `<button data-pad="${i},${j}" class="${/\d/.test(k) ? '' : 'alt'}">${k}</button>`).join('')).join('')}</div>` : ''}${dials(sel).map((d, i) => `<label class="sm-dial"><span>${d[1]}</span><b></b><input type="range" min="${d[2]}" max="${d[3]}" value="${dv[d[1]] ?? d[4]}" data-dial="${i}"></label>`).join('')}${tap(sel) ? `<button class="btn ghost block sm-key" data-tap>${tap(sel)[1]}</button>` : ''}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
+    box.innerHTML = `${groups.map(([g, o], i) => (live.includes(g) ? '' : chips(g, o, sel[i]))).join('')}${view ? '<div class="figure ld-fig" data-vw></div>' : ''}${keys(sel).map((k, i) => `<button class="btn ghost block sm-key" data-key="${i}"></button>`).join('')}${pad(sel) ? `<div class="kp" role="group" aria-label="${pad(sel).ad || 'Tuş takımı'}" style="--k:${pad(sel)[0].length}">${pad(sel).map((r, i) => r.map((k, j) => `<button data-pad="${i},${j}" class="${/\d/.test(k) ? '' : 'alt'}">${k}</button>`).join('')).join('')}</div>` : ''}${dials(sel).map((d, i) => `<label class="sm-dial"><span>${d[1]}</span><b></b><input type="range" min="${d[2]}" max="${d[3]}" value="${dv[d[1]] ?? d[4]}" data-dial="${i}"></label>`).join('')}${tap(sel) ? `<button class="btn ghost block sm-key" data-tap>${tap(sel)[1]}</button>` : ''}${mon(sel) ? '<div data-m></div>' : ''}${send(sel).length ? `<div class="sr-snd"><span>Gönder</span>${send(sel).map((s) => `<button class="btn ghost" data-snd="${s}">${s}</button>`).join('')}</div>` : ''}${ses(sel) ? '<button class="btn ghost block sm-key" data-ses></button>' : ''}<div data-c></div><div data-r></div>
       <div class="btn-row sm-b"><button class="btn ghost" data-run>Çalıştır</button><button class="btn" data-step>Sonraki satır</button></div><button class="btn ghost block sm-re" data-re>${pow ? 'Enerjiyi kes, ver' : 'Baştan'}</button>`;
     upd();
     groups.forEach(([g], i) => $$(`[data-${g}]`, box).forEach((b) => b.addEventListener('click', () => { sel[i] = b.dataset[g]; reset(); go(`[data-${g}="${sel[i]}"]`); })));
     $$('[data-key]', box).forEach((b) => b.addEventListener('click', () => { const p = keys(sel)[b.dataset.key][0]; down[p] = !down[p]; if (!irq(p)) upd(); }));
     $$('[data-dial]', box).forEach((b) => { const d = dials(sel)[b.dataset.dial], f = () => { b.previousElementSibling.textContent = d[5](+b.value); }; f(); b.addEventListener('input', () => { dv[d[1]] = +b.value; f(); upd(); }); });
-    $$('[data-pad]', box).forEach((b) => b.addEventListener('click', () => { if (!gen) reset(); c.kq = b.dataset.pad.split(',').map(Number); if (!tm) c.say = `${b.textContent} tuşuna basıldı, getKey satırında okunacak`; upd(); }));
+    $$('[data-pad]', box).forEach((b) => b.addEventListener('click', () => { if (!gen) reset(); c.kq = b.dataset.pad.split(',').map(Number); if (!tm) c.say = `${b.textContent} seçildi, program sıradaki okumada alır`; upd(); }));
     $('[data-tap]', box)?.addEventListener('click', () => { c.vur = 1; upd(); });
     $$('[data-snd]', box).forEach((b) => b.addEventListener('click', () => { if (!gen) reset(); c.rx = (c.rx || '') + b.dataset.snd; upd(); }));
     const sb = $('[data-ses]', box), st = () => { sb.textContent = sesOn ? 'Sesi kapat' : 'Sesi aç'; sb.setAttribute('aria-pressed', sesOn); };

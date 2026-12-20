@@ -4,6 +4,7 @@ import { linkFig } from './topics-seri.js';
 import { mgr, padFig, padWire, lcdFig, lcdPin, L2, S_KEY, S_KEYX, S_SIFRE, S_LCD, S_GERI, S_GERI2, S_KALP } from './topics-ekran.js';
 import { lmFig, dhtFig, pirPin, hcPin, isiFig, ldrFig, pirFig, mesFig, S_LM, S_LML, S_LMU, S_DHT, S_LAM, S_PIR, S_MES, S_PARK } from './topics-algi.js';
 import { l298, dcFig, hFig, bobFig, stPin, milFig, svFig, svPin, S_DC, S_TAM, S_HIZ, S_BOB, S_TUR, S_CEY, S_UC, S_SPOT, S_BAR } from './topics-mot.js';
+import { btPin, bolFig, telFig, irPin, irFig, rfPin, rfFig, S_BAB, S_BPW, S_IRK, S_IRL, S_RFK, S_RFG, S_RFS } from './topics-hab.js';
 
 const lcd = (a, b, o) => () => lcdFig(L2(a, b), o);
 
@@ -186,5 +187,62 @@ export const UYG12 = {
     ],
     learn: 'Servo, <b>write</b> ile verilen açıya gider ve orada kalır.',
     after: 'Bariyer açılırken yavaş hareket etsin ve buzzer ötsün.',
+  },
+  11: {
+    title: 'Bluetooth ile Kontrol', short: 'Telefondan LED yakma ve kısma',
+    amac: 'HC-05 modülünü bağlayıp telefondan LED’i yakmak, söndürmek ve kısmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'HC-05 modülü', '1 kΩ ve 2 kΩ direnç', 'LED ve 220 Ω direnç', 'Bağlantı kabloları', 'Multimetre', 'Android telefon'],
+    warn: `${SAFE} HC-05’in RXD ucuna <b class="in">5 V verme</b>.`, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Dirençler %5 farklı olabilir, Uno’nun 5 V’u da tam 5 V değildir.',
+    rows: (v, g) => [
+      list('Gerilim bölücüyü kur', 'Bölücü', 'Modülü <b>henüz takma</b>. 11 numaralı pinden 1 kΩ, oradan GND’ye 2 kΩ bağla.', bolFig, [USB, '1 kΩ 11 numaralı pinde', '2 kΩ GND’de', 'HC-05 takılı değil', OKAY]),
+      load(S_BAB),
+      ['11 numaralı pin', 'V', 5, 'Pin 11', '<b>11 ile GND</b> arasını ölç. Kademe: <b>DCV 20</b>.', bolFig, '', { range: [4.4, 5.3], far: 'Program yüklendi mi? Boştayken bu pin HIGH kalır.' }],
+      ['Orta nokta', 'V', g(2) * 2 / 3, 'Orta nokta', 'İki direncin birleştiği yer ile <b>GND</b> arasını ölç.', bolFig, 'Pin 11 × 2 / 3', { tol: [6, 10], bad: 'Değer yüksekse modülü takma. Dirençlerin yeri değişmiş olabilir.' }],
+      list('Modülü bağla', 'HC-05', 'USB’yi çıkar. TXD <b>10</b>’a, RXD <b>orta noktaya</b>.', btPin, [USB, 'VCC 5 V’ta', 'RXD orta noktada', OKAY]),
+      see('Modülün LED’i', 'Modül', 'USB’yi tak, modülün üstündeki LED’e bak.', btPin, ['Hızlı yanıp sönüyor', 'Hiç yanmıyor', 'Sürekli yanık'], 'Yanmıyorsa VCC ve GND’ye bak.'),
+      list('Telefonu bağla', 'Telefon', 'Bluetooth’u aç, <b>HC-05</b> ile eşleş. Şifre <b>1234</b> ya da <b>0000</b>. Terminal uygulamasından bağlan.', () => telFig('', ''), ['HC-05 eşleşti', 'Uygulama bağlandı', 'Modülün LED’i seyrekleşti']),
+      see('A ve B gönder', 'LED', 'Önce <b>A</b>, sonra <b>B</b> gönder. Karttaki <b>L</b> LED’ine bak.', () => telFig('LED yandi\n', 'A', 1, 'L'), ['A yakar, B söndürür', 'İkisi de yakar', 'Hiç değişmez'], 'Büyük harf gönder. TXD’nin 10 numarada olduğunu kontrol et.'),
+      see('Parlaklık gönder', 'PWM', 'LED’i 220 Ω ile <b>3</b>’e bağla, programı yükle. <b>20</b> ve <b>255</b> gönder.', () => telFig('255\n', '255', 1, 'Pin 3'), ['20 sönük, 255 parlak', 'İkisi aynı', 'Hiç yanmaz'], 'LED 3 numaralı pinde mi? Sayıdan sonra 1 saniye bekle.', 1, S_BPW),
+    ],
+    learn: 'Bluetooth modülü UART ile konuşur. 5 V’luk çıkış, 3,3 V’luk girişe <b>gerilim bölücüyle</b> bağlanır.',
+    after: 'Telefondan <b>?</b> gönderilince LED’in durumu telefona yazılsın.',
+  },
+  12: {
+    title: 'Kızılötesi Kumanda', short: 'Tuş kodu okuma, kumandayla üç LED',
+    amac: 'Kumandanın tuş kodlarını okumak, üç LED’i kumandayla yakıp söndürmek.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'Breadboard', 'Kızılötesi alıcı', 'Kumanda', 'Üç LED ve üç 220 Ω direnç', 'Bağlantı kabloları', 'Telefon', 'Metre'],
+    warn: `${SAFE} Alıcının <b class="in">bacak sırasını</b> üstündeki yazıdan kontrol et.`, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Uzaklık kumandanın piline ve odanın ışığına göre değişir.',
+    rows: () => [
+      see('Kumandayı dene', 'Kamera', 'Telefonun kamerasını aç, kumandanın LED’ine tut, bir tuşa bas.', () => irFig(1), ['Ekranda mor ışık görünür', 'Işık görünmez'], 'Pili kontrol et. Bazı arka kameralar göstermez, ön kamerayı dene.'),
+      list('Kütüphaneyi kur', 'Kütüphane', 'Kütüphane yöneticisinde <b>IRremote</b> ara, kur.', () => mgr('IRremote', 'IRremote', 'shirriff, z3t0, ArminJo', 2), ['IRremote adlı kütüphane seçildi', 'Kuruldu yazısını gördüm']),
+      list('Devreyi kur', 'Kurulum', 'Alıcının çıkışını <b>2</b> numaralı pine bağla.', () => irPin('vs'), [USB, 'Bacak sırasını üstünden okudum', 'Çıkış 2 numaralı pinde', OKAY]),
+      load(S_IRK),
+      see('Kodları oku', 'Kodlar', 'Seri ekranı aç. <b>1, 2, 3</b> tuşlarına bas, kodları defterine yaz.', () => irFig(1), ['Her tuşun kodu farklı', 'Hepsi aynı', 'Hiç yazmıyor'], 'Yazmıyorsa çıkış bacağına bak. Hep 0 yazıyorsa başka bir kumanda dene.'),
+      see('Araya engel koy', 'Engel', 'Alıcının önüne <b>karton</b> tut, tuşa bas.', () => irFig(1, [], { engel: 1 }), ['Kod yazılmaz', 'Aynı kod yazılır', 'Kod değişir'], 'Karton alıcıyı tamamen kapatsın, ışık duvardan yansıyabilir.'),
+      ['Ne kadar uzaktan?', 'U', 6, 'Uzaklık', 'Geri geri git, kodun <b>hâlâ okunduğu</b> en uzak yeri ölç.', () => irFig(2), '', { range: [1, 20], far: 'Kumandanın pili zayıf olabilir.', ph: 'Metre' }],
+      see('Üç LED', 'LED’ler', 'LED’leri 220 Ω ile <b>4, 5, 6</b>’ya bağla. Programdaki üç kodu <b>kendi kodlarınla</b> değiştir, yükle.', () => irFig(2, [[0, 'Pin 4'], [1, 'Pin 5'], [0, 'Pin 6']]), ['Her tuş kendi LED’ini yakıp söndürür', 'Hepsi birlikte yanar', 'Hiç yanmaz'], 'Kodları 0x ile başlayarak yazdın mı?', 1, S_IRL),
+    ],
+    learn: 'Kumandanın her tuşu ayrı bir <b>kod</b> gönderir. Kızılötesi ışıktır, engelden geçmez.',
+    after: '<b>0</b> tuşu bütün LED’leri söndürsün.',
+  },
+  13: {
+    title: 'RFID ile Kartlı Kapı', short: 'Kart kimliği okuma, servoyla kapı',
+    amac: 'Kartın kimliğini okumak, yalnız kayıtlı kartla açılan kapı yapmak.',
+    malzeme: ['Arduino Uno ve USB kablosu', 'RC522 RFID modülü', 'Beyaz kart ve anahtarlık', 'SG90 servo', 'Bağlantı kabloları', 'Cetvel', 'Karton ve metal parça'],
+    warn: `${SAFE} Modülü <b class="in">3.3V</b> pinine bağla, 5 V onu bozar.`, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Uzaklık kartın büyüklüğüne göre değişir. Küçük antenli anahtarlık daha yakından okunur.',
+    rows: () => [
+      list('SPI tellerini bağla', 'SPI', 'SDA <b>10</b>, SCK <b>13</b>, MOSI <b>11</b>, MISO <b>12</b>.', () => rfPin('spi'), [USB, 'SDA 10 numarada', 'SCK 13 numarada']),
+      list('Beslemeyi bağla', 'Besleme', 'RST <b>9</b>’a. Besleme <b>3.3V</b> pinine.', () => rfPin('bes'), ['Besleme 3.3V pininde, 5V değil', 'IRQ boş', OKAY]),
+      list('Kütüphaneyi kur', 'Kütüphane', 'Kütüphane yöneticisinde <b>MFRC522</b> ara, kur.', () => mgr('MFRC522', 'MFRC522', 'GithubCommunity', 2), ['MFRC522 kuruldu']),
+      load(S_RFK),
+      see('Kimlikleri oku', 'Kimlik', 'Seri ekranı aç. İki kartı <b>sırayla</b> okut, dört sayıyı defterine yaz.', () => rfFig(0, 'Kimlik ?'), ['İki kartın kimliği farklı', 'İkisi aynı', 'Hiç yazmıyor'], 'Yazmıyorsa SPI tellerini tek tek kontrol et.'),
+      ['Ne kadar yakından?', 'Z', 30, 'Uzaklık', 'Kartı yavaşça yaklaştır. İlk okunduğu yüksekliği <b>cetvelle</b> ölç.', () => rfFig(0), '', { range: [3, 80], far: 'Kartı okuyucuya paralel tut.', ph: 'mm' }],
+      see('Araya karton koy', 'Karton', 'Kart ile okuyucunun arasına <b>karton</b> koy.', () => rfFig(0), ['Yine okunur', 'Okunmaz'], 'Kalın olmayan bir karton kullan, kartı yaklaştır.'),
+      see('Araya metal koy', 'Metal', 'Kartonun yerine <b>metal</b> parça koy. Modülün bacaklarına değdirme.', () => rfFig(-1), ['Okunmaz', 'Yine okunur'], 'Metal, kartı tamamen örtsün.'),
+      see('Geçerli kart', 'Kontrol', '<b>kapi</b> dizisine kendi kartının dört sayısını yaz, yükle. İki kartı da okut.', () => rfFig(0, 'Kart gecerli'), ['Yalnız yazdığım kart geçerli', 'İkisi de geçerli', 'İkisi de geçersiz'], 'Sayıların başına 0x koydun mu? Sırası doğru mu?', 1, S_RFG),
+      see('Kapıyı aç', 'Kapı', 'Servonun turuncu telini <b>6</b>’ya bağla. Diziyi yine kendi kartınla değiştir, yükle.', () => svFig(90), ['Kartla açılır, 3 saniye sonra kapanır', 'Her kartla açılır', 'Hiç açılmaz'], 'Servo 9’a değil 6’ya bağlı olmalı.', 1, S_RFS),
+    ],
+    learn: 'Her kartın ayrı bir <b>kimliği</b> vardır. Program kimliğin <b>dört sayısını</b> da karşılaştırır.',
+    after: 'Geçersiz kart okutulunca buzzer uzun ötsün.',
   },
 };
