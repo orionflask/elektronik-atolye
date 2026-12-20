@@ -4,6 +4,7 @@ import { chips, rows } from './topics-diode.js';
 import { pic, t, line, INK } from './topics-solder.js';
 import { codeN } from './topics-yukle.js';
 import { fig } from './topics-uno.js';
+import { pcd } from './gfx.js';
 
 /* ===================== Yorumlayıcı ===================== */
 const TYPE = new Set(['int', 'byte', 'long', 'unsigned', 'float', 'double', 'bool', 'boolean', 'char', 'String', 'void', 'const', 'static', 'volatile', 'short', 'word']);
@@ -16,7 +17,7 @@ function lex(src) {
   }
   return out;
 }
-const CLS = new Set(['LiquidCrystal', 'LiquidCrystal_I2C', 'Keypad', 'DHT']); // kütüphane nesneleri
+const CLS = new Set(['LiquidCrystal', 'LiquidCrystal_I2C', 'Keypad', 'DHT', 'Adafruit_PCD8544', 'Servo', 'Stepper']); // kütüphane nesneleri
 const BIN = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
 export function parse(source) {
   const src = source.trim(), T = lex(src.replace(/^#.*$/gm, (s) => `//${s.slice(2)}`)); let i = 0;
@@ -66,12 +67,12 @@ const wrap = (ty, x) => {
   if (x.s) return x; const v = x.v;
   return ty === 'float' ? { v: Math.fround(v), f: 1 } : ty === 'bool' ? { v: v ? 1 : 0 } : ty === 'byte' ? { v: Math.trunc(v) & 255 } : ty === 'uint' ? { v: Math.trunc(v) & 65535 } : ty === 'long' ? { v: Math.trunc(v) | 0 } : ty === 'ulong' ? { v: Math.trunc(v) >>> 0 } : ty === 'char' ? { v: Math.trunc(v), c: 1 } : { v: ((Math.trunc(v) + 32768) & 65535) - 32768 };
 };
-const CONST = { HIGH: 1, LOW: 0, OUTPUT: 1, INPUT: 0, INPUT_PULLUP: 2, true: 1, false: 0, LED_BUILTIN: 13, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, RISING: 3, FALLING: 2, CHANGE: 1, BIN: 2, DEC: 10, HEX: 16, DHT11: 11, DHT22: 22 };
+const CONST = { HIGH: 1, LOW: 0, OUTPUT: 1, INPUT: 0, INPUT_PULLUP: 2, true: 1, false: 0, LED_BUILTIN: 13, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, RISING: 3, FALLING: 2, CHANGE: 1, BIN: 2, DEC: 10, HEX: 16, DHT11: 11, DHT22: 22, BLACK: 1, WHITE: 0 };
 const sec = (ms) => (ms >= 1000 ? `${num(ms / 1000)} saniye` : `${ms} ms`);
 const trn = (b) => (b ? 'doğru' : 'yanlış');
 // c: çalışma durumu. pins: çıkışlar, in: girişi veren işlev, ser: seri ekran, wait: son delay
 export function* run(P, c) {
-  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {}, obj: {}, lcd: null, kq: null }); c.ee ??= { d: {}, n: 0 };
+  Object.assign(c, { pins: {}, mode: {}, pwm: {}, ser: '', ton: null, ms: 0, wait: 0, say: '', G: { m: {} }, env: null, tur: 0, isr: {}, obj: {}, lcd: null, kq: null, nok: null, srv: null, stp: null }); c.ee ??= { d: {}, n: 0 };
   const find = (e, n) => { for (let x = e; x; x = x.up) if (n in x.m) return x.m[n]; throw Error(`${n} tanımlı değil`); };
   const show = (x) => (x.s ? x.v : x.c && !x.v ? 'boş' : x.c ? `'${String.fromCharCode(x.v)}'` : Number.isNaN(x.v) ? 'nan' : String(+x.v.toPrecision(10)).replace('.', ','));
   const eeW = (a, v, upd) => { const x = Math.trunc(v.v) & 255; if (upd && (c.ee.d[a.v] ?? 255) === x) { c.say = `${a.v}. adreste zaten ${x} var, yazılmadı`; return; } c.ee.d[a.v] = x; c.ee.n += 1; c.say = `${a.v}. adrese ${x} yazıldı`; };
@@ -96,6 +97,13 @@ export function* run(P, c) {
   // DHT: c.in('T') sıcaklık, c.in('N') nem, c.in('K') veri teli çıkık
   const dht = (k) => () => ({ v: c.in?.('K') ? NaN : c.in?.(k) ?? 0, f: 1 });
   OBJ.DHT = { begin: () => { c.say = 'Sensör başladı'; }, readTemperature: dht('T'), readHumidity: dht('N') };
+  OBJ.Adafruit_PCD8544 = pcd(c, prt);
+  // Servo: a açı. Stepper: pos toplam adım, ms son dönüşün süresi
+  OBJ.Servo = { attach: ([p]) => { c.srv = { p: p.v, a: 90 }; c.say = `Servo ${p.v} numaralı pinde`; }, write: ([a]) => { if (c.srv) c.srv.a = Math.min(Math.max(a.v, 0), 180); c.say = `Servo ${a.v}° açıya gider`; }, read: () => ({ v: c.srv?.a ?? 0 }), detach: () => { c.say = 'Servo bırakıldı'; } };
+  OBJ.Stepper = {
+    setSpeed: ([v]) => { c.stp = { pos: 0, rpm: v.v, ms: 0 }; c.say = `Hız dakikada ${v.v} tur`; },
+    step: ([n], o) => { const s = (c.stp ??= { pos: 0, rpm: 10, ms: 0 }); s.ms = Math.round((Math.abs(n.v) * 60000) / (o.a[0].v * s.rpm)); s.pos += n.v; c.ms += s.ms; c.wait = s.ms; c.dt = c.tur; c.say = `${Math.abs(n.v)} adım ${n.v < 0 ? 'geri' : 'ileri'}, ${sec(s.ms)} sürer`; },
+  };
   const STR = { length: (s) => ({ v: s.v.length }) };
   const LIB = {
     makeKeymap: ([m]) => m,

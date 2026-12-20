@@ -30,6 +30,7 @@ import { potFig, divFig, pwmFig } from './topics-analog.js';
 import { edgeFig, timeFig, powFig } from './topics-irq.js';
 import { mgr, padFig, lcdFig, L2 } from './topics-ekran.js';
 import { lmFig, ldrFig, pirFig, mesFig } from './topics-algi.js';
+import { nokFig } from './topics-nokia.js';
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
@@ -547,4 +548,11 @@ export const QF = [
   { t: 'mesafe', q: 'Echo süresi 1.166 µs. Mesafe yaklaşık kaçtır?', a: ['20 cm', '40 cm', '10 cm', '117 cm'], e: '1.166 × 0,0343 / 2 ≈ 20.' },
   { t: 'mesafe', q: 'Hangi engelin yankısı en zayıftır?', a: ['Sünger', 'Duvar', 'Karton', 'Cam'], e: 'Yumuşak yüzey sesi yutar.' },
   { t: 'mesafe', q: 'HC-SR04 yaklaşık hangi aralığı ölçer?', a: ['2 – 400 cm', '0 – 10 cm', '5 – 50 m', '1 – 20 mm'], e: '2 cm’den yakında sonuç yanlıştır.' },
+  // 11. sınıf 3.3 Nokia 5110
+  { t: 'nokia-5110', q: 'Nokia 5110 ekranı kaç noktadan oluşur?', a: ['84 x 48', '16 x 2', '128 x 64', '48 x 84 x 2'], e: 'Yatayda 84, dikeyde 48 nokta vardır.' },
+  { t: 'nokia-5110', q: 'İşaretli nokta hangisidir?', f: () => nokFig(null, { hot: [83, 0] }), a: ['(83, 0)', '(0, 83)', '(84, 1)', '(0, 47)'], e: 'En sağdaki sütun 83, en üstteki satır 0’dır.' },
+  { t: 'nokia-5110', q: 'Belleğe yazılanı ekrana çıkaran komut hangisidir?', a: ['ekran.display();', 'ekran.print();', 'ekran.begin();', 'ekran.setCursor(0, 0);'], e: 'display yazılmazsa ekran değişmez.' },
+  { t: 'nokia-5110', q: 'VCC ucu Uno’nun hangi pinine bağlanır?', a: ['3.3V', '5V', 'Vin', '13'], e: 'Ekran 3,3 V ile çalışır.' },
+  { t: 'nokia-5110', q: 'Boy 2 yazıda bir harf kaç nokta genişliğindedir?', a: ['12', '6', '16', '2'], e: 'Boy 1’de harf 6 noktadır, boy 2’de iki katına çıkar.' },
+  { t: 'nokia-5110', q: 'Ekran baştan sona koyu. Hangi komutla ayarlanır?', a: ['setContrast', 'setTextSize', 'drawRect', 'setCursor'], e: 'Sayı azaltılınca ekran açılır.' },
 ];
