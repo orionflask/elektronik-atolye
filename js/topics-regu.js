@@ -2,6 +2,7 @@
 import { $, $$, si, num, shuffle } from './util.js';
 import { svg, label, zigH, mountTabs, mountMcq } from './topics-b6.js';
 import { chips, rows, nb } from './topics-diode.js';
+import { dot } from './topics-sym.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const r3 = (v) => +v.toPrecision(3);
@@ -58,6 +59,8 @@ const TANI = `<h3>Adından oku</h3><div class="tbl-wrap"><table class="tbl"><tr>
   <details class="fold"><summary>Ek bilgi: kondansatörler</summary><div class="figure">${FIG_CAP}</div><p>Kondansatörler çıkışın titremesini önler. Entegreye yakın takılır.</p></details>`;
 
 /* ---------- Çalıştır: devreler ---------- */
+// Yatay bobin: 4 tümsek, 56 genişlik (path devamı)
+const coilH = (x, y) => `M${x} ${y}${'a7 7 0 0 1 14 0'.repeat(4)}`;
 const load = (x, y) => `<path d="M${x} ${y}l8 5l-16 10l16 10l-16 10l16 10l-16 10l8 5"/>`;
 const zen = (x, y) => `<g transform="translate(${x} ${y}) rotate(-90) scale(.8)"><path d="M-13 -15L13 0L-13 15Z" fill="var(--card-2)"/><path d="M6 -21L13 -15V15L20 21" stroke-width="4"/></g>`;
 const ends = (vin, out, b, neg) => `<circle cx="16" cy="50" r="4"/><circle cx="16" cy="${b}" r="4"/><path d="M20 ${b}H282V${b / 2 + 55}M282 50V${b / 2 - 5}"/><circle cx="282" cy="${b / 2 + 25}" r="30" fill="var(--card-2)"/>${label(282, b / 2 + 30, out, String(out).length > 6 ? 13 : 15)}${label(8, 34, vin, 16, 'start')}${label(16, b - 12, neg ? '+' : '−', 17)}`;
@@ -69,6 +72,13 @@ const FIG = {
   seri: (o) => svg('0 0 320 196', `<path d="M20 50H124L139 66M161 66L176 50H282M150 66V112M72 50V112H78M138 112H150V134M150 155V176"/><path d="M134 66H166" stroke-width="4.500"/><path d="M176 50L165 54L172 61Z" fill="currentColor"/><circle cx="150" cy="58" r="27"/><path d="${zigH(78, 112)}"/>${label(150, 22, 'T1', 16)}${label(100, 142, '1 kΩ', 15)}${zen(150, 145)}${label(172, 151, o.z || '12 V', 15, 'start')}${ends(o.in, o.out, 176)}`, ` role="img" aria-label="Transistörlü seri regüle: transistör yüke seri, bazında ${o.z || '12 V'} zener. Giriş ${o.in}, çıkış ${o.out}"`),
   xx: (o) => svg('0 0 320 180', `${box(o.name, o.ask ? ['', '', ''] : pinNo(o.name))}<path d="M155 74V160"/>${ends(o.in, o.out, 160, /^79/.test(o.name))}`, ` role="img" aria-label="${o.name} devresi. Giriş ${o.in}, çıkış ${o.out}"`),
   lm: (o) => svg('0 0 320 214', `${box(o.name, o.ask ? ['', '', ''] : pinNo(o.name))}<path d="M226 50V54M226 114V122M155 74V118H226M226 182V194"/>${load(226, 54)}${load(226, 122)}<path d="M248 168L206 138M206 138L217 139M206 138L211 148" stroke-width="2"/>${label(212, 104, o.r1 || '240 Ω', 14, 'end')}${label(200, 164, o.pot, 14, 'end')}${ends(o.in, o.out, 194, o.name === 'LM337')}`, ` role="img" aria-label="${o.name} devresi, R1 240 ohm, potansiyometre ${o.pot}. Giriş ${o.in}, çıkış ${o.out}"`),
+  ldo: (o) => FIG.xx(o),
+  buck: (o) => svg('0 0 320 200', `<rect x="70" y="26" width="80" height="48" rx="4" fill="var(--card-2)"/>${label(110, 56, 'LM2596', 14)}<path d="M20 50H70M150 50H170${coilH(170, 50)}H282M160 50V104M160 120V180M110 74V180M250 50V14H135V26"/>
+    <path d="M150 120H170L160 104Z" fill="var(--card-2)"/><path d="M150 104H170" stroke-width="3.500"/>${dot(160, 50)}${dot(250, 50)}${dot(160, 180)}${dot(110, 180)}
+    ${label(66, 42, '1', 13, 'end')}${label(154, 42, '2', 13, 'start')}${label(104, 92, '3', 13, 'end')}${label(129, 20, '4', 13, 'end')}${label(256, 34, 'FB', 13, 'start')}${label(198, 34, 'L', 15)}${label(176, 118, 'D', 15, 'start')}${ends(o.in, o.out, 180)}`, ` role="img" aria-label="LM2596 düşürücü devresi: entegre, bobin ve diyot. Giriş ${o.in}, çıkış ${o.out}"`),
+  boost: (o) => svg('0 0 320 200', `<path d="M20 50H70${coilH(70, 50)}H166M184 50H282M150 50V96M40 50V118H100M150 140V180M240 50V118H200"/><rect x="100" y="96" width="100" height="44" rx="4" fill="var(--card-2)"/>${label(150, 124, 'MT3608', 14)}
+    <path d="M166 40V60L184 50Z" fill="var(--card-2)"/><path d="M184 40V60" stroke-width="3.500"/>${dot(40, 50)}${dot(150, 50)}${dot(240, 50)}${dot(150, 180)}
+    ${label(156, 90, '1', 13, 'start')}${label(94, 112, '5', 13, 'end')}${label(156, 158, '2', 13, 'start')}${label(206, 112, '3', 13, 'start')}${label(98, 34, 'L', 15)}${label(175, 32, 'D', 15)}${ends(o.in, o.out, 180)}`, ` role="img" aria-label="MT3608 yükseltici devresi: bobin, entegre ve diyot. Giriş ${o.in}, çıkış ${o.out}"`),
 };
 const lmOut = (r2) => 1.25 * (1 + r2 / 240);
 const CK = {
@@ -76,16 +86,21 @@ const CK = {
   seri: { n: 'Transistörlü', hi: 11.3, need: 12, tip: 'Zener beyzi 12 V\'ta tutar. Çıkış <b>0,7 V</b> daha azdır. Yük akımını transistör taşır.', loss: 'Transistörde' },
   xx: { n: '78xx / 79xx', need: 7, hi: 5, tip: 'Fazla gerilim entegrede <b>ısıya</b> dönüşür.', loss: 'Entegrede' },
   lm: { n: 'LM317 / LM337', tip: 'Potansiyometrenin değeri artınca çıkış gerilimi <b>büyür</b>.', loss: 'Entegrede' },
+  ldo: { n: 'AMS1117', chip: 'AMS1117', hi: 3.3, need: 4.4, max: 12, v0: 5, tip: 'LDO’dur: girişin çıkıştan yaklaşık <b>1 V</b> büyük olması yeter. Fazla gerilim yine <b>ısıya</b> dönüşür.', loss: 'Entegrede' },
+  buck: { n: 'LM2596', chip: 'LM2596', hi: 5, need: 6.5, sw: 'Düşürücü', tip: 'Anahtarlamalıdır: fazla gerilim ısıya dönüşmez, <b>az ısınır</b>. Çıkış, modüldeki potansiyometreyle ayarlanır.' },
+  boost: { n: 'MT3608', chip: 'MT3608', hi: 5, min: 2, max: 6, step: 0.1, v0: 3.7, sw: 'Yükseltici', tip: 'Girişten <b>büyük</b> bir çıkış verir. Örneğin 3,7 V’luk pilden 5 V elde edilir.' },
 };
 function mountRun(P) {
   let k = 'xx', vin = 12, pot = 720;
   const nm = { xx: '7805', lm: 'LM317' };
   const upd = () => {
     const c = CK[k], hi = k === 'lm' ? lmOut(pot) : c.hi, need = k === 'lm' ? hi + 3 : c.need, neg = nm[k] === '7905' || nm[k] === 'LM337';
-    const ok = vin >= need - 1e-9, out = ok ? hi : Math.max(0, k === 'seri' ? vin - 0.7 : k === 'zener' ? vin : vin - (need - hi));
-    $('.figure', P).innerHTML = FIG[k]({ in: V(vin, neg), out: V(out, neg), name: nm[k], pot: si(pot, 'Ω') });
-    $('#rgO', P).innerHTML = `${rows([['Giriş', V(vin, neg)], [c.loss, V(r3(vin - out), neg)], ['Çıkış', nb(V(out, neg)), 1]])}
-      <div class="${ok ? 'note' : 'warn'} os-say"><span>${ok ? `<b>Çıkış sabit.</b> ${c.tip}` : `<b>Giriş yetersiz.</b> Çıkış düştü. Giriş en az ${nb(V(need, neg))} olmalı.`}</span></div>`;
+    const up = k === 'boost', ok = up ? vin < hi : vin >= need - 1e-9;
+    const out = ok ? hi : up ? r3(vin - 0.4) : Math.max(0, k === 'seri' ? vin - 0.7 : k === 'zener' ? vin : vin - (need - hi));
+    $('.figure', P).innerHTML = FIG[k]({ in: V(vin, neg), out: V(out, neg), name: nm[k] || c.chip, pot: si(pot, 'Ω') });
+    const bad = up ? '<b>Giriş çıkıştan büyük.</b> Yükseltici gerilimi düşüremez, çıkış girişe yakın kalır.' : `<b>Giriş yetersiz.</b> Çıkış düştü. Giriş en az ${nb(V(need, neg))} olmalı.`;
+    $('#rgO', P).innerHTML = `${rows([['Giriş', V(vin, neg)], c.sw ? ['Tür', c.sw] : [c.loss, V(r3(vin - out), neg)], ['Çıkış', nb(V(out, neg)), 1]])}
+      <div class="${ok ? 'note' : 'warn'} os-say"><span>${ok ? `<b>Çıkış sabit.</b> ${c.tip}` : bad}</span></div>`;
     $('#rgV', P).textContent = V(vin, neg);
     if (k === 'lm') $('#rgP', P).textContent = si(pot, 'Ω');
   };
@@ -93,13 +108,13 @@ function mountRun(P) {
     P.innerHTML = `<p>Girişi değiştir, çıkışa bak.</p>${chips('k', Object.entries(CK).map(([a, c]) => [a, c.n]), k)}
       ${nm[k] ? `<div class="rg-sub">${chips('m', (k === 'xx' ? ['7805', '7905'] : ['LM317', 'LM337']).map((n) => [n, n]), nm[k])}</div>` : ''}
       <div class="figure"></div>
-      <label class="field"><span class="lbl">Giriş gerilimi: <b id="rgV"></b></span><input type="range" id="rgI" min="3" max="20" step="1" value="${vin}"></label>
+      <label class="field"><span class="lbl">Giriş gerilimi: <b id="rgV"></b></span><input type="range" id="rgI" min="${CK[k].min || 3}" max="${CK[k].max || 20}" step="${CK[k].step || 1}" value="${vin}"></label>
       ${k === 'lm' ? `<label class="field"><span class="lbl">Potansiyometre: <b id="rgP"></b></span><input type="range" id="rgR" min="0" max="1000" step="20" value="${pot}"></label>` : ''}
       <div id="rgO" aria-live="polite"></div>`;
     upd();
     $('#rgI', P).addEventListener('input', (e) => { vin = +e.target.value; upd(); });
     $('#rgR', P)?.addEventListener('input', (e) => { pot = +e.target.value; upd(); });
-    $$('[data-k]', P).forEach((b) => b.addEventListener('click', () => { k = b.dataset.k; vin = k === 'seri' ? 16 : 12; draw(`[data-k=${k}]`); }));
+    $$('[data-k]', P).forEach((b) => b.addEventListener('click', () => { k = b.dataset.k; vin = CK[k].v0 || (k === 'seri' ? 16 : 12); draw(`[data-k=${k}]`); }));
     $$('[data-m]', P).forEach((b) => b.addEventListener('click', () => { nm[k] = b.dataset.m; draw(`[data-m="${nm[k]}"]`); }));
     if (f) $(f, P).focus({ preventScroll: true });
   };
