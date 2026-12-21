@@ -48,12 +48,12 @@ function screen(o) {
 /* ---------- Tanı ---------- */
 const PARTS = {
   scr: ['Ekran', 'Dikey eksen <b>gerilimi</b>, yatay eksen <b>zamanı</b> gösterir. Ölçüm kareler sayılarak yapılır.'],
-  vd: ['Volts/div', 'Bir dikey karenin kaç volt olduğunu seçer. Dalganın <b>boyunu</b> değiştirir.'],
-  td: ['Time/div', 'Bir yatay karenin ne kadar süre olduğunu seçer. Dalgayı <b>açar ya da sıkıştırır</b>.'],
+  vd: ['Volts/div', 'Bir dikey karenin kaç volt olduğunu seçer. Dalganın <b>boyunu</b> değiştirir.<br>Örnek: 1 V/div seçilince her dikey kare 1 V’tur.'],
+  td: ['Time/div', 'Bir yatay karenin ne kadar süre olduğunu seçer. Dalgayı <b>açar ya da sıkıştırır</b>.<br>Örnek: 1 ms/div seçilince her yatay kare 1 ms’dir.'],
   yp: ['Y-POS', 'Çizgiyi <b>yukarı aşağı</b> kaydırır. Ölçülen değer değişmez.'],
   xp: ['X-POS', 'Çizgiyi <b>sağa sola</b> kaydırır.'],
   ac: ['AC / GND / DC', '<b>DC:</b> Sinyalin tamamını gösterir.<br><b>AC:</b> Yalnız değişen kısmı gösterir.<br><b>GND:</b> 0 V çizgisini gösterir, ölçmeden önce ortaya ayarlanır.'],
-  ch: ['Prob girişi (CH1)', 'Prob buraya takılır. İkinci kanal (CH2) ile iki sinyal birlikte görülür.'],
+  ch: ['Prob girişi (CH1)', 'Prob buraya takılır. İkinci kanal (CH2) ile iki sinyal birlikte görülür. Hangi kanalın görüneceği <b>Mode</b> anahtarıyla seçilir.'],
 };
 const KN = [['vd', 224, 48, 'Volts/div', 21], ['td', 296, 48, 'Time/div', 21], ['yp', 224, 116, 'Y-POS', 13], ['xp', 296, 116, 'X-POS', 13]];
 function device(sel) {
@@ -72,7 +72,7 @@ function device(sel) {
 function mountParts(P) {
   let sel = null;
   const draw = (f) => {
-    P.innerHTML = `<p><b>Osiloskop</b>, gerilimin zamanla değişimini ekrana çizer. Devreye voltmetre gibi <b>paralel</b> bağlanır.</p><p>Bir yerine dokun, ne olduğunu oku.</p>
+    P.innerHTML = `<p><b>Osiloskop</b>, elektriksel büyüklüklerin zamana göre değişimini dalga şekli olarak gösteren ölçü aletidir. Devreye voltmetre gibi <b>paralel</b> bağlanır. <b>Analog</b> ve <b>dijital</b> çeşitleri vardır.</p><p>Bir yerine dokun, ne olduğunu oku.</p>
       ${device(sel)}<div class="note mt-info" aria-live="polite">${sel ? `<b>${PARTS[sel][0]}</b>${PARTS[sel][1]}` : '<b>Dokun</b>Ekran, düğmeler ve girişler dokununca açıklanır.'}</div>`;
     $$('[data-k]', P).forEach((g) => {
       g.addEventListener('click', () => { sel = g.dataset.k; draw(); });
@@ -86,7 +86,10 @@ const TANI = `<h3>Prob</h3><div class="tbl-wrap"><table class="tbl"><tr><th>Par�
     <tr><td><b>Sivri uç</b></td><td>Ölçülecek noktaya değer</td></tr><tr><td><b>Siyah kıskaç</b></td><td>Devrenin şasesine (GND) takılır</td></tr>
     <tr><td><b>1x</b></td><td>Sinyali olduğu gibi iletir</td></tr><tr><td><b>10x</b></td><td>Sinyali 10 kat küçültür. Osiloskopta da 10x seçilir.</td></tr></table></div>
   <div class="warn"><b>Prize bağlama!</b>Siyah kıskaç çoğu osiloskopta <b class="in">topraklıdır</b>. Şebekeye değerse kısa devre olur, can ve cihaz tehlikeye girer.</div>
-  <details class="fold"><summary>Ek bilgi: tetikleme ve kalibrasyon</summary><p><b>Tetikleme (trigger):</b> Dalga ekranda kayıyorsa bununla sabitlenir.</p><p><b>Kalibrasyon:</b> Prob, osiloskobun kare dalga çıkışına takılır. Köşeler düz olana kadar probun küçük vidası çevrilir.</p></details>`;
+  <h3>Diğer ayarlar</h3><div class="tbl-wrap"><table class="tbl"><tr><th>Ayar</th><th>Görevi</th></tr>
+    <tr><td><b>Variable</b></td><td>Volts/div ve Time/div’in ince ayarıdır. Doğru ölçüm için <b>CAL</b> konumunda bırakılır.</td></tr>
+    <tr><td><b>Tetikleme</b></td><td>Dalgayı ekranda sabit tutar. Kayan dalga bununla durdurulur.</td></tr>
+    <tr><td><b>Kalibrasyon</b></td><td>Prob, osiloskobun kare dalga çıkışına takılır. Köşeler net görünene kadar probun ayar vidası çevrilir.</td></tr></table></div>`;
 
 /* ---------- Ayarla ---------- */
 const VDS = [0.1, 0.2, 0.5, 1, 2, 5, 10], TDS = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20];
@@ -136,7 +139,7 @@ for (const td of [0.05, 0.1, 0.2, 0.5, 1, 2, 5]) for (const n of [2, 4, 5, 8]) i
 const makeF = (k = 'sin') => { const [n, td] = pick(FREQ); return { k, vd: 1, a: 2, td, n, T: n * td, x0: 1 }; };
 const JOB = {
   ac: { n: 'AC gerilim', make: makeV, mark: 'v', rows: (s) => { const u = s.n * s.vd; return [['Dikey', `${s.n} kare`], ['U<sub>tt</sub>', `${s.n} × ${V(s.vd)} = ${nb(V(u))}`], ['U<sub>max</sub>', `${num(u)} / 2 = ${nb(V(u / 2))}`], ['Etkin', `${num(u / 2)} × 0,707 = ${nb(V((u / 2) * 0.707))}`]]; },
-    tip: ['En alttan en üste kareleri say.', 'U<sub>tt</sub>, <b>tepeden tepeye</b> gerilimdir. V<sub>tt</sub> diye de yazılır.', 'U<sub>max</sub>, ortadan tepeye kadardır.', 'Voltmetre <b>etkin değeri</b> gösterir. Bu yüzden osiloskoptan farklı okunur.'] },
+    tip: ['En alttan en üste kareleri say.', 'U<sub>tt</sub>, <b>tepeden tepeye</b> gerilimdir. V<sub>tt</sub> diye de yazılır.', 'U<sub>max</sub>, ortadan tepeye kadardır.', 'Etkin değer: U = 0,707 × U<sub>max</sub>. Voltmetre <b>etkin değeri</b> gösterir, bu yüzden osiloskoptan farklı okunur.'] },
   dc: { n: 'DC gerilim', make: makeD, mark: 'd', rows: (s) => [['Dikey', `${num(s.n)} kare`], ['U', `${num(s.n)} × ${V(s.vd)} = ${nb(V(s.n * s.vd))}`]],
     tip: ['Ortadaki <b>0 V çizgisinden</b> yukarı say.', 'Çizgi ortanın altındaysa gerilim <b>eksidir</b>.'] },
   fr: { n: 'Frekans', make: makeF, mark: 't', rows: (s) => [['Yatay', `${s.n} kare`], ['T', `${s.n} × ${S(s.td)} = ${nb(S(s.T))}`], ['f = 1 / T', `${frac('1', S(s.T))} = ${nb(HZ(1000 / s.T))}`]],
@@ -147,9 +150,9 @@ function mountMeas(P) {
   const draw = (f) => {
     const J = JOB[j], R = J.rows(s), last = k === R.length;
     P.innerHTML = `<p>Kareleri say, kademe ile çarp.</p>${chips('j', Object.entries(JOB).map(([a, b]) => [a, b.n]), j)}${screen({ ...s, mark: J.mark })}
-      <ol class="kr-rows mt-rows bj-rows" aria-live="polite">${R.map(([a, b], i) => `<li class="${i < k ? (i === k - 1 ? 'now' : 'ok') : ''}"><span class="os-l">${a}</span><span>${i < k ? b : ''}</span></li>`).join('')}</ol>
-      <div class="tip"><span>${J.tip[k - 1]}</span></div>
-      <button class="btn block" data-go>${last ? 'Yeni örnek' : 'Sonraki adım'}</button>`;
+      <button class="btn block" data-go>${last ? 'Yeni örnek' : 'Sonraki adım'}</button>
+      <div class="tip dy-tip"><span>${J.tip[k - 1]}</span></div>
+      <ol class="kr-rows mt-rows bj-rows" aria-live="polite">${R.map(([a, b], i) => `<li class="${i < k ? (i === k - 1 ? 'now' : 'ok') : ''}"><span class="os-l">${a}</span><span>${i < k ? b : ''}</span></li>`).join('')}</ol>`;
     $$('[data-j]', P).forEach((b) => b.addEventListener('click', () => { j = b.dataset.j; s = JOB[j].make(); k = 1; draw(`[data-j=${j}]`); }));
     $('[data-go]', P).addEventListener('click', () => {
       if (last) { const o = s; do s = J.make(); while (s.n === o.n && s.vd === o.vd && s.td === o.td); k = 1; } else k++;
@@ -179,6 +182,11 @@ const FIXED = [
   ['Ekranın yatay ekseni neyi gösterir?', 'Zamanı', ['Gerilimi', 'Akımı', 'Direnci'], 'Yatay zaman, dikey gerilimdir.'],
   ['Probun siyah kıskacı nereye takılır?', 'Şaseye (GND)', ['Artı uca', 'Prize', 'Boşta kalır'], 'Siyah kıskaç devrenin şasesine takılır.'],
   ['10x prob ne yapar?', 'Sinyali 10 kat küçültür', ['Sinyali 10 kat büyütür', 'Frekansı 10 kat artırır'], 'Osiloskopta da 10x seçilirse değer doğru okunur.'],
+  ['AC / GND / DC anahtarı <b>GND</b> konumunda ne olur?', 'Ekranda 0 V çizgisi görünür', ['Sinyalin tamamı görünür', 'Yalnız AC kısmı görünür', 'Cihaz kapanır'], 'Giriş topraklanır. 0 V çizgisi ölçmeden önce hizalanır.'],
+  ['Doğru ölçüm için Variable düğmesi hangi konumda bırakılır?', 'CAL', ['En sonda', 'En başta', 'GND'], 'CAL, kalibre edilmiş konumdur.'],
+  ['Volts/div <b>1 V</b> seçili. Bir dikey kare kaç volttur?', '1 V', ['10 V', '0,1 V', '2 V'], 'Her dikey kare seçilen kademe kadardır.'],
+  ['Osiloskopta U<sub>tt</sub> = 34 V okundu. U<sub>max</sub> kaç volttur?', '17 V', ['34 V', '68 V', '24 V'], 'U<sub>max</sub>, U<sub>tt</sub>’nin yarısıdır.'],
+  ['Voltmetre AC gerilimde hangi değeri gösterir?', 'Etkin değeri', ['Tepeden tepeye değeri', 'Maksimum değeri'], 'Bu yüzden voltmetre ile osiloskopta görülen değer farklıdır.'],
   ['Osiloskop probu doğrudan prize bağlanır mı?', 'Hayır, kısa devre tehlikesi var', ['Evet, AC konumunda', 'Evet, 1x ile'], 'Siyah kıskaç çoğu cihazda topraklıdır.'],
 ];
 let deck = [];
@@ -197,7 +205,8 @@ export const OSC_TOPIC = {
     <section data-p="tani"><div id="osA"></div>${TANI}</section>
     <section data-p="ayar"><div id="osB"></div></section>
     <section data-p="olc"><div id="osC"></div>
-      <div class="formula os-f">U = dikey kare × V/div<br>T = yatay kare × Time/div<br>f = 1 / T</div>
+      <div class="formula os-f">U<sub>tt</sub> = kare × V/div<br>U<sub>max</sub> = U<sub>tt</sub> / 2<br>U = 0,707 × U<sub>max</sub><br>T = kare × Time/div<br>f = 1 / T</div>
+      <h3>Ölçme adımları</h3><ol class="tr-ol"><li>Kanalı seç. Giriş anahtarını AC ölçümde <b>AC</b>’ye, DC ölçümde <b>DC</b>’ye getir.</li><li>Probu ölçülecek noktalara bağla.</li><li>Volts/div ile dalgayı ekranda <b>büyük</b> göster.</li><li>Kareleri say.</li><li>Kare sayısını <b>kademe</b> ile çarp.</li></ol>
       <p class="small"><a href="#/konu/ac">Etkin değer ve frekans: AC konusuna git</a></p></section>
     <section data-p="soru"><div id="osQ"></div></section>`,
   mount: (el) => { mountParts($('#osA', el)); mountSet($('#osB', el)); mountMeas($('#osC', el)); mountMcq($('#osQ', el), nextQ); mountTabs(el); },
