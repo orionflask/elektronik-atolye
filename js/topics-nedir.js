@@ -122,7 +122,6 @@ export const NEDIR_HTML = `
       <button class="nd-fig" type="button"><canvas class="tr-cv nd-cv" id="ndB" role="img" aria-label="Aynı devrede bakır, krom-nikel ve plastik karşılaştırması"></canvas><span class="nd-pp" aria-hidden="true"></span></button>
       <div class="tip" style="margin-top:12px"><span id="ndT" aria-live="polite"></span></div>
       <details class="fold"><summary>Ek bilgi: Direnç akımı harcar mı?</summary><p>Hayır. Dirence giren elektron kadar çıkan elektron vardır, akım direncin <b>önünde ve arkasında aynıdır</b>. Isıya dönüşen akım değil, <b>enerjidir</b>.</p><p>Direnç artınca akım yalnız dirençte değil, bütün devrede azalır.</p></details>
-      <details class="fold"><summary>Ek bilgi: Elektronlar hızlı mı?</summary><p>Hayır. Elektronlar telde çok <b>yavaş</b> ilerler, saniyede bir milimetre bile gitmez. Lamba yine de hemen yanar, çünkü tel zaten elektronla doludur ve hepsi neredeyse <b>aynı anda</b> harekete geçer.</p><p>Akım, elektronun hızı değildir. Bir noktadan <b>saniyede geçen yük miktarıdır</b>.</p></details>
       <details class="fold"><summary>Ek bilgi: Telin boyu ve kalınlığı</summary><p>Tel <b>uzadıkça</b> direnci <b>artar</b>: elektron daha uzun yol gider, daha çok çarpar.</p><p>Tel <b>kalınlaştıkça</b> direnci <b>azalır</b>: elektronlara daha geniş yol açılır.</p><p>Çizimler basitleştirilmiştir, ölçekli değildir.</p></details>
       <button class="bb-next" data-ndgo><span><small>Sıradaki</small><b>Ne işe yarar?</b></span><i aria-hidden="true">›</i></button></div>
       <div data-ndp="b"></div>`;
