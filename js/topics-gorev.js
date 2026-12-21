@@ -30,13 +30,21 @@ const LED_FIG = `<svg viewBox="0 0 340 190" fill="none" stroke-linecap="round" s
     <path d="M262 66C254 56 270 50 262 40M276 66C268 54 284 48 276 34" stroke="#8b949a" stroke-width="4" opacity=".7"/></g>
 </svg>`;
 
-// İki eşit direnç 9 V'u paylaşır
+// Seri iki direnç 9 V'u değerleri oranında paylaşır; çubuklar gerilimle orantılıdır
 const zig = (y) => `V${y}l-8 5 16 10 -16 10 16 10 -16 10 16 10 -8 5`;
+const DIV = {
+  esit: ['Eşit', 1, 1, '4,5 V', '4,5 V', 'Dirençler <b>eşit</b>. 9 V ikiye bölünür, her birine 4,5 V düşer.'],
+  r2: ['R2 büyük', 1, 2, '3 V', '6 V', 'R2, R1’in <b>iki katı</b>. Gerilimin de iki katını alır: 3 V ve 6 V.'],
+  r1: ['R1 büyük', 2, 1, '6 V', '3 V', 'Bu kez R1 iki katı. <b>Büyük direnç</b> yine daha çok gerilim aldı.'],
+};
 // topics-b6 ile karşılıklı yüklendiği için çizim çağrılınca üretilir
-const divFig = () => svg('0 0 310 196', `<path d="M40 88V20H150${zig(28)}V104${zig(106)}V178H40V102"/><path d="M22 88H58"/><path d="M31 102H49" stroke-width="5"/>
-  <g stroke="var(--accent)"><path d="M176 28H184V88H176M176 106H184V166H176"/></g><circle cx="150" cy="97" r="3.500" fill="currentColor" stroke="none"/>
-  ${label(66, 100, '9 V', 16, 'start')}${label(130, 63, 'R1', 15, 'end')}${label(130, 141, 'R2', 15, 'end')}<g color="var(--accent)">${label(196, 64, '4,5 V', 19, 'start')}${label(196, 142, '4,5 V', 19, 'start')}</g>`,
-' role="img" aria-label="9 V pile seri bağlı iki eşit direncin her birinde 4,5 V"');
+const divFig = ([, a, b, va, vb]) => {
+  const bar = (y, r, v) => { const w = (9 * r * 12) / (a + b); return `<rect x="176" y="${y - 13}" width="${w}" height="26" rx="5" fill="var(--accent)" fill-opacity=".85" stroke="none"/><g color="var(--accent)">${label(184 + w, y + 7, v, 19, 'start')}</g>`; };
+  return svg('0 0 310 196', `<path d="M36 88V20H150${zig(28)}V104${zig(106)}V178H36V102"/><path d="M18 88H54"/><path d="M27 102H45" stroke-width="5"/>
+  <circle cx="150" cy="97" r="3.500" fill="currentColor" stroke="none"/>${bar(58, a, va)}${bar(136, b, vb)}
+  ${label(60, 100, '9 V', 16, 'start')}${label(134, 55, 'R1', 15, 'end')}${label(134, 73, `${a} kΩ`, 15, 'end')}${label(134, 133, 'R2', 15, 'end')}${label(134, 151, `${b} kΩ`, 15, 'end')}`,
+  ` role="img" aria-label="9 V pile seri bağlı ${a} kΩ ve ${b} kΩ: gerilimler ${va} ve ${vb}"`);
+};
 
 const HEAT_FIG = `<svg viewBox="0 0 310 170" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ekmek kızartma makinesi: içindeki ısıtıcı teller kızarmış">
   <defs><linearGradient id="gvT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edef"/><stop offset="1" stop-color="#a9b3b9"/></linearGradient><radialGradient id="gvH"><stop offset="0" stop-color="#ff7a2f" stop-opacity=".85"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient></defs>
@@ -55,8 +63,11 @@ const html = () => `<p><b>1. Akımı sınırlar.</b> LED fazla akıma dayanamaz.
   <button class="btn block" data-yeni style="margin-top:12px">Yeni LED tak</button>
   <details class="fold"><summary>Ek bilgi: Direnç LED’den önce mi, sonra mı?</summary><p>Fark etmez. Seri devrede akım <b>her yerde aynıdır</b>. Direnç nerede olursa olsun LED’i korur.</p></details>
   <h3>2. Gerilimi böler</h3>
-  <div class="figure">${divFig()}</div>
-  <p>Art arda bağlı <b>eşit</b> dirençler gerilimi eşit paylaşır. Biri daha büyükse gerilimin <b>çoğu onda</b> kalır.</p>
+  <p>Art arda bağlı dirençler pilin gerilimini paylaşır.</p>
+  <div class="chips">${Object.entries(DIV).map(([k, d]) => `<button class="chip" data-div="${k}">${d[0]}</button>`).join('')}</div>
+  <div class="figure" data-o="div"></div>
+  <div class="tip"><span data-o="divm" aria-live="polite"></span></div>
+  <p style="margin-top:12px">İki gerilimin toplamı her zaman pilin gerilimine eşittir: <b>9 V</b>.</p>
   <h3>3. Isı üretir</h3>
   <div class="rk-pic">${HEAT_FIG}</div>
   <p style="margin-top:10px">Ekmek kızartma makinesinin içinde ısıtıcı tel vardır. Akım geçince <b>kızarır</b>. Ütü, soba ve su ısıtıcısı da böyle ısıtır.</p>
@@ -87,6 +98,12 @@ export function mountGorev(P, el) {
   $$('[data-r]', P).forEach((b) => b.addEventListener('click', () => { r = +b.dataset.r; set(); }));
   // Dirençsizken yeni LED de bozulacağı için 330 Ω ile takılır
   yeni.addEventListener('click', () => { dead = false; if (!r) r = 330; set(); });
+  const div = (k) => {
+    $$('[data-div]', P).forEach((b) => { b.classList.toggle('on', b.dataset.div === k); b.setAttribute('aria-pressed', b.dataset.div === k); });
+    o('div').innerHTML = divFig(DIV[k]); o('divm').innerHTML = DIV[k][5];
+  };
+  $$('[data-div]', P).forEach((b) => b.addEventListener('click', () => div(b.dataset.div)));
+  div('esit');
   $$('[data-git]', P).forEach((b) => b.addEventListener('click', () => { $(`.bb-tabs [data-t=${b.dataset.git}]`, el).click(); window.scrollTo({ top: 0 }); }));
   set();
 }

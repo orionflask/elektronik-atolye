@@ -159,5 +159,6 @@ export const NEDIR_Q = [
   { q: 'Üzerinden akım geçen direnç neden ısınır?', a: ['Elektronlar atomlara çarpar, enerjileri ısıya dönüşür', 'Akımın bir kısmı dirençte biter', 'Atomlar elektrona dönüşür', 'Pil dirence ısı gönderir'], e: 'Isıya dönüşen akım değil, elektrik enerjisidir.' },
   { q: 'LED’e neden seri direnç bağlanır?', a: ['Akımı sınırlayıp LED’i korumak için', 'LED’in rengini değiştirmek için', 'Pili şarj etmek için', 'LED’in akımını artırmak için'], e: 'Direnç olmazsa LED’den çok fazla akım geçer ve LED bozulur.' },
   { q: '9 V pile iki eşit direnç art arda bağlı. Her birinin gerilimi kaç volttur?', a: ['4,5 V', '9 V', '18 V', '3 V'], e: 'Eşit dirençler gerilimi eşit paylaşır: 9 V’un yarısı 4,5 V eder.' },
+  { q: '9 V pile 1 kΩ ve 2 kΩ dirençler art arda bağlı. Hangisinde daha çok gerilim vardır?', a: ['2 kΩ’luk dirençte', '1 kΩ’luk dirençte', 'İkisinde eşit', 'Pile yakın olanda'], e: 'Seri devrede büyük direnç daha çok gerilim alır: 1 kΩ’da 3 V, 2 kΩ’da 6 V.' },
   { q: 'Ekmek kızartma makinesindeki ısıtıcı telin görevi nedir?', a: ['Isı üretmek', 'Akımı ölçmek', 'Gerilimi yükseltmek', 'Enerji depolamak'], e: 'Isıtıcı telin direnci elektrik enerjisini ısıya çevirir.' },
 ];
