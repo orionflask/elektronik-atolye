@@ -866,7 +866,7 @@ function mountKinds(el) {
   start();
 }
 
-/* Işık ve ısı: LDR'li gece lambası, NTC'li fan, PTC'li motor koruması, VDR'li priz koruması */
+/* Ortam Etkili: LDR'li gece lambası, NTC'li fan, PTC'li motor koruması, VDR'li priz koruması */
 const zigV = (x, y) => `M${x} ${y} l-8 5 l16 10 l-16 10 l16 10 l-16 10 l16 10 l-8 5`;
 // Gerilim bölücü + NPN transistör. Artı hattı kırmızı, eksi hattı mavi, algılayıcı yeşil çizilir
 const evDot = (x, y, c = 'currentColor') => `<circle cx="${x}" cy="${y}" r="3.600" fill="${c}" stroke="none"/>`;
@@ -1760,7 +1760,7 @@ export const RES_KINDS_TOPIC = {
   id: 'direnc-turleri', title: 'Dirençler', short: 'Direnç nedir, ne işe yarar, türleri',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="nedir" data-full="Direnç nedir, ne işe yarar?">Nedir?</button><button role="tab" data-t="tani" data-full="Dirençleri tanı">Tanı</button><button role="tab" data-t="pot" data-full="Potansiyometre" aria-label="Potansiyometre">Pot</button><button role="tab" data-t="isi">Işık ve ısı</button><button role="tab" data-t="grup">Alıştırma</button>
+      <button role="tab" data-t="nedir" data-full="Direnç nedir, ne işe yarar?">Nedir?</button><button role="tab" data-t="tani" data-full="Dirençleri tanı">Tanı</button><button role="tab" data-t="pot" data-full="Potansiyometre" aria-label="Potansiyometre">Pot</button><button role="tab" data-t="isi">Ortam Etkili</button><button role="tab" data-t="grup">Alıştırma</button>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}${RK_DEFS}</defs></svg>
     <section data-p="nedir">${NEDIR_HTML}
