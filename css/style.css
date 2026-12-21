@@ -867,3 +867,4 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .dz-in b { color: var(--accent); }
 .dz-in input { grid-column: 1 / -1; }
 .dy-tip { margin-top: 12px; }
+@media (max-width: 350px) { .dy-tabs:not(:has(> :nth-child(6))) button { font-size: .74rem; padding-left: 2px; padding-right: 2px; } }

@@ -24,8 +24,9 @@ const part = (x, y, name, legs, h = 62) => `<g stroke="none" fill="none"><g stro
   ${legs.map((t, i) => `<text x="${x + PX[i] + 5}" y="${y + 62}" font-size="14" font-weight="800" fill="currentColor">${t}</text>`).join('')}</g>`;
 
 /* ---------- Tanı ---------- */
-const TANI = `<p><b>Transistör</b>, küçük bir akımla büyük bir akımı kontrol eder. Harfi <b>T</b>.</p>
-  <p>İki işi vardır: <b>anahtarlama</b> ve <b>yükseltme</b>.</p>
+const TANI = `<p><b>Transistör</b>, küçük bir akımla büyük bir akımı kontrol eden, üç uçlu yarı iletken devre elemanıdır. <b>T</b> harfi ile temsil edilir. İki görevi vardır: <b>anahtarlama</b> ve <b>yükseltme</b>.</p>
+  <div class="tip"><span><b class="in">Musluk gibidir:</b> Musluğu az çevirmek büyük bir su akışını açar ya da keser. Beyzden geçen küçük akım da kollektörden geçen büyük akımı kontrol eder.</span></div>
+  <p>Transistörler ikiye ayrılır: <b>BJT</b> akımla, <b>FET</b> gerilimle kontrol edilir. Bu konuda BJT anlatılıyor.</p>
   <h3>Üç ucu var</h3>
   <div class="rk-pic cp-pole">${svg('0 0 330 130', `${part(64, 34, 'BC547', ['C', 'B', 'E'])}${['C: kollektör', 'B: beyz (kontrol ucu)', 'E: emiter'].map((t, i) => label(142, 40 + i * 30, t, 15, 'start')).join('')}`, ' role="img" aria-label="BC547, yazılı yüzü bize bakarken soldan sağa kollektör, beyz, emiter"')}</div>
   <div class="warn"><span>Bacak sırası <b>modele göre değişir</b>. Bağlamadan önce kataloğa bak ya da ölç.</span></div>
@@ -33,7 +34,8 @@ const TANI = `<p><b>Transistör</b>, küçük bir akımla büyük bir akımı ko
   <div class="bj-two"><figure>${symQ(false)}<figcaption><b>NPN</b>Ok dışarı bakar</figcaption></figure><figure>${symQ(true)}<figcaption><b>PNP</b>Ok içeri bakar</figcaption></figure></div>
   <div class="tip"><span>Ok hep <b>emiterdedir</b> ve akımın yönünü gösterir.</span></div>
   <h3>Üstünde ne yazar?</h3>
-  <div class="tbl-wrap"><table class="tbl"><tr><th>Yazan</th><th>Tipi</th></tr><tr><td><b>BC547, BC237</b></td><td>NPN</td></tr><tr><td><b>BC557</b></td><td>PNP</td></tr></table></div>`;
+  <p>Model adı yazar. Tipi, bacak sırası ve sınır değerleri katalogdan bulunur.</p>
+  <div class="tbl-wrap"><table class="tbl"><tr><th>Yazan</th><th>Tipi</th><th>En çok gerilim</th><th>En çok akım</th></tr><tr><td><b>BC547, BC237</b></td><td>NPN</td><td>45 V</td><td>100 mA</td></tr><tr><td><b>BC557</b></td><td>PNP</td><td>45 V</td><td>100 mA</td></tr></table></div>`;
 
 /* ---------- Çalıştır ---------- */
 // PNP devresi NPN'in alt üst aynasıdır (kaynak aynı kalır). ask: sonuç gösterilmez
@@ -57,7 +59,10 @@ function mountRun(P) {
       <div class="figure">${figSw(pnp, on)}</div>
       <button class="btn block" data-sw aria-pressed="${on}">${on ? 'Anahtarı aç' : 'Anahtarı kapat'}</button>
       ${rows(on ? [['Beyz akımı', 'var, küçük'], ['Transistör', 'iletir (doyum)'], ['Lamba', 'Yanar', 1]] : [['Beyz akımı', 'yok'], ['Transistör', 'geçirmez (kesim)'], ['Lamba', 'Yanmaz', 1]])}
-      <div class="tip"><span>${!on ? 'Beyzden akım geçmeden kollektörden akım geçmez.' : pnp ? 'PNP, beyzi <b>eksiye</b> çekilince iletir.' : 'NPN, beyzine <b>artı</b> gelince iletir. B ile E arasında yaklaşık 0,7 V kalır.'}</span></div>`;
+      <div class="tip"><span>${!on ? 'Beyzden akım geçmeden kollektörden akım geçmez.' : pnp ? 'PNP, beyzi <b>eksiye</b> çekilince iletir.' : 'NPN, beyzine <b>artı</b> gelince iletir.'}</span></div>
+      <h3>Doğru polarma</h3>
+      ${rows(pnp ? [['Emiter', 'artıya (+)'], ['Beyz', 'eksiye (−)'], ['Kollektör', 'eksiye (−)']] : [['Beyz', 'artıya (+)'], ['Kollektör', 'artıya (+)'], ['Emiter', 'eksiye (−)']])}
+      <div class="note"><b>Eşik gerilimi</b>Transistörün iletime geçmesi için B ile E arasındaki gerilim silisyumda en az 0,7 V, germanyumda yaklaşık 0,3 V olmalıdır.</div>`;
     $$('[data-t]', P).forEach((b) => b.addEventListener('click', () => { t = b.dataset.t; on = false; draw(`[data-t=${t}]`); }));
     $('[data-sw]', P).addEventListener('click', () => { on = !on; draw('[data-sw]'); });
     if (f) $(f, P).focus({ preventScroll: true });
@@ -125,11 +130,17 @@ const FIXED = [
   ['Transistörün kontrol ucu hangisidir?', 'Beyz', ['Kollektör', 'Emiter'], 'Beyzden geçen küçük akım, büyük akımı kontrol eder.'],
   ['Transistörün iki temel işi nedir?', 'Anahtarlama ve yükseltme', ['Doğrultma ve filtreleme', 'Isıtma ve aydınlatma', 'Depolama ve sayma'], 'Küçük akımla büyük akımı açar, kapatır ya da yükseltir.'],
   ['Beyz akımı yoksa transistör ne yapar?', 'Akım geçirmez', ['Tam iletir', 'Kısa devre olur'], 'Bu duruma kesim denir.'],
-  ['Sembolde ok hangi uçtadır?', 'Emiter', ['Beyz', 'Kollektör'], 'Ok emiterdedir. NPN\'de dışarı, PNP\'de içeri bakar.'],
+  ['Sembolde ok hangi uçtadır?', 'Emiter', ['Beyz', 'Kollektör'], 'Ok emiterdedir. NPN’de dışarı, PNP’de içeri bakar.'],
   ['Transistörün C ve E uçları arasında iki yönde de <b>0 V</b> okunuyor. Durumu ne?', 'Kısa devre', ['Sağlam', 'Kopuk'], 'Sağlam transistörde C-E arası iki yönde de OL olur.'],
   ['NPN transistörde emiterden çıkan elektronların çoğu nereye gider?', 'Kollektöre', ['Beyze', 'Emitere geri döner'], 'Beyz çok incedir, elektronların pek azı orada kalır.'],
   ['Transistör <b>doyumda</b>. Beyz akımını biraz daha artırdın. Kollektör akımı ne olur?', 'Hemen hemen değişmez', ['İki katına çıkar', 'Sıfır olur'], 'Doyumda akımı yük sınırlar.'],
   ['Lamba kısık yanıyor, beyz akımı artınca parlıyor. Transistör hangi bölgede?', 'Aktif', ['Kesim', 'Doyum'], 'Aktif bölgede kollektör akımı beyz akımıyla birlikte artar.'],
+  ['Silisyum transistörün iletime geçmesi için B ile E arası en az kaç volt olmalıdır?', '0,7 V', ['0,3 V', '5 V', '12 V'], 'Germanyum transistörde bu değer yaklaşık 0,3 V’tur.'],
+  ['<b>NPN</b> transistörün doğru polarmasında emiter nereye bağlanır?', 'Eksiye (−)', ['Artıya (+)', 'Beyze'], 'NPN’de beyz ve kollektör artıya, emiter eksiye bağlanır.'],
+  ['<b>PNP</b> transistörün doğru polarmasında emiter nereye bağlanır?', 'Artıya (+)', ['Eksiye (−)', 'Kollektöre'], 'PNP’de NPN’in tersidir: emiter artıya, beyz ve kollektör eksiye.'],
+  ['<b>FET</b> transistör neyle kontrol edilir?', 'Gerilimle', ['Akımla', 'Işıkla'], 'BJT akımla, FET gerilimle kontrol edilir.'],
+  ['BC547’den en çok kaç miliamper geçirilebilir?', '100 mA', ['10 mA', '1000 mA', '45 mA'], 'Katalogda 45 V ve 100 mA yazar. Bu değerler aşılırsa transistör bozulur.'],
+  ['Transistörü <b>musluğa</b> benzetirsek musluğun vanası hangi uçtur?', 'Beyz', ['Kollektör', 'Emiter'], 'Beyzden geçen küçük akım, büyük akımı kontrol eder.'],
   ['Bacak sırasını bilmiyorsun. Ne yaparsın?', 'Kataloğa bakar ya da ölçerim', ['Ortadakini hep emiter sayarım', 'Rastgele bağlarım'], 'Bacak sırası modele göre değişir.'],
 ];
 let deck = [];
@@ -147,7 +158,7 @@ export const BJT_TOPIC = {
   id: 'transistor', title: 'Transistör', short: 'NPN/PNP, içinde ne olur, anahtar, yükselteç, uç bulma',
   html: `
     <div class="seg bb-tabs dy-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ic">İçi</button><button role="tab" data-t="calis">Çalıştır</button><button role="tab" data-t="uc">Uçları bul</button><button role="tab" data-t="soru">Alıştırma</button>
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ic">Çalışma</button><button role="tab" data-t="calis">Devrede</button><button role="tab" data-t="uc">Uçları bul</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">${TANI}</section>
     <section data-p="ic"><div id="bjI"></div></section>
@@ -155,7 +166,7 @@ export const BJT_TOPIC = {
       <details class="fold"><summary>Ek bilgi: akım hesabı</summary><div class="formula">${sub('I', 'C')} = β × ${sub('I', 'B')}</div>
         <p>β akım kazancıdır. β = 100 ise beyzden geçen 1 mA, kollektörden 100 mA geçirebilir.</p>
         <p><b>Beyz direnci:</b> 5 V giriş ve 100 mA yük için 1 mA gerekir. Tam iletim için 2 mA alınır: (5 − 0,7) / 0,002 = 2150 Ω, standart <b>2,2 kΩ</b>.</p></details>
-      <details class="fold"><summary>Ek bilgi: yükseltme ve FET</summary><p><b>Aktif bölge:</b> Beyz akımı azsa transistör tam açılmaz. Küçük sinyali büyütür, yükselteç olur.</p><p><b>FET:</b> Akımla değil, gerilimle kontrol edilen transistördür.</p></details>
+      <details class="fold"><summary>Ek bilgi: yükseltme</summary><p><b>Aktif bölge:</b> Beyz akımı azsa transistör tam açılmaz. Küçük sinyali büyütür, yükselteç olur.</p></details>
       <div class="warn"><span>Röle ya da motor sürerken ters gerilim için diyot gerekir. <a href="#/konu/role">Röle konusuna git</a></span></div></section>
     <section data-p="uc"><div id="bjB"></div>${SUM}</section>
     <section data-p="soru"><div id="bjQ"></div></section>`,
