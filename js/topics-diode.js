@@ -129,7 +129,7 @@ const FIXED = [
   ['<b>Ters polarmada</b> engel bölgesi ne olur?', 'Genişler', ['Daralır', 'Kaybolur'], 'Engel genişlediği için akım geçmez.'],
   ['<b>Doğru polarmada</b> engel bölgesi ne olur?', 'Daralır', ['Genişler', 'Değişmez'], 'Engel daralınca akım geçer.'],
   ['Silisyum diyot iletimdeyken uçlarında yaklaşık kaç volt kalır?', '0,7 V', ['0 V', '5 V', '12 V'], 'Germanyum diyotta yaklaşık 0,3 V kalır.'],
-  ['12 V pil, doğru bağlı silisyum diyot ve lamba seri bağlı. Lambaya kaç volt kalır?', '11,3 V', ['12 V', '0,7 V', '12,7 V'], '12 − 0,7 = 11,3 V.'],
+  ['12 V pil, <b>doğru polarmalı</b> silisyum diyot ve lamba seri bağlı. Lambaya kaç volt kalır?', '11,3 V', ['12 V', '0,7 V', '12,7 V'], '12 − 0,7 = 11,3 V.'],
   ['5V1 zenerli devrede giriş 12 V’tan 15 V’a çıktı. Çıkış ne olur?', '5,1 V’ta kalır', ['15 V olur', '8,1 V olur', '3 V artar'], 'Fazla gerilim dirençte düşer.'],
   ['5V1 zenerli devrenin girişine <b>4 V</b> verildi. Çıkış kaç volttur?', '4 V', ['5,1 V', '0 V', '9,1 V'], 'Giriş zener geriliminden düşük, sabitleme olmaz.'],
   ['Zenere neden seri direnç bağlanır?', 'Akımı sınırlamak için', ['Zener gerilimini artırmak için', 'Zeneri doğru polarmak için'], 'Direnç olmazsa zener yanar.'],

@@ -96,7 +96,7 @@ export const QF = [
   { t: 'bobin', q: 'Endüktansın birimi nedir?', a: ['Henri (H)', 'Farad (F)', 'Ohm (Ω)', 'Hertz (Hz)'], e: 'Bobinin değeri endüktanstır; mH ve µH sık kullanılır.' },
   { t: 'bobin', q: 'Hangisi bobinin endüktansını artırır?', a: ['Sarım sayısını artırmak', 'Sarım sayısını azaltmak', 'Nüveyi çıkarmak', 'Uçlarını ters bağlamak'], e: 'Sarım arttıkça manyetik alan güçlenir, endüktans artar.' },
   // 7.4 Diyot
-  { t: 'diyot', q: 'Bu devrede lamba yanar mı?', f: () => figLamp(false, true), a: ['Yanmaz, diyot ters bağlı', 'Yanar, diyot doğru bağlı', 'Yanar, diyot kısa devre', 'Yanmaz, direnç yok'], e: 'Diyodun anodu eksi tarafa bakıyor. Akım geçmez.' },
+  { t: 'diyot', q: 'Bu devrede lamba yanar mı?', f: () => figLamp(false, true), a: ['Yanmaz, diyot ters polarmalı', 'Yanar, diyot doğru polarmalı', 'Yanar, diyot kısa devre', 'Yanmaz, direnç yok'], e: 'Diyodun anodu eksi tarafa bakıyor. Akım geçmez.' },
   { t: 'diyot', q: 'Voltmetre kaç volt gösterir?', f: () => figZen('5', true), a: ['5,1 V', '12 V', '6,9 V', '0,7 V'], e: '5V1 zener, uçlarındaki gerilimi 5,1 V\'ta tutar.' },
   { t: 'diyot', q: 'Diyot iki yönde de böyle ölçülüyor. Durumu nedir?', f: () => diodeScene(DIODE_JOBS[1], 3), a: ['Kısa devre', 'Sağlam', 'Kopuk', 'Ters bağlı'], e: 'İki yönde de 0 V: akım her yöne geçiyor.' },
   { t: 'diyot', q: 'Diyot düz yönde böyle ölçüldü, ters yönde OL okundu. Durumu nedir?', f: () => diodeScene(DIODE_JOBS[0], 3), a: ['Sağlam', 'Kısa devre', 'Kopuk', 'Zener bozuk'], e: 'Bir yönde yaklaşık 0,6 V, öbür yönde OL görülürse diyot sağlamdır.' },
