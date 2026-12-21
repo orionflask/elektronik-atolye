@@ -23,7 +23,7 @@ const pinPic = (n, ask) => `<svg viewBox="0 0 240 208" fill="none" role="img" ar
 function mountPins(P) {
   let k = '7805';
   const draw = (f) => {
-    P.innerHTML = `<p><b>Regülatör</b>, giriş ya da yük değişse bile çıkış gerilimini <b>sabit</b> tutar. Filtreden sonra gelir.</p>
+    P.innerHTML = `<p><b>Regülatör</b>, giriş gerilimi ya da yük değişse bile çıkış gerilimini <b>sabit</b> tutan devre elemanıdır. Bu işleme <b>regülasyon</b> denir. Doğrultma ve filtreden sonra gelir.</p><p>Regülasyon <b>zener diyot</b>, <b>transistör</b>, <b>regülatör entegresi</b> ya da <b>anahtarlamalı güç kaynağı (SMPS)</b> ile yapılır.</p>
       ${chips('n', Object.keys(CHIP).map((n) => [n, n]).sort((a, b) => /LM/.test(a[0]) - /LM/.test(b[0])), k)}
       <div class="rk-pic rg-pic">${pinPic(k)}</div><div class="note" aria-live="polite"><b>${k}</b>${CHIP[k].t}</div>`;
     $$('[data-n]', P).forEach((b) => b.addEventListener('click', () => { k = b.dataset.n; draw(1); }));
@@ -34,7 +34,7 @@ function mountPins(P) {
 const cap = (x, y) => `<path d="M${x} ${y}v12M${x - 10} ${y + 12}h20M${x - 10} ${y + 18}h20M${x} ${y + 18}v55"/>`;
 const FIG_CAP = svg('0 0 320 160', `<rect x="115" y="24" width="90" height="46" rx="4" fill="var(--card-2)"/>${label(160, 53, '7805', 17)}<path d="M24 47H115M205 47H296M160 70V120M24 120H296"/><circle cx="20" cy="47" r="4"/><circle cx="300" cy="47" r="4"/>${cap(60, 47)}${cap(232, 47)}${label(20, 32, 'Giriş', 14)}${label(298, 32, '+5 V', 14)}${label(64, 142, '0,33 µF', 14)}${label(236, 142, '0,1 µF', 14)}`, ' role="img" aria-label="7805: girişte 0,33 mikrofarad, çıkışta 0,1 mikrofarad kondansatör"');
 const TANI = `<h3>Adından oku</h3><div class="tbl-wrap"><table class="tbl"><tr><th>Yazan</th><th>Çıkış</th></tr>
-    <tr><td><b>78</b>12</td><td>+12 V (78: artı)</td></tr><tr><td><b>79</b>12</td><td>−12 V (79: eksi)</td></tr><tr><td><b>LM317</b></td><td>Ayarlı, artı</td></tr><tr><td><b>LM337</b></td><td>Ayarlı, eksi</td></tr></table></div>
+    <tr><td><b>78</b>12</td><td>+12 V (78: artı). 78xx serisi +5 V ile +24 V arası sabit çıkış verir.</td></tr><tr><td><b>79</b>12</td><td>−12 V (79: eksi)</td></tr><tr><td><b>LM317</b></td><td>Ayarlı, artı</td></tr><tr><td><b>LM337</b></td><td>Ayarlı, eksi</td></tr></table></div>
   <div class="warn"><b>Bacakları farklı!</b>7805 ile 7905'in, LM317 ile LM337'nin bacak sırası aynı değildir. Yanlış takılan regülatör yanar.</div>
   <ul><li>78xx girişi, çıkıştan <b>en az 2 V büyük</b> olmalıdır.</li><li>Çıkış akımı en fazla yaklaşık <b>1 A</b>'dir.</li></ul>
   <details class="fold"><summary>Ek bilgi: kondansatörler ve diğer türler</summary><div class="figure">${FIG_CAP}</div><p>Kondansatörler çıkışın titremesini önler. Entegreye yakın takılır.</p>
@@ -107,8 +107,8 @@ function mountCalc(P) {
   const draw = (f) => {
     const J = JOB[j], R = J.rows(s), last = n === R.length;
     P.innerHTML = `${chips('j', Object.entries(JOB).map(([a, b]) => [a, b.n]), j)}<p><b>${J.q}</b></p><div class="formula rg-f">${J.f}</div><div class="figure">${J.fig(s)}</div>
-      <ol class="kr-rows mt-rows bj-rows" aria-live="polite">${R.map(([a, b], i) => `<li class="${i < n ? (i === n - 1 ? 'now' : 'ok') : ''}"><span>${a}</span><span>${i < n ? b : ''}</span></li>`).join('')}</ol>
-      <div class="tip"><span>${R[n - 1][2]}</span></div><button class="btn block" data-go>${last ? 'Yeni örnek' : 'Sonraki adım'}</button>`;
+      <button class="btn block" data-go>${last ? 'Yeni örnek' : 'Sonraki adım'}</button><div class="tip dy-tip"><span>${R[n - 1][2]}</span></div>
+      <ol class="kr-rows mt-rows bj-rows" aria-live="polite">${R.map(([a, b], i) => `<li class="${i < n ? (i === n - 1 ? 'now' : 'ok') : ''}"><span>${a}</span><span>${i < n ? b : ''}</span></li>`).join('')}</ol>`;
     $$('[data-j]', P).forEach((b) => b.addEventListener('click', () => { j = b.dataset.j; s = JOB[j].make(); n = 1; draw(`[data-j=${j}]`); }));
     $('[data-go]', P).addEventListener('click', () => { if (last) { const o = JSON.stringify(s); do s = J.make(); while (JSON.stringify(s) === o); n = 1; } else n++; draw('[data-go]'); });
     if (f) $(f, P).focus({ preventScroll: true });
@@ -134,6 +134,11 @@ const FIXED = [
   ['Zener regüle devresinde zener nasıl bağlanır?', 'Yüke paralel ve ters', ['Yüke seri ve düz', 'Yüke paralel ve düz'], 'Katodu artıya bakar, gerilimi sabit tutar.'],
   ['Transistörlü seri regülede yük akımını hangi eleman taşır?', 'Transistör', ['Zener', 'Beyz direnci'], 'Zener yalnız beyzi sabit tutar.'],
   ['LM317 devresinde potansiyometre ne yapar?', 'Çıkış gerilimini ayarlar', ['Girişi doğrultur', 'Dalgalanmayı süzer', 'Kısa devreyi önler'], 'R2 büyüdükçe çıkış artar.'],
+  ['Gerilimi belirli bir değerde sabit tutma işlemine ne denir?', 'Regülasyon', ['Doğrultma', 'Filtreleme', 'Yükseltme'], 'Bu işi yapan elemana regülatör denir.'],
+  ['7805 entegresinin çıkışı kaç volttur?', '+5 V', ['−5 V', '+78 V', '+7,8 V'], '78 artı demektir, 05 ise 5 volttur.'],
+  ['Negatif sabit çıkış için hangi seri kullanılır?', '79xx', ['78xx', 'LM317'], '79 eksi demektir.'],
+  ['Ayarlı negatif çıkış için hangi entegre kullanılır?', 'LM337', ['LM317', '7805', '7905'], 'LM317 ayarlı artı, LM337 ayarlı eksi çıkış verir.'],
+  ['Transistörlü seri regülede referans gerilimini hangi eleman verir?', 'Zener diyot', ['Transistör', 'Yük direnci', 'Kondansatör'], 'Zener beyzi sabit tutar, transistör yük akımını taşır.'],
   ['Entegrede 3 W ısı oluşuyor. Ne yapılmalı?', 'Soğutucu takılmalı', ['Giriş gerilimi artırılmalı', 'Bir şey gerekmez'], '1 W\'tan fazla ısıda soğutucu takılır.'],
 ];
 let deck = [];
@@ -147,7 +152,7 @@ export const REG_TOPIC = {
   id: 'regulator', title: 'Gerilim Regülatörleri', short: 'Zener, transistörlü, 78xx, LM317, ısı hesabı',
   html: `
     <div class="seg bb-tabs dy-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="run">Çalıştır</button><button role="tab" data-t="hes">Hesapla</button><button role="tab" data-t="soru">Alıştırma</button>
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="run">Devrede</button><button role="tab" data-t="hes">Hesapla</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani"><div id="rgA"></div>${TANI}<p class="small"><a href="#/konu/dogrultma">Doğrultma ve Filtre konusuna git</a></p></section>
     <section data-p="run"><div id="rgB"></div><p class="small"><a href="#/konu/transistor">Transistör konusuna git</a></p></section>
