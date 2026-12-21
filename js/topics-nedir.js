@@ -109,6 +109,7 @@ export const NEDIR_HTML = `
       <h3>Devre elemanı olarak direnç</h3>
       <p>Bu zorluğu istediğimiz değerde sağlayan elemana da <b>direnç</b> denir. Harfi <b>R</b>, birimi <b>ohm (Ω)</b>.</p>
       <details class="fold"><summary>Ek bilgi: Direnç akımı harcar mı?</summary><p>Hayır. Dirence giren elektron kadar çıkan elektron vardır, akım direncin <b>önünde ve arkasında aynıdır</b>. Isıya dönüşen akım değil, <b>enerjidir</b>.</p><p>Direnç artınca akım yalnız dirençte değil, bütün devrede azalır.</p></details>
+      <details class="fold"><summary>Ek bilgi: Elektronlar hızlı mı?</summary><p>Hayır. Elektronlar telde çok <b>yavaş</b> ilerler, saniyede bir milimetre bile gitmez. Lamba yine de hemen yanar, çünkü tel zaten elektronla doludur ve hepsi neredeyse <b>aynı anda</b> harekete geçer.</p><p>Akım, elektronun hızı değildir. Bir noktadan <b>saniyede geçen yük miktarıdır</b>.</p></details>
       <details class="fold"><summary>Ek bilgi: Telin boyu ve kalınlığı</summary><p>Tel <b>uzadıkça</b> direnci <b>artar</b>: elektron daha uzun yol gider, daha çok çarpar.</p><p>Tel <b>kalınlaştıkça</b> direnci <b>azalır</b>: elektronlara daha geniş yol açılır.</p><p>Çizimler basitleştirilmiştir, ölçekli değildir.</p></details>
       <button class="bb-next" data-ndgo><span><small>Sıradaki</small><b>Ne işe yarar?</b></span><i aria-hidden="true">›</i></button></div>
       <div data-ndp="b"></div>`;
@@ -124,7 +125,7 @@ export function mountNedir(el) {
     q('R').textContent = `${r()} Ω`;
     q('I').textContent = i > 0.7 ? 'çok' : i > 0.38 ? 'orta' : 'az';
     q('L').textContent = i > 0.7 ? 'parlak' : i > 0.38 ? 'orta' : 'sönük';
-    const m = i > 0.7 ? 'Direnç az. Elektronlar az çarpar, bütün devrede <b>hızlı</b> akar.' : i > 0.38 ? 'Direnç arttıkça her elektron <b>daha çok</b> atoma çarpar.' : 'Direnç çok. Elektronlar bütün devrede <b>yavaşladı</b>, lamba sönükleşti.';
+    const m = i > 0.7 ? 'Elektronlar az çarpar. Devreden saniyede <b>daha çok</b> elektron geçer: akım çok.' : i > 0.38 ? 'Direnç arttıkça her elektron <b>daha çok</b> atoma çarpar.' : 'Elektronlar çok çarpar. Devreden saniyede <b>daha az</b> elektron geçer: akım az, lamba sönük.';
     if (q('M').innerHTML !== m) q('M').innerHTML = m;
     q('P').textContent = stop ? 'Animasyonu oynat' : 'Animasyonu durdur';
   };
