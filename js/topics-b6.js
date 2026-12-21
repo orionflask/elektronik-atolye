@@ -1485,7 +1485,7 @@ function mountBoardMeter(el) {
     if (g.some((x) => !['ust+', 'ust-', 'U6'].includes(x))) return ['tip', `<b>Boş sütun</b>Problardan biri devreye bağlı olmayan bir sütunda. Probları ${T.where} değdir.`];
     if (st.mode === 'A') {
       const gap = raw.includes('U6') && raw.includes('U8');
-      if (st.wire) return ['tip', gap ? '<b>Akım kablodan geçiyor</b>Devre hâlâ kapalı; akım multimetreye uğramıyor. Sarı kabloyu çıkar.' : '<b>Multimetre paralel bağlı</b>Akım ölçerken multimetre devreye seri girer. Önce sarı kabloyu çıkarıp devreyi aç.'];
+      if (st.wire) return ['tip', gap ? '<b>Akım kablodan geçiyor</b>Akım multimetreye uğramıyor. Sarı kabloyu çıkar.' : '<b>Multimetre paralel bağlı</b>Akım ölçerken multimetre devreye seri girer. Önce sarı kabloyu çıkar.'];
       if (!gap) return ['tip', `<b>Yer yanlış</b>Multimetre, kabloyu çıkardığın yere girmeli. Probları ${T.where} değdir.`];
     } else {
       if (!st.wire && st.mode === 'V') return ['tip', '<b>Devre açık</b>Sarı kablo çıkık olduğu için akım geçmiyor. Kabloyu geri tak.'];
