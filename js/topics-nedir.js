@@ -63,8 +63,12 @@ function scene(cv, state) {
     line(col('--line'), 11, ...PATH);
     line(ink, 3, [XL - 15, 104], [XL + 15, 104]); line(ink, 6, [XL - 7, 116], [XL + 7, 116]);
     txt('+', XL - 20, 90, col('--bad'), 17); txt('−', XL - 20, 130, ink, 17); txt('Pil', XL + 24, 110, ink, 15, 'left');
-    if (lamp > 0.01) { const r = g.createRadialGradient(175, YT, 8, 175, YT, 41); r.addColorStop(0, `rgba(255,200,40,${0.95 * lamp})`); r.addColorStop(1, 'rgba(255,200,40,0)'); g.fillStyle = r; g.fillRect(134, 0, 82, 84); }
+    // Akım çoksa (lamp > 0,5) hale büyür, ışınlar çıkar, camın ortası beyazlaşır
+    const hi = Math.max(0, (lamp - 0.5) * 2), R = 41 + 17 * hi;
+    if (lamp > 0.01) { const r = g.createRadialGradient(175, YT, 10, 175, YT, R); r.addColorStop(0, `rgba(255,196,20,${Math.min(1, 0.95 * lamp + 0.05)})`); r.addColorStop(0.5, `rgba(255,205,50,${0.62 * lamp})`); r.addColorStop(1, 'rgba(255,205,50,0)'); g.fillStyle = r; g.fillRect(175 - R, YT - R, 2 * R, 2 * R); }
+    if (hi > 0.02) { g.globalAlpha = hi; for (const a of [200, 225, 250, 270, 290, 315, 340]) { const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180); line('#ffab00', 3, [175 + 25 * c, YT + 25 * s], [175 + (28 + 8 * hi) * c, YT + (28 + 8 * hi) * s]); } g.globalAlpha = 1; }
     disc(175, YT, 18, card); if (lamp > 0.01) disc(175, YT, 18, '#ffc928', 0.15 + 0.85 * lamp);
+    if (hi > 0.02) { const r = g.createRadialGradient(175, YT, 2, 175, YT, 18); r.addColorStop(0, `rgba(255,255,255,${hi})`); r.addColorStop(0.45, `rgba(255,250,215,${0.85 * hi})`); r.addColorStop(1, 'rgba(255,225,80,0)'); g.fillStyle = r; g.fillRect(157, YT - 18, 36, 36); }
     // Büyütülmüş direnç
     g.fillStyle = q.body; g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.roundRect(T0, YB - TH, T1 - T0, 2 * TH, 14); g.fill(); g.stroke();
     txt(q.name, (T0 + T1) / 2, YB - TH - 15, ink);
@@ -90,8 +94,9 @@ function scene(cv, state) {
     });
     for (const [x, y, t] of rings) { g.globalAlpha = 1 - t; g.strokeStyle = HIT; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6 + 8 * t, 0, 7); g.stroke(); g.globalAlpha = 1; }
     for (const [x, y] of free) disc(x, y, 4.2, EL);
-    g.strokeStyle = ink; g.lineWidth = 2.5; g.beginPath(); g.arc(175, YT, 18, 0, 7); g.stroke(); line(ink, 2, [162.5, YT - 12.5], [187.5, YT + 12.5]); line(ink, 2, [187.5, YT - 12.5], [162.5, YT + 12.5]);
-    txt('Lamba', 175, 76, ink);
+    g.strokeStyle = ink; g.lineWidth = 2.5; g.beginPath(); g.arc(175, YT, 18, 0, 7); g.stroke(); const x = hi > 0.3 ? '#4a3500' : ink; line(x, 2, [162.5, YT - 12.5], [187.5, YT + 12.5]); line(x, 2, [187.5, YT - 12.5], [162.5, YT + 12.5]);
+    // Işığın üstünde de okunsun diye yazının çevresi zemin renginde
+    g.font = '700 15px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = card; g.lineWidth = 5; g.strokeText('Lamba', 175, 77); txt('Lamba', 175, 77, ink);
   });
 }
 
