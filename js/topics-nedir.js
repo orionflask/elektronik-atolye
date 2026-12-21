@@ -3,7 +3,7 @@ import { $, $$, animate, calm } from './util.js';
 import { mountGorev } from './topics-gorev.js';
 
 const EL = '#1f6fe0', HIT = '#ffb300';
-const W = 340, H = 226, XL = 34, XR = 316, YT = 42, YB = 178, T0 = 78, T1 = 286, TH = 34;
+const W = 340, H = 242, TOP = 16, XL = 34, XR = 316, YT = 42, YB = 178, T0 = 78, T1 = 286, TH = 34;
 // Elektronun yolu: pilin eksisi → direnç → lamba → pilin artısı
 const PATH = [[XL, 116], [XL, YB], [XR, YB], [XR, YT], [XL, YT], [XL, 104]];
 const LEN = PATH.slice(1).reduce((s, [x, y], i) => s + Math.abs(x - PATH[i][0]) + Math.abs(y - PATH[i][1]), 0);
@@ -32,7 +32,17 @@ function lane(id, lap, n, p) {
 }
 
 // s: { n: atom sütunu, p: çarpma olasılığı, v: hız, l: lamba, body, atom, name, still }
-function scene(cv, state, paused) {
+// Şekle ya da köşedeki simgeye dokununca durur, yine dokununca sürer
+function scene(cv, state) {
+  const btn = cv.closest('button'), name = cv.getAttribute('aria-label');
+  let stop = calm();
+  const paused = () => stop;
+  const show = () => {
+    btn.classList.toggle('stop', stop); btn.setAttribute('aria-label', `${name}. ${stop ? 'Animasyonu sürdür' : 'Animasyonu durdur'}`);
+    $('.nd-pp', btn).innerHTML = stop ? '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Sürdür' : '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  };
+  btn.addEventListener('click', () => { stop = !stop; show(); });
+  show();
   const g = cv.getContext('2d');
   const es = Array.from({ length: N }, (_, i) => ({ i, s: (i * LEN) / N, lap: 0 }));
   let v = state().v, lamp = state().l, time = 0;
@@ -44,7 +54,7 @@ function scene(cv, state, paused) {
     const css = getComputedStyle(cv), col = (k) => css.getPropertyValue(k).trim(), ink = col('--ink'), card = col('--card');
     const k = (cv.clientWidth * (window.devicePixelRatio || 1)) / W;
     if (Math.abs(cv.width - Math.round(k * W)) > 1) { cv.width = Math.round(k * W); cv.height = Math.round(k * H); }
-    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.translate(0, TOP);
     const txt = (t, x, y, c, s = 15, a = 'center') => { g.fillStyle = c; g.font = `700 ${s}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(t, x, y); };
     const disc = (x, y, r, c, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; };
     const line = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
@@ -96,15 +106,14 @@ export const NEDIR_HTML = `
       <div class="chips"><button class="chip" data-nd="a">Direnç nedir?</button><button class="chip" data-nd="b">Ne işe yarar?</button></div>
       <div data-ndp="a"><p class="nd-def"><b>Direnç</b>, elektrik akımına karşı gösterilen <b>zorluktur</b>.</p>
       <p>Elektronlar ilerlerken maddenin atomlarına çarpar. Enerjilerinin bir kısmı <b>ısıya</b> dönüşür.</p>
-      <canvas class="tr-cv nd-cv" id="ndA" role="img" aria-label="Pil, lamba ve direnç devresi: elektronlar direncin içinde atomlara çarparak ilerliyor"></canvas>
+      <button class="nd-fig" type="button"><canvas class="tr-cv nd-cv" id="ndA" role="img" aria-label="Pil, lamba ve direnç devresi: elektronlar direncin içinde atomlara çarparak ilerliyor"></canvas><span class="nd-pp" aria-hidden="true"></span></button>
       ${KEY(1)}
       <label class="field"><span class="lbl">Direnç: <b id="ndR"></b></span><input type="range" id="ndS" min="10" max="100" step="5" value="30"></label>
       <div class="tr-cnt nd-2"><div><b id="ndI"></b><span>Akım</span></div><div><b id="ndL"></b><span>Lamba</span></div></div>
       <div class="tip" style="margin-top:12px"><span id="ndM" aria-live="polite"></span></div>
-      <button class="btn ghost block" id="ndP"></button>
       <h3>Her maddenin direnci var</h3>
       <div class="chips">${Object.entries(MAT).map(([k, [t]]) => `<button class="chip" data-mat="${k}">${t}</button>`).join('')}</div>
-      <canvas class="tr-cv nd-cv" id="ndB" role="img" aria-label="Aynı devrede bakır, direnç teli ve plastik karşılaştırması"></canvas>
+      <button class="nd-fig" type="button"><canvas class="tr-cv nd-cv" id="ndB" role="img" aria-label="Aynı devrede bakır, direnç teli ve plastik karşılaştırması"></canvas><span class="nd-pp" aria-hidden="true"></span></button>
       <div class="tip" style="margin-top:12px"><span id="ndT" aria-live="polite"></span></div>
       <h3>Devre elemanı olarak direnç</h3>
       <p>Bu zorluğu istediğimiz değerde sağlayan elemana da <b>direnç</b> denir. Harfi <b>R</b>, birimi <b>ohm (Ω)</b>.</p>
@@ -116,7 +125,7 @@ export const NEDIR_HTML = `
 
 export function mountNedir(el) {
   const sl = $('#ndS', el), q = (i) => $('#nd' + i, el);
-  let stop = calm(), mat = 'bakir';
+  let mat = 'bakir';
   const r = () => +sl.value;
   // Lamba ile seri: akım direnç arttıkça her yerde azalır
   const cur = () => 30 / (r() + 20);
@@ -127,7 +136,6 @@ export function mountNedir(el) {
     q('L').textContent = i > 0.7 ? 'parlak' : i > 0.38 ? 'orta' : 'sönük';
     const m = i > 0.7 ? 'Elektronlar az çarpar. Devreden saniyede <b>daha çok</b> elektron geçer: akım çok.' : i > 0.38 ? 'Direnç arttıkça her elektron <b>daha çok</b> atoma çarpar.' : 'Elektronlar çok çarpar. Devreden saniyede <b>daha az</b> elektron geçer: akım az, lamba sönük.';
     if (q('M').innerHTML !== m) q('M').innerHTML = m;
-    q('P').textContent = stop ? 'Animasyonu oynat' : 'Animasyonu durdur';
   };
   const part = (p) => { $$('[data-nd]', el).forEach((b) => { b.classList.toggle('on', b.dataset.nd === p); b.setAttribute('aria-pressed', b.dataset.nd === p); }); $$('[data-ndp]', el).forEach((d) => { d.hidden = d.dataset.ndp !== p; }); };
   $$('[data-nd]', el).forEach((b) => b.addEventListener('click', () => part(b.dataset.nd)));
@@ -135,11 +143,10 @@ export function mountNedir(el) {
   mountGorev($('[data-ndp=b]', el), el); part('a');
   const pick = (k) => { mat = k; $$('[data-mat]', el).forEach((b) => { b.classList.toggle('on', b.dataset.mat === k); b.setAttribute('aria-pressed', b.dataset.mat === k); }); q('T').innerHTML = MAT[k][2]; };
   sl.addEventListener('input', ui);
-  q('P').addEventListener('click', () => { stop = !stop; ui(); });
   $$('[data-mat]', el).forEach((b) => b.addEventListener('click', () => pick(b.dataset.mat)));
   ui(); pick(mat);
-  scene(q('A'), () => ({ n: 3 + Math.round((r() - 10) / 11.25), p: 0.7, v: 95 * cur(), l: cur() ** 1.6, body: '#ecd6ae', atom: '#8d6239', name: 'Direncin içi' }), () => stop);
-  scene(q('B'), () => ({ ...MAT[mat][1], name: MAT[mat][0] }), () => stop);
+  scene(q('A'), () => ({ n: 3 + Math.round((r() - 10) / 11.25), p: 0.7, v: 95 * cur(), l: cur() ** 1.6, body: '#ecd6ae', atom: '#8d6239', name: 'Direncin içi' }));
+  scene(q('B'), () => ({ ...MAT[mat][1], name: MAT[mat][0] }));
 }
 
 // Alıştırmada ve testte kullanılır; ilk seçenek doğrudur

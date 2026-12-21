@@ -616,7 +616,11 @@ section[data-p] > p:first-child { margin-top: 0; }
 .bj-two b { display: block; }
 .bj-rows li:nth-child(2) { min-height: 44px; }
 .tr-cv { display: block; width: 100%; aspect-ratio: 340 / 262; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; }
-.nd-cv { aspect-ratio: 340 / 226; }
+.nd-cv { aspect-ratio: 340 / 242; }
+.nd-fig { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; background: none; font: inherit; cursor: pointer; }
+.nd-pp { position: absolute; top: 6px; right: 6px; display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--muted); font-size: .85rem; font-weight: 700; }
+.nd-pp svg { width: 16px; height: 16px; fill: currentColor; }
+.nd-fig.stop .nd-pp { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .tr-cnt.nd-2 { grid-template-columns: 1fr 1fr; }
 .gv-led { margin-bottom: 12px; }
 .gv-iki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
