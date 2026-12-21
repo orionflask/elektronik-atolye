@@ -13,18 +13,36 @@ const CHIP = {
   7905: { pins: ['GND', 'Giriş', 'Çıkış'], t: 'Çıkışı <b>−5 V</b>, sabittir. 79 eksi, 05 ise 5 volt demektir.' },
   LM317: { pins: ['ADJ', 'Çıkış', 'Giriş'], t: 'Çıkışı <b>+1,25 V ile +37 V</b> arasında ayarlanır.' },
   LM337: { pins: ['ADJ', 'Giriş', 'Çıkış'], t: 'Çıkışı <b>−1,25 V ile −37 V</b> arasında ayarlanır.' },
+  AMS1117: { pins: ['GND', 'Çıkış', 'Giriş'], t: '<b>LDO</b> regülatördür. Çıkışı sabittir, örneğin AMS1117-3.3 <b>+3,3 V</b> verir. Girişin çıkıştan yaklaşık <b>1 V</b> büyük olması yeter.' },
+  LM2596: { pins: ['Giriş', 'Çıkış', 'GND', 'FB', 'ON/OFF'], t: '<b>Düşürücü</b> (anahtarlamalı) regülatördür. Az ısınır, <b>3 A</b>’e kadar akım verir. Çoğunlukla hazır modül olarak kullanılır.' },
+  MT3608: { pkg: 'sot', pins: ['SW', 'GND', 'FB', 'EN', 'Giriş', 'NC'], t: '<b>Yükseltici</b> (anahtarlamalı) regülatördür. Gerilimi yükseltir: 3,7 V → 5 V. Çok küçüktür, çoğunlukla hazır modül olarak kullanılır.' },
 };
-// ask: bacak adları yerine soru işareti
-const pinPic = (n, ask) => `<svg viewBox="0 0 240 208" fill="none" role="img" aria-label="${n}, önden görünüş${ask ? '' : `. Bacaklar soldan: ${CHIP[n].pins.join(', ')}`}">
-  ${[76, 120, 164].map((x) => `<path d="M${x} 112V164" stroke="#5e666b" stroke-width="9"/><path d="M${x} 112V164" stroke="#c3cacf" stroke-width="6"/>`).join('')}
+const BASE = ['7805', '7905', 'LM317', 'LM337'];
+// ask: bacak adları yerine soru işareti (yalnız 3 bacaklı TO-220)
+const LEG = (x, y0, y1) => `<path d="M${x} ${y0}V${y1}" stroke="#5e666b" stroke-width="9"/><path d="M${x} ${y0}V${y1}" stroke="#c3cacf" stroke-width="6"/>`;
+const pinPic = (n, ask) => {
+  const c = CHIP[n], p = c.pins, al = `aria-label="${n}, önden görünüş${ask ? '' : `. Bacaklar: ${p.map((t, i) => `${i + 1} ${t}`).join(', ')}`}"`;
+  if (c.pkg === 'sot') { // SOT-23-6: alt sıra 1-2-3, üst sıra 6-5-4
+    const X = [72, 120, 168];
+    return `<svg viewBox="0 0 240 208" fill="none" role="img" ${al}>${X.map((x) => LEG(x, 54, 78) + LEG(x, 130, 154)).join('')}
+    <rect x="52" y="74" width="136" height="60" rx="4" fill="#2c3033" stroke="#121415"/><circle cx="62" cy="124" r="4" fill="#cfd6da"/>
+    <g font-weight="800" text-anchor="middle"><text x="120" y="110" font-size="17" fill="#fff">${n}</text>
+    <g font-size="12" fill="#cfd6da">${X.map((x, i) => `<text x="${x}" y="93">${6 - i}</text><text x="${x}" y="129">${i + 1}</text>`).join('')}</g>
+    <g font-size="14" fill="#23282b">${X.map((x, i) => `<text x="${x}" y="44">${p[5 - i]}</text><text x="${x}" y="174">${p[i]}</text>`).join('')}</g>
+    <text x="120" y="200" font-size="12" font-weight="600" fill="#5e666b">gerçekte yaklaşık 3 mm</text></g></svg>`;
+  }
+  const X = p.length === 5 ? [66, 93, 120, 147, 174] : [76, 120, 164], L = p.length === 5 ? X : [66, 120, 174];
+  return `<svg viewBox="0 0 240 208" fill="none" role="img" ${al}>
+  ${X.map((x) => LEG(x, 112, 164)).join('')}
   <path d="M54 6H186V52H54Z" fill="#b9c1c6" stroke="#5e666b" stroke-width="1.500"/><circle cx="120" cy="27" r="11" fill="#f7f5ef" stroke="#5e666b" stroke-width="1.500"/><rect x="50" y="48" width="140" height="68" rx="3" fill="#2c3033" stroke="#121415"/>
-  <g font-weight="800" text-anchor="middle"><text x="120" y="82" font-size="25" fill="#fff">${n}</text><g font-size="14" fill="#cfd6da">${[76, 120, 164].map((x, i) => `<text x="${x}" y="108">${i + 1}</text>`).join('')}</g>
-  <g font-size="15" fill="#23282b">${[66, 120, 174].map((x, i) => `<text x="${x}" y="188">${ask ? '?' : CHIP[n].pins[i]}</text>`).join('')}</g></g></svg>`;
+  <g font-weight="800" text-anchor="middle"><text x="120" y="82" font-size="${n.length > 5 ? 21 : 25}" fill="#fff">${n}</text><g font-size="14" fill="#cfd6da">${X.map((x, i) => `<text x="${x}" y="108">${i + 1}</text>`).join('')}</g>
+  <g font-size="${p.length === 5 ? 13 : 15}" fill="#23282b">${L.map((x, i) => `<text x="${x}" y="${p.length === 5 && i % 2 ? 202 : 186}">${ask ? '?' : p[i]}</text>`).join('')}</g></g></svg>`;
+};
 function mountPins(P) {
   let k = '7805';
   const draw = (f) => {
-    P.innerHTML = `<p><b>Regülatör</b>, giriş gerilimi ya da yük değişse bile çıkış gerilimini <b>sabit</b> tutan devre elemanıdır. Bu işleme <b>regülasyon</b> denir. Doğrultma ve filtreden sonra gelir.</p><p>Regülasyon <b>zener diyot</b>, <b>transistör</b>, <b>regülatör entegresi</b> ya da <b>anahtarlamalı güç kaynağı (SMPS)</b> ile yapılır.</p>
-      ${chips('n', Object.keys(CHIP).map((n) => [n, n]).sort((a, b) => /LM/.test(a[0]) - /LM/.test(b[0])), k)}
+    P.innerHTML = `<p><b>Regülatör</b>, giriş gerilimi ya da yük değişse bile çıkış gerilimini <b>sabit</b> tutan devre katıdır. Bu işleme <b>regülasyon</b> denir. Doğrultma ve filtreden sonra gelir.</p><p>Regülasyon <b>zener diyot</b>, <b>transistör</b>, <b>regülatör entegresi</b> ya da <b>anahtarlamalı güç kaynağı (SMPS)</b> ile yapılır.</p>
+      ${chips('n', Object.keys(CHIP).map((n) => [n, n]), k)}
       <div class="rk-pic rg-pic">${pinPic(k)}</div><div class="note" aria-live="polite"><b>${k}</b>${CHIP[k].t}</div>`;
     $$('[data-n]', P).forEach((b) => b.addEventListener('click', () => { k = b.dataset.n; draw(1); }));
     if (f) $(`[data-n="${k}"]`, P).focus({ preventScroll: true });
@@ -37,8 +55,7 @@ const TANI = `<h3>Adından oku</h3><div class="tbl-wrap"><table class="tbl"><tr>
     <tr><td><b>78</b>12</td><td>+12 V (78: artı). 78xx serisi +5 V ile +24 V arası sabit çıkış verir.</td></tr><tr><td><b>79</b>12</td><td>−12 V (79: eksi)</td></tr><tr><td><b>LM317</b></td><td>Ayarlı, artı</td></tr><tr><td><b>LM337</b></td><td>Ayarlı, eksi</td></tr></table></div>
   <div class="warn"><b>Bacakları farklı!</b>7805 ile 7905'in, LM317 ile LM337'nin bacak sırası aynı değildir. Yanlış takılan regülatör yanar.</div>
   <ul><li>78xx girişi, çıkıştan <b>en az 2 V büyük</b> olmalıdır.</li><li>Çıkış akımı en fazla yaklaşık <b>1 A</b>'dir.</li></ul>
-  <details class="fold"><summary>Ek bilgi: kondansatörler ve diğer türler</summary><div class="figure">${FIG_CAP}</div><p>Kondansatörler çıkışın titremesini önler. Entegreye yakın takılır.</p>
-    <div class="tbl-wrap"><table class="tbl"><tr><th>Tür</th><th>Özelliği</th></tr><tr><td>LDO<br>(AMS1117)</td><td>Girişin yaklaşık 1 V büyük olması yeter</td></tr><tr><td>Düşürücü<br>(LM2596)</td><td>Anahtarlamalıdır, az ısınır</td></tr><tr><td>Yükseltici<br>(MT3608)</td><td>Gerilimi yükseltir: 3,7 V → 5 V</td></tr></table></div></details>`;
+  <details class="fold"><summary>Ek bilgi: kondansatörler</summary><div class="figure">${FIG_CAP}</div><p>Kondansatörler çıkışın titremesini önler. Entegreye yakın takılır.</p></details>`;
 
 /* ---------- Çalıştır: devreler ---------- */
 const load = (x, y) => `<path d="M${x} ${y}l8 5l-16 10l16 10l-16 10l16 10l-16 10l8 5"/>`;
@@ -123,7 +140,7 @@ const fig = (f) => `<div class="figure">${f}</div>`;
 const wr = (r, l) => [...new Set(l)].filter((x) => x !== r).slice(0, 3);
 const ASK = {
   ad: () => { const n = pick([5, 9, 12, 15]), neg = Math.random() < 0.5, nm = `${neg ? '79' : '78'}${String(n).padStart(2, '0')}`, r = `${neg ? '−' : '+'}${n} V`; return [`${nm} çıkışında kaç volt verir?`, r, [`${neg ? '+' : '−'}${n} V`, `${neg ? '−' : '+'}${n * 2} V`, neg ? '−7,9 V' : '+7,8 V'], `${neg ? '79 eksi' : '78 artı'} demektir, son iki rakam ${n} volttur.`]; },
-  bac: () => { const n = pick(Object.keys(CHIP)), i = pick([0, 1, 2]), r = CHIP[n].pins[i]; return [`${n} entegresinin ${i + 1} numaralı bacağı nedir?`, r, ['Giriş', 'Çıkış', /LM/.test(n) ? 'ADJ' : 'GND'].filter((x) => x !== r), `${n}: ${CHIP[n].pins.map((p, q) => `${q + 1} ${p}`).join(', ')}.`, `<div class="rk-pic rg-pic">${pinPic(n, true)}</div>`]; },
+  bac: () => { const n = pick(BASE), i = pick([0, 1, 2]), r = CHIP[n].pins[i]; return [`${n} entegresinin ${i + 1} numaralı bacağı nedir?`, r, ['Giriş', 'Çıkış', /LM/.test(n) ? 'ADJ' : 'GND'].filter((x) => x !== r), `${n}: ${CHIP[n].pins.map((p, q) => `${q + 1} ${p}`).join(', ')}.`, `<div class="rk-pic rg-pic">${pinPic(n, true)}</div>`]; },
   ser: () => { const s = mkS(), r = V(s.out); return ['Çıkış kaç volt?', r, wr(r, [V(s.z), V(s.in), V(r3(s.z + 0.7))]), `${num(s.z)} − 0,7 = ${r}`, fig(JOB.seri.fig(s))]; },
   lm: () => { const s = mkL(), r = V(s.out); return ['Çıkış kaç volt?', r, wr(r, [V(1.25 * s.q), V(s.out * 2), '1,25 V', '15 V']), `1,25 × (1 + ${s.r} / 240) = ${r}`, fig(JOB.lm.fig(s))]; },
   isi: () => { const s = pick(HEAT), r = si(s.p, 'W'); return [`Yük ${si(s.i, 'A')} çekiyor. Entegrede kaç watt ısı oluşur?`, r, wr(r, [si(r3(s.in * s.i), 'W'), si(r3(s.u * s.i), 'W'), si(r3(s.p * 2), 'W'), si(r3(s.p * 10), 'W')]), `(${s.in} − ${s.u}) × ${num(s.i)} = ${r}`, fig(JOB.isi.fig(s))]; },
