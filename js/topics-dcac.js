@@ -1,0 +1,111 @@
+// Kondansatörün DC ve AC'ye tepkisi: kaynak, seri kondansatör, hoparlör ve iki gerilim eğrisi
+import { $, $$, animate, calm } from './util.js';
+
+const W = 340, H = 292, EL = '#2f7de0', POS = '#d33a2c', TAU = 0.2, SPAN = 4;
+const XS = 44, XC = 170, XH = 278, YU = 34, YA = 136, SP = 17;
+// Elektronların yolu: sol levha, kaynak, alt tel, hoparlör, sağ levha
+const PATH = [[XC - 8, YU], [XS, YU], [XS, YA], [XH, YA], [XH, YU], [XC + 8, YU]];
+const SEG = PATH.slice(1).map((b, i) => [PATH[i], b, Math.abs(b[0] - PATH[i][0]) + Math.abs(b[1] - PATH[i][1])]);
+const LEN = SEG.reduce((s, x) => s + x[2], 0);
+const at = (d) => { for (const [a, b, l] of SEG) { if (d <= l) return [a[0] + ((b[0] - a[0]) * d) / l, a[1] + ((b[1] - a[1]) * d) / l]; d -= l; } return PATH.at(-1); };
+const MODE = {
+  dc: { t: 'DC', dc: 6, ac: 0, lo: -3.5, hi: 8.5 },
+  ac: { t: 'AC', dc: 0, ac: 2.5, lo: -4, hi: 4 },
+  ses: { t: 'Ses devresi', dc: 6, ac: 2, lo: -3.5, hi: 9 },
+};
+const FREQ = { kalin: ['Kalın ses', 0.55], ince: ['İnce ses', 2.2] };
+const MSG = {
+  dc: 'Pil bağlandı, kondansatör <b>doluyor</b>. Hoparlörden kısa bir “pıt” sesi gelir.',
+  dolu: 'Kondansatör <b>doldu</b>, DC artık geçmiyor. Hoparlör <b>susar</b>.',
+  kalin: 'Kondansatör sürekli dolup boşalır. Elektronlar yalıtkandan geçmez, <b>gidip gelir</b>. Hoparlör bu yüzden çalışır.',
+  ince: 'İnce sesin <b>frekansı yüksektir</b>. Kondansatör onu kalın sesten daha kolay geçirir.',
+  ses: 'Yükselteçten 6 V DC ile ses <b>birlikte</b> gelir. Kondansatör DC’yi tutar, hoparlöre <b>yalnız ses</b> geçer.',
+};
+
+export function mountDcAc(P) {
+  P.innerHTML = `<p>Kondansatör <b>DC’yi durdurur</b>, <b>AC’yi geçirir</b>. Kaynağı seç, hoparlörü izle.</p>
+    <div class="chips cp-3">${Object.entries(MODE).map(([k, m]) => `<button class="chip" data-m="${k}">${m.t}</button>`).join('')}</div>
+    <canvas class="tr-cv da-cv" role="img" aria-label="Kaynak, seri bağlı kondansatör ve hoparlör. Altta kaynağın ve hoparlörün gerilim eğrileri."></canvas>
+    <div class="chips cp-3 da-f">${Object.entries(FREQ).map(([k, [t]]) => `<button class="chip" data-f="${k}">${t}</button>`).join('')}</div>
+    <button class="btn ghost block" data-re>Pili yeniden bağla</button>
+    <div class="tip ev-msg da-msg" aria-live="polite"></div>
+    <div class="tbl-wrap"><table class="tbl"><tr><th>Gelen</th><th>Kondansatör</th></tr><tr><td><b>DC</b></td><td>Dolar, sonra geçirmez</td></tr><tr><td><b>AC</b></td><td>Geçirir</td></tr><tr><td><b>AC</b>, frekansı yüksek</td><td>Daha kolay geçirir</td></tr></table></div>
+    <div class="note"><b>Ses devresinde neden var?</b>DC hoparlörün bobinini ısıtır, yakabilir. Araya konan kondansatör hoparlörü korur. Buna <b class="in">kuplaj kondansatörü</b> denir.</div>`;
+  const cv = $('canvas', P), g = cv.getContext('2d'), still = calm();
+  let mode = 'dc', fq = 'kalin', t = 0, vc = 0, vi = 0, vo = 0, amp = 0, hist = [], msg = '', wave = 0;
+  const say = (k) => { if (k !== msg) { msg = k; $('.ev-msg', P).innerHTML = MSG[k]; } };
+  const step = (dt) => {
+    const m = MODE[mode], n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+    for (let i = 0; i < n; i++) {
+      t += h; const on = mode !== 'dc' || t > 0.7;
+      vi = on ? m.dc + m.ac * Math.sin(2 * Math.PI * FREQ[fq][1] * t) : 0;
+      vc += ((vi - vc) * h) / TAU; vo = vi - vc; hist.push([t, vi, vo]);
+    }
+    while (hist.length && hist[0][0] < t - SPAN) hist.shift();
+    amp = Math.max(Math.abs(vo), amp * Math.exp(-dt / 0.35)); wave += dt * (fq === 'ince' && mode !== 'dc' ? 2.2 : 1);
+    say(mode === 'dc' ? (t > 1.9 ? 'dolu' : 'dc') : mode === 'ac' ? fq : 'ses');
+  };
+  const draw = () => {
+    const css = getComputedStyle(P), col = (n) => css.getPropertyValue(n).trim(), ink = col('--ink'), mut = col('--muted'), card = col('--card'), line = col('--line'), acc = col('--accent');
+    const k = cv.clientWidth * (window.devicePixelRatio || 1) / W, M = MODE[mode];
+    if (Math.abs(cv.width - Math.round(k * W)) > 1) { cv.width = Math.round(k * W); cv.height = Math.round(k * H); }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+    const txt = (s, x, y, c, z = 13, a = 'center') => { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+    const box = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+    // Teller ve elektronlar
+    g.lineJoin = 'round'; g.lineCap = 'butt';
+    for (const [w, c] of [[13, '#a8683a'], [10, '#e2ac7c']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); PATH.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
+    const off = ((vc * 6) % SP + SP) % SP;
+    for (let d = off; d < LEN; d += SP) { if (d < 6 || d > LEN - 6) continue; const [x, y] = at(d); g.fillStyle = EL; g.beginPath(); g.arc(x, y, 4.6, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(x - 2.4, y - 0.7, 4.8, 1.4); }
+    // Kondansatör ve levhalardaki yük
+    box(XC - 5, YU - 23, 10, 46, 0, 'rgba(224,160,60,.35)');
+    for (const [x, s] of [[XC - 13, 1], [XC + 5, -1]]) {
+      const m = g.createLinearGradient(x, 0, x + 8, 0); m.addColorStop(0, '#9aa6ad'); m.addColorStop(0.5, '#e8edf0'); m.addColorStop(1, '#8d999f');
+      g.fillStyle = m; g.beginPath(); g.roundRect(x, YU - 26, 8, 52, 2); g.fill(); g.strokeStyle = '#6f7a81'; g.lineWidth = 1; g.stroke();
+      const q = Math.min(1, Math.abs(vc) / 6), pos = s * vc > 0; g.globalAlpha = Math.min(1, q * 1.6);
+      for (const y of [YU - 17, YU + 17]) txt(pos ? '+' : '−', x + (s > 0 ? -7 : 15), y, pos ? POS : EL, 17);
+      g.globalAlpha = 1;
+    }
+    txt('kondansatör', XC, YU + 40, ink);
+    // Kaynak
+    if (mode === 'dc') {
+      const x = XS - 17, y = 56; g.save(); if (t < 0.7 && !still) g.globalAlpha = 0.35;
+      box(XS - 7, y - 6, 14, 9, 2, '#c9a227'); box(x, y, 34, 60, 6, '#2b3338'); box(x, y, 34, 20, 6, '#c9782b');
+      txt('+', XS, y + 11, '#fff', 18); txt('6 V', XS, y + 34, '#fff', 13); txt('−', XS, y + 51, '#fff', 18); g.restore(); txt('pil', XS + 34, 86, ink);
+    } else if (mode === 'ac') {
+      g.fillStyle = card; g.strokeStyle = ink; g.lineWidth = 2.5; g.beginPath(); g.arc(XS, 85, 24, 0, 7); g.fill(); g.stroke();
+      g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); for (let i = -14; i <= 14; i++) { const y = 85 - 9 * Math.sin((i / 14) * Math.PI); if (i > -14) g.lineTo(XS + i, y); else g.moveTo(XS + i, y); } g.stroke();
+      txt('ses', XS + 51, 78, ink); txt('sinyali', XS + 51, 93, ink);
+    } else {
+      box(XS - 34, 57, 84, 56, 8, '#2b3338'); txt('Yükselteç', XS + 8, 75, '#fff'); txt('6 V + ses', XS + 8, 95, '#ffcf7d');
+    }
+    // Hoparlör: koni gerilimle ileri geri gider
+    const dx = Math.max(-7, Math.min(7, vo * 2.2)), cy = 85;
+    box(XH - 15, cy - 19, 24, 38, 4, '#4a555c'); box(XH - 15, cy - 19, 7, 38, 3, '#6d7a82');
+    g.fillStyle = '#8b979e'; g.beginPath(); g.moveTo(XH + 9, cy - 10); g.lineTo(XH + 15 + dx * 0.4, cy - 11); g.lineTo(XH + 15 + dx * 0.4, cy + 11); g.lineTo(XH + 9, cy + 10); g.fill();
+    g.fillStyle = '#262e33'; g.strokeStyle = '#8b979e'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(XH + 14 + dx * 0.4, cy - 10); g.lineTo(XH + 31 + dx, cy - 32); g.quadraticCurveTo(XH + 25 + dx, cy, XH + 31 + dx, cy + 32); g.lineTo(XH + 14 + dx * 0.4, cy + 10); g.closePath(); g.fill(); g.stroke();
+    if (amp > 0.15) for (let i = 0; i < 3; i++) { const p = (wave + i / 3) % 1; g.globalAlpha = Math.min(1, amp / 2) * (1 - p) * 0.9; g.strokeStyle = acc; g.lineWidth = 2.6; g.beginPath(); g.arc(XH + 12, cy, 27 + p * 24, -0.62, 0.62); g.stroke(); }
+    g.globalAlpha = 1; txt('hoparlör', XH - 46, cy + 28, ink);
+    // Eğriler
+    const GY = 176, GH = 106, GW = 158, Y = (v) => GY + GH - 6 - ((v - M.lo) / (M.hi - M.lo)) * (GH - 12);
+    [['Kaynaktan gelen', 6, 1, POS], ['Hoparlöre giden', 176, 2, acc]].forEach(([s, x, n, c]) => {
+      txt(s, x + GW / 2, GY - 11, c); g.fillStyle = card; g.strokeStyle = line; g.lineWidth = 1.2; g.beginPath(); g.roundRect(x, GY, GW, GH, 8); g.fill(); g.stroke();
+      g.strokeStyle = mut; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 24, Y(0)); g.lineTo(x + GW - 4, Y(0)); g.stroke(); txt('0', x + 13, Y(0), mut, 12);
+      if (M.dc) { g.setLineDash([4, 4]); g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x + 24, Y(6)); g.lineTo(x + GW - 4, Y(6)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; txt('6 V', x + 13, Y(6), mut, 11); }
+      g.strokeStyle = c; g.lineWidth = 2.6; g.lineJoin = 'round'; g.beginPath();
+      hist.forEach((h, i) => { const X = x + GW - 6 - ((t - h[0]) / SPAN) * (GW - 32); if (i) g.lineTo(X, Y(h[n])); else g.moveTo(X, Y(h[n])); }); g.stroke();
+    });
+  };
+  const start = () => {
+    t = 0; hist = []; vc = MODE[mode].dc && mode === 'ses' ? 6 : 0; amp = 0; msg = '';
+    $$('[data-m]', P).forEach((b) => { const on = b.dataset.m === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $$('[data-f]', P).forEach((b) => { const on = b.dataset.f === fq; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('.da-f', P).hidden = mode === 'dc'; $('[data-re]', P).hidden = mode !== 'dc';
+    for (let i = 0; i < (still ? 400 : mode === 'dc' ? 0 : 250); i++) step(0.016);
+    if (mode === 'dc' && !still) say('dc');
+  };
+  $$('[data-m]', P).forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m; fq = 'kalin'; start(); }));
+  $$('[data-f]', P).forEach((b) => b.addEventListener('click', () => { fq = b.dataset.f; start(); }));
+  $('[data-re]', P).addEventListener('click', start);
+  start(); animate(cv, (dt) => { if (!still) step(dt); draw(); });
+}

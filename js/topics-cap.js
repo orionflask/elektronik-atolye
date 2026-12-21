@@ -1,5 +1,6 @@
 // Kondansatör: tanıma, dolma ve boşalma, kod okuma, seri ve paralel bağlama, alıştırma
 import { $, $$, num, shuffle, animate, calm } from './util.js';
+import { mountDcAc } from './topics-dcac.js';
 import { svg, label, zigH, mountTabs, mountMcq } from './topics-b6.js';
 import { sym, leg, tx, dot, ECAP, CDISC } from './topics-sym.js';
 
@@ -255,6 +256,10 @@ const FIXED = [
   ['Hangisi <b>kutupludur</b>?', 'Elektrolitik', ['Seramik', 'Film', 'Trimer'], 'Seramik, film ve trimer kondansatörler iki yönde de bağlanabilir.'],
   ['Kondansatör <b>doldu</b>. Pilden akım gelmeye devam eder mi?', 'Hayır, akım kesilir', ['Evet, aynı akım geçer', 'Evet, akım artar'], 'Dolu kondansatör doğru akımı geçirmez.'],
   ['LED’in <b>daha uzun</b> yanması için hangi kondansatörü takarsın?', '2200 µF', ['470 µF', '100 µF'], 'Kapasite büyüdükçe daha çok yük depolanır.'],
+  ['Kondansatör hangi akımı <b>geçirir</b>?', 'Alternatif akımı (AC)', ['Doğru akımı (DC)', 'İkisini de aynı geçirir'], 'DC’de dolar ve akım kesilir. AC’de sürekli dolup boşalır.'],
+  ['Hoparlöre <b>kondansatör üzerinden pil</b> bağladın. Ne duyarsın?', 'Bir kez kısa bir “pıt” sesi', ['Kesintisiz bir ses', 'Gittikçe yükselen bir ses'], 'Akım yalnız kondansatör dolarken geçer.'],
+  ['Yükselteç ile hoparlör arasındaki kondansatör ne yapar?', 'DC’yi tutar, sesi geçirir', ['Sesi yükseltir', 'DC’yi geçirir, sesi tutar'], 'Buna kuplaj kondansatörü denir, hoparlörü DC’den korur.'],
+  ['AC’nin <b>frekansı artarsa</b> kondansatör onu nasıl geçirir?', 'Daha kolay', ['Daha zor', 'Hiç geçirmez'], 'İnce seslerin frekansı yüksektir, kondansatörden daha kolay geçer.'],
   ['Kondansatörün <b>görevi</b> nedir?', 'Elektrik yükünü depolamak', ['Akımı tek yönde geçirmek', 'Gerilimi yükseltmek'], 'Depoladığı yükü gerektiğinde geri verir.'],
 ];
 const JQ = [[10, 10], [100, 100], [30, 30, 30], [20, 20], [15, 10], [12, 6, 4]];
@@ -270,13 +275,14 @@ function capQ() {
 }
 
 export const CAP_TOPIC = {
-  id: 'kondansator', title: 'Kondansatör', short: 'Türleri, dolma ve boşalma, kod okuma, seri ve paralel bağlama',
+  id: 'kondansator', title: 'Kondansatör', short: 'Türleri, dolma ve boşalma, DC ve AC, kod okuma, seri ve paralel bağlama',
   html: `
-    <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="kod" data-full="Kod oku">Kod</button><button role="tab" data-t="bagla">Bağla</button><button role="tab" data-t="soru">Alıştırma</button>
+    <div class="seg bb-tabs tab6" role="tablist" aria-label="Sayfa bölümleri">
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="dcac" data-full="DC ve AC’ye tepkisi">DC-AC</button><button role="tab" data-t="kod" data-full="Kod oku">Kod</button><button role="tab" data-t="bagla">Bağla</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">
-      <p><b>Kondansatör</b>, elektrik yükünü depolayan elemandır. <b>C</b> harfi ile temsil edilir, birimi <b>faraddır (F)</b>.</p>
+      <p><b>Kondansatör</b>, elektrik yükünü depolayan elemandır. <b>C</b> harfi ile temsil edilir.</p>
+      <p>Kondansatörün yük depolama özelliğine <b>kapasite</b> denir. Kapasitenin birimi <b>faraddır (F)</b>.</p>
       <div id="cpP"></div>
       <h3>Türleri</h3>${KINDS_HTML}
       <h3>Elektrolitiğin üzerindeki yazı</h3><div class="rk-pic cp-pole">${POLE}</div>
@@ -284,10 +290,11 @@ export const CAP_TOPIC = {
       <div class="warn"><b>Patlayabilir</b>Ters bağlarsan ya da üstünde yazan gerilimi aşarsan ısınır, şişer ve patlar.</div>
     </section>
     <section data-p="calis"><div id="cpW"></div>${WORK_HTML}</section>
+    <section data-p="dcac"><div id="cpD"></div></section>
     <section data-p="kod"><div id="cpA"></div></section>
     <section data-p="bagla"><div id="cpB"></div></section>
     <section data-p="soru"><div id="cpQ"></div></section>`,
-  mount: (el) => { mountPlates($('#cpP', el)); mountCode($('#cpA', el)); mountWork($('#cpW', el)); mountMcq($('#cpQ', el), capQ); mountJoin($('#cpB', el)); mountTabs(el); },
+  mount: (el) => { mountPlates($('#cpP', el)); mountCode($('#cpA', el)); mountWork($('#cpW', el)); mountDcAc($('#cpD', el)); mountMcq($('#cpQ', el), capQ); mountJoin($('#cpB', el)); mountTabs(el); },
 };
 
 // Test soruları da kullanır

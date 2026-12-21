@@ -846,3 +846,8 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .tr-key .cp-m { width: 18px; height: 11px; border: 1.5px solid #b8791a; }
 .cp-3 { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
 .cp-3 .chip { padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+.da-cv { aspect-ratio: 340 / 292; margin: 10px 0; }
+.da-f { grid-template-columns: 1fr 1fr; }
+.da-f[hidden], [data-re][hidden] { display: none; }
+.da-msg { min-height: 6.4em; margin-top: 10px; }
+@media (max-width: 350px) { .bb-tabs.tab6 button { font-size: .72rem; padding: 9px 1px; } .da-msg { min-height: 7em; } }

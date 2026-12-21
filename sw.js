@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: önce ağdan dene (güncel içerik), ağ yoksa önbellekten ver.
 // Dosya eklenince ya da çıkarılınca VERSION'ı artır.
-const VERSION = 'ea-v159';
+const VERSION = 'ea-v160';
 const FILES = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const FILES = [
   './js/topics-lcr.js',
   './js/topics-measure.js',
   './js/topics-sym.js',
-  './js/topics-cap.js',
+  './js/topics-cap.js', './js/topics-dcac.js',
   './js/topics-coil.js',
   './js/topics-diode.js',
   './js/topics-bjt.js',
