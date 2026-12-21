@@ -1148,7 +1148,7 @@ const bandTxt = (c, r) => (r === 'd' ? c.d : r === 'm' ? multTxt(c.m) : `±%${nu
 // Banda konabilecek renkler: ilk rakam 0 olmaz, toleransı olmayan renk son banda gelmez
 const bandOk = (c, i, n) => ({ d: c.d != null && !(i === 0 && c.d === 0), m: c.m != null, t: c.t != null })[bandRole(i, n)];
 const bandsVal = (b) => b.slice(0, -2).reduce((a, c) => a * 10 + c.d, 0) * b.at(-2).m;
-const RB_X = { 4: [-15.5, -7.6, -1.8, 11.9], 5: [-15.5, -8.4, -3.9, .6, 11.9] };
+const RB_X = { 1: [-1.4], 3: [-15.5, -7.6, -1.8], 4: [-15.5, -7.6, -1.8, 11.9], 5: [-15.5, -8.4, -3.9, .6, 11.9] };
 let rbNo = 0;
 // Büyük direnç: bands = renkler (boş bant null), o = { sel, tap, txt(i), cls(i) }
 function bigRes(bands, o = {}) {
@@ -1197,17 +1197,19 @@ function mountColorHow(el) {
 // Renkler: her bant tabloda kendi sütununa iner; hücreye dokununca bant o renge boyanır
 const darkText = { sari: 1, beyaz: 1, altin: 1, gumus: 1, turuncu: 1 };
 const RT_NAME = 76;          // 310 birimlik genişlikte renk adı sütunu
+// 1 Ω'dan küçük değer miliohm değil, ondalıklı ohm yazılır: 0,56 Ω
+const ohmTxt = (v) => (v < 1 ? `${String(+v.toPrecision(4)).replace('.', ',')} Ω` : si(v, 'Ω', 4));
 function mountColorBuild(el) {
   const box = $('#rkBuild', el);
   const st = { n: 4, b: { 4: ['sari', 'mor', 'kirmizi', 'altin'].map(byK), 5: ['sari', 'mor', 'siyah', 'kahve', 'kahve'].map(byK) } };
   const head = () => {
     const b = st.b[st.n], n = st.n, v = bandsVal(b), t = b.at(-1).t / 100, w = (310 - RT_NAME) / n;
-    $('.rt-val', box).innerHTML = `<span>${b.slice(0, -2).map((c) => c.d).join('')} ${multTxt(b.at(-2).m).replace('×', '× ')} =</span> <b>${si(v, 'Ω', 4)}</b> <span>±%${num(b.at(-1).t)}</span>`;
+    $('.rt-val', box).innerHTML = `<span>${b.slice(0, -2).map((c) => c.d).join('')} ${multTxt(b.at(-2).m).replace('×', '× ')} =</span> <b>${ohmTxt(v)}</b> <span>±%${num(b.at(-1).t)}</span>`;
     $('.rt-res', box).innerHTML = bigRes(b) + `<svg class="rt-ln" viewBox="0 0 310 26" fill="none" aria-hidden="true">${b.map((c, i) => {
       const x = 155 + (RB_X[n][i] + 1.4) * 6.6, y = RT_NAME + w * (i + 0.5);
       return ['var(--muted)', c.hex].map((col, k) => `<path d="M${x} 0C${x} 15 ${y} 9 ${y} 26" stroke="${col}" stroke-width="${k ? 4 : 6}"/>`).join('');
     }).join('')}</svg>`;
-    $('.rt-rng', box).innerHTML = `Gerçek değer <b>${si(v * (1 - t), 'Ω', 4)}</b> ile <b>${si(v * (1 + t), 'Ω', 4)}</b> arasında olabilir.`;
+    $('.rt-rng', box).innerHTML = `Gerçek değer <b>${ohmTxt(v * (1 - t))}</b> ile <b>${ohmTxt(v * (1 + t))}</b> arasında olabilir.`;
     $$('[data-c]', box).forEach((x) => {
       const on = b[+x.dataset.i].k === x.dataset.c;
       x.classList.toggle('on', on); x.setAttribute('aria-pressed', on);
@@ -1309,7 +1311,11 @@ function mountMcq(box, make) {
   next();
 }
 
+// Ezber cümlesinin heceleri: So-Ka-K-Ta Sa-Ya-Ma-M Gi-Bi
+const RB_HECE = ['So', 'Ka', 'K', 'Ta', 'Sa', 'Ya', 'Ma', 'M', 'Gi', 'Bi'];
 function mountColorTopic(el) {
+  $('#rkHece', el).innerHTML = RB_HECE.map((h, d) => { const c = byD(d); return `<div><i class="${darkText[c.k] ? 'dk' : ''}" style="background:${c.hex}">${h}</i><b>${d}</b><small>${c.n.replace('Kahverengi', 'Kahve')}</small></div>`; }).join('');
+  $$('[data-rb]', el).forEach((x) => { x.innerHTML = bigRes(x.dataset.rb.split(',').map(byK)); });
   mountColorHow(el);
   mountColorBuild(el);
   mountMcq($('#rkRead', el), newColorQ);
@@ -1872,13 +1878,26 @@ export const COLOR_TOPIC = {
         <ul><li><b>4 bantlı:</b> Altın ya da gümüş bant sağda kalır. Bu renkler rakam olmaz, sayı onlarla başlamaz.</li>
         <li><b>5 bantlı:</b> Son bant genellikle kahverengidir (±%1). Öbür bantlardan daha <b>uzak</b> duran bant sondadır.</li>
         <li>Emin olamazsan <b>multimetreyle ölç</b>.</li></ul></details>
+      <details class="fold"><summary>Ek bilgi: Ondalıklı değerler</summary>
+        <p>Çarpan <b>altın</b> ise 0,1 ile, <b>gümüş</b> ise 0,01 ile çarpılır. Değer 10 Ω’dan küçük çıkar.</p>
+        <div data-rb="kirmizi,mor,altin,altin"></div><p class="center">27 × 0,1 = <b>2,7 Ω</b> ±%5</p>
+        <div data-rb="yesil,mavi,gumus,altin"></div><p class="center">56 × 0,01 = <b>0,56 Ω</b> ±%5</p>
+        <p>Şemada ve direncin üstünde virgül yerine <b>harf</b> yazılabilir. Virgül küçük olduğu için gözden kaçar, harf kaçmaz:</p>
+        <ul><li><b>2R7</b> = 2,7 Ω</li><li><b>R56</b> = 0,56 Ω</li><li><b>4K7</b> = 4,7 kΩ</li><li><b>1M5</b> = 1,5 MΩ</li></ul></details>
+      <details class="fold"><summary>Ek bilgi: İstisnalar</summary>
+        <div data-rb="siyah"></div><p><b>Tek siyah bant:</b> 0 Ω’dur. Direnç gibi görünür ama kart üzerinde köprü teli görevi yapar.</p>
+        <div data-rb="kahve,siyah,kirmizi"></div><p><b>3 bantlı:</b> Tolerans bandı yoktur, toleransı ±%20’dir. Buradaki: 10 × 100 = 1 kΩ</p>
+        <ul><li><b>6 bantlı:</b> İlk beş bant 5 bantlı gibi okunur. Altıncı bant, sıcaklıkla değerinin ne kadar değiştiğini gösterir.</li>
+        <li><b>Altın toleranslı 5 bantlı:</b> Az da olsa vardır. Yine ilk üç bant rakamdır.</li>
+        <li><b>Rengi solmuş direnç:</b> Isınan dirençte kırmızı, turuncu ve kahverengi karışabilir. Multimetreyle ölç.</li></ul></details>
     </section>
     <section data-p="renk">
       <p>Tablodan renk seç, direnç değişsin.</p>
       <div id="rkBuild"></div>
       <details class="fold"><summary>Renk sırasını ezberle</summary>
-        <p><b>Si</b>yah 0, <b>Ka</b>hve 1, <b>Kı</b>rmızı 2, <b>Tu</b>runcu 3, <b>Sa</b>rı 4, <b>Ye</b>şil 5, <b>Ma</b>vi 6, <b>Mo</b>r 7, <b>Gr</b>i 8, <b>Be</b>yaz 9.</p>
-        <p>İlk hecelerden kendi cümleni kur.</p></details>
+        <p class="rb-ezber">So·Ka·K·Ta Sa·Ya·Ma·M Gi·Bi</p>
+        <p class="center"><b>“Sokakta Sayamam Gibi”</b><br>Her hecenin ilk harfi, sırayla bir rengin ilk harfidir.</p>
+        <div class="rb-hece" id="rkHece"></div></details>
     </section>
     <section data-p="oku"><div id="rkRead"></div></section>
     <section data-p="boya"><div id="rkPaint"></div></section>`,
