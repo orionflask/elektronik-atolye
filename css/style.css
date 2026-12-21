@@ -825,3 +825,4 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .mt-rg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 10px 0; }
 .mt-rg .chip { padding: 0; min-height: 42px; text-align: center; justify-content: center; white-space: nowrap; font-size: clamp(.7rem, 3.3vw, .9rem); }
 .mt-kural > b:first-child { display: block; }
+.mt-big.lc-dev { max-width: 230px; }
