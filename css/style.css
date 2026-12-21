@@ -432,6 +432,12 @@ section[data-p] > p:first-child { margin-top: 0; }
 
 /* Işık ve ısı sahneleri */
 .ev-sc { display: block; width: 100%; max-width: 480px; margin: 0 auto 12px; border-radius: 12px; }
+.ev-in { margin: 0 0 8px; }
+.ev-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; max-width: 530px; margin: 0 auto 10px; }
+.ev-row .ev-sc { margin: 0; }
+/* Dik kaydırıcı: yatay çubuk sola 90° döndürülür, üst uç en büyük değerdir */
+.ev-v { position: relative; container-type: size; }
+.ev-v input { position: absolute; left: 50%; top: 50%; width: 150px; width: 100cqh; height: 44px; margin: 0; transform: translate(-50%, -50%) rotate(-90deg); touch-action: none; }
 .ev-sema { margin: 4px 0; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink); }
 .ev-sema svg { display: block; width: 100%; height: auto; max-height: 250px; }
 .ev-key { display: flex; justify-content: center; gap: 18px; margin: 2px 0 6px; font-size: .88rem; }

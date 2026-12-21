@@ -872,8 +872,19 @@ const zigV = (x, y) => `M${x} ${y} l-8 5 l16 10 l-16 10 l16 10 l-16 10 l16 10 l-
 const evDot = (x, y, c = 'currentColor') => `<circle cx="${x}" cy="${y}" r="3.600" fill="${c}" stroke="none"/>`;
 // Canlı şema: akımın yolunda ilerleyen noktalar ve motorun çevresinde dönen ok
 const evFlow = (d) => `<path data-v="akim" d="${d}" stroke="#e8871e" stroke-width="6.500" stroke-dasharray="0.1 15" opacity="0"/>`;
-// Küçük akım (mor): 100 kΩ'dan iner, düğümde LDR ile beyz arasında paylaşılır
-const evSmall = (n) => `<path data-v="${n}" stroke="#8a4fd3" stroke-dasharray="0.1 15" opacity="0"/>`;
+// Küçük akım (mor): üst dirençten iner, düğümde alt direnç ile beyz arasında paylaşılır
+const EV_SMALL = ['kUst', 'kAlt', 'kBeyz'].map((n) => `<path data-v="${n}" stroke="#8a4fd3" stroke-dasharray="0.1 15" opacity="0"/>`).join('');
+// Paylar 0-1: nokta büyüklüğü akımın büyüklüğüdür. on: büyük akım varken ortak hatlarda yalnız o görünür
+function evSmallPaint(g, on, ust, alt, beyz) {
+  const put = (n, d, pay, len) => {
+    const p = g(n);
+    p.setAttribute('d', d); p.dataset.len = len;
+    p.setAttribute('stroke-width', (3.8 + 2.4 * pay).toFixed(1)); p.setAttribute('opacity', pay < 0.08 ? 0 : 1);
+  };
+  put('kUst', on ? 'M110 34V120' : 'M28 116V34H110V120', ust, 0);
+  put('kAlt', on ? 'M110 120V212' : 'M110 120V212H28V128', alt, on ? 86 : 250);
+  put('kBeyz', 'M110 120H204', beyz, on ? 86 : 250);
+}
 const evSpin = (x, y) => `<g data-v="rots" data-c="${x} ${y}" stroke="#e8871e" stroke-width="2.600" opacity="0"><path d="M${x} ${y - 21}A21 21 0 0 1 ${x + 21} ${y}M${x} ${y + 21}A21 21 0 0 1 ${x - 21} ${y}M${x + 15} ${y - 4}L${x + 21} ${y + 2}L${x + 26} ${y - 5}M${x - 15} ${y + 4}L${x - 21} ${y - 2}L${x - 26} ${y + 5}"/></g>`;
 const evNpn = (top, bot, load, railX, flow, aria) => `<div class="ev-sema">${svg('0 0 310 228', `
   <g stroke="var(--bad)"><path d="M28 116V34H${railX}"/></g>
@@ -892,7 +903,7 @@ const evClamp = (v) => Math.max(0, Math.min(1, v));
 
 const ENV = [
   {
-    k: 'ldr', tab: 'Gece lambası', ask: 'Işığı azalt, hava kararınca lambaya bak.', lbl: 'Işık', min: 0, max: 100, v: 85, rn: 'LDR direnci', wn: 'Lamba',
+    k: 'ldr', tab: 'Gece lambası', ask: 'Işığı azalt, hava kararınca lambaya bak.', lbl: 'Işık', min: 0, max: 100, v: 85, rn: 'LDR direnci', wn: 'Lamba', key: 'lamba akımı',
     show: (v) => (v < 20 ? 'karanlık' : v < 56 ? 'alacakaranlık' : v < 75 ? 'bulutlu' : 'güneşli'),
     res: (v) => Math.pow(10, 6 - (3.3 * v) / 100),
     // Taban akımı = 100 kΩ'dan gelen − LDR'den kaçan; kazanç 200, LED en fazla 9 mA
@@ -917,36 +928,37 @@ const ENV = [
       g('lit').setAttribute('opacity', Math.sqrt(o).toFixed(2));
       g('bulb').setAttribute('fill', o > 0.02 ? '#fff3b8' : '#c9d0d4');
       ['halo', 'led'].forEach((n) => g(n).setAttribute('opacity', Math.sqrt(o).toFixed(2)));
-      // Lamba yanarken ortak hatlarda yalnız büyük akım görünür
-      const on = o > 0.02, b = evClamp(1 - 0.7 / (this.res(v) * 4.3e-5));   // beyze giden pay
-      const put = (n, d, pay, len) => { const p = g(n); p.setAttribute('d', d); p.dataset.len = len; p.setAttribute('stroke-width', (3 + 3 * pay).toFixed(1)); p.setAttribute('opacity', pay < 0.08 ? 0 : 1); };
-      put('kUst', on ? 'M110 34V120' : 'M28 116V34H110V120', 1, 0);
-      put('kLdr', on ? 'M110 120V212' : 'M110 120V212H28V128', 1 - b, on ? 86 : 250);
-      put('kBeyz', 'M110 120H204', b, on ? 86 : 250);
+      const b = evClamp(1 - 0.7 / (this.res(v) * 4.3e-5));   // beyze giden pay
+      evSmallPaint(g, o > 0.02, 1, 1 - b, b);
     },
     sema: evNpn(`<path d="${zigV(110, 46)}"/>${label(126, 81, '100 kΩ', 15, 'start')}`,
       `<g stroke="var(--accent)" stroke-width="2.800"><path d="${zigV(110, 134)}"/><ellipse cx="110" cy="164" rx="20" ry="37"/><path d="M60 142L80 154M80 154L71 154M80 154L76 146M58 158L78 170M78 170L69 170M78 170L74 162" stroke-width="2.200"/></g><g color="var(--accent)">${label(138, 170, 'LDR', 17, 'start')}</g>`,
-      `<radialGradient id="evGl"><stop offset="0" stop-color="#ffc928"/><stop offset="1" stop-color="#ffc928" stop-opacity="0"/></radialGradient><circle data-v="halo" cx="230" cy="62" r="30" fill="url(#evGl)" stroke="none" opacity="0"/><path data-v="led" d="M216 52H244L230 72Z" fill="#ffb300" stroke="none" opacity="0"/><path d="${zigH(138, 34)}" stroke="currentColor"/><path d="M198 34H230V52M216 52H244L230 72ZM216 72H244M230 72V97M250 54L261 43M261 43H254M261 43V50M253 66L264 55M264 55H257M264 55V62"/>${label(168, 18, '330 Ω', 15)}${label(270, 68, 'LED', 15, 'start')}${['kUst', 'kLdr', 'kBeyz'].map(evSmall).join('')}`,
+      `<radialGradient id="evGl"><stop offset="0" stop-color="#ffc928"/><stop offset="1" stop-color="#ffc928" stop-opacity="0"/></radialGradient><circle data-v="halo" cx="230" cy="62" r="30" fill="url(#evGl)" stroke="none" opacity="0"/><path data-v="led" d="M216 52H244L230 72Z" fill="#ffb300" stroke="none" opacity="0"/><path d="${zigH(138, 34)}" stroke="currentColor"/><path d="M198 34H230V52M216 52H244L230 72ZM216 72H244M230 72V97M250 54L261 43M261 43H254M261 43V50M253 66L264 55M264 55H257M264 55V62"/>${label(168, 18, '330 Ω', 15)}${label(270, 68, 'LED', 15, 'start')}${EV_SMALL}`,
       '138',
       'M28 116V34H230V97L204 111V129L230 143V212H28V128',
       'Gece lambası şeması: 100 kilohm direnç ile LDR gerilim bölücü; orta nokta NPN transistörün beyzine, LED ve 330 ohm kolektöre bağlı'),
   },
   {
-    k: 'ntc', tab: 'Fan', ask: 'Sıcaklığı artır, fanın ne zaman döndüğünü bul.', lbl: 'Sıcaklık', min: 10, max: 80, v: 25, rn: 'NTC direnci', wn: 'Fan', spin: 620,
+    k: 'ntc', tab: 'Fan', ask: 'Sıcaklığı artır, fanın ne zaman döndüğünü bul.', lbl: 'Sıcaklık', min: 10, max: 80, v: 25, rn: 'NTC direnci', wn: 'Fan', key: 'fan akımı', spin: 620,
     show: (v) => `${v} °C`,
     res: (v) => 10000 * Math.exp(3950 * (1 / (v + 273.15) - 1 / 298.15)),
     out: (r) => evClamp((100 * (4.3 / r - 0.7 / 1000)) / 0.1),
     word: (o) => (o > 0.02 ? (o > 0.7 ? 'hızlı' : 'yavaş') : 'duruyor'),
-    msg: (o) => (o > 0.02 ? 'Isındı → NTC direnci <b>azaldı</b> → transistör akımı <b>geçiriyor</b> → fan <b>dönüyor</b>.' : 'Serin → NTC direnci <b>çok</b> → transistör akımı <b>geçirmiyor</b> → fan <b>duruyor</b>.'),
+    msg: (o) => (o > 0.02 ? 'Isındı → NTC direnci <b>azaldı</b> → küçük akım <b>beyze</b> gidiyor → transistör açık → fan <b>dönüyor</b>.' : 'Serin → NTC direnci <b>çok</b> → beyze akım <b>gitmiyor</b> → transistör kapalı → fan <b>duruyor</b>.'),
     scene: `<rect width="310" height="176" fill="#eaf2f6"/><rect data-v="warm" width="310" height="176" fill="#ff9a4d"/>${evThermo(38)}${evPic('ntc', 62, 44, 0.8)}${evTag(118, 138, 'NTC')}
       <path d="M223 148L216 166H254L247 148Z" fill="#4c575d"/><rect x="200" y="162" width="70" height="8" rx="4" fill="#39434a"/>
       <circle cx="235" cy="80" r="66" fill="#f8fbfc" stroke="#59646b" stroke-width="4"/>
       <g data-v="rot">${[0, 90, 180, 270].map((a) => `<path transform="rotate(${a} 235 80)" d="M235 80C222 62 220 36 236 22C254 28 256 58 235 80Z" fill="#2f80c2" stroke="#1d5688"/>`).join('')}</g>
       <circle cx="235" cy="80" r="10" fill="#39434a"/><circle cx="235" cy="80" r="33" stroke="#59646b" stroke-opacity=".4" stroke-width="1.500"/><circle cx="235" cy="80" r="50" stroke="#59646b" stroke-opacity=".4" stroke-width="1.500"/>`,
-    paint: (g, v) => { g('warm').setAttribute('opacity', (0.5 * (v - 10) / 70).toFixed(2)); evMer(g, (v - 10) / 70); },
+    paint(g, v, o) {
+      g('warm').setAttribute('opacity', (0.5 * (v - 10) / 70).toFixed(2)); evMer(g, (v - 10) / 70);
+      const r = this.res(v), beyz = Math.max(0, 4.3 / r - 0.7 / 1000), ust = beyz ? 4.3 / r : 5 / (r + 1000);   // 1 kΩ'da en çok 0,7 V
+      const pay = (i) => evClamp(i / 2.5e-3);
+      evSmallPaint(g, o > 0.02, Math.max(0.1, pay(ust)), Math.max(0.1, pay(ust - beyz)), o > 0.02 ? Math.max(0.1, pay(beyz)) : 0);
+    },
     sema: evNpn(`<g stroke="var(--accent)" stroke-width="2.800"><path d="${zigV(110, 46)}"/><path d="M84 98H93L128 54"/></g><g color="var(--accent)">${label(88, 78, 'NTC', 17, 'end')}${label(133, 58, '−t°', 15, 'start')}</g>`,
       `<path d="${zigV(110, 134)}"/>${label(126, 169, '1 kΩ', 15, 'start')}`,
-      `<path d="M230 34V44M230 76V97M276 34V54M264 72H288L276 54ZM264 54H288M276 72V86H230"/><circle cx="230" cy="60" r="16"/>${evSpin(230, 60)}${evDot(230, 34, 'var(--bad)')}${evDot(230, 86)}${label(230, 65.5, 'M', 16)}${label(201, 65, 'Fan', 15, 'end')}${label(278, 104, 'diyot', 14)}`,
+      `<path d="M230 34V44M230 76V97M276 34V54M264 72H288L276 54ZM264 54H288M276 72V86H230"/><circle cx="230" cy="60" r="16"/>${evSpin(230, 60)}${evDot(230, 34, 'var(--bad)')}${evDot(230, 86)}${label(230, 65.5, 'M', 16)}${label(201, 65, 'Fan', 15, 'end')}${label(278, 104, 'diyot', 14)}${EV_SMALL}`,
       '276',
       'M28 116V34H230V44M230 76V97L204 111V129L230 143V212H28V128',
       'Fan şeması: NTC ile 1 kilohm direnç gerilim bölücü; orta nokta NPN transistörün beyzine, fan motoru kolektöre bağlı, motora ters paralel diyot'),
@@ -977,9 +989,10 @@ function mountEnvRes(el) {
   const box = $('#envRes', el);
   box.innerHTML = `<div class="chips">${ENV.map((E) => `<button class="chip" data-ev="${E.k}">${E.tab}</button>`).join('')}</div>
     ${ENV.map((E) => `<div data-evp="${E.k}"><p>${E.ask}</p><div class="card ev-card">
-        <svg class="ev-sc" viewBox="0 0 310 176" fill="none" aria-hidden="true">${E.scene}</svg>
-        <label class="field"><span class="lbl">${E.lbl}: <b data-o="in"></b></span><input type="range" min="${E.min}" max="${E.max}" value="${E.v}"></label>
-        ${E.sema}${E.k === 'ldr' ? '<p class="ev-key"><span><i style="background:#8a4fd3"></i>küçük akım</span><span><i style="background:#e8871e"></i>lamba akımı</span></p>' : ''}
+        <p class="ev-in">${E.lbl}: <b data-o="in"></b></p>
+        <div class="ev-row"><svg class="ev-sc" viewBox="0 0 310 176" fill="none" aria-hidden="true">${E.scene}</svg>
+          <div class="ev-v"><input type="range" min="${E.min}" max="${E.max}" value="${E.v}" aria-label="${E.lbl}" aria-orientation="vertical"></div></div>
+        ${E.sema}${E.key ? `<p class="ev-key"><span><i style="background:#8a4fd3"></i>küçük akım</span><span><i style="background:#e8871e"></i>${E.key}</span></p>` : ''}
         <div class="kv"><div class="calc"><div class="k">${E.rn}</div><div class="v" data-o="r"></div></div><div class="calc"><div class="k">${E.wn}</div><div class="v" data-o="w"></div></div></div>
         <div class="note ev-msg" data-o="m" aria-live="polite"></div></div>${E.k === 'ptc' ? '' : '<details class="fold"><summary>Ek bilgi: Transistör ne yapıyor?</summary><p>Burada <b>elektronik anahtar</b> gibi çalışır. Beyz ucuna küçük bir akım gelince büyük akımın yolunu açar.</p><p>Ayrıntısını 7. birimde göreceksin.</p></details>'}</div>`).join('')}`;
   let cur = ENV[0].k;
@@ -1022,9 +1035,9 @@ function mountEnvRes(el) {
         r2.setAttribute('transform', `rotate(${at[cur].toFixed(1)} ${r2.dataset.c})`);
       }
     }
-    if (cur === 'ldr' && box.offsetParent && !calm()) {
+    if (cur !== 'ptc' && box.offsetParent && !calm()) {
       off.k = ((off.k || 0) - 24 * dt) % 15.1;
-      $$('[data-evp=ldr] [data-len]', box).forEach((p) => p.setAttribute('stroke-dashoffset', (off.k + +p.dataset.len).toFixed(2)));
+      $$(`[data-evp=${cur}] [data-len]`, box).forEach((p) => p.setAttribute('stroke-dashoffset', (off.k + +p.dataset.len).toFixed(2)));
     }
     if (flow[cur] && box.offsetParent && !calm()) {
       off[cur] = ((off[cur] || 0) - flow[cur] * dt) % 15.1;
