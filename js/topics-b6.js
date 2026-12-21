@@ -998,7 +998,7 @@ const ENV = [
     out: () => 1,
     word: (o, v) => `${Math.round(vdrU(v) / 10) * 10} V`,
     msg: (o, v, done) => (v > 470 ? 'Gerilim yükseldi → VDR direnci <b>çok azaldı</b> → fazla akım <b>VDR’den</b> geçiyor → TV <b>korunuyor</b>.'
-      : done ? `Şimşek geçti. 1000 V geldi, TV’ye en çok <b>${Math.round(vdrU(1000) / 10) * 10} V</b> gitti: VDR TV’yi <b>korudu</b>.`
+      : done ? 'Şimşek geçti. Gelen 1000 V’un 300 V’u kabloda düştü, TV’ye <b>700 V</b> kaldı. VDR TV’yi <b>korudu</b>.'
         : 'Gerilim normal → VDR direnci <b>çok</b> → VDR’den akım <b>geçmiyor</b> → TV çalışıyor.'),
     scene: `<rect width="310" height="176" fill="#eaf2f6"/><rect width="92" height="176" fill="#8db9d8"/><rect data-v="storm" width="92" height="176" fill="#1f2d4d"/><path d="M0 160H92V176H0Z" fill="#628a5c"/>
       <path d="M46 164V84M28 92H64" stroke="#5b4636" stroke-width="5"/><path data-v="hat" d="M62 92C76 112 84 118 118 118" stroke="#39434a" stroke-width="3"/><path d="M182 118C196 118 196 128 212 128H240" stroke="#39434a" stroke-width="3"/>
@@ -1029,7 +1029,15 @@ const ENV = [
       <g stroke="var(--accent)" stroke-width="2.800"><path d="${zigV(160, 64)}"/><path d="M134 116H143L178 72"/></g>
       <path data-v="kVdr" data-len="0" d="M30 84V34H160V166H30V116" stroke="#8a4fd3" stroke-dasharray="0.1 15" opacity="0"/>${evFlow('M30 84V34H250V72M250 116V166H30V116')}
       ${evDot(160, 34, 'var(--bad)')}${evDot(160, 166, '#3f86cf')}<g color="var(--accent)">${label(132, 98, 'VDR', 17, 'end')}${label(183, 78, 'U', 15, 'start')}</g><g data-v="src">${label(52, 128, '230 V', 15, 'start')}</g>${label(82, 18, 'Sigorta', 15)}${label(250, 99.5, 'TV', 16)}${label(14, 78, 'L', 15)}${label(14, 132, 'N', 15)}`, ' role="img" aria-label="Priz koruması şeması: 230 V şebeke, sigorta, televizyona paralel bağlı VDR"')}</div>`,
-    fold: ['VDR neden paralel bağlanır?', '<p>Normalde direnci çok fazladır, <b>devrede yokmuş gibi</b> durur. Gerilim yükselince fazla akıma TV’nin yanından kısa bir yol açar.</p><p>Bu yükselme gerçekte göz açıp kapayana kadar biter; burada yavaşlatılmıştır. Uzun sürerse VDR aşırı ısınır; <b>sigorta</b> devreyi keser.</p>'],
+    info: `<h3>VDR nasıl çalışır?</h3><ol>
+        <li><b>Bekler:</b> 230 V’ta direnci çok fazladır. Akım geçirmez, devrede yokmuş gibi durur.</li>
+        <li><b>Devreye girer:</b> Gerilim 470 V’u geçince direnci hızla azalır, 1000 V’ta birkaç ohma iner.</li>
+        <li><b>Akımı üstüne alır:</b> Fazla akım TV’ye değil, kolay yol olan VDR’ye gider.</li>
+        <li><b>Eski hâline döner:</b> Gerilim normale inince direnci yeniden çoğalır. TV çalışmayı sürdürür.</li></ol>`,
+    folds: [['1000 V geldi, TV neden 700 V gördü?', '<p>Prize gelen <b>kablonun da küçük bir direnci vardır</b>. Örnekte 2 Ω aldık.</p><ul><li>VDR devreye girince kablodan yaklaşık 150 A geçer.</li><li>Kabloda düşen gerilim: 150 A × 2 Ω = <b>300 V</b></li><li>Kalan gerilim: 1000 V − 300 V = <b>700 V</b></li></ul><p>Kablo ile VDR gerilimi paylaşır. TV, VDR’ye paralel olduğu için onunla aynı gerilimi görür.</p><p><b>VDR olmasaydı</b> kablodan az akım geçer, kabloda gerilim düşmez, 1000 V’un neredeyse tamamı TV’ye giderdi.</p>'],
+      ['700 V TV’yi bozmaz mı?', '<p>Sürekli gelseydi bozardı. Bu yükselme göz açıp kapayana kadar biter; cihazlar bu kadar kısa süreye genellikle dayanır. Animasyonda yavaşlatılmıştır.</p><p>VDR gerilimi 230 V’a indirmez, cihazın dayanabileceği düzeyde <b>sınırlar</b>.</p>'],
+      ['VDR neden paralel bağlanır?', '<p>Fazla akıma TV’nin yanından ayrı bir yol açmak için. Seri bağlansaydı normalde direnci çok fazla olduğundan akımı keser, TV hiç çalışmazdı.</p>'],
+      ['VDR bozulur mu?', '<p>Gerilim uzun süre yüksek kalırsa VDR aşırı ısınır; <b>sigorta</b> devreyi keser. Çok güçlü bir yıldırım VDR’yi bozabilir. O zaman yenisi takılır.</p>']],
   },
 ];
 function evMer(g, t) {
@@ -1047,7 +1055,7 @@ function mountEnvRes(el) {
           ${E.btn ? `<button class="btn ev-btn">⚡ ${E.btn}</button>` : `<div class="ev-v"><input type="range" min="${E.min}" max="${E.max}" value="${E.v}" aria-label="${E.lbl}" aria-orientation="vertical"></div>`}</div>
         ${E.sema}${E.key ? `<p class="ev-key"><span><i style="background:#8a4fd3"></i>${E.key1 || 'küçük akım'}</span><span><i style="background:#e8871e"></i>${E.key}</span></p>` : ''}
         <div class="kv"><div class="calc"><div class="k">${E.rn}</div><div class="v" data-o="r"></div></div><div class="calc"><div class="k">${E.wn}</div><div class="v" data-o="w"></div></div></div>
-        <div class="note ev-msg" data-o="m" aria-live="polite"></div></div>${E.k === 'ptc' ? '' : `<details class="fold"><summary>Ek bilgi: ${(E.fold || EV_TRAN)[0]}</summary>${(E.fold || EV_TRAN)[1]}</details>`}</div>`).join('')}`;
+        <div class="note ev-msg" data-o="m" aria-live="polite"></div></div>${E.info || ''}${(E.folds || (E.k === 'ptc' ? [] : [EV_TRAN])).map(([t, h]) => `<details class="fold"><summary>Ek bilgi: ${t}</summary>${h}</details>`).join('')}</div>`).join('')}`;
   let cur = ENV[0].k;
   const speed = {}, flow = {}, off = {};
   ENV.forEach((E) => {
