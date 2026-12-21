@@ -1,4 +1,4 @@
-// Devre çizimi: semboller, çizim kuralları, alıştırma
+// Devre çizimi: semboller, çizim kuralları, adım adım çizim, alıştırma
 import { $, $$, shuffle } from './util.js';
 import { RES_DEFS, RK_DEFS, RK_PIC, RK_SYM, svg, label, zigH, mountTabs, mountMcq } from './topics-b6.js';
 
@@ -15,6 +15,8 @@ const ECAP = `${leg('M60 62V90')}${leg('M80 62V80')}
 const CDISC = `${leg('M60 50V88')}${leg('M80 50V88')}<circle cx="70" cy="34" r="25" fill="#d98a3a" stroke="#a5611d" stroke-width="1.500"/><path d="M54 24A20 20 0 0 1 72 15" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/>${tx(70, 40, '104', 16, '#3a2108')}`;
 const axial = (body, band, txt, tc = '#fff') => `${leg('M6 46H134')}<rect x="42" y="33" width="56" height="26" rx="4" fill="${body}" stroke="rgba(0,0,0,.45)"/><rect x="84" y="33" width="8" height="26" fill="${band}"/><path d="M45 37H82" stroke="#fff" stroke-opacity=".3" stroke-width="2.500"/>${tx(63, 51, txt, 9, tc)}`;
 const TO92 = (t) => `${leg('M56 54V90')}${leg('M70 54V90')}${leg('M84 54V90')}<path d="M44 12Q70 2 96 12V56H44Z" fill="#2c3033" stroke="#121415"/><path d="M44 15H96" stroke="#5b6266"/>${tx(70, 38, t, 13)}`;
+// Güç kaynağının çıkış ucu
+const JACK = (c, t) => `<rect x="26" y="8" width="88" height="76" rx="8" fill="#e4e8ea" stroke="#a9b0b4" stroke-width="2"/><circle cx="62" cy="46" r="24" fill="${c}" stroke="rgba(0,0,0,.45)" stroke-width="1.500"/><circle cx="62" cy="46" r="9" fill="#c8a24a" stroke="#7d6220"/><circle cx="62" cy="46" r="4.500" fill="#1b1e20"/><path d="M46 34A20 20 0 0 1 60 26" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>${tx(99, 53, t, 20, '#23282b')}`;
 const PIC = {
   ...RK_PIC,
   pil: `<rect x="48" y="20" width="44" height="66" rx="4" fill="#23282b"/><rect x="48" y="20" width="44" height="24" rx="4" fill="#c8862c"/>${tx(70, 70, '9 V', 14)}
@@ -26,6 +28,7 @@ const PIC = {
   buton: `${leg('M46 62V84')}${leg('M94 62V84')}<rect x="38" y="30" width="64" height="36" rx="4" fill="#3a4145"/><rect x="42" y="30" width="56" height="8" fill="#b9c1c6"/><rect x="56" y="12" width="28" height="20" rx="4" fill="#c0392b" stroke="#7a1f16"/><path d="M60 17H80" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>`,
   role: `${[44, 57, 83, 96].map((x) => leg(`M${x} 66V86`)).join('')}<rect x="34" y="12" width="72" height="56" rx="4" fill="#2468b3" stroke="#153f70" stroke-width="1.500"/><path d="M38 17H102" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>${tx(70, 36, '12 V DC', 11)}${tx(70, 53, '10 A 250 V', 9)}`,
   motor: `<rect x="30" y="20" width="66" height="52" rx="10" fill="#b9c1c6" stroke="#5e666b" stroke-width="1.500"/><path d="M36 28H90" stroke="#fff" stroke-width="4" stroke-opacity=".7"/><rect x="96" y="34" width="8" height="24" rx="2" fill="#8f979d"/><rect x="104" y="43" width="24" height="6" fill="#dfe3e6" stroke="#5e666b"/><path d="M30 36H18M30 56H18" stroke="#c8862c" stroke-width="5"/>${tx(63, 53, 'DC', 16, '#3a4145')}`,
+  gnd: JACK('#23282b', '−'), vcc: JACK('#c0392b', '+'),
   seramik: CDISC,
   elko: ECAP,
   bobin: `${leg('M8 46H132')}<rect x="36" y="33" width="68" height="26" rx="5" fill="#4a5055" stroke="#2b3034"/><path d="${Array.from({ length: 9 }, (_, i) => `M${44 + i * 6.2} 61C${40 + i * 6.2} 51 ${48 + i * 6.2} 41 ${47 + i * 6.2} 31`).join('')}" stroke="#c9803c" stroke-width="4.400" fill="none" stroke-linecap="round"/>`,
@@ -43,6 +46,9 @@ const tri = (bar) => `<path d="M6 32H38M62 32H94"/><path d="M38 18L62 32L38 46Z"
 const bjt = (arrow) => `<circle cx="54" cy="30" r="23"/><path d="M8 30H44M62 2V14L44 24M62 58V46L44 36"/><path d="M44 17V43" stroke-width="4"/><path d="${arrow}" fill="currentColor"/>`;
 const coilV = (x, s) => `<path d="M${x} 6V10${Array(4).fill(`a5 5 0 0 ${s} 0 10`).join('')}V54"/>`;
 const SYM = {
+  gnd: '<path d="M50 4V30M28 30H72M36 39H64M44 48H56"/>',
+  vcc: `<path d="M50 56V22M42 30L50 20L58 30"/>${label(50, 13, '+V', 15)}`,
+  direk: '<path d="M6 32H26M74 32H94"/><rect x="26" y="22" width="48" height="20" rx="1"/>',
   ...RK_SYM,
   pil: `<path d="M6 32H44M56 32H94"/><path d="M44 14V50"/><path d="M56 23V41" stroke-width="4.500"/>${label(34, 18, '+', 16)}${label(67, 18, '−', 16)}`,
   ac: `<path d="M6 32H32M68 32H94"/>${ring}<path d="M39 32q5.500 -11 11 0t11 0"/>`,
@@ -70,24 +76,24 @@ const sym = (k, n) => svg('0 -2 100 64', SYM[k], ` role="img" aria-label="${n}"`
 
 /* ---------- Semboller sekmesi ---------- */
 const G = {
-  kumanda: ['Kaynak, kumanda', [['pil', 'Pil', 'BT'], ['ac', 'AC kaynak', 'AC'], ['anahtar', 'Anahtar', 'S'], ['buton', 'Buton', 'S'], ['sigorta', 'Sigorta', 'F'], ['role', 'Röle', 'RL'], ['lamba', 'Lamba', 'H'], ['motor', 'Motor', 'M']]],
+  kumanda: ['Kaynak, kumanda', [['pil', 'Pil', 'BT'], ['ac', 'AC kaynak', 'AC'], ['anahtar', 'Anahtar', 'S'], ['buton', 'Buton', 'S'], ['sigorta', 'Sigorta', 'F'], ['role', 'Röle', 'RL'], ['lamba', 'Lamba', 'H'], ['motor', 'Motor', 'M'], ['vcc', 'Besleme', '+V'], ['gnd', 'Şase', 'GND']]],
   direnc: ['Direnç', [['karbon', 'Direnç', 'R', 'sabit'], ['pot', 'Potansiyometre', 'P'], ['ldr', 'LDR', 'LDR'], ['ntc', 'NTC', 'NTC']]],
   kon: ['Kondansatör, bobin', [['seramik', 'Kondansatör', 'C', 'kon'], ['elko', 'Elektrolitik', 'C'], ['bobin', 'Bobin', 'L'], ['trafo', 'Trafo', 'TR']]],
   yari: ['Yarı iletken', [['diyot', 'Diyot', 'D'], ['zener', 'Zener diyot', 'D'], ['led', 'LED', 'D'], ['entegre', 'Entegre', 'U'], ['npn', 'NPN transistör', 'T'], ['pnp', 'PNP transistör', 'T']]],
 };
 const ALL = Object.values(G).flatMap(([, l]) => l).map(([k, n, h, s]) => ({ k, n, h, s: s || k }));
-const tile = (e) => `<div class="sy"><div class="rk-pic">${pic(e.k, e.n)}</div>${sym(e.s, `${e.n} sembolü`)}<b>${e.n}</b><span>${e.h}</span></div>`;
+const tile = (e) => `<li><span class="rk-pic">${pic(e.k, e.n)}</span>${sym(e.s, `${e.n} sembolü`)}<b>${e.n}</b><i>${e.h}</i></li>`;
 const NOTE = {
-  kumanda: 'Pilde <b>uzun</b> çizgi artı, <b>kısa</b> çizgi eksi uçtur.',
-  direnc: 'Bazı şemalarda direnç zikzak yerine <b>dikdörtgenle</b> çizilir.',
-  kon: 'Elektrolitikte <b>+</b> işareti kutbu gösterir. Düz levha artı uçtur.',
-  yari: 'Ok akımın yönünü gösterir. NPN\'de ok <b>dışarı</b>, PNP\'de <b>içeri</b> bakar.',
+  kumanda: '<div class="tip"><span>Pilde <b>uzun</b> çizgi artı, <b>kısa</b> çizgi eksi uçtur. <b>Şase</b>, devrenin ortak eksi hattıdır: aynı GND işareti olan yerler birbirine bağlıdır.</span></div>',
+  direnc: `<div class="sy-2"><figure>${sym('sabit', 'ANSI direnç sembolü')}<figcaption><b>ANSI</b> Amerika</figcaption></figure><figure>${sym('direk', 'IEC direnç sembolü')}<figcaption><b>IEC</b> uluslararası</figcaption></figure></div><div class="tip"><span>İkisi de <b>dirençtir</b>. Bir şemada yalnız birini kullan.</span></div>`,
+  kon: '<div class="tip"><span>Elektrolitikte <b>+</b> işareti kutbu gösterir. Düz levha artı uçtur.</span></div>',
+  yari: '<div class="tip"><span>Ok akımın yönünü gösterir. NPN’de ok <b>dışarı</b>, PNP’de <b>içeri</b> bakar.</span></div>',
 };
 function mountSyms(P) {
   const draw = (g) => {
-    P.innerHTML = `<p>Üstte elemanın kendisi, altında sembolü. Yeşil harf, şemada kullanılan <b>kısa adıdır</b>.</p>
+    P.innerHTML = `<p>Elemanın kendisi, sembolü ve şemadaki <b>kısa adı</b>.</p>
       <div class="chips">${Object.entries(G).map(([k, [t]]) => `<button class="chip ${k === g ? 'on' : ''}" data-g="${k}">${t}</button>`).join('')}</div>
-      <div class="sy-grid">${G[g][1].map(([k]) => tile(ALL.find((e) => e.k === k))).join('')}</div><div class="tip"><span>${NOTE[g]}</span></div>`;
+      <ul class="sy-list">${G[g][1].map(([k]) => tile(ALL.find((e) => e.k === k))).join('')}</ul>${NOTE[g]}`;
     $$('[data-g]', P).forEach((b) => b.addEventListener('click', () => draw(b.dataset.g)));
   };
   draw('kumanda');
@@ -96,23 +102,50 @@ function mountSyms(P) {
 /* ---------- Kurallar ---------- */
 const R = (x, y, rot = 0, k = 1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="${zigH(-30, 0)}" vector-effect="non-scaling-stroke"/></g>`;
 const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="4" fill="currentColor" stroke="none"/>`;
+const NOCROSS = '<path d="M8 48H122M65 8V88"/>';
+const NO = '✗ Yanlış', YES = '✓ Doğru';
+const pair = (a, b, x) => `<path d="M4 28H8M4 72H8"/>${R(38, 28)}${R(38, 72)}${label(74, x ? 25 : 33, a, 15, 'start')}${label(74, x ? 69 : 77, b, 15, 'start')}${x ? label(74, 42, '1 kΩ', 14, 'start') + label(74, 86, '10 kΩ', 14, 'start') : ''}`;
+// [başlık, açıklama, [çizim, doğru mu, yazı] x 2]
 const RULES = [
   ['Hatları yatay ve dikey çiz', 'Köşeler 90° olur, eğik hat çizilmez.',
-    `<path d="M8 20L36 46M96 46L122 78"/>${R(66, 46)}`, `<path d="M8 20V46H36M96 46H122V78"/>${R(66, 46)}`],
-  ['Birleşen hatlara nokta koy', 'Nokta, "bu hatlar birbirine bağlı" demektir.',
-    '<path d="M8 28H122M65 28V84"/>', `<path d="M8 28H122M65 28V84"/>${dot(65, 28)}`],
-  ['Bağlı olmayan kesişmeye nokta koyma', 'Hatlar üst üste geçer ama birbirine değmez. Elinden geldikçe hiç kesiştirme.',
-    `<path d="M8 48H122M65 8V88"/>${dot(65, 48)}`, '<path d="M8 48H122M65 8V88"/>'],
-  ['Her elemana ayrı ad ver', 'Aynı türden elemanlar sırayla numaralanır: R1, R2, R3.',
-    `<path d="M4 30H8M4 74H8M68 30H76M68 74H76"/>${R(38, 30)}${R(38, 74)}${label(98, 35, 'R1', 17)}${label(98, 79, 'R1', 17)}`, `<path d="M4 30H8M4 74H8M68 30H76M68 74H76"/>${R(38, 30)}${R(38, 74)}${label(98, 35, 'R1', 17)}${label(98, 79, 'R2', 17)}`],
-  ['Değerini yanına yaz', 'Adı ve değeri olmayan şemadan devre kurulamaz.',
-    `<path d="M8 54H35M95 54H122"/>${R(65, 54)}${label(65, 34, 'R1', 17)}`, `<path d="M8 54H35M95 54H122"/>${R(65, 54)}${label(65, 34, 'R1', 17)}${label(65, 84, '10 kΩ', 17)}`],
+    [`<path d="M8 20L36 46M96 46L122 78"/>${R(66, 46)}`, 0, NO], [`<path d="M8 20V46H36M96 46H122V78"/>${R(66, 46)}`, 1, YES]],
+  ['Bağlı hatlara nokta koy', 'Noktasız kesişen hatlar birbirine değmez, üst üste geçer. Elinden geldikçe hatları hiç kesiştirme.',
+    [NOCROSS + dot(65, 48), 1, 'Bağlı'], [NOCROSS, 1, 'Bağlı değil']],
+  ['Her elemanın adını ve değerini yaz', 'Aynı ad iki kez kullanılmaz. Elemanlar sırayla numaralanır: R1, R2, R3.',
+    [pair('R1', 'R1'), 0, NO], [pair('R1', 'R2', 1), 1, YES]],
   ['Aynı boyda ve hizalı çiz', 'Aynı tür elemanların sembolü eşit boyda olur.',
-    `<path d="M4 30H8M68 30H88M106 52H122M88 30V52"/>${R(38, 30, 0, 1)}${R(97, 52, 0, 0.3)}`, `<path d="M2 46H8M56 46H74M122 46H128"/>${R(32, 46, 0, 0.8)}${R(98, 46, 0, 0.8)}`],
+    [`<path d="M4 30H8M68 30H88M106 52H122M88 30V52"/>${R(38, 30, 0, 1)}${R(97, 52, 0, 0.3)}`, 0, NO], [`<path d="M2 46H8M56 46H74M122 46H128"/>${R(32, 46, 0, 0.8)}${R(98, 46, 0, 0.8)}`, 1, YES]],
 ];
-const rfig = (b, ok, t) => `<figure class="${ok ? 'ok' : 'no'}">${svg('0 0 130 96', b, ` role="img" aria-label="${t}: ${ok ? 'doğru' : 'yanlış'} çizim"`)}<figcaption>${ok ? '✓ Doğru' : '✗ Yanlış'}</figcaption></figure>`;
 const RULES_HTML = `<p>Şemanı herkes aynı şekilde okuyabilsin diye uyulan kurallar:</p>
-  ${RULES.map(([t, d, no, ok], i) => `<div class="ru"><h3>${i + 1}. ${t}</h3><div class="ru-2">${rfig(no, 0, t)}${rfig(ok, 1, t)}</div><p>${d}</p></div>`).join('')}`;
+  ${RULES.map(([t, d, ...f], i) => `<div class="ru"><h3>${i + 1}. ${t}</h3><div class="ru-2">${f.map(([b, ok, c]) => `<figure class="${ok ? 'ok' : 'no'}">${svg('0 0 130 96', b, ` role="img" aria-label="${t}: ${c}"`)}<figcaption>${c}</figcaption></figure>`).join('')}</div><p>${d}</p></div>`).join('')}`;
+
+/* ---------- Çiz: aynı devre beş adımda ---------- */
+const DRAW = [
+  ['Kaynak', 'Kaynağı <b>sola</b> koy', 'Şema soldan sağa okunur. Artı ucu yukarı gelsin.',
+    `<path d="M22 84H50M36 84V72M36 98V110"/><path d="M29 98H43" stroke-width="4.500"/>${label(18, 78, '+', 15)}`],
+  ['Elemanlar', '<b>Hizalı</b> yerleştir', 'Aralarında boşluk bırak. Yazılar da sığacak.',
+    `${R(114, 34)}${R(180, 97, 90)}<path d="M244 96H276M244 110H276" stroke-width="3.200"/>`],
+  ['Hatlar', '<b>Yatay</b> ve <b>dikey</b> bağla', 'Cetvel kullan. Köşeler 90° olur.',
+    '<path d="M36 72V34H84M144 34H260V96M180 34V67M180 127V160M36 110V160H260V110"/>'],
+  ['Noktalar', 'Birleşime <b>nokta</b> koy', 'Bu devrede hatların birleştiği iki yer var.', dot(180, 34) + dot(180, 160)],
+  ['Yazılar', '<b>Ad</b> ve <b>değer</b> yaz', 'Şema bitti. Kuralları tek tek kontrol et.',
+    `${label(58, 96, '9 V', 14, 'start')}${label(114, 18, 'R1', 14)}${label(114, 60, '1 kΩ', 14)}${label(196, 94, 'R2', 14, 'start')}${label(196, 111, '10 kΩ', 14, 'start')}${label(282, 100, 'C1', 14, 'start')}${label(282, 117, '1 µF', 13, 'start')}`],
+];
+function mountDraw(P) {
+  let k = 1;
+  const draw = (focus) => {
+    const end = k === DRAW.length;
+    P.innerHTML = `<p>Bir şema beş adımda çizilir. Yeni çizilen kısım <b>yeşildir</b>.</p>
+      <div class="figure mt-fig">${svg('0 0 320 176', DRAW.slice(0, k).map((d, i) => (i === k - 1 ? `<g color="var(--accent)" stroke="var(--accent)">${d[3]}</g>` : d[3])).join(''), ` role="img" aria-label="Devre şeması, ${k}. adım: ${DRAW[k - 1][0]}"`)}</div>
+      <ol class="kr-rows mt-rows lc-rows" aria-live="polite">${DRAW.map(([t, r], i) => `<li class="${i < k ? (i === k - 1 ? 'now' : 'ok') : ''}"><span>${t}</span><span>${i < k ? r : ''}</span></li>`).join('')}</ol>
+      <div class="tip mt-tip">${DRAW[k - 1][2]}</div>
+      <button class="btn block" data-a="go">${end ? 'Baştan çiz' : 'Sonraki adım'}</button>`;
+    const go = $('[data-a=go]', P);
+    go.addEventListener('click', () => { k = end ? 1 : k + 1; draw(true); });
+    if (focus) go.focus({ preventScroll: true });
+  };
+  draw();
+}
 
 /* ---------- Alıştırma: içinde tek hata olan şema ---------- */
 const BAD = {
@@ -136,11 +169,24 @@ function schem(bad = 'yok') {
     ${label(282, 100, 'C1', 14, 'start')}${v ? label(282, 117, '1 µF', 13, 'start') : ''}`, ' role="img" aria-label="Pil, iki direnç ve bir kondansatörlü devre şeması"');
 }
 let deck = [];
-const pickNames = (e) => shuffle(ALL.filter((x) => x !== e && x.s !== e.s)).slice(0, 3).map((x) => x.n);
+// Karıştırılan semboller önce şıklara girer
+const NEAR = {
+  npn: ['pnp', 'diyot'], pnp: ['npn', 'diyot'], diyot: ['zener', 'led'], zener: ['diyot', 'led'], led: ['diyot', 'zener'],
+  seramik: ['elko', 'pil'], elko: ['seramik', 'pil'], pil: ['seramik', 'elko'], anahtar: ['buton', 'role'], buton: ['anahtar', 'role'], role: ['anahtar', 'buton'],
+  lamba: ['motor', 'ac'], motor: ['lamba', 'ac'], ac: ['lamba', 'motor'], karbon: ['pot', 'ldr'], pot: ['karbon', 'ntc'], ldr: ['ntc', 'pot'], ntc: ['ldr', 'pot'],
+  bobin: ['trafo', 'karbon'], trafo: ['bobin', 'role'], gnd: ['vcc', 'pil'], vcc: ['gnd', 'pil'], direk: ['bobin', 'pot'],
+};
+const IEC = { k: 'direk', n: 'Direnç', h: 'R', s: 'direk' };
+const pickNames = (e) => {
+  const near = (NEAR[e.k] || []).map((k) => ALL.find((x) => x.k === k));
+  // Dikdörtgen direnç ile sigorta aynı soruda çıkmaz
+  const rest = shuffle(ALL.filter((x) => x !== e && x.n !== e.n && !near.includes(x) && !(e.k === 'direk' && x.k === 'sigorta') && !(e.k === 'sigorta' && x.k === 'karbon')));
+  return [...near, ...rest].slice(0, 3).map((x) => x.n);
+};
 function nextQ() {
   if (!deck.length) {
-    const errs = shuffle(Object.keys(BAD)).map((k) => ['err', k]), syms = shuffle(ALL).map((e) => ['sym', e]);
-    const harf = shuffle(['R', 'C', 'L', 'D', 'T', 'F', 'TR', 'U', 'RL', 'S']).map((h) => ['harf', h]);
+    const errs = shuffle(Object.keys(BAD)).map((k) => ['err', k]), syms = shuffle([...ALL, IEC]).map((e) => ['sym', e]);
+    const harf = shuffle(['R', 'C', 'L', 'D', 'T', 'F', 'TR', 'U', 'RL', 'S', 'BT', 'M']).map((h) => ['harf', h]);
     // Sırayla: iki sembol, bir hatalı şema, bir harf
     while (syms.length) { deck.push(...syms.splice(0, 2)); if (errs.length) deck.push(errs.pop()); if (harf.length) deck.push(harf.pop()); }
   }
@@ -152,24 +198,25 @@ function nextQ() {
   if (t === 'harf') {
     const NM = { D: 'Diyot', S: 'Anahtar', T: 'Transistör', C: 'Kondansatör' };
     const nm = (h) => NM[h] || ALL.find((e) => e.h === h).n;
-    const others = shuffle(['R', 'C', 'L', 'D', 'T', 'F', 'TR', 'U', 'RL', 'S'].filter((h) => h !== x)).slice(0, 3).map(nm);
+    const others = shuffle(['R', 'C', 'L', 'D', 'T', 'F', 'TR', 'U', 'RL', 'S', 'BT', 'M'].filter((h) => h !== x)).slice(0, 3).map(nm);
     return { html: `<p class="q-text">Şemada <b class="hs-ad">${x}1</b> yazıyor. Bu hangi eleman?</p>`, opts: shuffle([nm(x), ...others]), right: nm(x), exp: `${nm(x)} şemada <b>${x}</b> harfiyle gösterilir. 1, sıra numarasıdır.` };
   }
-  return { html: `<p class="q-text">Bu sembol hangi elemanın?</p><div class="hs-q hs-sym">${sym(x.s, 'Sorulan sembol')}</div>`, opts: shuffle([x.n, ...pickNames(x)]), right: x.n, exp: `${x.n}. Şemadaki kısa adı <b>${x.h}</b>.` };
+  return { html: `<p class="q-text">Bu sembol hangi elemanın?</p><div class="hs-q hs-sym">${sym(x.s, 'Sorulan sembol')}</div>`, opts: shuffle([x.n, ...pickNames(x)]), right: x.n, exp: x === IEC ? 'Dikdörtgen, direncin <b>IEC</b> sembolüdür. Zikzakla aynı anlama gelir.' : `${x.n}. Şemadaki kısa adı <b>${x.h}</b>.` };
 }
 
 export const DRAW_TOPIC = {
   id: 'devre-cizimi', title: 'Devre Çizimi ve Semboller', short: 'Elemanların sembolleri ve şema çizme kuralları',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="sem">Semboller</button><button role="tab" data-t="kural">Kurallar</button><button role="tab" data-t="soru">Alıştırma</button>
+      <button role="tab" data-t="sem">Semboller</button><button role="tab" data-t="kural">Kurallar</button><button role="tab" data-t="ciz">Çiz</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}${RK_DEFS}</defs></svg>
     <section data-p="sem"><div id="syA"></div></section>
     <section data-p="kural">${RULES_HTML}</section>
+    <section data-p="ciz"><div id="syD"></div></section>
     <section data-p="soru"><div id="syQ"></div></section>`,
-  mount: (el) => { mountSyms($('#syA', el)); mountMcq($('#syQ', el), nextQ); mountTabs(el); },
+  mount: (el) => { mountSyms($('#syA', el)); mountDraw($('#syD', el)); mountMcq($('#syQ', el), nextQ); mountTabs(el); },
 };
 
 // Kondansatör sayfası ve test soruları da kullanır
-export { SYM, sym, pic as symPic, schem, leg, tx, dot, ECAP, CDISC, RULES };
+export { SYM, sym, pic as symPic, schem, leg, tx, dot, ECAP, CDISC, NOCROSS };

@@ -620,11 +620,16 @@ section[data-p] > p:first-child { margin-top: 0; }
 .badge.bad { background: var(--bad-soft, transparent); color: var(--bad); }
 
 /* Devre çizimi ve kondansatör */
-.sy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-.sy { position: relative; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); padding: 8px 8px 10px; text-align: center; }
-.sy > svg { display: block; width: 78%; height: auto; margin: 10px auto 6px; }
-.sy > b { display: block; font-size: .95rem; line-height: 1.25; }
-.sy > span { font-weight: 800; color: var(--accent); }
+.sy-list { list-style: none; margin: 0 0 14px; padding: 0; }
+.sy-list li { display: grid; grid-template-columns: 23% 25% minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.sy-list .rk-pic { display: block; padding: 4px; }
+.sy-list li > svg { display: block; width: 100%; height: auto; }
+.sy-list b { line-height: 1.25; font-size: clamp(.8rem, 4vw, .95rem); }
+.sy-list i { font-style: normal; font-weight: 800; color: var(--accent); }
+.sy-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.sy-2 figure { margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); text-align: center; }
+.sy-2 svg { display: block; width: 80%; height: auto; margin: 0 auto; }
+.sy-2 figcaption { font-size: .9rem; }
 .tip span b, .note span b { display: inline !important; }
 .ru { border-bottom: 1px solid var(--line); padding: 4px 0 8px; margin-bottom: 12px; }
 .ru h3 { margin: .4em 0 .6em; }

@@ -5,7 +5,7 @@ import { figNode, figLoop } from './topics-kir.js';
 import { meter } from './topics-meter.js';
 import { lcr } from './topics-lcr.js';
 import { fig } from './topics-measure.js';
-import { sym, schem, RULES } from './topics-sym.js';
+import { sym, schem, NOCROSS } from './topics-sym.js';
 import { codeFig, figS, figP } from './topics-cap.js';
 import { coilPic, coilS, coilP } from './topics-coil.js';
 import { figLamp, figZen, diodeScene, DIODE_JOBS } from './topics-diode.js';
@@ -80,7 +80,7 @@ export const QF = [
   { t: 'devre-cizimi', q: 'Bu sembol hangi elemanındır?', f: sy('trafo'), a: ['Trafo', 'Röle', 'Motor', 'Bobin'], e: 'İki sargı ve aralarında nüve vardır.' },
   { t: 'devre-cizimi', q: 'Bu şemadaki çizim hatası nedir?', f: () => schem('ad'), a: ['İki elemana aynı ad verilmiş', 'Eğik hat çizilmiş', 'Birleşim noktaları eksik', 'Değerler yazılmamış'], e: 'İki direnç de R1 olmuş. Biri R2 olmalı.' },
   { t: 'devre-cizimi', q: 'Bu şemadaki çizim hatası nedir?', f: () => schem('nokta'), a: ['Birleşim noktaları eksik', 'Değerler yazılmamış', 'İki elemana aynı ad verilmiş', 'Hata yok'], e: 'Hatların birleştiği yere nokta konur.' },
-  { t: 'devre-cizimi', q: 'Şekildeki iki hat için ne söylenir?', f: () => svg('0 0 130 96', RULES[2][3], ' style="max-width:190px" role="img" aria-label="Noktasız kesişen iki hat"'), a: ['Kesişir ama birbirine bağlı değildir', 'Birbirine bağlıdır', 'Kısa devre olmuştur', 'Hatlardan biri kopuktur'], e: 'Kesişme yerinde nokta yoksa hatlar bağlı değildir.' },
+  { t: 'devre-cizimi', q: 'Şekildeki iki hat için ne söylenir?', f: () => svg('0 0 130 96', NOCROSS, ' style="max-width:190px" role="img" aria-label="Noktasız kesişen iki hat"'), a: ['Kesişir ama birbirine bağlı değildir', 'Birbirine bağlıdır', 'Kısa devre olmuştur', 'Hatlardan biri kopuktur'], e: 'Kesişme yerinde nokta yoksa hatlar bağlı değildir.' },
   { t: 'devre-cizimi', q: 'Devrede üç direnç var. Şemada nasıl adlandırılır?', a: ['R1, R2, R3', 'R, R, R', 'R1, R1, R1', 'D1, D2, D3'], e: 'Aynı tür elemanlar aynı harfle, sırayla numaralanır.' },
   // 7.2 Kondansatör
   { t: 'kondansator', q: 'Bu kondansatörün değeri nedir?', f: () => codeFig('103'), a: ['10 nF', '100 nF', '103 pF', '1 nF'], e: '10 ve 3 sıfır: 10 000 pF = 10 nF.' },
