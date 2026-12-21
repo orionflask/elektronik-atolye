@@ -866,7 +866,7 @@ function mountKinds(el) {
   start();
 }
 
-/* Işık ve ısı: LDR'li gece lambası, NTC'li fan, PTC'li motor koruması */
+/* Işık ve ısı: LDR'li gece lambası, NTC'li fan, PTC'li motor koruması, VDR'li priz koruması */
 const zigV = (x, y) => `M${x} ${y} l-8 5 l16 10 l-16 10 l16 10 l-16 10 l16 10 l-8 5`;
 // Gerilim bölücü + NPN transistör. Artı hattı kırmızı, eksi hattı mavi, algılayıcı yeşil çizilir
 const evDot = (x, y, c = 'currentColor') => `<circle cx="${x}" cy="${y}" r="3.600" fill="${c}" stroke="none"/>`;
@@ -900,6 +900,14 @@ const evThermo = (x) => `<rect x="${x - 7}" y="22" width="14" height="112" rx="7
 const evTag = (x, y, t) => `<rect x="${x - 20}" y="${y - 12}" width="40" height="17" rx="8.500" fill="#fff" stroke="#b8c2c7"/><text x="${x}" y="${y + 1}" font-size="11" font-weight="700" fill="#17211d" text-anchor="middle">${t}</text>`;
 const evPic = (k, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${RK_PIC[k]}</g>`;
 const evClamp = (v) => Math.max(0, Math.min(1, v));
+
+// 14D471K: 1 mA'de 470 V, akım gerilimin 30. kuvvetiyle artar; hat direnci 2 Ω. VDR uçlarındaki gerilim
+const vdrI = (u) => 1e-3 * Math.pow(u / 470, 30);
+function vdrU(v) {
+  let a = 0, b = v;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (m + 2 * vdrI(m) > v) b = m; else a = m; }
+  return (a + b) / 2;
+}
 
 const ENV = [
   {
@@ -979,12 +987,42 @@ const ENV = [
       <g stroke="var(--accent)" stroke-width="2.800"><path d="${zigH(80, 40)}"/><path d="M84 62H92L128 18"/></g><path d="M18 86H42" stroke-width="3"/><path d="M23 96H37" stroke-width="3"/><circle cx="212" cy="40" r="16"/>${evSpin(212, 40)}
       ${evFlow('M30 86V40H196M228 40H285V128H30V96')}<g color="var(--bad)">${label(12, 80, '+', 16)}</g><g color="#3f86cf">${label(12, 112, '−', 16)}</g>${label(48, 97, '12 V', 15, 'start')}<g color="var(--accent)">${label(146, 23, '+t°', 15)}${label(112, 82, 'PTC', 17)}</g>${label(212, 45.5, 'M', 16)}${label(212, 82, 'Motor', 15)}`, ' role="img" aria-label="Motor koruma şeması: 12 V kaynak, PTC ve motor seri bağlı"')}</div>`,
   },
+  {
+    k: 'vdr', tab: 'Priz koruması', ask: 'Yıldırım düşünce prizdeki gerilim bir an yükselir. Gerilimi artır.', lbl: 'Gelen gerilim', min: 230, max: 1000, v: 230, rn: 'VDR direnci', wn: 'TV’ye giden', key: 'TV akımı', key1: 'VDR akımı',
+    show: (v) => `${Math.round(v / 10) * 10} V`,
+    res: (v) => Math.min(1e6, vdrU(v) / vdrI(vdrU(v))),
+    out: () => 1,
+    word: (o, v) => `${Math.round(vdrU(v) / 10) * 10} V`,
+    msg: (o, v) => (v > 470 ? 'Gerilim yükseldi → VDR direnci <b>çok azaldı</b> → fazla akım <b>VDR’den</b> geçiyor → TV <b>korunuyor</b>.' : v > 250 ? 'Gerilim yükseliyor → VDR direnci hâlâ <b>çok</b> → VDR yaklaşık <b>470 V’ta</b> devreye girecek.' : 'Gerilim normal → VDR direnci <b>çok</b> → VDR’den akım <b>geçmiyor</b> → TV çalışıyor.'),
+    scene: `<rect width="310" height="176" fill="#eaf2f6"/><rect width="92" height="176" fill="#8db9d8"/><rect data-v="storm" width="92" height="176" fill="#1f2d4d"/><path d="M0 160H92V176H0Z" fill="#628a5c"/>
+      <path d="M46 164V84M28 92H64" stroke="#5b4636" stroke-width="5"/><path d="M62 92C76 112 84 118 118 118M182 118C196 118 196 128 212 128H240" stroke="#39434a" stroke-width="3"/>
+      <path d="M22 50A13 13 0 0 1 24 25A18 18 0 0 1 57 20A15 15 0 0 1 70 50Z" fill="#e6ebee"/><path data-v="bolt" d="M50 46L36 68H46L40 90L60 62H49L56 46Z" fill="#ffd21f" stroke="#e09a00" stroke-width="1.500"/>
+      <rect x="112" y="58" width="76" height="86" rx="10" fill="#fff" stroke="#8b979d" stroke-width="2"/><circle data-v="warm" cx="150" cy="96" r="33" fill="#ff6a2b"/>${evPic('vdr', 101, 73, 0.7)}${evTag(150, 48, 'VDR')}
+      <path d="M244 126H262V140H276V146H230V140H244Z" fill="#39434a"/><rect x="204" y="54" width="98" height="74" rx="6" fill="#262d31"/><rect x="210" y="60" width="86" height="62" fill="#79c0ea"/><circle cx="277" cy="76" r="8" fill="#ffd34d"/><path d="M210 122V104L232 84L252 106L266 94L296 118V122Z" fill="#3f9b58"/>`,
+    paint(g, v) {
+      const on = v > 470, pay = evClamp(Math.log10(vdrI(vdrU(v)) / 1e-3) / 5);
+      g('storm').setAttribute('opacity', (0.85 * evClamp((v - 230) / 300)).toFixed(2));
+      g('bolt').setAttribute('opacity', on ? 1 : 0);
+      g('warm').setAttribute('opacity', (0.7 * pay).toFixed(2));
+      // Ani yükselmede ortak hatlarda yalnız VDR akımı görünür
+      const p = g('kVdr');
+      p.setAttribute('opacity', on ? 1 : 0); p.setAttribute('stroke-width', (4.5 + 5 * pay).toFixed(1));
+      g('akim').setAttribute('d', on ? 'M160 34H250V72M250 116V166H160' : 'M30 84V34H250V72M250 116V166H30V116');
+    },
+    sema: `<div class="ev-sema">${svg('0 0 310 184', `<path d="M30 84V34H62M102 34H250V72" stroke="var(--bad)"/><path d="M250 116V166H30V116" stroke="#3f86cf"/><path d="M160 34V64M160 124V166"/>
+      <circle cx="30" cy="100" r="16"/><path d="M21 100C24 91 28 91 30 100S36 109 39 100"/><rect x="62" y="26" width="40" height="16"/><path d="M62 34H102"/><rect x="224" y="72" width="52" height="44" rx="4"/>
+      <g stroke="var(--accent)" stroke-width="2.800"><path d="${zigV(160, 64)}"/><path d="M134 116H143L178 72"/></g>
+      <path data-v="kVdr" data-len="0" d="M30 84V34H160V166H30V116" stroke="#8a4fd3" stroke-dasharray="0.1 15" opacity="0"/>${evFlow('M30 84V34H250V72M250 116V166H30V116')}
+      ${evDot(160, 34, 'var(--bad)')}${evDot(160, 166, '#3f86cf')}<g color="var(--accent)">${label(132, 98, 'VDR', 17, 'end')}${label(183, 78, 'U', 15, 'start')}</g>${label(52, 128, '230 V', 15, 'start')}${label(82, 18, 'Sigorta', 15)}${label(250, 99.5, 'TV', 16)}${label(14, 78, 'L', 15)}${label(14, 132, 'N', 15)}`, ' role="img" aria-label="Priz koruması şeması: 230 V şebeke, sigorta, televizyona paralel bağlı VDR"')}</div>`,
+    fold: ['VDR neden paralel bağlanır?', '<p>Normalde direnci çok fazladır, <b>devrede yokmuş gibi</b> durur. Gerilim yükselince fazla akıma TV’nin yanından kısa bir yol açar.</p><p>Bu yükselme çok kısa sürer. Uzun sürerse VDR aşırı ısınır; <b>sigorta</b> devreyi keser.</p>'],
+  },
 ];
 function evMer(g, t) {
   const m = g('mer'), h = 14 + 92 * t;
   m.setAttribute('y', (134 - h).toFixed(1)); m.setAttribute('height', h.toFixed(1));
 }
 
+const EV_TRAN = ['Transistör ne yapıyor?', '<p>Burada <b>elektronik anahtar</b> gibi çalışır. Beyz ucuna küçük bir akım gelince büyük akımın yolunu açar.</p><p>Ayrıntısını 7. birimde göreceksin.</p>'];
 function mountEnvRes(el) {
   const box = $('#envRes', el);
   box.innerHTML = `<div class="chips">${ENV.map((E) => `<button class="chip" data-ev="${E.k}">${E.tab}</button>`).join('')}</div>
@@ -992,16 +1030,16 @@ function mountEnvRes(el) {
         <p class="ev-in">${E.lbl}: <b data-o="in"></b></p>
         <div class="ev-row"><svg class="ev-sc" viewBox="0 0 310 176" fill="none" aria-hidden="true">${E.scene}</svg>
           <div class="ev-v"><input type="range" min="${E.min}" max="${E.max}" value="${E.v}" aria-label="${E.lbl}" aria-orientation="vertical"></div></div>
-        ${E.sema}${E.key ? `<p class="ev-key"><span><i style="background:#8a4fd3"></i>küçük akım</span><span><i style="background:#e8871e"></i>${E.key}</span></p>` : ''}
+        ${E.sema}${E.key ? `<p class="ev-key"><span><i style="background:#8a4fd3"></i>${E.key1 || 'küçük akım'}</span><span><i style="background:#e8871e"></i>${E.key}</span></p>` : ''}
         <div class="kv"><div class="calc"><div class="k">${E.rn}</div><div class="v" data-o="r"></div></div><div class="calc"><div class="k">${E.wn}</div><div class="v" data-o="w"></div></div></div>
-        <div class="note ev-msg" data-o="m" aria-live="polite"></div></div>${E.k === 'ptc' ? '' : '<details class="fold"><summary>Ek bilgi: Transistör ne yapıyor?</summary><p>Burada <b>elektronik anahtar</b> gibi çalışır. Beyz ucuna küçük bir akım gelince büyük akımın yolunu açar.</p><p>Ayrıntısını 7. birimde göreceksin.</p></details>'}</div>`).join('')}`;
+        <div class="note ev-msg" data-o="m" aria-live="polite"></div></div>${E.k === 'ptc' ? '' : `<details class="fold"><summary>Ek bilgi: ${(E.fold || EV_TRAN)[0]}</summary>${(E.fold || EV_TRAN)[1]}</details>`}</div>`).join('')}`;
   let cur = ENV[0].k;
   const speed = {}, flow = {}, off = {};
   ENV.forEach((E) => {
     const P = $(`[data-evp=${E.k}]`, box), g = (n) => $(`[data-v=${n}]`, P), o = (n) => $(`[data-o=${n}]`, P);
     const upd = () => {
-      const v = +$('input', P).value, r = E.res(v), y = E.out(r), m = E.msg(y);
-      o('in').textContent = E.show(v); o('r').textContent = si(r, 'Ω', 2); o('w').textContent = E.word(y);
+      const v = +$('input', P).value, r = E.res(v), y = E.out(r), m = E.msg(y, v);
+      o('in').textContent = E.show(v); o('r').textContent = si(r, 'Ω', 2); o('w').textContent = E.word(y, v);
       if (o('m').innerHTML !== m) o('m').innerHTML = m;
       speed[E.k] = y > 0.02 ? (0.25 + 0.75 * y) * (E.spin || 0) : 0;
       flow[E.k] = y > 0.02 ? 12 + 48 * y : 0;
@@ -1036,7 +1074,7 @@ function mountEnvRes(el) {
       }
     }
     if (cur !== 'ptc' && box.offsetParent && !calm()) {
-      off.k = ((off.k || 0) - 24 * dt) % 15.1;
+      off.k = ((off.k || 0) - (cur === 'vdr' ? 75 : 24) * dt) % 15.1;
       $$(`[data-evp=${cur}] [data-len]`, box).forEach((p) => p.setAttribute('stroke-dashoffset', (off.k + +p.dataset.len).toFixed(2)));
     }
     if (flow[cur] && box.offsetParent && !calm()) {
