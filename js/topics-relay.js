@@ -1,10 +1,11 @@
-// Röle: tanıma, çalışma, multimetreyle kontrol, alıştırma
+// Röle: tanıma, çalışma, devrede, multimetreyle kontrol, alıştırma
 import { $, $$, si, num, parseNum, e12Near, shuffle } from './util.js';
 import { svg, label, zigH, mountTabs, mountMcq } from './topics-b6.js';
 import { SYM, dot } from './topics-sym.js';
 import { meter, SOCK } from './topics-meter.js';
 import { chips, rows, nb } from './topics-diode.js';
 import { Q } from './topics-bjt.js';
+import { mountRelay } from './topics-roleanim.js';
 
 const CI = '#3a8bd0', LEAD = '#8a9299';
 
@@ -48,8 +49,7 @@ function figDrive(p, on, noD) {
 }
 
 /* ---------- Tanı ---------- */
-const TANI = `<p><b>Röle</b>, elektrikle kumanda edilen bir anahtardır. Harfi <b>RL</b>.</p>
-  <p>Küçük bir akım bobini çeker, kontaklar büyük yükü açıp kapatır. İki devre birbirinden <b>yalıtılmıştır</b>.</p>
+const TANI = `<p><b>Röle</b>, küçük bir akımla kumanda edilen elektromanyetik anahtardır. <b>RL</b> harfi ile temsil edilir. <b>Bobin</b> ve <b>kontaklardan</b> oluşur.</p>
   <h3>Uçları</h3>
   <div class="rk-pic cp-pole">${svg('0 0 330 120', part(165, 8), ' role="img" aria-label="Beş bacaklı röle: A1, A2, NC, COM, NO"')}</div>
   <div class="tbl-wrap"><table class="tbl"><tr><th>Uç</th><th>Görevi</th></tr>
@@ -58,14 +58,15 @@ const TANI = `<p><b>Röle</b>, elektrikle kumanda edilen bir anahtardır. Harfi 
   <div class="tip"><span>Bacak yerleri <b>modele göre değişir</b>. Çoğu rölenin gövdesinde şeması çizilidir.</span></div>
   <h3>Sembolü</h3><div class="hs-q hs-sym">${svg('0 -4 116 70', `<g transform="translate(8 0)">${SYM.role}</g>${[[24, 5, 'A1'], [24, 60, 'A2'], [61, 4, 'NC'], [100, 4, 'NO'], [88, 58, 'COM']].map(([x, y, t]) => label(x, y, t, 8, x > 80 ? 'start' : 'end')).join('')}`, ' role="img" aria-label="Röle sembolü: bobin A1 A2, kontaklar NC, NO ve COM"')}</div>
   <h3>Üstünde ne yazar?</h3>
-  <div class="tbl-wrap"><table class="tbl"><tr><th>Yazan</th><th>Anlamı</th></tr><tr><td><b>12 V DC</b></td><td>Bobine verilecek gerilim</td></tr><tr><td><b>10 A 250 V AC</b></td><td>Kontağın dayandığı en yüksek değer</td></tr></table></div>
+  <div class="tbl-wrap"><table class="tbl"><tr><th>Yazan</th><th>Anlamı</th></tr><tr><td><b>12 V DC</b></td><td>Bobine verilecek gerilim. Çoğunlukla 5, 12 ya da 24 V’tur. Bobini AC ile çalışan röleler de vardır.</td></tr><tr><td><b>10 A 250 V AC</b></td><td>Kontağın dayandığı en yüksek değer</td></tr></table></div>
+  <div class="note"><b>Nerede kullanılır?</b>Otomasyon sistemlerinde, alarm ve koruma devrelerinde.</div>
   <div class="warn"><b>230 V tehlikelidir</b>Kontaklara şebeke bağlıysa kartın altındaki lehimler de tehlikelidir. Enerji varken dokunma.</div>`;
 
-/* ---------- Çalıştır ---------- */
+/* ---------- Devrede: transistörle sürme ---------- */
 const PULL = 45, DROP = 25;   // çekme ve bırakma noktaları (%)
 function mountRun(P) {
-  let c = 'lamba', on = false, p = 0, rl = false;
-  const head = () => chips('c', [['lamba', 'Röle ve lambalar'], ['tr', 'Transistörle sürme']], c);
+  let c = 'tr', on = false, p = 0, rl = false;
+  const head = () => '';
   const draw = (f) => {
     if (c === 'lamba') {
       P.innerHTML = `${head()}<p>S anahtarına bas, kontağa ve lambalara bak.</p><div class="figure">${figLamps(on)}</div>
@@ -74,7 +75,7 @@ function mountRun(P) {
         <div class="tip"><span>${on ? 'Bobin mıknatıs olur ve kontağı çeker.' : 'Enerji yokken kontak <b>normal</b> konumundadır.'}</span></div>`;
       $('[data-sw]', P).addEventListener('click', () => { on = !on; draw('[data-sw]'); });
     } else {
-      P.innerHTML = `${head()}<p>P1'i yavaşça artır, sonra azalt.</p><div class="figure" data-fig></div>
+      P.innerHTML = `${head()}<p>Transistör röleyi küçük bir akımla çalıştırır. P1’i yavaşça artır, sonra azalt.</p><div class="figure" data-fig></div>
         <label class="field"><span class="lbl">P1 potansiyometresi: <b data-v></b></span><input type="range" min="0" max="100" step="1" value="${p}"></label><div data-rows></div>
         <div class="tip"><span>Röle, <b>çektiği</b> noktadan daha düşükte <b>bırakır</b>.</span></div>
         <h3>D diyodu ne işe yarar?</h3><p>Akım kesilince bobin yüksek bir <b>ters gerilim</b> üretir. Diyot bunu söndürür, transistörü korur.</p>
@@ -147,9 +148,9 @@ function mountTest(P) {
     const bad = (last && !J.good) || (k > 1 && k < 6 && m[k - 2] !== JOBS[0].m[k - 2]) || (j === 2 && k === 5);
     P.innerHTML = `<p>Bir örnek seç, adımları izle.</p>${chips('j', JOBS.map((x, i) => [String(i), x.n]), String(j))}
       <div class="figure mt-fig">${scene(J, k)}</div>
-      <ol class="kr-rows mt-rows bj-rows" aria-live="polite">${T.map((t, i) => `<li class="${i < k ? (i === k - 1 ? 'now' : 'ok') : ''}"><span>${t}</span><span>${i < k ? R[i] : ''}</span></li>`).join('')}</ol>
-      <div class="${bad ? 'warn' : 'tip'} mt-tip"><span>${tip}</span></div>
-      <button class="btn block" data-go>${last ? `Sıradaki: ${JOBS[nj].n}` : 'Sonraki adım'}</button>`;
+      <button class="btn block" data-go>${last ? `Sıradaki: ${JOBS[nj].n}` : 'Sonraki adım'}</button>
+      <div class="${bad ? 'warn' : 'tip'} mt-tip dy-tip"><span>${tip}</span></div>
+      <ol class="kr-rows mt-rows bj-rows" aria-live="polite">${T.map((t, i) => `<li class="${i < k ? (i === k - 1 ? 'now' : 'ok') : ''}"><span>${t}</span><span>${i < k ? R[i] : ''}</span></li>`).join('')}</ol>`;
     $('[data-go]', P).addEventListener('click', () => { if (last) { j = nj; k = 1; } else k++; draw('[data-go]'); });
     $$('[data-j]', P).forEach((b) => b.addEventListener('click', () => { j = +b.dataset.j; k = 1; draw(); }));
     if (f) $(f, P).focus({ preventScroll: true });
@@ -158,7 +159,7 @@ function mountTest(P) {
 }
 const SUM = `<h3>Kısaca</h3><div class="tbl-wrap"><table class="tbl"><tr><th>Uçlar</th><th>Enerji yok</th><th>Çekili</th></tr>
   <tr><td><b>COM–NC</b></td><td>0 Ω</td><td>OL</td></tr><tr><td><b>COM–NO</b></td><td>OL</td><td>0 Ω</td></tr></table></div>
-  <div class="tip"><span>Bobin (A1–A2) <b>OL</b> ise kopuk, ${nb('<b>0–1 Ω</b>')} ise kısa devredir.</span></div>`;
+  <div class="tip"><span>Sağlam bobinde 50 Ω, 400 Ω, 1 kΩ gibi <b>bir direnç</b> okunur. Bobin (A1–A2) <b>OL</b> ise kopuk, ${nb('<b>0–1 Ω</b>')} ise kısa devredir.</span></div>`;
 
 /* ---------- Alıştırma ---------- */
 const ST = ['Sağlam', 'Bobin kopuk', 'Bobin kısa devre', 'Kontak yapışmış'];
@@ -177,6 +178,11 @@ const FIXED = [
   ['Lamba yalnız röle çekince yansın istiyorsun. Hangi uçları kullanırsın?', 'COM ve NO', ['COM ve NC', 'A1 ve A2', 'NO ve NC'], 'COM–NO, röle çekince kapanır.'],
   ['Bobine ters bağlanan diyot ne yapar?', 'Transistörü korur', ['Röleyi hızlandırır', 'LED\'i yakar', 'Gerilimi artırır'], 'Bobinin ürettiği ters gerilimi söndürür.'],
   ['Rölenin üstünde <b>12 V DC</b> yazıyor. Bu nedir?', 'Bobin gerilimi', ['Kontak gerilimi', 'Çıkış gerilimi'], 'Bobine bu gerilim verilir.'],
+  ['Röle bobinine enerji verildi. <b>NC</b> kontağı ne olur?', 'Açılır', ['Kapanır', 'Değişmez'], 'Palet çekilir: NC açılır, NO kapanır.'],
+  ['Bobinin enerjisi kesilince paleti eski yerine ne döndürür?', 'Yay', ['Kontaklar', 'Diyot', 'Pil'], 'Manyetik alan kaybolur, yay paleti geri çeker.'],
+  ['Sağlam bir röle bobininin direnci ölçülünce ne görülür?', 'Belirli bir direnç (ör. 400 Ω)', ['OL', '0 Ω', 'Sürekli değişen değer'], 'OL kopuk, 0–1 Ω kısa devre demektir.'],
+  ['Röle bobini ile kontak devresi arasında nasıl bir bağlantı vardır?', 'Elektriksel bağlantı yoktur, yalıtılmıştır', ['Aynı devredir', 'Kontaklar bobine seri bağlıdır'], 'Bobin, paleti manyetik alanla hareket ettirir.'],
+  ['Hangisi yaygın bir röle bobin gerilimi <b>değildir</b>?', '230 V DC', ['5 V DC', '12 V DC', '24 V DC'], 'Bobin gerilimleri çoğunlukla 5, 12 ya da 24 V’tur.'],
   ['Koruma diyodunun şeritli ucu nereye bağlanır?', 'Artı tarafa', ['Transistörün beyzine', 'Eksiye'], 'Diyot ters bağlanır: katodu artıya bakar.'],
 ];
 let deck = [];
@@ -194,10 +200,11 @@ export const RELAY_TOPIC = {
   id: 'role', title: 'Röle', short: 'Bobin, NO/NC kontak, transistörle sürme, kontrol',
   html: `
     <div class="seg bb-tabs dy-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalıştır</button><button role="tab" data-t="test">Sağlam mı?</button><button role="tab" data-t="soru">Alıştırma</button>
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="dev">Devrede</button><button role="tab" data-t="test">Sağlam mı?</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">${TANI}</section>
-    <section data-p="calis"><div id="rlA"></div>
+    <section data-p="calis"><div id="rlR"></div></section>
+    <section data-p="dev"><div id="rlA"></div>
       <details class="fold"><summary>Ek bilgi: beyz direnci hesabı</summary><div id="coilCalc"></div></details>
       <details class="fold"><summary>Ek bilgi: Arduino ve röle modülü</summary>
         <p>5 V röle bobini 70–90 mA çeker. Arduino pini en çok 20 mA önerir, bu yüzden <b>transistör gerekir</b>.</p>
@@ -206,7 +213,7 @@ export const RELAY_TOPIC = {
       <details class="fold"><summary>Ek bilgi: kontaktör ve SSR</summary><p><b>Kontaktör:</b> Büyük güçlü röledir. Motor ve panolarda kullanılır.</p><p><b>Katı hal rölesi (SSR):</b> Mekanik parçası yoktur, sessiz ve hızlıdır. Isınır, soğutucu isteyebilir.</p></details></section>
     <section data-p="test"><div id="rlB"></div>${SUM}</section>
     <section data-p="soru"><div id="rlQ"></div></section>`,
-  mount: (el) => { mountRun($('#rlA', el)); mountCoil($('#coilCalc', el)); mountTest($('#rlB', el)); mountMcq($('#rlQ', el), nextQ); mountTabs(el); },
+  mount: (el) => { mountRelay($('#rlR', el)); mountRun($('#rlA', el)); mountCoil($('#coilCalc', el)); mountTest($('#rlB', el)); mountMcq($('#rlQ', el), nextQ); mountTabs(el); },
 };
 
 // Test soruları da kullanır
