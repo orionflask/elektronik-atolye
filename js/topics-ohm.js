@@ -39,8 +39,7 @@ function mountLive(el) {
     <div class="card ev-card"><label class="field oh-rs"><span class="lbl">Direnç ${tR}: <b id="ohRo"></b></span><input id="ohRs" type="range" min="0" max="${R_STEPS.length - 1}" step="1" value="6"></label>
     <div class="ev-row oh-row"><div class="ev-v"><input id="ohVs" type="range" min="1" max="12" step="1" value="9" aria-label="Gerilim" aria-orientation="vertical"></div>${LIVE}</div>
     <p class="oh-vl">Gerilim ${tV}: <b id="ohVo"></b></p>
-    <div class="oh-f oh-one" id="ohF"></div><div class="note ev-msg oh-m1" id="ohM" aria-live="polite"></div></div>
-    <p>Sarı noktalar akımdır. Gerilim akımı <b>iter</b>, direnç akımı <b>zorlaştırır</b>.</p>`;
+    <div class="oh-f oh-one" id="ohF"></div><div class="note ev-msg oh-m1" id="ohM" aria-live="polite"></div></div>`;
   let old = null, I = 0;
   const upd = () => {
     const V = +$('#ohVs', P).value, R = R_STEPS[+$('#ohRs', P).value];
