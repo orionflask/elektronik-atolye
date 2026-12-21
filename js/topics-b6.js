@@ -802,7 +802,7 @@ const RK_HTML = `
             ${rkRes('#e0c393', RK_CARBON, 1, 45, 34, 30)}${rkRes('#e0c393', RK_CARBON, 1.6, 132, 34, 25)}${rkRes('#e0c393', RK_CARBON, 2.3, 239, 34, 23)}
             ${[['1/4 W', 45], ["1/2 W", 132], ['1 W', 239]].map(([t, x]) => `<text x="${x}" y="72" font-size="13" font-weight="700" fill="#17211d" text-anchor="middle">${t}</text>`).join('')}</svg></div>
           <b class="rk-n">Güç</b><p>Gövde büyüdükçe dayandığı güç artar. Gücü yetmeyen direnç <b>aşırı ısınır ve yanar</b>.</p></div>
-          <details class="fold"><summary>Ek bilgi: Tolerans nedir?</summary><p>Direncin gerçek değeri, üstünde yazandan biraz farklı olabilir. Bu farkın sınırına <b>tolerans</b> denir.</p><p>100 Ω, ±%5 bir direnç <b>95 Ω ile 105 Ω</b> arasında çıkabilir.</p></details>` : ''}</div>`).join('')}`;
+          <details class="fold"><summary>Ek bilgi: Tolerans nedir?</summary><p>Direncin gerçek değeri, üstünde yazandan biraz farklı olabilir. Bu farkın sınırına <b>tolerans</b> denir.</p><p>100 Ω, ±%5 bir direnç <b>95 Ω ile 105 Ω</b> arasında çıkabilir.</p></details>` : g === 'ortam' ? '<div class="note">NTC, PTC ve VDR birbirine benzeyebilir. Rengine değil, üstündeki koda bakılır.</div>' : ''}</div>`).join('')}`;
 
 function mountGroups(el) {
   const ch = $$('[data-g]', el);
@@ -814,18 +814,31 @@ function mountGroups(el) {
   show('sabit');
 }
 
-// On bir dirençten dokuzu sorulur (üçü resimden, üçü sembolden, üçü addan resme), arada üç de “Direnç nedir?” sorusu gelir
+// Pot ve Ortam Etkili sekmelerindeki devrelerden sorular; ilk şık doğrudur
+const DEVRE_Q = [
+  { q: 'Hava kararınca gece lambası devresinde ne olur?', a: ['LDR’nin direnci artar, lamba yanar', 'LDR’nin direnci azalır, lamba yanar', 'LDR’nin direnci artar, lamba söner', 'LDR’nin direnci değişmez, lamba yanar'], e: 'Karanlıkta LDR’nin direnci artar. Küçük akım beyze gider, transistör açılır, lamba yanar.' },
+  { q: 'Gece lambası devresinde gündüz küçük akım nereden geçer?', a: ['LDR’den', 'Transistörün beyzinden', 'Lambadan', 'Hiçbir yerden'], e: 'Aydınlıkta LDR’nin direnci azdır, akım kolay yoldan gider. Beyze akım gitmediği için lamba sönüktür.' },
+  { q: 'Fanlı devrede hava ısınınca ne olur?', a: ['NTC’nin direnci azalır, fan döner', 'NTC’nin direnci artar, fan döner', 'NTC’nin direnci azalır, fan durur', 'NTC’nin direnci değişmez, fan durur'], e: 'Sıcakta NTC’nin direnci azalır. Beyze akım gider, transistör açılır, fan döner.' },
+  { q: 'Motor zorlanınca ona seri bağlı PTC ısınıyor. Motor neden durur?', a: ['PTC’nin direnci çok artar, akım çok azalır', 'PTC’nin direnci azalır, akım artar', 'PTC motorun gerilimini yükseltir', 'PTC akımın yönünü değiştirir'], e: 'PTC ısınınca direnci hızla artar. Akım çok azaldığı için motor durur ve yanmaktan korunur.' },
+  { q: 'Şimşek çakınca prizdeki fazla akım nereden geçer?', a: ['VDR’den', 'TV’den', 'Lambadan', 'Hiçbir yerden'], e: 'Gerilim yükselince VDR’nin direnci çok azalır. Fazla akım VDR’den geçer, TV korunur.' },
+  { q: 'Prizde 230 V varken VDR ne yapar?', a: ['Direnci çok fazladır, akım geçirmez', 'Direnci çok azdır, akımı üstüne alır', 'Gerilimi 230 V’a yükseltir', 'TV’nin akımını keser'], e: 'Normal gerilimde VDR devrede yokmuş gibi durur. Gerilim çok yükselince devreye girer.' },
+  { q: 'Potun 2–3 arası LED’e seri bağlı. Mili çevirince bu direnç azalıyor. LED ne yapar?', a: ['Daha parlak yanar', 'Daha sönük yanar', 'Hiç değişmez', 'Rengi değişir'], e: 'Direnç azalınca akım artar, LED daha parlak yanar.' },
+  { q: '10 kΩ’luk potun 1–2 arası 3 kΩ. 2–3 arası kaçtır?', a: ['7 kΩ', '3 kΩ', '10 kΩ', '13 kΩ'], e: 'İki parçanın toplamı hep potun değeridir: 3 kΩ + 7 kΩ = 10 kΩ.' },
+];
+
+// 12 soru: sembolden, resimden, addan resme ve “Nedir?”den ikişer, devrelerden dört.
+// PTC resimden sorulmaz: gerçekte NTC ve VDR'ye benzeyebilir, renginden ayırt edilmez
 const RK_ALL = Object.entries(RK_GROUPS).flatMap(([g, [gn, , list]]) => list.map(([k, n, sy, d]) => ({ k, n, sy, d, g, gn })));
 function rkQuestions() {
-  const syms = shuffle(RK_ALL.filter((r) => r.sy !== 'sabit')).slice(0, 3);
-  const rest = shuffle(RK_ALL.filter((r) => !syms.includes(r)));
+  const syms = shuffle(RK_ALL.filter((r) => r.sy !== 'sabit')).slice(0, 2);
+  const rest = shuffle(RK_ALL.filter((r) => !syms.includes(r) && r.k !== 'ptc'));
   const make = (t) => (r) => {
     // Sembol sorusunda sabit dirençler seçenek olmaz (hepsinin sembolü aynı)
-    const pool = shuffle(RK_ALL.filter((x) => x !== r && (t !== 'sym' || x.sy !== 'sabit')));
+    const pool = shuffle(RK_ALL.filter((x) => x !== r && (t === 'sym' ? x.sy !== 'sabit' : x.k !== 'ptc')));
     return { t, r, set: Math.random() < 0.5 ? RK_SYM : RK_SYM2, opts: shuffle([r, ...pool.slice(0, 3)]) };
   };
-  return shuffle([...syms.map(make('sym')), ...rest.slice(0, 3).map(make('pic')), ...rest.slice(3, 6).map(make('ad')),
-    ...shuffle(NEDIR_Q).slice(0, 3).map((x) => { const r = { n: x.a[0], d: x.e, soz: x.q }; return { t: 'soz', r, opts: shuffle([r, ...x.a.slice(1).map((n) => ({ n }))]) }; })]);
+  return shuffle([...syms.map(make('sym')), ...rest.slice(0, 2).map(make('pic')), ...rest.slice(2, 4).map(make('ad')),
+    ...[...shuffle(NEDIR_Q).slice(0, 2), ...shuffle(DEVRE_Q).slice(0, 4)].map((x) => { const r = { n: x.a[0], d: x.e, soz: x.q }; return { t: 'soz', r, opts: shuffle([r, ...x.a.slice(1).map((n) => ({ n }))]) }; })]);
 }
 
 function mountKinds(el) {
@@ -1844,7 +1857,7 @@ export const Q6 = [
   { t: 'breadboard', q: 'Entegreler (ör. 555) breadboarda nasıl takılır?', a: ['Orta oluğun üzerine, iki sıra bacak oluğun iki yanına gelecek şekilde', 'Besleme hattına', 'Tüm bacakları aynı sütuna', 'Breadboarda takılamaz'], e: 'Oluk üst ve alt yarıyı ayırdığı için entegrenin karşılıklı bacakları birbirine bağlanmaz; her bacak ayrı bir sütuna düşer.' },
   { t: 'breadboard', q: 'Breadboard ile hangisi yapılmamalıdır?', a: ['Şebeke gerilimiyle (230 V) devre kurmak', 'LED devresi kurmak', 'Elemanları söküp yeniden kullanmak', '5 V ile entegre beslemek'], e: 'Breadboard küçük gerilim ve akımlı deneyler içindir; şebeke gerilimi hayati tehlike yaratır.' },
   // direnç türleri
-  ...NEDIR_Q.map((x) => ({ t: 'direnc-turleri', ...x })),
+  ...[...NEDIR_Q, ...DEVRE_Q].map((x) => ({ t: 'direnc-turleri', ...x })),
   { t: 'direnc-turleri', q: 'Işık şiddeti arttıkça direnci azalan eleman hangisidir?', a: ['LDR', 'NTC', 'PTC', 'Trimpot'], e: 'LDR ışığa duyarlı dirençtir: aydınlıkta küçük, karanlıkta çok büyük direnç gösterir.' },
   { t: 'direnc-turleri', q: 'Sıcaklık arttıkça direnci artan eleman hangisidir?', a: ['PTC', 'NTC', 'LDR', 'Karbon direnç'], e: 'PTC pozitif sıcaklık katsayılıdır; sıcaklıkla direnci artar.' },
   { t: 'direnc-turleri', q: 'Devre kurulurken bir kez tornavidayla ayarlanıp sonra dokunulmayan direnç hangisidir?', a: ['Trimpot', 'Potansiyometre', 'Reosta', 'NTC'], e: 'Trimpot ayar için kullanılır ve genelde bir kez ayarlanır. Potansiyometre elle sık sık ayarlanır.' },
