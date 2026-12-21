@@ -194,7 +194,7 @@ export function mountFoy(el, bid, n) {
       <h1>${u.title}</h1>
       <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri"><button role="tab" data-t="hazir">Hazırlık</button><button role="tab" data-t="olc">${u.tab || 'Ölç'}</button><button role="tab" data-t="sonuc">Sonuç</button></div>
       <section data-p="hazir">
-        <p>${u.amac}</p>
+        <p><b>Amaç:</b> ${u.amac}</p>
         <div class="chips fy-mat" aria-label="Malzemeler">${u.malzeme.map((x) => `<span>${x}</span>`).join('')}</div>
         ${u.note ? `<div class="note">${u.note}</div>` : `<div class="warn"><b>Güvenlik</b>${u.warn || 'Devreyi kurarken ve değiştirirken <b class="in">enerjiyi kes</b>. Enerjiyi öğretmenin kontrol ettikten sonra ver.'}</div>`}
         ${u.inputs.length ? `<h2>${u.inH || 'Kullandığın değerler'}</h2>${u.inP ? `<p>${u.inP}</p>` : ''}` : ''}
