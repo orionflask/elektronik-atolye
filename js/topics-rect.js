@@ -57,7 +57,7 @@ function figRect(k, half, ask) {
     <path d="${c.wire}"/>${load(...c.R)}${d ? `<path d="${d}" stroke="${CI}" stroke-width="5" stroke-opacity=".55"/>` : ''}${load(...c.R)}
     ${c.D.map(([n, x, y, r, lx, ly]) => `${dio(x, y, r, on ? (on.includes(n) ? 'on' : 'off') : '', c.s)}${label(lx, ly, n, 15)}`).join('')}${ar.map(chev).join('')}
     ${label(c.R[0] - 16, c.R[1] + 35, 'R', 16, 'end')}${pol(c.a, c.b, half)}`,
-  ` role="img" aria-label="${c.n} ile ${c.w === 'yarim' ? 'yarım' : 'tam'} dalga doğrultma devresi${half ? `, ${half === '+' ? 'artı' : 'eksi'} yarım periyot` : ''}${on ? `, iletimde: ${on.join(', ') || 'yok'}` : ''}"`);
+  ` role="img" aria-label="${c.n} ile ${c.w === 'yarim' ? 'yarım' : 'tam'} dalga doğrultma devresi${half ? `, ${half === '+' ? 'pozitif' : 'negatif'} alternans` : ''}${on ? `, iletimde: ${on.join(', ') || 'yok'}` : ''}"`);
 }
 const ecap = (x, y, n, dy = 14) => `<path d="M${x - 17} ${y}H${x + 17}" stroke-width="4"/><path d="M${x - 17} ${y + 17}Q${x} ${y + 5} ${x + 17} ${y + 17}" stroke-width="4"/>${label(x - 24, y - 4, '+', 17)}${label(x + (dy > 20 ? 8 : 24), y + dy, n, 15, 'start')}`;
 const src = `<rect x="6" y="28" width="66" height="104" rx="6" fill="var(--card-2)"/><path d="M28 64L54 80L28 96Z" transform="translate(-2 0)"/><path d="M52 64V96" stroke-width="4"/>${label(39, 122, 'Köprü', 14)}${label(82, 36, '+', 17)}${label(82, 124, '−', 17)}`;
@@ -97,9 +97,9 @@ function mountRect(P) {
   let k = 'yarim', h = '+';
   const draw = (f) => {
     const s = SAY[k], on = CIR[k].flow[h][2];
-    P.innerHTML = `<p>Yarım periyodu değiştir, akımın yoluna bak.</p>${chips('k', Object.entries(CIR).map(([a, c]) => [a, c.n]), k)}
+    P.innerHTML = `<p>Alternansı değiştir, akımın yoluna bak.</p>${chips('k', Object.entries(CIR).map(([a, c]) => [a, c.n]), k)}
       <div class="figure">${figRect(k, h)}</div>
-      <div class="rc-half"><button class="btn ${h === '+' ? '' : 'ghost'}" data-h="+" aria-pressed="${h === '+'}">+ yarım</button><button class="btn ${h === '−' ? '' : 'ghost'}" data-h="−" aria-pressed="${h === '−'}">− yarım</button></div>
+      <div class="rc-half"><button class="btn ${h === '+' ? '' : 'ghost'}" data-h="+" aria-pressed="${h === '+'}">Pozitif alternans</button><button class="btn ${h === '−' ? '' : 'ghost'}" data-h="−" aria-pressed="${h === '−'}">Negatif alternans</button></div>
       <p class="rc-say" aria-live="polite">${s[h]}</p>${waves(CIR[k].w, h)}
       ${rows([['Çıkış', CIR[k].w === 'yarim' ? 'Yarım dalga, 50 Hz' : 'Tam dalga, 100 Hz'], ['İletimde', on.join(' ve ') || 'Yok'], ['Kayıp', s.d]])}
       <div class="tip"><span>${s.note}</span></div>
@@ -176,9 +176,9 @@ const FIXED = [
   ['Kondansatör büyürse dalgalanma ne olur?', 'Azalır', ['Artar', 'Değişmez'], 'Daha çok enerji depolar, daha yavaş boşalır.'],
   ['Köprü doğrultmada akım aynı anda kaç diyottan geçer?', '2', ['1', '3', '4'], 'Biri gidişte, biri dönüşte iletir.'],
   ['Şebeke 50 Hz. Tam dalga çıkışın frekansı kaçtır?', '100 Hz', ['50 Hz', '25 Hz', '200 Hz'], 'Her periyotta iki tepe oluşur.'],
-  ['Yarım dalga doğrultmada negatif yarım periyotta çıkış ne olur?', 'Sıfır olur', ['Negatif olur', 'İki katına çıkar'], 'Diyot ters polarmalıdır, akım geçmez.'],
+  ['Yarım dalga doğrultmada negatif alternansta çıkış ne olur?', 'Sıfır olur', ['Negatif olur', 'İki katına çıkar'], 'Diyot ters polarmalıdır, akım geçmez.'],
   ['Hangi doğrultma devresi orta uçlu trafo ister?', 'İki diyotlu tam dalga', ['Köprü', 'Tek diyotlu yarım dalga'], 'Orta uç, iki diyotun ortak dönüş yoludur.'],
-  ['Köprü doğrultmada pozitif yarım periyotta hangi diyotlar iletir?', 'D1 ve D2', ['D3 ve D4', 'Dördü birden', 'Hiçbiri'], 'Negatif yarım periyotta D3 ve D4 iletir.'],
+  ['Köprü doğrultmada pozitif alternansta hangi diyotlar iletir?', 'D1 ve D2', ['D3 ve D4', 'Dördü birden', 'Hiçbiri'], 'Negatif alternansta D3 ve D4 iletir.'],
   ['Filtre devresinde bobinin görevi nedir?', 'Akım değişimine karşı koyar', ['Enerjiyi depolayıp geri verir', 'AC’yi DC’ye çevirir', 'Gerilimi yükseltir'], 'Böylece dalgalanma azalır.'],
   ['Pi filtrede bobin nereye bağlanır?', 'İki kondansatörün arasına, seri', ['Yüke paralel', 'Trafonun girişine'], 'Bobin akımdaki değişime karşı koyar.'],
 ];
