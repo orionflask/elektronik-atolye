@@ -819,3 +819,6 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .sp-w b { color: inherit; }
 .sp-no { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 10px; }
 .sp-no .chip { padding: 0; min-height: 40px; justify-content: center; text-align: center; }
+.kr-ul { margin: 6px 0 0; padding-left: 1.2em; }
+.kr-ul li { margin: 4px 0; }
+.kr-ul b { display: inline !important; color: inherit; }
