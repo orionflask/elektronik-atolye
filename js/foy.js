@@ -86,7 +86,7 @@ const UYG = {
     rows: (v) => [
       ['Direnç', 'R', v.R, 'R', '<b>Kaynağı bağlamadan</b> önce direnci ölç. Kademe: <b>Ω</b>.', () => single('R'), 'Renk kodundan'],
       ['Direncin gerilimi', 'V', v.E, 'V', 'Devreyi kur, enerjiyi aç. Probları direncin <b>iki ucuna</b> değdir. Kademe: <b>DCV</b>.', () => serial(['R'], 0, volt(v)), 'V = E'],
-      ['Devre akımı', 'A', v.E / v.R, 'I', 'Enerjiyi kes, devreyi aç, multimetreyi <b>araya</b> bağla. Kademe: <b>mA</b>. Enerjiyi ver.', () => serial(['R'], 'I', volt(v)), 'I = E / R'],
+      ['Devre akımı', 'A', v.E / v.R, 'I', 'Enerjiyi kes, bir kabloyu çıkar, multimetreyi <b>araya</b> bağla. Kademe: <b>mA</b>. Enerjiyi ver.', () => serial(['R'], 'I', volt(v)), 'I = E / R'],
     ],
     extra: (m) => (m[1] > 0 && m[2] > 0 ? `<span class="oh-f">R = V / I = ${si(m[1], 'V')} / ${si(m[2], 'A')} = <b>${si(m[1] / m[2], 'Ω')}</b></span>${m[0] > 0 ? `<span>Direnci tek başına <b>${si(m[0], 'Ω')}</b> ölçmüştün. İkisi yakın olmalı.</span>` : ''}` : ''),
     after: 'Kaynak gerilimini değiştir, yeniden ölç. Gerilim artınca akım da <b>aynı oranda</b> artar.',
