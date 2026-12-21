@@ -147,10 +147,35 @@ function mountWork(P) {
   };
   draw();
 }
-const WORK_HTML = `<div class="note"><span>Kondansatör dolunca <b class="in">doğru akımı</b> geçirmez, <b class="in">alternatif akımı</b> geçirir.</span></div>
-  <details class="fold"><summary>Ek bilgi: dolma süresi</summary>
-    <p>Direnç üzerinden dolan kondansatör <b>1τ</b> sürede yaklaşık %63, <b>5τ</b> sürede tam dolar.</p>
-    <div class="formula">τ = R × C</div><p>Örnek: 10 kΩ ve 100 µF için τ = 1 saniye. Tam dolması yaklaşık 5 saniye sürer.</p></details>`;
+// Şarj ve deşarj eğrisi: yatayda 1τ = 50 birim, düşeyde %100 = 140 birim
+function curveFig(up) {
+  const X = (t) => 46 + t * 50, Y = (p) => 168 - p * 140, v = (t) => (up ? 1 - Math.exp(-t) : Math.exp(-t));
+  let d = ''; for (let t = 0; t <= 5.4; t += 0.1) d += `${d ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(v(t)).toFixed(1)}`;
+  const P = up ? [63, 86, 95, 98, 99] : [37, 14, 5, 2, 1];
+  return svg('0 0 330 216', `<path d="${d}V168H46Z" fill="${GRN}" fill-opacity=".10" stroke="none"/>
+    <path d="M46 28H318" stroke-width="1.200" stroke-dasharray="5 5" opacity=".5"/>${P.map((_, n) => `<path d="M${X(n + 1)} ${Y(v(n + 1)) + (up ? 30 : 0)}V168" stroke-width="1.200" stroke-dasharray="3 4" opacity=".6"/>`).join('')}
+    <path d="M46 14V168H324" stroke-width="2.200"/><path d="M41 20L46 11L51 20M318 163L327 168L318 173" stroke-width="2.200"/>
+    <path d="${d}" stroke="${GRN}" stroke-width="4"/>
+    ${P.map((p, n) => `<circle cx="${X(n + 1)}" cy="${Y(v(n + 1))}" r="5" fill="var(--bad)" stroke="var(--card-2)" stroke-width="1.500"/>${label(X(n + 1) + (up ? (n ? 0 : 7) : n ? 0 : 8), Y(v(n + 1)) + (up ? 21 : -12), `%${p}`, 14, n ? 'middle' : 'start')}${label(X(n + 1), 186, `${n + 1}τ`, 14)}`).join('')}
+    ${label(38, 33, '%100', 12, 'end')}${label(38, 172, '0', 13, 'end')}${label(58, 14, 'Gerilim', 13, 'start')}${label(324, 206, 'Zaman', 13, 'end')}`, ` role="img" aria-label="${up ? 'Şarj eğrisi: 1τ sonunda yüzde 63, 5τ sonunda yüzde 99 dolu' : 'Deşarj eğrisi: 1τ sonunda yüzde 37, 5τ sonunda yüzde 1 kalır'}"`);
+}
+const CURVE = {
+  sarj: ['Şarj (dolma)', true, [['İlk anda', 'Kondansatör boştur, akım en büyüktür. Gerilim <b>hızlı</b> yükselir.'], ['Doldukça', 'Gerilimi kaynağınkine yaklaşır, akım azalır. Yükseliş <b>yavaşlar</b>.'], ['5τ sonra', '<b>Dolmuş</b> sayılır, akım kesilir.']]],
+  desarj: ['Deşarj (boşalma)', false, [['İlk anda', 'Kondansatör doludur, akım en büyüktür. Gerilim <b>hızlı</b> düşer.'], ['Boşaldıkça', 'Gerilimi azalır, akım da azalır. Düşüş <b>yavaşlar</b>.'], ['5τ sonra', '<b>Boşalmış</b> sayılır, akım kesilir.']]],
+};
+function mountCurve(P) {
+  const draw = (k) => {
+    const [, up, R] = CURVE[k];
+    P.innerHTML = `<h3>Şarj ve deşarj eğrisi</h3>
+      <div class="chips cp-3 da-f">${Object.entries(CURVE).map(([x, [t]]) => `<button class="chip ${x === k ? 'on' : ''}" data-c="${x}" aria-pressed="${x === k}">${t}</button>`).join('')}</div>
+      <div class="figure cp-cur">${curveFig(up)}</div>
+      <ul class="ms-key">${R.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>
+      <div class="note"><b>τ (tau) nedir?</b>Zaman sabitidir. Direnç ya da kondansatör büyüdükçe süre uzar.<div class="formula">τ = R × C</div>10 kΩ ve 100 µF için τ = 1 saniye. Kondansatör yaklaşık <b class="in">5 saniyede</b> ${up ? 'dolar' : 'boşalır'}.</div>`;
+    $$('[data-c]', P).forEach((b) => b.addEventListener('click', () => { draw(b.dataset.c); $(`[data-c=${b.dataset.c}]`, P).focus({ preventScroll: true }); }));
+  };
+  draw('sarj');
+}
+
 
 /* ---------- Kod oku ---------- */
 // 104 -> 100 nF. 1000 pF'tan küçükler pF, 1 000 000 pF ve üstü µF yazılır
@@ -259,7 +284,10 @@ const FIXED = [
   ['Kondansatör hangi akımı <b>geçirir</b>?', 'Alternatif akımı (AC)', ['Doğru akımı (DC)', 'İkisini de aynı geçirir'], 'DC’de dolar ve akım kesilir. AC’de sürekli dolup boşalır.'],
   ['Hoparlöre <b>kondansatör üzerinden pil</b> bağladın. Ne duyarsın?', 'Bir kez kısa bir “pıt” sesi', ['Kesintisiz bir ses', 'Gittikçe yükselen bir ses'], 'Akım yalnız kondansatör dolarken geçer.'],
   ['Yükselteç ile hoparlör arasındaki kondansatör ne yapar?', 'DC’yi tutar, sesi geçirir', ['Sesi yükseltir', 'DC’yi geçirir, sesi tutar'], 'Buna kuplaj kondansatörü denir, hoparlörü DC’den korur.'],
-  ['AC’nin <b>frekansı artarsa</b> kondansatör onu nasıl geçirir?', 'Daha kolay', ['Daha zor', 'Hiç geçirmez'], 'İnce seslerin frekansı yüksektir, kondansatörden daha kolay geçer.'],
+  ['AC’nin <b>frekansı artarsa</b> kondansatör onu nasıl geçirir?', 'Daha kolay', ['Daha zor', 'Hiç geçirmez'], 'Frekans arttıkça kondansatörün gösterdiği zorluk azalır.'],
+  ['Frekans <b>düşünce</b> hoparlöre giden gerilim neden azalır?', 'Kondansatörün zorluğu arttığı için', ['Hoparlör ısındığı için', 'Kondansatör boşaldığı için'], 'Gerilimin daha büyük kısmı kondansatörde kalır.'],
+  ['Şarj olan kondansatör <b>5τ</b> sonra ne durumdadır?', 'Dolmuş sayılır', ['Yarı doludur', 'Boşalmıştır'], '1τ sonunda %63, 5τ sonunda %99 dolar.'],
+  ['Kondansatör dolarken gerilimi nasıl yükselir?', 'Önce hızlı, sonra yavaş', ['Önce yavaş, sonra hızlı', 'Hep aynı hızda'], 'Kondansatör doldukça akım azalır, yükseliş yavaşlar.'],
   ['Kondansatörün <b>görevi</b> nedir?', 'Elektrik yükünü depolamak', ['Akımı tek yönde geçirmek', 'Gerilimi yükseltmek'], 'Depoladığı yükü gerektiğinde geri verir.'],
 ];
 const JQ = [[10, 10], [100, 100], [30, 30, 30], [20, 20], [15, 10], [12, 6, 4]];
@@ -281,7 +309,7 @@ export const CAP_TOPIC = {
       <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="dcac" data-full="DC ve AC’ye tepkisi">DC-AC</button><button role="tab" data-t="kod" data-full="Kod oku">Kod</button><button role="tab" data-t="bagla">Bağla</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">
-      <p><b>Kondansatör</b>, elektrik yükünü depolayan elemandır. <b>C</b> harfi ile temsil edilir.</p>
+      <p><b>Kondansatör</b>, elektrik yükünü depolayan devre elemanıdır. <b>C</b> harfi ile temsil edilir.</p>
       <p>Kondansatörün yük depolama özelliğine <b>kapasite</b> denir. Kapasitenin birimi <b>faraddır (F)</b>.</p>
       <div id="cpP"></div>
       <h3>Türleri</h3>${KINDS_HTML}
@@ -289,12 +317,12 @@ export const CAP_TOPIC = {
       <ul class="ms-key"><li><b>100 µF</b><span>Kapasitesi</span></li><li><b>25 V</b><span>Dayanabileceği <b>en yüksek</b> gerilim. Devrenin geriliminden büyük olanı seç.</span></li></ul>
       <div class="warn"><b>Patlayabilir</b>Ters bağlarsan ya da üstünde yazan gerilimi aşarsan ısınır, şişer ve patlar.</div>
     </section>
-    <section data-p="calis"><div id="cpW"></div>${WORK_HTML}</section>
+    <section data-p="calis"><div id="cpW"></div><div id="cpC"></div></section>
     <section data-p="dcac"><div id="cpD"></div></section>
     <section data-p="kod"><div id="cpA"></div></section>
     <section data-p="bagla"><div id="cpB"></div></section>
     <section data-p="soru"><div id="cpQ"></div></section>`,
-  mount: (el) => { mountPlates($('#cpP', el)); mountCode($('#cpA', el)); mountWork($('#cpW', el)); mountDcAc($('#cpD', el)); mountMcq($('#cpQ', el), capQ); mountJoin($('#cpB', el)); mountTabs(el); },
+  mount: (el) => { mountPlates($('#cpP', el)); mountCode($('#cpA', el)); mountWork($('#cpW', el)); mountCurve($('#cpC', el)); mountDcAc($('#cpD', el)); mountMcq($('#cpQ', el), capQ); mountJoin($('#cpB', el)); mountTabs(el); },
 };
 
 // Test soruları da kullanır

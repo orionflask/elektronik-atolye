@@ -1,7 +1,7 @@
 // Kondansatörün DC ve AC'ye tepkisi: kaynak, seri kondansatör, hoparlör ve iki gerilim eğrisi
 import { $, $$, animate, calm } from './util.js';
 
-const W = 340, H = 292, EL = '#2f7de0', POS = '#d33a2c', TAU = 0.2, SPAN = 4;
+const W = 340, H = 292, EL = '#2f7de0', POS = '#d33a2c', TAU = 0.1456, SPAN = 4;
 const XS = 44, XC = 170, XH = 278, YU = 34, YA = 136, SP = 17;
 // Elektronların yolu: sol levha, kaynak, alt tel, hoparlör, sağ levha
 const PATH = [[XC - 8, YU], [XS, YU], [XS, YA], [XH, YA], [XH, YU], [XC + 8, YU]];
@@ -11,15 +11,16 @@ const at = (d) => { for (const [a, b, l] of SEG) { if (d <= l) return [a[0] + ((
 const MODE = {
   dc: { t: 'DC', dc: 6, ac: 0, lo: -3.5, hi: 8.5 },
   ac: { t: 'AC', dc: 0, ac: 2.5, lo: -4, hi: 4 },
-  ses: { t: 'Ses devresi', dc: 6, ac: 2, lo: -3.5, hi: 9 },
+  ses: { t: 'Ses devresi', dc: 6, ac: 2.5, lo: -3.5, hi: 9 },
 };
-const FREQ = { kalin: ['Kalın ses', 0.55], ince: ['İnce ses', 2.2] };
+// Gerçek devre: 100 µF, 8 Ω. Eğride 100 Hz = 0,55, 400 Hz = 2,2; TAU gerçek oranı verir
+const FREQ = { dusuk: ['Düşük: 100 Hz', 0.55, '16 Ω', '1,1 V'], yuksek: ['Yüksek: 400 Hz', 2.2, '4 Ω', '2,2 V'] };
 const MSG = {
   dc: 'Pil bağlandı, kondansatör <b>doluyor</b>. Hoparlörden kısa bir “pıt” sesi gelir.',
   dolu: 'Kondansatör <b>doldu</b>, DC artık geçmiyor. Hoparlör <b>susar</b>.',
-  kalin: 'Kondansatör sürekli dolup boşalır. Elektronlar yalıtkandan geçmez, <b>gidip gelir</b>. Hoparlör bu yüzden çalışır.',
-  ince: 'İnce sesin <b>frekansı yüksektir</b>. Kondansatör onu kalın sesten daha kolay geçirir.',
-  ses: 'Yükselteçten 6 V DC ile ses <b>birlikte</b> gelir. Kondansatör DC’yi tutar, hoparlöre <b>yalnız ses</b> geçer.',
+  dusuk: 'Frekans <b>düşünce</b> kondansatörün akıma gösterdiği zorluk <b>artar</b>. Gerilimin bir kısmı onda kalır, hoparlöre <b>azalarak</b> gider.',
+  yuksek: 'Frekans <b>yükselince</b> kondansatörün zorluğu azalır. Gerilimin <b>çoğu</b> hoparlöre gider.',
+  ses: 'Yükselteçten 6 V DC ile ses <b>birlikte</b> gelir. Kondansatör DC’yi tutar, hoparlöre <b>yalnız ses</b> gider.',
 };
 
 export function mountDcAc(P) {
@@ -29,10 +30,13 @@ export function mountDcAc(P) {
     <div class="chips cp-3 da-f">${Object.entries(FREQ).map(([k, [t]]) => `<button class="chip" data-f="${k}">${t}</button>`).join('')}</div>
     <button class="btn ghost block" data-re>Pili yeniden bağla</button>
     <div class="tip ev-msg da-msg" aria-live="polite"></div>
-    <div class="tbl-wrap"><table class="tbl"><tr><th>Gelen</th><th>Kondansatör</th></tr><tr><td><b>DC</b></td><td>Dolar, sonra geçirmez</td></tr><tr><td><b>AC</b></td><td>Geçirir</td></tr><tr><td><b>AC</b>, frekansı yüksek</td><td>Daha kolay geçirir</td></tr></table></div>
+    <ol class="kr-rows mt-rows cp-rows da-r" aria-live="polite"></ol>
+    <h3>AC kondansatörden nasıl geçer?</h3>
+    <ol class="tr-ol"><li>AC’nin yönü sürekli değişir. Kondansatör bir yönde dolar, boşalır, sonra öbür yönde dolar.</li><li>Elektronlar yalıtkandan <b>geçmez</b>. Her dolup boşalmada teldeki elektronlar <b>ileri geri</b> gider.</li><li>Bu hareket akımdır ve hoparlörün bobininden de geçer. Bobin hoparlörün zarını titreştirir, <b>ses çıkar</b>.</li></ol>
+    <details class="fold"><summary>Ek bilgi: zorluk nasıl hesaplanır?</summary><p>Kondansatörün AC’ye gösterdiği zorluğa <b>kapasitif reaktans</b> (X<sub>C</sub>) denir, birimi ohmdur.</p><div class="formula">X<sub>C</sub> = 1 ÷ (2 × π × f × C)</div><p>Buradaki devrede C = 100 µF, hoparlör 8 Ω. X<sub>C</sub>, 100 Hz’de yaklaşık 16 Ω, 400 Hz’de yaklaşık 4 Ω olur. Frekans 4 katına çıkınca zorluk 4’te 1’e iner.</p></details>
     <div class="note"><b>Ses devresinde neden var?</b>DC hoparlörün bobinini ısıtır, yakabilir. Araya konan kondansatör hoparlörü korur. Buna <b class="in">kuplaj kondansatörü</b> denir.</div>`;
   const cv = $('canvas', P), g = cv.getContext('2d'), still = calm();
-  let mode = 'dc', fq = 'kalin', t = 0, vc = 0, vi = 0, vo = 0, amp = 0, hist = [], msg = '', wave = 0;
+  let mode = 'dc', fq = 'dusuk', t = 0, vc = 0, vi = 0, vo = 0, amp = 0, hist = [], msg = '', wave = 0;
   const say = (k) => { if (k !== msg) { msg = k; $('.ev-msg', P).innerHTML = MSG[k]; } };
   const step = (dt) => {
     const m = MODE[mode], n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
@@ -42,7 +46,7 @@ export function mountDcAc(P) {
       vc += ((vi - vc) * h) / TAU; vo = vi - vc; hist.push([t, vi, vo]);
     }
     while (hist.length && hist[0][0] < t - SPAN) hist.shift();
-    amp = Math.max(Math.abs(vo), amp * Math.exp(-dt / 0.35)); wave += dt * (fq === 'ince' && mode !== 'dc' ? 2.2 : 1);
+    amp = Math.max(Math.abs(vo), amp * Math.exp(-dt / 0.35)); wave += dt * (fq === 'yuksek' && mode !== 'dc' ? 2.2 : 1);
     say(mode === 'dc' ? (t > 1.9 ? 'dolu' : 'dc') : mode === 'ac' ? fq : 'ses');
   };
   const draw = () => {
@@ -101,10 +105,12 @@ export function mountDcAc(P) {
     $$('[data-m]', P).forEach((b) => { const on = b.dataset.m === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $$('[data-f]', P).forEach((b) => { const on = b.dataset.f === fq; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('.da-f', P).hidden = mode === 'dc'; $('[data-re]', P).hidden = mode !== 'dc';
+    const F = FREQ[fq]; $('.da-r', P).hidden = mode === 'dc';
+    $('.da-r', P).innerHTML = [['Kaynaktan gelen ses', '2,5 V'], ['Kondansatörün zorluğu', F[2]], ['Hoparlöre giden ses', `<b>${F[3]}</b>`]].map(([a, b], i) => `<li class="${i === 2 ? 'now' : 'ok'}"><span>${a}</span><span>${b}</span></li>`).join('');
     for (let i = 0; i < (still ? 400 : mode === 'dc' ? 0 : 250); i++) step(0.016);
     if (mode === 'dc' && !still) say('dc');
   };
-  $$('[data-m]', P).forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m; fq = 'kalin'; start(); }));
+  $$('[data-m]', P).forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m; fq = 'dusuk'; start(); }));
   $$('[data-f]', P).forEach((b) => b.addEventListener('click', () => { fq = b.dataset.f; start(); }));
   $('[data-re]', P).addEventListener('click', start);
   start(); animate(cv, (dt) => { if (!still) step(dt); draw(); });

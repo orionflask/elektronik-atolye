@@ -851,3 +851,6 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .da-f[hidden], [data-re][hidden] { display: none; }
 .da-msg { min-height: 6.4em; margin-top: 10px; }
 @media (max-width: 350px) { .bb-tabs.tab6 button { font-size: .72rem; padding: 9px 1px; } .da-msg { min-height: 7em; } }
+.cp-cur svg { max-height: 260px; }
+.kr-rows.da-r li { grid-template-columns: minmax(0, 1fr) auto; }
+.kr-rows.da-r[hidden] { display: none; }
