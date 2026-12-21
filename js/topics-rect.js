@@ -76,7 +76,7 @@ const STEP = [
 function mountSteps(P) {
   let s = 0;
   const draw = (f) => {
-    P.innerHTML = `<p>Elektronik devreler <b>DC</b> ile çalışır, prizde ise <b>AC</b> vardır. Çevirme dört adımda yapılır.</p><p>Bir adıma dokun.</p>
+    P.innerHTML = `<p><b>Doğrultma devresi (doğrultmaç)</b>, AC gerilimi diyotlar yardımıyla <b>dalgalı DC</b> gerilime çeviren devredir. <b>Yarım dalga</b> ve <b>tam dalga</b> olmak üzere iki çeşittir.</p><p>Elektronik devreler DC ile çalışır, prizde ise AC vardır. Çevirme dört adımda yapılır.</p><p>Bir adıma dokun.</p>
       <div class="rc-steps">${STEP.map(([n, , w], i) => `<button data-i="${i}" aria-pressed="${i === s}" class="${i === s ? 'on' : ''}"><span class="rc-no">${i + 1}</span><svg viewBox="0 0 120 56" aria-hidden="true"><rect width="120" height="56" rx="6" fill="${BG}"/><path d="${Array.from({ length: 101 }, (_, j) => `${j ? 'L' : 'M'}${10 + j} ${(52 - w(j / 50) * 48).toFixed(1)}`).join('')}" stroke="${i ? OUT : IN}" stroke-width="3.500" fill="none"/></svg><b>${n}</b></button>`).join('')}</div>
       <div class="note" aria-live="polite"><b>${STEP[s][0]}</b>${STEP[s][1]}</div>`;
     $$('[data-i]', P).forEach((b) => b.addEventListener('click', () => { s = +b.dataset.i; draw(1); }));
@@ -131,9 +131,10 @@ function mountFil(P) {
   };
   draw();
 }
-const FIL = `<div class="note"><b>Nasıl çalışır?</b>Kondansatör yüke <b class="in">paraleldir</b>. Tepede dolar, gerilim düşerken boşalıp yükü besler.</div>
+const FIL = `<p><b>Filtre devresi</b>, dalgalı DC gerilimi düzgün hâle getirir. Kondansatör enerji depolayıp geri verir, bobin akım değişimine karşı koyar.</p>
+  <div class="note"><b>Nasıl çalışır?</b>Kondansatör yüke <b class="in">paraleldir</b>. Tepede dolar, gerilim düşerken boşalıp yükü besler.</div>
   <div class="warn"><b>Ters bağlama!</b>Elektrolitik kondansatör ters takılırsa patlayabilir. Enerji kesilince de bir süre dolu kalır.</div>
-  <h3>Pi (π) filtre</h3><div class="figure">${figPi}</div><p>İki kondansatörün arasına <b>bobin</b> eklenir. Çıkış daha düzgündür ama devre büyür ve pahalanır.</p>`;
+  <h3>Pi (π) filtre</h3><div class="figure">${figPi}</div><p>İki kondansatörün arasına <b>bobin</b> eklenir. Önce C1 düzeltir, bobin dalgalanmayı azaltır, C2 kalanı süzer. Çıkış daha düzgündür ama devre büyür ve pahalanır.</p>`;
 
 /* ---------- Hesapla ---------- */
 const DROP = { yarim: 0.7, orta: 0.7, kopru: 1.4 };
@@ -148,8 +149,8 @@ function mountCalc(P) {
       ['Çıkış', `${num(p)} − ${num(DROP[k])} = ${nb(V(o))}`, k === 'kopru' ? 'Akım <b>iki diyottan</b> geçer: 2 × 0,7 = 1,4 V düşer.' : 'Akım <b>bir diyottan</b> geçer: 0,7 V düşer.'], ['Kondansatör', `en az ${rate(o)} V`, 'Üstünde yazan gerilim, çıkıştan <b>büyük</b> olmalıdır.']];
     const last = n === R.length;
     P.innerHTML = `<p>Filtreli devrenin çıkış gerilimi kaç volt?</p>${chips('m', Object.entries(CIR).map(([a, c]) => [a, c.n]), k)}<div class="figure">${figRect(k)}</div>
-      <ol class="kr-rows mt-rows bj-rows rc-rows" aria-live="polite">${R.map(([a, b], i) => `<li class="${i < n ? (i === n - 1 ? 'now' : 'ok') : ''}"><span>${a}</span><span>${i < n ? b : ''}</span></li>`).join('')}</ol>
-      <div class="tip"><span>${R[n - 1][2]}</span></div><button class="btn block" data-go>${last ? 'Yeni örnek' : 'Sonraki adım'}</button>`;
+      <button class="btn block" data-go>${last ? 'Yeni örnek' : 'Sonraki adım'}</button><div class="tip dy-tip"><span>${R[n - 1][2]}</span></div>
+      <ol class="kr-rows mt-rows bj-rows rc-rows" aria-live="polite">${R.map(([a, b], i) => `<li class="${i < n ? (i === n - 1 ? 'now' : 'ok') : ''}"><span>${a}</span><span>${i < n ? b : ''}</span></li>`).join('')}</ol>`;
     $$('[data-m]', P).forEach((b) => b.addEventListener('click', () => { k = b.dataset.m; n = 1; draw(`[data-m=${k}]`); }));
     $('[data-go]', P).addEventListener('click', () => { if (last) { const old = u; do u = pick([6, 9, 12, 15, 18, 24]); while (u === old); n = 1; } else n++; draw('[data-go]'); });
     if (f) $(f, P).focus({ preventScroll: true });
@@ -175,6 +176,10 @@ const FIXED = [
   ['Kondansatör büyürse dalgalanma ne olur?', 'Azalır', ['Artar', 'Değişmez'], 'Daha çok enerji depolar, daha yavaş boşalır.'],
   ['Köprü doğrultmada akım aynı anda kaç diyottan geçer?', '2', ['1', '3', '4'], 'Biri gidişte, biri dönüşte iletir.'],
   ['Şebeke 50 Hz. Tam dalga çıkışın frekansı kaçtır?', '100 Hz', ['50 Hz', '25 Hz', '200 Hz'], 'Her periyotta iki tepe oluşur.'],
+  ['Yarım dalga doğrultmada negatif yarım periyotta çıkış ne olur?', 'Sıfır olur', ['Negatif olur', 'İki katına çıkar'], 'Diyot ters polarmalıdır, akım geçmez.'],
+  ['Hangi doğrultma devresi orta uçlu trafo ister?', 'İki diyotlu tam dalga', ['Köprü', 'Tek diyotlu yarım dalga'], 'Orta uç, iki diyotun ortak dönüş yoludur.'],
+  ['Köprü doğrultmada pozitif yarım periyotta hangi diyotlar iletir?', 'D1 ve D2', ['D3 ve D4', 'Dördü birden', 'Hiçbiri'], 'Negatif yarım periyotta D3 ve D4 iletir.'],
+  ['Filtre devresinde bobinin görevi nedir?', 'Akım değişimine karşı koyar', ['Enerjiyi depolayıp geri verir', 'AC’yi DC’ye çevirir', 'Gerilimi yükseltir'], 'Böylece dalgalanma azalır.'],
   ['Pi filtrede bobin nereye bağlanır?', 'İki kondansatörün arasına, seri', ['Yüke paralel', 'Trafonun girişine'], 'Bobin akımdaki değişime karşı koyar.'],
 ];
 let deck = [];
@@ -191,7 +196,12 @@ export const RECT_TOPIC = {
       <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="dog">Doğrultma</button><button role="tab" data-t="fil">Filtre</button><button role="tab" data-t="hes">Hesapla</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani"><div id="rcA"></div>${TANI}</section>
-    <section data-p="dog"><div id="rcB"></div><p class="small"><a href="#/konu/diyot">Diyot konusuna git</a></p></section>
+    <section data-p="dog"><div id="rcB"></div>
+      <h3>Karşılaştır</h3><div class="tbl-wrap"><table class="tbl"><tr><th>Devre</th><th>Diyot</th><th>Özelliği</th></tr>
+        <tr><td><b>Tek diyot</b></td><td>1</td><td>Basit ama verimi düşük. Küçük güçlü alıcılarda kullanılır.</td></tr>
+        <tr><td><b>Orta uçlu</b></td><td>2</td><td>Tam dalga verir ama <b>orta uçlu trafo</b> gerekir.</td></tr>
+        <tr><td><b>Köprü</b></td><td>4</td><td>Orta uç gerekmez. Güç kaynaklarında <b>en çok</b> bu kullanılır.</td></tr></table></div>
+      <p class="small"><a href="#/konu/diyot">Diyot konusuna git</a></p></section>
     <section data-p="fil"><div id="rcC"></div>${FIL}<p class="small"><a href="#/konu/osiloskop">Dalgayı ölçmek: Osiloskop konusuna git</a></p></section>
     <section data-p="hes"><div id="rcD"></div></section>
     <section data-p="soru"><div id="rcQ"></div></section>`,
