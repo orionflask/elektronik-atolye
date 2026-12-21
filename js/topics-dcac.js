@@ -32,9 +32,9 @@ export function mountDcAc(P) {
     <div class="tip ev-msg da-msg" aria-live="polite"></div>
     <ol class="kr-rows mt-rows cp-rows da-r" aria-live="polite"></ol>
     <h3>AC kondansatörden nasıl geçer?</h3>
-    <ol class="tr-ol"><li>AC’nin yönü sürekli değişir. Kondansatör bir yönde dolar, boşalır, sonra öbür yönde dolar.</li><li>Elektronlar yalıtkandan <b>geçmez</b>. Her dolup boşalmada teldeki elektronlar <b>ileri geri</b> gider.</li><li>Bu hareket akımdır ve hoparlörün bobininden de geçer. Bobin hoparlörün zarını titreştirir, <b>ses çıkar</b>.</li></ol>
+    <ol class="tr-ol"><li>AC’nin yönü sürekli değişir. Kondansatör bir yönde dolar, boşalır, sonra öbür yönde dolar.</li><li>Elektronlar, yalıtkandan <b>geçemez</b>. Kondansatör her dolup boşaldığında elektronlar, devrede <b>ileri geri</b> hareket eder.</li><li>Bu hareket elektrik akımıdır ve hoparlörün bobininden de geçer. Bobinde oluşan <b>manyetik alan</b>, hoparlörün zarını titreştirerek ses çıkarır.</li></ol>
     <details class="fold"><summary>Ek bilgi: zorluk nasıl hesaplanır?</summary><p>Kondansatörün AC’ye gösterdiği zorluğa <b>kapasitif reaktans</b> (X<sub>C</sub>) denir, birimi ohmdur.</p><div class="formula">X<sub>C</sub> = 1 ÷ (2 × π × f × C)</div><p>Buradaki devrede C = 100 µF, hoparlör 8 Ω. X<sub>C</sub>, 100 Hz’de yaklaşık 16 Ω, 400 Hz’de yaklaşık 4 Ω olur. Frekans 4 katına çıkınca zorluk 4’te 1’e iner.</p></details>
-    <div class="note"><b>Ses devresinde neden var?</b>DC hoparlörün bobinini ısıtır, yakabilir. Araya konan kondansatör hoparlörü korur. Buna <b class="in">kuplaj kondansatörü</b> denir.</div>`;
+    <div class="note"><b>Ses devresinde neden var?</b>DC, hoparlörün bobinini ısıtır ve onu yakabilir. Araya konan kondansatör hoparlörü korur. Buna <b class="in">kuplaj kondansatörü</b> denir.</div>`;
   const cv = $('canvas', P), g = cv.getContext('2d'), still = calm();
   let mode = 'dc', fq = 'dusuk', t = 0, vc = 0, vi = 0, vo = 0, amp = 0, hist = [], msg = '', wave = 0;
   const say = (k) => { if (k !== msg) { msg = k; $('.ev-msg', P).innerHTML = MSG[k]; } };
