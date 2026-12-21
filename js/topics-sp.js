@@ -9,6 +9,9 @@ const RT = 'R<sub>T</sub>';
 const fr = (a, b) => `<span class="fr"><i>${a}</i><i>${b}</i></span>`;
 const par = (a, b) => (a * b) / (a + b);
 const ohm = (r) => si(r, 'Ω');
+const col = (s, c) => `<b style="color:${c}">${s}</b>`;
+const row = (s) => `<div class="oh-f oh-one">${s}</div>`;
+const n4 = (x) => num(x, 4).replace(/\./g, '');
 
 /* ---------- Canlı devreler ---------- */
 const wire = (d) => `<path d="${d}" stroke="#59646b" stroke-width="9" stroke-linejoin="round"/>`;
@@ -22,7 +25,7 @@ const cut = (x, y, v) => `<path d="${v ? `M${x} ${y - 17}V${y + 17}` : `M${x - 1
 const LIVE = {
   seri: {
     steps: [100, 200, 300, 400, 500, 600], r: [100, 200, 300], k: 1700,
-    ask: 'Dirençleri değiştir, gerilimin nasıl paylaşıldığını izle. Bir dirence <b>dokunup kopar</b>.',
+    ask: 'Dirençler uç uca bağlıdır, akımın gidebileceği <b>tek yol</b> vardır.',
     solve(r, off) {
       const open = off.some(Boolean), sum = r[0] + r[1] + r[2], i = open ? 0 : E / sum;
       return { open, i: [i], sum, v: r.map((x) => i * x) };
@@ -33,13 +36,15 @@ const LIVE = {
         ${X.map((x, i) => `<g data-r="${i}" role="button" tabindex="0" aria-label="R${i + 1} ${off[i] ? 'kopuk, bağla' : 'kopar'}">${off[i] ? cut(x, 40) : resAt(r[i], x, 40, 74)}
           ${tx(x, 18, ohm(r[i]), CR)}${tx(x, 74, off[i] ? 'kopuk' : `${num(s.v[i])} V`, CV)}${tx(x, 92, `R${i + 1}`, 'var(--muted)', 'middle', 12)}<rect x="${x - 36}" y="2" width="72" height="96" fill="transparent"/></g>`).join('')}</svg>`;
     },
-    out: (r, s) => (s.open ? '<div class="oh-f">I = <b>0 A</b></div>' : `<div class="oh-f">${RT} = ${r.join(' + ')} = <b>${ohm(s.sum)}</b></div>
-      <div class="oh-f">${s.v.map((v) => num(v)).join(' + ')} = <b>${E} V</b></div>`),
+    out: (r, s) => (s.open ? row(`${col('I', CI)} = <b>0 A</b>`) : `${row(`${RT} = R1 + R2 + R3`)}${row(`${RT} = ${r.join(' + ')} = <b>${ohm(s.sum)}</b>`)}
+      <div class="oh-f oh-one sp-w">${col('I', CI)} = ${fr(col('V', CV), RT)} = ${fr(E, n4(s.sum))} = ${n4(s.i[0])} A <span>= <b>${si(s.i[0], 'A').replace(' ', ' ')}</b></span></div>
+      <div class="sp-l">${s.v.map((v, i) => row(`${col(`V${i + 1}`, CV)} = ${n4(s.i[0])} × ${r[i]} = <b>${num(v)} V</b>`)).join('')}</div>
+      ${row(`${s.v.map((v) => num(v)).join(' + ')} = <b>${E} V</b>`)}`),
     msg: (s) => (s.open ? '<b>Tek yol koptu</b> → akım duruyor → bütün devre <b>çalışmaz</b>.' : 'Hepsinden <b>aynı akım</b> geçer. Büyük dirençte <b>büyük gerilim</b> düşer.'),
   },
   par: {
     steps: [100, 200, 300, 400, 600, 1200], r: [200, 300, 600], k: 900,
-    ask: 'Dirençleri değiştir, akımın kollara nasıl ayrıldığını izle. Bir dirence <b>dokunup kopar</b>.',
+    ask: 'Dirençlerin uçları aynı iki noktaya bağlıdır, akım <b>kollara ayrılır</b>.',
     solve(r, off) {
       const i = r.map((x, k) => (off[k] ? 0 : E / x)), t = i[0] + i[1] + i[2];
       return { open: off.some(Boolean), all: t === 0, t, c: i, i: [t, i[1] + i[2], i[2], ...i, i[1] + i[2], i[2]], sum: t ? E / t : 0 };
@@ -53,8 +58,9 @@ const LIVE = {
         ${X.map((x, i) => `<g data-r="${i}" role="button" tabindex="0" aria-label="R${i + 1} ${off[i] ? 'kopuk, bağla' : 'kopar'}">${off[i] ? cut(x, 120, true) : `<g transform="rotate(90 ${x} 120)">${resAt(r[i], x, 120, 88)}</g>`}
           ${tx(x + 16, 108, ohm(r[i]), CR, 'start', 12.5)}${tx(x + 16, 126, off[i] ? 'kopuk' : si(s.c[i], 'A'), off[i] ? CV : CI, 'start', 12.5)}${tx(x + 16, 142, `R${i + 1}`, 'var(--muted)', 'start', 11.5)}<rect x="${x - 18}" y="60" width="70" height="120" fill="transparent"/></g>`).join('')}</svg>`;
     },
-    out: (r, s, off) => (s.all ? '<div class="oh-f">I = <b>0 A</b></div>' : `<div class="oh-f">${s.c.filter((_, i) => !off[i]).map((x) => num(x * 1000)).join(' + ')} = <b>${num(s.t * 1000)} mA</b></div>
-      <div class="oh-f">${fr(1, RT)} = ${r.filter((_, i) => !off[i]).map((x) => fr(1, num(x, 4))).join(' + ')}</div><div class="oh-f">${RT} = <b>${ohm(s.sum)}</b></div>`),
+    out: (r, s, off) => (s.all ? row(`${col('I', CI)} = <b>0 A</b>`) : `<div class="sp-l">${s.c.map((x, i) => (off[i] ? '' : row(`${col(`I${i + 1}`, CI)} = ${fr(E, n4(r[i]))} = ${n4(x)} A = <b>${si(x, 'A')}</b>`))).join('')}</div>
+      ${row(`${col('I', CI)} = ${s.c.filter((_, i) => !off[i]).map((x) => num(x * 1000)).join(' + ')} = <b>${num(s.t * 1000)} mA</b>`)}
+      ${row(`${RT} = ${fr(col('V', CV), col('I', CI))} = ${fr(E, n4(s.t))} = <b>${ohm(s.sum)}</b>`)}`),
     msg: (s) => (s.all ? 'Bütün kollar koptu, akım yok.' : s.open ? 'Yalnız <b>o kol durdu</b>, öbürleri aynı akımla çalışıyor.' : `Hepsinin uçlarında <b>${E} V</b> var. Küçük dirençten <b>büyük akım</b> geçer.`),
   },
 };
@@ -63,8 +69,10 @@ function mountLive(P, L) {
   const r = [...L.r], off = [false, false, false];
   let s;
   P.innerHTML = `<p>${L.ask}</p><div class="card ev-card"><div data-o="d"></div>
+    <div class="note ev-msg oh-m2" data-o="m" aria-live="polite"></div>
     <div class="sp-st">${r.map((_, i) => `<div><small>R${i + 1}</small><span><button class="btn ghost" data-s="${i}" data-d="-1" aria-label="R${i + 1} azalt">−</button><button class="btn ghost" data-s="${i}" data-d="1" aria-label="R${i + 1} artır">+</button></span></div>`).join('')}</div>
-    <div data-o="f"></div><div class="note ev-msg" data-o="m" aria-live="polite"></div></div>`;
+    <p class="sp-tip">Koparmak için dirence <b>dokun</b>.</p>
+    <div data-o="f"></div></div>`;
   const o = (k) => $(`[data-o=${k}]`, P);
   const at = {};
   const place = (p) => p.setAttribute('stroke-dashoffset', (-(at[p.dataset.f] || 0)).toFixed(2));
@@ -163,7 +171,7 @@ function mountMix(P) {
   let m = 0, k = 0;
   const draw = () => {
     const M = MIX[m], S = M.steps, end = k === S.length - 1;
-    P.innerHTML = `<p>Karışık devrede dirençler <b>adım adım</b> tek dirence iner.</p>
+    P.innerHTML = `<p>Bütün dirençlerin yerine geçen tek dirence <b>eşdeğer direnç (${RT})</b> denir. Karışık devrede adım adım bulunur.</p>
       <div class="chips">${MIX.map((x, i) => `<button class="chip ${i === m ? 'on' : ''}" data-m="${i}">${x.t}</button>`).join('')}</div>
       ${sch(S[k].s(), `${M.t}, adım ${k + 1}`)}
       ${k ? `<ol class="oh-st sp-ol">${S.slice(1, k + 1).map((x) => `<li>${x.c}</li>`).join('')}</ol>` : ''}
@@ -249,14 +257,14 @@ export const SP_TOPIC = {
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
     <section data-p="seri"><div id="spS"></div>
-      <div class="result oh-res"><div class="oh-f">${RT} = R1 + R2 + R3</div><small>Seri bağlantı: tek yol</small></div>
       <div class="tip"><b>Evden örnek</b>Eski yılbaşı ampulleri seriydi: biri bozulunca hepsi sönerdi.</div></section>
     <section data-p="paralel"><div id="spP"></div>
-      <div class="result oh-res"><div class="oh-f">İki direnç: ${RT} = ${fr('R1 × R2', 'R1 + R2')}</div><div class="oh-f">n eşit direnç: ${RT} = ${fr('R', 'n')}</div><small>Sonuç, en küçük dirençten de küçüktür</small></div>
-      <div class="tip"><b>Evden örnek</b>Prizler paraleldir: birini çekince öbürleri çalışır.</div></section>
+      <div class="result oh-res"><div class="oh-f">${fr(1, RT)} = ${fr(1, 'R1')} + ${fr(1, 'R2')} + ${fr(1, 'R3')}</div><div class="oh-f">İki direnç: ${RT} = ${fr('R1 × R2', 'R1 + R2')}</div><div class="oh-f">n eşit direnç: ${RT} = ${fr('R', 'n')}</div><small>Sonuç, en küçük dirençten de küçüktür</small></div>
+      <div class="tip"><b>Evden örnek</b>Prizler paraleldir: birini çekince öbürleri çalışır.</div>
+      <h3>Seri ile paralelin farkı</h3>
+      <div class="sp-tb"><table><thead><tr><th></th><th>Seri</th><th>Paralel</th></tr></thead><tbody>${[['Akım', 'Hepsinde aynı', 'Kollara ayrılır'], ['Gerilim', 'Paylaşılır', 'Hepsinde aynı'], ['Toplam direnç', 'En büyükten büyük', 'En küçükten küçük'], ['Biri koparsa', 'Hepsi durur', 'Öbürleri çalışır']].map(([a, b, c]) => `<tr><th>${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div></section>
     <section data-p="mix"><div id="spM"></div></section>
-    <section data-p="coz"><div id="spC"></div>
-      <p><a class="btn ghost block" href="#/hesapla/seri-paralel" style="margin-top:14px">Seri / paralel hesaplayıcısını aç</a></p></section>`,
+    <section data-p="coz"><div id="spC"></div></section>`,
   mount: (el) => { mountLive($('#spS', el), LIVE.seri); mountLive($('#spP', el), LIVE.par); mountMix($('#spM', el)); mountSolve($('#spC', el)); mountTabs(el); },
 };
 

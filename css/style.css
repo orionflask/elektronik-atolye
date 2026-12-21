@@ -808,3 +808,12 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .px button[aria-pressed="true"] { background: #eef4ff; }
 /* Altı sekmeli konular dar ekrana sığsın */
 @media (max-width: 350px) { .dy-tabs:has(> :nth-child(6)) button { padding-left: 2px; padding-right: 2px; font-size: .74rem; } }
+
+/* Seri ve paralel: işlem satırları ve fark tablosu */
+.sp-l { width: fit-content; margin: 0 auto; }
+.sp-l .oh-f { text-align: left; margin: 6px 0; }
+.sp-tip { margin: 10px 0 4px; font-size: .92rem; text-align: center; color: var(--muted); }
+.sp-tb table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.sp-tb th, .sp-tb td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.sp-w { white-space: normal; }
+.sp-w b { color: inherit; }
