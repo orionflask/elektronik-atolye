@@ -854,3 +854,4 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .cp-cur svg { max-height: 260px; }
 .kr-rows.da-r li { grid-template-columns: minmax(0, 1fr) auto; }
 .kr-rows.da-r[hidden] { display: none; }
+.da-l { margin-top: 8px; }
