@@ -413,6 +413,7 @@ section[data-p] > p:first-child { margin-top: 0; }
 .rk-pow { margin-bottom: 10px; }
 .rk-sym { text-align: center; color: var(--ink); }
 .rk-sym svg { display: block; width: 100%; height: auto; max-height: 110px; }
+.rk-sym svg + svg { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
 .rk-sym small { color: var(--muted); font-size: .75rem; }
 .rk-n { font-size: 1.08rem; }
 .rk p { margin: 2px 0 6px; }

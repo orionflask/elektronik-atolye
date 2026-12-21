@@ -728,6 +728,9 @@ const RK_PIC = {
   telli: `<path d="M6 48H134" stroke="#6f787d" stroke-width="4"/><path d="M6 47.5H134" stroke="#dfe4e7" stroke-width="1.6"/>
     <path d="M24 32L30 26H120L114 32Z" fill="#fffdf6" stroke="#a39d8d" stroke-width="1"/><path d="M114 32L120 26V58L114 64Z" fill="#c9c3b3" stroke="#a39d8d" stroke-width="1"/>
     <rect x="24" y="32" width="90" height="32" fill="#eeeadd" stroke="#a39d8d" stroke-width="1"/><text x="69" y="53.5" font-size="15" font-weight="700" fill="#33312b" text-anchor="middle">5W10ΩJ</text>`,
+  smd: `<rect x="14" y="14" width="112" height="64" rx="5" fill="#1f7a4d"/><path d="M14 46H34M106 46H126" stroke="#58b586" stroke-width="7"/><rect x="28" y="26" width="20" height="40" rx="2" fill="#d9b45a"/><rect x="92" y="26" width="20" height="40" rx="2" fill="#d9b45a"/>
+    <rect x="34" y="30" width="72" height="32" rx="2" fill="url(#rkMetal)" stroke="#646d72" stroke-width="1"/><rect x="45" y="29.500" width="50" height="33" rx="1" fill="#1d2124"/><path d="M46 31H94" stroke="#fff" stroke-opacity=".25" stroke-width="1.500"/>
+    <text x="70" y="53" font-size="20" font-weight="700" fill="#f3f5f6" text-anchor="middle">103</text>`,
   trimpot: `${RK_LEG(54, 62, 86)}${RK_LEG(70, 62, 86)}${RK_LEG(86, 62, 86)}
     <rect x="42" y="10" width="56" height="54" rx="4" fill="url(#rkBlue)" stroke="#163a73" stroke-width="1.2"/>
     <circle cx="70" cy="37" r="20" fill="#163f80"/><circle cx="70" cy="37" r="17" fill="#f5f3ec" stroke="#b5b0a2" stroke-width="1"/>
@@ -752,47 +755,54 @@ const RK_PIC = {
     <circle cx="70" cy="34" r="22" fill="#2f3437"/><circle cx="70" cy="34" r="22" fill="url(#rkDisc)"/><text x="70" y="39" font-size="13" font-weight="700" fill="#eef1f2" text-anchor="middle">103</text>`,
   ptc: `<path d="M60 50V88M80 50V88" stroke="#5e666b" stroke-width="3.600" fill="none"/><path d="M60 50V88M80 50V88" stroke="#b9c1c6" stroke-width="2.200" fill="none"/>
     <path d="M55 52H65L63 62H57ZM75 52H85L83 62H77Z" fill="#e0a11c"/><circle cx="70" cy="34" r="24" fill="#f2b92d"/><circle cx="70" cy="34" r="24" fill="url(#rkDisc)"/>`,
+  vdr: `<path d="M60 56V88M80 56V88" stroke="#5e666b" stroke-width="3.600"/><path d="M60 56V88M80 56V88" stroke="#b9c1c6" stroke-width="2.200"/>
+    <circle cx="70" cy="34" r="27" fill="#2b6fc4"/><circle cx="70" cy="34" r="27" fill="url(#rkDisc)" opacity=".8"/><text x="70" y="33" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">14D</text><text x="70" y="47" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">471K</text>`,
 };
-const RK_SYM = (() => {
-  const z = `<path d="M6 34H20${zigH(20, 34).replace(/^M\S+ \S+/, '')}H94"/>`;
+// Gövde zikzak ya da dikdörtgen olabilir, üstündeki işaretler aynıdır
+const mkSym = (body) => {
+  const z = body(34);
   const t = (x) => `<path d="M24 52H34L66 14"/>${label(80, 16, x, 13)}`;
   return {
     sabit: z,
     trimpot: `${z}<path d="M30 54L68 14M62 8L75 20"/>`,
-    pot: `<path d="M6 40H20${zigH(20, 40).replace(/^M\S+ \S+/, '')}H94M50 6V28M44.500 21L50 29L55.500 21"/>`,
+    pot: `${body(40)}<path d="M50 6V28M44.500 21L50 29L55.500 21"/>`,
     reosta: `${z}<path d="M30 54L70 12M70 12L59 15M70 12L68 23"/>`,
-    ldr: `${z}<circle cx="50" cy="34" r="24" transform="translate(50 34) scale(1.400 .85) translate(-50 -34)"/><path d="M10 2L22 13M22 13L14.500 11.500M22 13L20.500 5.500M22 0L34 11M34 11L26.500 9.500M34 11L32.500 3.500" stroke-width="1.800"/>`,
-    ntc: z + t('−t°'), ptc: z + t('+t°'),
+    ldr: `${body(34, 23)}<circle cx="50" cy="34" r="24" transform="translate(50 34) scale(1.400 .85) translate(-50 -34)"/><path d="M10 2L22 13M22 13L14.500 11.500M22 13L20.500 5.500M22 0L34 11M34 11L26.500 9.500M34 11L32.500 3.500" stroke-width="1.800"/>`,
+    ntc: z + t('−t°'), ptc: z + t('+t°'), vdr: z + t('U'),
   };
-})();
+};
+const RK_SYM = mkSym((y) => `<path d="M6 ${y}H20${zigH(20, y).replace(/^M\S+ \S+/, '')}H94"/>`);
+const RK_SYM2 = mkSym((y, h = 30) => `<path d="M6 ${y}H${50 - h}M${50 + h} ${y}H94"/><rect x="${50 - h}" y="${y - 9}" width="${2 * h}" height="18"/>`);
 const RK_GROUPS = {
   sabit: ['Sabit', 'Değeri değişmez. Renk bantlarından ya da üstündeki yazıdan okunur.', [
     ['karbon', 'Karbon direnç', 'sabit', 'Ucuz ve en yaygın olanı. Toleransı genelde ±%5.', 'Genel amaçlı devreler'],
     ['metal', 'Metal film direnç', 'sabit', 'Daha hassas: toleransı ±%1 ve altı. Çoğu 5 bantlıdır.', 'Ölçü aletleri'],
-    ['telli', 'Telli (taş) direnç', 'sabit', 'Seramik gövdenin içinde direnç teli sarılıdır. Yüksek güce dayanır, ısınır.', 'Güç kaynakları']]],
+    ['telli', 'Telli (taş) direnç', 'sabit', 'Seramik gövdenin içinde krom-nikel tel sarılıdır. Yüksek güce dayanır, ısınır.', 'Güç kaynakları'],
+    ['smd', 'SMD direnç', 'sabit', 'Bacaksızdır, kartın yüzeyine lehimlenir. Değeri sayıyla yazar: 103 → 10 ve üç sıfır → 10 kΩ.', 'Telefon ve bilgisayar kartları']]],
   ayarli: ['Ayarlı', 'Değerini biz ayarlarız. Üç uçludur; ortadaki uç hareketlidir.', [
     ['trimpot', 'Trimpot', 'trimpot', 'Devre kurulurken tornavidayla bir kez ayarlanır, sonra dokunulmaz.', 'Elektronik kartlar'],
     ['pot', 'Potansiyometre', 'pot', 'Mili elle çevrilir, sık sık ayarlanır.', 'Ses ve ışık ayarı'],
     ['reosta', 'Reosta', 'reosta', 'Büyük gövdelidir, yüksek akım taşır. Sürgüsü kaydırılır.', 'Laboratuvarda yük']]],
-  ortam: ['Ortam etkili', 'Değerini ışık ya da sıcaklık değiştirir.', [
-    ['ldr', 'LDR', 'ldr', 'Işık <b>artınca</b> direnci <b>azalır</b>. Karanlıkta MΩ olur.', 'Sokak lambası'],
+  ortam: ['Ortam etkili', 'Değerini ışık, sıcaklık ya da gerilim değiştirir.', [
+    ['ldr', 'LDR', 'ldr', 'Işık <b>artınca</b> direnci <b>azalır</b>. Aydınlıkta az, karanlıkta çok fazladır.', 'Sokak lambası'],
     ['ntc', 'NTC', 'ntc', 'Sıcaklık <b>artınca</b> direnci <b>azalır</b>. N: negatif.', 'Sıcaklık ölçme'],
-    ['ptc', 'PTC', 'ptc', 'Sıcaklık <b>artınca</b> direnci <b>artar</b>. P: pozitif.', 'Aşırı akım koruması']]],
+    ['ptc', 'PTC', 'ptc', 'Sıcaklık <b>artınca</b> direnci <b>artar</b>. P: pozitif.', 'Aşırı akım koruması'],
+    ['vdr', 'VDR (varistör)', 'vdr', 'Gerilim <b>artınca</b> direnci <b>azalır</b>. Ani yüksek gerilimi üstüne alır, cihazı korur.', 'Korumalı prizler']]],
 };
 const rkPic = (k, n) => `<svg viewBox="0 0 140 92" fill="none" role="img" aria-label="${n}">${RK_PIC[k]}</svg>`;
-const rkSym = (k, n) => svg('0 -2 100 62', RK_SYM[k], ` role="img" aria-label="${n} sembolü"`);
+const rkSym = (k, n, set = RK_SYM) => svg('0 -2 100 62', set[k], ` role="img" aria-label="${n} sembolü"`);
 
 const RK_HTML = `
-      <p>Dirençler üç gruba ayrılır.</p>
+      <p>Dirençler üç gruba ayrılır. Sembolleri şemada <b>zikzak</b> ya da <b>dikdörtgen</b> çizilir, ikisi de aynı elemandır.</p>
       <div class="chips">${Object.entries(RK_GROUPS).map(([g, [t]]) => `<button class="chip" data-g="${g}">${t}</button>`).join('')}</div>
       ${Object.entries(RK_GROUPS).map(([g, [, note, list]]) => `<div data-gp="${g}"><p>${note}</p>
-        ${list.map(([k, n, sy, d, w]) => `<div class="rk"><div class="rk-fig"><div class="rk-pic">${rkPic(k, n)}</div><div class="rk-sym">${rkSym(sy, n)}<small>sembolü</small></div></div>
+        ${list.map(([k, n, sy, d, w]) => `<div class="rk"><div class="rk-fig"><div class="rk-pic">${rkPic(k, n)}</div><div class="rk-sym">${rkSym(sy, n)}${rkSym(sy, n, RK_SYM2)}<small>sembolleri</small></div></div>
           <b class="rk-n">${n}</b><p>${d}</p><small class="rk-w">${w}</small></div>`).join('')}
         ${g === 'sabit' ? `<div class="rk"><div class="rk-pic rk-pow"><svg viewBox="0 0 300 78" fill="none" role="img" aria-label="Gövde büyüdükçe güç artar: çeyrek, yarım ve bir watt dirençler">
             ${rkRes('#e0c393', RK_CARBON, 1, 45, 34, 30)}${rkRes('#e0c393', RK_CARBON, 1.6, 132, 34, 25)}${rkRes('#e0c393', RK_CARBON, 2.3, 239, 34, 23)}
             ${[['1/4 W', 45], ["1/2 W", 132], ['1 W', 239]].map(([t, x]) => `<text x="${x}" y="72" font-size="13" font-weight="700" fill="#17211d" text-anchor="middle">${t}</text>`).join('')}</svg></div>
-          <b class="rk-n">Güç</b><p>Gövde büyüdükçe dayandığı güç artar.</p></div>
-          <p class="small muted">Bazı şemalarda direnç, zikzak yerine dikdörtgenle çizilir: <svg viewBox="0 0 70 20" width="70" height="20" style="vertical-align:middle" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 10H17M53 10H68"/><rect x="17" y="4" width="36" height="12"/></svg></p>` : ''}</div>`).join('')}`;
+          <b class="rk-n">Güç</b><p>Gövde büyüdükçe dayandığı güç artar. Gücü yetmeyen direnç <b>aşırı ısınır ve yanar</b>.</p></div>
+          <details class="fold"><summary>Ek bilgi: Tolerans nedir?</summary><p>Direncin gerçek değeri, üstünde yazandan biraz farklı olabilir. Bu farkın sınırına <b>tolerans</b> denir.</p><p>100 Ω, ±%5 bir direnç <b>95 Ω ile 105 Ω</b> arasında çıkabilir.</p></details>` : ''}</div>`).join('')}`;
 
 function mountGroups(el) {
   const ch = $$('[data-g]', el);
@@ -804,7 +814,7 @@ function mountGroups(el) {
   show('sabit');
 }
 
-// Dokuz direnç birer kez sorulur (üçü resimden, üçü sembolden, üçü addan resme), arada üç de “Direnç nedir?” sorusu gelir
+// On bir dirençten dokuzu sorulur (üçü resimden, üçü sembolden, üçü addan resme), arada üç de “Direnç nedir?” sorusu gelir
 const RK_ALL = Object.entries(RK_GROUPS).flatMap(([g, [gn, , list]]) => list.map(([k, n, sy, d]) => ({ k, n, sy, d, g, gn })));
 function rkQuestions() {
   const syms = shuffle(RK_ALL.filter((r) => r.sy !== 'sabit')).slice(0, 3);
@@ -812,9 +822,9 @@ function rkQuestions() {
   const make = (t) => (r) => {
     // Sembol sorusunda sabit dirençler seçenek olmaz (hepsinin sembolü aynı)
     const pool = shuffle(RK_ALL.filter((x) => x !== r && (t !== 'sym' || x.sy !== 'sabit')));
-    return { t, r, opts: shuffle([r, ...pool.slice(0, 3)]) };
+    return { t, r, set: Math.random() < 0.5 ? RK_SYM : RK_SYM2, opts: shuffle([r, ...pool.slice(0, 3)]) };
   };
-  return shuffle([...syms.map(make('sym')), ...rest.slice(0, 3).map(make('pic')), ...rest.slice(3).map(make('ad')),
+  return shuffle([...syms.map(make('sym')), ...rest.slice(0, 3).map(make('pic')), ...rest.slice(3, 6).map(make('ad')),
     ...shuffle(NEDIR_Q).slice(0, 3).map((x) => { const r = { n: x.a[0], d: x.e, soz: x.q }; return { t: 'soz', r, opts: shuffle([r, ...x.a.slice(1).map((n) => ({ n }))]) }; })]);
 }
 
@@ -823,10 +833,10 @@ function mountKinds(el) {
   let qs, at, right, wrong;
   const start = () => { qs = rkQuestions(); at = 0; right = 0; wrong = []; ask(); };
   const ask = (scroll) => {
-    const { t, r, opts } = qs[at];
+    const { t, r, opts, set } = qs[at];
     box.innerHTML = `<div class="q-meta"><span>Soru ${at + 1} / ${qs.length}</span><span>${right} doğru</span></div>
       <div class="q-text">${t === 'soz' ? r.soz : t === 'ad' ? `Hangisi <span class="hs-ad">${/^[A-ZÇĞİÖŞÜ]{2}/.test(r.n) ? r.n : r.n[0].toLocaleLowerCase('tr') + r.n.slice(1)}</span>?` : t === 'pic' ? 'Bu hangi direnç?' : 'Bu hangi direncin sembolü?'}</div>
-      ${t === 'pic' ? `<div class="rk-pic hs-q">${rkPic(r.k, 'Sorulan direnç')}</div>` : t === 'sym' ? `<div class="hs-q hs-sym">${rkSym(r.sy, 'Sorulan direnç')}</div>` : ''}
+      ${t === 'pic' ? `<div class="rk-pic hs-q">${rkPic(r.k, 'Sorulan direnç')}</div>` : t === 'sym' ? `<div class="hs-q hs-sym">${rkSym(r.sy, 'Sorulan direnç', set)}</div>` : ''}
       ${t === 'ad' ? `<div class="hs-grid">${opts.map((o, k) => `<button class="opt hs-opt" data-i="${k}"><span class="rk-pic">${rkPic(o.k, `${k + 1}. resim`)}</span><small></small></button>`).join('')}</div>`
         : `<div class="opts">${opts.map((o, k) => `<button class="opt" data-i="${k}"><span class="l">${'ABCD'[k]}</span><span>${o.n}</span></button>`).join('')}</div>`}
       <div data-fb aria-live="polite"></div>`;
@@ -1718,8 +1728,10 @@ export const Q6 = [
   { t: 'direnc-turleri', q: 'Işık şiddeti arttıkça direnci azalan eleman hangisidir?', a: ['LDR', 'NTC', 'PTC', 'Trimpot'], e: 'LDR ışığa duyarlı dirençtir: aydınlıkta küçük, karanlıkta çok büyük direnç gösterir.' },
   { t: 'direnc-turleri', q: 'Sıcaklık arttıkça direnci artan eleman hangisidir?', a: ['PTC', 'NTC', 'LDR', 'Karbon direnç'], e: 'PTC pozitif sıcaklık katsayılıdır; sıcaklıkla direnci artar.' },
   { t: 'direnc-turleri', q: 'Devre kurulurken bir kez tornavidayla ayarlanıp sonra dokunulmayan direnç hangisidir?', a: ['Trimpot', 'Potansiyometre', 'Reosta', 'NTC'], e: 'Trimpot ayar için kullanılır ve genelde bir kez ayarlanır. Potansiyometre elle sık sık ayarlanır.' },
-  { t: 'direnc-turleri', q: 'Yüksek güçlü ve ısınan devrelerde hangi sabit direnç tercih edilir?', a: ['Telli direnç', 'Karbon direnç', 'LDR', 'Trimpot'], e: 'Telli dirençler direnç teli sarılarak yapılır; yüksek gücü taşıyabilir.' },
+  { t: 'direnc-turleri', q: 'Yüksek güçlü ve ısınan devrelerde hangi sabit direnç tercih edilir?', a: ['Telli direnç', 'Karbon direnç', 'LDR', 'Trimpot'], e: 'Telli dirençler krom-nikel tel sarılarak yapılır; yüksek gücü taşıyabilir.' },
   { t: 'direnc-turleri', q: 'Hassas ölçüm devrelerinde toleransı düşük olduğu için tercih edilen direnç hangisidir?', a: ['Metal film direnç', 'Karbon direnç', 'Reosta', 'PTC'], e: 'Metal film dirençlerin toleransı genelde %1 ve altındadır.' },
+  { t: 'direnc-turleri', q: 'Gerilim yükselince direnci azalan ve cihazı ani yüksek gerilimden koruyan eleman hangisidir?', a: ['VDR (varistör)', 'PTC', 'LDR', 'Reosta'], e: 'VDR gerilime duyarlı dirençtir. Gerilim çok yükselince direnci hızla azalır, fazla gerilimi üstüne alır.' },
+  { t: 'direnc-turleri', q: 'Üzerinde 103 yazan SMD direncin değeri kaçtır?', a: ['10 kΩ', '103 Ω', '1 kΩ', '103 kΩ'], e: 'İlk iki sayı 10, son sayı sıfır sayısıdır: 10 ve üç sıfır, 10 000 Ω = 10 kΩ.' },
   { t: 'direnc-turleri', q: 'Hangisi ortam etkili direnç değildir?', a: ['Potansiyometre', 'LDR', 'NTC', 'PTC'], e: 'Potansiyometre elle ayarlanan (ayarlı) dirençtir. LDR, NTC, PTC ortamdaki ışık ya da sıcaklıkla değişir.' },
   // renk kodu
   { t: 'renk-kodu', q: 'Kahverengi – Siyah – Turuncu – Altın renkli direncin değeri nedir?', a: ['10 kΩ', '1 kΩ', '100 kΩ', '103 Ω'], e: '1, 0, × 1000 → 10 × 1000 = 10 000 Ω = 10 kΩ, ±%5.' },
