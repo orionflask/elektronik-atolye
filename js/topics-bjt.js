@@ -3,6 +3,7 @@ import { $, $$, shuffle } from './util.js';
 import { svg, label, zigH, mountTabs, mountMcq } from './topics-b6.js';
 import { meter, SOCK } from './topics-meter.js';
 import { chips, rows, nb, say } from './topics-diode.js';
+import { mountInside, mountDrive, mountAmp } from './topics-tran.js';
 
 const CI = '#3a8bd0', LEAD = '#8a9299';
 const sub = (a, b) => `${a}<sub>${b}</sub>`;
@@ -126,6 +127,9 @@ const FIXED = [
   ['Beyz akımı yoksa transistör ne yapar?', 'Akım geçirmez', ['Tam iletir', 'Kısa devre olur'], 'Bu duruma kesim denir.'],
   ['Sembolde ok hangi uçtadır?', 'Emiter', ['Beyz', 'Kollektör'], 'Ok emiterdedir. NPN\'de dışarı, PNP\'de içeri bakar.'],
   ['Transistörün C ve E uçları arasında iki yönde de <b>0 V</b> okunuyor. Durumu ne?', 'Kısa devre', ['Sağlam', 'Kopuk'], 'Sağlam transistörde C-E arası iki yönde de OL olur.'],
+  ['NPN transistörde emiterden çıkan elektronların çoğu nereye gider?', 'Kollektöre', ['Beyze', 'Emitere geri döner'], 'Beyz çok incedir, elektronların pek azı orada kalır.'],
+  ['Transistör <b>doyumda</b>. Beyz akımını biraz daha artırdın. Kollektör akımı ne olur?', 'Hemen hemen değişmez', ['İki katına çıkar', 'Sıfır olur'], 'Doyumda akımı yük sınırlar.'],
+  ['Lamba kısık yanıyor, beyz akımı artınca parlıyor. Transistör hangi bölgede?', 'Aktif', ['Kesim', 'Doyum'], 'Aktif bölgede kollektör akımı beyz akımıyla birlikte artar.'],
   ['Bacak sırasını bilmiyorsun. Ne yaparsın?', 'Kataloğa bakar ya da ölçerim', ['Ortadakini hep emiter sayarım', 'Rastgele bağlarım'], 'Bacak sırası modele göre değişir.'],
 ];
 let deck = [];
@@ -140,13 +144,14 @@ function nextQ() {
 }
 
 export const BJT_TOPIC = {
-  id: 'transistor', title: 'Transistör', short: 'NPN/PNP, anahtar olarak kullanım, uç bulma',
+  id: 'transistor', title: 'Transistör', short: 'NPN/PNP, içinde ne olur, anahtar, yükselteç, uç bulma',
   html: `
     <div class="seg bb-tabs dy-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalıştır</button><button role="tab" data-t="uc">Uçları bul</button><button role="tab" data-t="soru">Alıştırma</button>
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="ic">İçi</button><button role="tab" data-t="calis">Çalıştır</button><button role="tab" data-t="uc">Uçları bul</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">${TANI}</section>
-    <section data-p="calis"><div id="bjA"></div>
+    <section data-p="ic"><div id="bjI"></div></section>
+    <section data-p="calis"><div id="bjM"></div><div id="bjA"></div><div id="bjD" hidden></div><div id="bjY" hidden></div>
       <details class="fold"><summary>Ek bilgi: akım hesabı</summary><div class="formula">${sub('I', 'C')} = β × ${sub('I', 'B')}</div>
         <p>β akım kazancıdır. β = 100 ise beyzden geçen 1 mA, kollektörden 100 mA geçirebilir.</p>
         <p><b>Beyz direnci:</b> 5 V giriş ve 100 mA yük için 1 mA gerekir. Tam iletim için 2 mA alınır: (5 − 0,7) / 0,002 = 2150 Ω, standart <b>2,2 kΩ</b>.</p></details>
@@ -154,7 +159,15 @@ export const BJT_TOPIC = {
       <div class="warn"><span>Röle ya da motor sürerken ters gerilim için diyot gerekir. <a href="#/konu/role">Röle konusuna git</a></span></div></section>
     <section data-p="uc"><div id="bjB"></div>${SUM}</section>
     <section data-p="soru"><div id="bjQ"></div></section>`,
-  mount: (el) => { mountRun($('#bjA', el)); mountTest($('#bjB', el)); mountMcq($('#bjQ', el), nextQ); mountTabs(el); },
+  mount: (el) => {
+    const M = $('#bjM', el), ids = ['bjA', 'bjD', 'bjY'];
+    M.innerHTML = chips('m', [['bjA', 'Anahtar'], ['bjD', 'Akım'], ['bjY', 'Yükselteç']], 'bjA');
+    $$('[data-m]', M).forEach((b) => b.addEventListener('click', () => {
+      ids.forEach((i) => { $('#' + i, el).hidden = i !== b.dataset.m; });
+      $$('[data-m]', M).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    }));
+    mountInside($('#bjI', el)); mountDrive($('#bjD', el)); mountAmp($('#bjY', el)); mountRun($('#bjA', el)); mountTest($('#bjB', el)); mountMcq($('#bjQ', el), nextQ); mountTabs(el);
+  },
 };
 
 // Test soruları da kullanır
