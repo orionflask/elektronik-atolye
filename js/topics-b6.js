@@ -1162,11 +1162,36 @@ function bigRes(bands, o = {}) {
       <path d="${RK_BODY}" fill="url(#resShade)" stroke="rgba(40,40,40,.5)" stroke-width=".3"/></g>
     ${bands.map((c, i) => (c ? '' : `<text x="${X(i)}" y="52" font-size="17" font-weight="800" fill="#5b5b5b" text-anchor="middle">?</text>`)).join('')}
     ${o.txt ? bands.map((c, i) => `<path d="M${X(i)} 88V96" stroke="var(--muted)" stroke-width="1.500"/><text class="${o.cls?.(i) || ''}" x="${X(i)}" y="114" font-size="15" font-weight="800" fill="currentColor" text-anchor="middle">${o.txt(i)}</text>`).join('') : ''}
-    ${o.sel != null ? `<rect x="${X(o.sel) - 14.5}" y="2" width="29" height="88" rx="8" stroke="var(--accent)" stroke-width="3"/>` : ''}
+    ${(o.sel == null ? [] : [o.sel].flat()).map((i) => `<rect x="${X(i) - 14.5}" y="2" width="29" height="88" rx="8" stroke="var(--accent)" stroke-width="3"/>`).join('')}
     ${o.tap ? bands.map((c, i) => `<rect data-band="${i}" x="${X(i) - 14.5}" y="0" width="29" height="128" fill="transparent" style="cursor:pointer"/>`).join('') : ''}</svg>`;
 }
 const rbNames = { 4: ['1. rakam', '2. rakam', 'Çarpan', 'Tolerans'], 5: ['1. rakam', '2. rakam', '3. rakam', 'Çarpan', 'Tolerans'] };
 const rbPalette = (i, n, cur) => `<div class="palette">${COLORS.filter((c) => bandOk(c, i, n)).map((c) => `<button class="swatch ${cur === c ? 'on' : ''}" data-c="${c.k}"><i style="background:${c.hex}"></i>${c.n}</button>`).join('')}</div>`;
+
+// Nasıl okunur? Adıma dokununca o adımın bantları çerçevelenir, altlarında değerleri belirir
+const RB_EX = { 4: ['sari', 'mor', 'kirmizi', 'altin'], 5: ['sari', 'mor', 'siyah', 'kahve', 'kahve'] };
+function mountColorHow(el) {
+  const box = $('#rkHow', el);
+  let n = 4, at = 0;
+  const lower = (c) => c.n.toLocaleLowerCase('tr');
+  const draw = () => {
+    const b = RB_EX[n].map(byK), dg = b.slice(0, -2), m = b.at(-2), t = b.at(-1), no = dg.map((c) => c.d).join('');
+    const val = si(bandsVal(b), 'Ω'), all = b.map((_, i) => i), sel = [[n - 1], all.slice(0, n - 2), [n - 2], [n - 1]][at];
+    const seen = (i) => (i < n - 2 ? at > 0 : i === n - 2 ? at > 1 : at > 2);
+    const steps = [
+      ['Yönü bul', n === 4 ? '<b>Altın</b> ya da <b>gümüş</b> bandı sağa al, soldan oku.' : 'Öbürlerinden <b>ayrı duran</b> bandı sağa al, soldan oku.'],
+      ['Rakamları yaz', `İlk ${n === 4 ? 'iki' : '<b>üç</b>'} bant rakamdır: ${dg.map((c) => `${lower(c)} ${c.d}`).join(', ')} → <b>${no}</b>`],
+      ['Çarp', `Sıradaki bant çarpandır: ${lower(m)} ${multTxt(m.m)}<br>${no} × ${m.m} = ${bandsVal(b)} Ω = <b>${val.replace(' ', '\u00a0')}</b>`],
+      ['Toleransa bak', `Son bant toleranstır: ${lower(t)} → <b>±%${num(t.t)}</b>`]];
+    box.innerHTML = `<div class="chips">${[4, 5].map((k) => `<button class="chip ${n === k ? 'on' : ''}" data-n="${k}">${k} bantlı</button>`).join('')}</div>
+      <p>Adımlara sırayla dokun, direnci izle.</p>
+      ${bigRes(b, { sel, txt: (i) => (seen(i) ? bandTxt(b[i], bandRole(i, n)) : '') })}
+      <div class="rb-steps">${steps.map(([h, d], i) => `<button data-s="${i}" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}"><i>${i + 1}</i><span><b>${h}</b>${d}</span></button>`).join('')}</div>`;
+    $$('[data-n]', box).forEach((x) => x.addEventListener('click', () => { n = +x.dataset.n; at = 0; draw(); }));
+    $$('[data-s]', box).forEach((x) => x.addEventListener('click', () => { at = +x.dataset.s; draw(); $(`[data-s="${at}"]`, box).focus({ preventScroll: true }); }));
+  };
+  draw();
+}
 
 // Renkler: her bant tabloda kendi sütununa iner; hücreye dokununca bant o renge boyanır
 const darkText = { sari: 1, beyaz: 1, altin: 1, gumus: 1, turuncu: 1 };
@@ -1205,24 +1230,24 @@ function mountColorBuild(el) {
 // Boya: verilen değerin renklerini öğrenci seçer
 function mountColorPaint(el) {
   const box = $('#rkPaint', el);
-  let want, b, sel, checked, shown, last = 0;
+  let want, b, sel, checked, shown, last = 0, N = 5;
   const start = () => {
-    let v;
-    do { v = E12D[Math.floor(Math.random() * E12D.length)] * Math.pow(10, Math.floor(Math.random() * 5)); } while (v === last);
-    last = v;
-    const p = Math.floor(Math.log10(v)) - 1, d = Math.round(v / Math.pow(10, p));
-    want = [byD(Math.floor(d / 10)), byD(d % 10), multColor(p), byK('altin')];
-    b = [null, null, null, null]; sel = 0; checked = false; shown = false; draw();
+    N = N === 4 ? 5 : 4;      // sırayla 4 ve 5 bantlı
+    let d, k;
+    do { d = E12D[Math.floor(Math.random() * E12D.length)]; k = Math.floor(Math.random() * (N === 4 ? 5 : 4)); } while (d * 10 + k === last);
+    last = d * 10 + k;
+    want = [byD(Math.floor(d / 10)), byD(d % 10), ...(N === 5 ? [byD(0)] : []), multColor(k), byK(N === 5 ? 'kahve' : 'altin')];
+    b = want.map(() => null); sel = 0; checked = false; shown = false; draw();
   };
   const draw = () => {
     const full = b.every(Boolean), okAt = (i) => b[i] === want[i], done = full && b.every((_, i) => okAt(i));
     const end = checked && done;
     const bad = b.findIndex((_, i) => !okAt(i));
-    box.innerHTML = `<p class="rb-want">Bu direnci boya: <b>${si(bandsVal(want), 'Ω')}</b> ±%5</p>
-      ${bigRes(b, { sel: end ? null : sel, tap: !end, txt: (i) => (end ? bandTxt(b[i], bandRole(i, 4)) : checked ? (okAt(i) ? '✓' : '✗') : ''), cls: (i) => (checked ? (okAt(i) ? 'rb-ok' : 'rb-no') : '') })}
-      ${end ? `<div class="note hs-fb"><b>${shown ? 'Doğrusu böyle' : 'Doğru!'}</b><span>${want.map((c) => c.n).join(' – ')}<br>${want[0].d}, ${want[1].d}, ${multTxt(want[2].m)}, ±%5</span></div><button class="btn block" data-a="new">Yeni direnç</button>`
-        : `${checked ? `<div class="warn hs-fb"><b>${rbNames[4][bad]} yanlış</b><span>${['İlk rakam', 'İkinci rakam', 'Rakamlardan sonra gelen sıfır sayısı', '±%5 toleransın rengi'][bad]} için hangi renk gerekir? Bandı değiştir.</span></div>` : ''}
-        <p class="rb-pick"><b>${rbNames[4][sel]}</b> bandının rengini seç:</p>${rbPalette(sel, 4, b[sel])}
+    box.innerHTML = `<p class="rb-want">Bu direnci boya: <b>${si(bandsVal(want), 'Ω')}</b> ±%${num(want.at(-1).t)} <small>(${N} bantlı)</small></p>
+      ${bigRes(b, { sel: end ? null : sel, tap: !end, txt: (i) => (end ? bandTxt(b[i], bandRole(i, N)) : checked ? (okAt(i) ? '✓' : '✗') : ''), cls: (i) => (checked ? (okAt(i) ? 'rb-ok' : 'rb-no') : '') })}
+      ${end ? `<div class="note hs-fb"><b>${shown ? 'Doğrusu böyle' : 'Doğru!'}</b><span>${want.map((c) => c.n).join(' – ')}<br>${want.map((c, i) => bandTxt(c, bandRole(i, N))).join(', ')}</span></div><button class="btn block" data-a="new">Yeni direnç</button>`
+        : `${checked ? `<div class="warn hs-fb"><b>${rbNames[N][bad]} yanlış</b><span>${['İlk rakam', 'İkinci rakam', ...(N === 5 ? ['Üçüncü rakam'] : []), 'Rakamlardan sonra gelen sıfır sayısı', `±%${num(want.at(-1).t)} tolerans`][bad]} için hangi renk gerekir? Bandı değiştir.</span></div>` : ''}
+        <p class="rb-pick"><b>${rbNames[N][sel]}</b> bandının rengini seç:</p>${rbPalette(sel, N, b[sel])}
         <div class="btn-row" style="margin-top:14px"><button class="btn ghost" data-a="show">Cevabı göster</button><button class="btn" data-a="check" ${full ? '' : 'disabled'}>Kontrol et</button></div>`}`;
     $$('[data-band]', box).forEach((x) => x.addEventListener('click', () => { sel = +x.dataset.band; draw(); }));
     $$('[data-c]', box).forEach((x) => x.addEventListener('click', () => {
@@ -1239,6 +1264,7 @@ function mountColorPaint(el) {
   start();
 }
 
+let rbNamesOn = false;   // Oku: renk adları görünsün mü, sorular boyunca hatırlanır
 function newColorQ() {
   const d = E12D[Math.floor(Math.random() * E12D.length)], five = Math.random() < 0.3;
   const p = Math.floor(Math.random() * (five ? 4 : 5)) + (five ? 1 : 0);
@@ -1250,10 +1276,10 @@ function newColorQ() {
   const opts = shuffle([v, ...shuffle([...wrongs].filter((w) => w >= 1)).slice(0, 3)]);
   return {
     html: `<div class="q-text">Bu direncin değeri nedir?</div>${bigRes(bands)}
-      <p class="small muted center" style="margin:0 0 10px">${bands.map((b) => b.n).join(' · ')}</p>`,
+      <div class="rb-names"><p class="small muted center" ${rbNamesOn ? '' : 'hidden'}>${bands.map((b) => b.n).join(' · ')}</p><button class="chip" data-names>${rbNamesOn ? 'Renk adlarını gizle' : 'Renk adlarını göster'}</button></div>`,
     opts: opts.map((o) => si(o, 'Ω')),
     right: si(v, 'Ω'),
-    exp: `Rakamlar ${dg.join(', ')}, çarpan × ${num(mul.m)} → ${dg.join('')} × ${num(mul.m)} = ${si(v, 'Ω')}, ±%${num(bands.at(-1).t)}.`,
+    exp: `${bands.slice(0, -2).map((c) => `${c.n} ${c.d}`).join(', ')}, çarpan ${mul.n.toLocaleLowerCase('tr')} ${multTxt(mul.m)}.<br>${dg.join('')} × ${num(mul.m)} = <b class="rb-in">${si(v, 'Ω')}</b>, ±%${num(bands.at(-1).t)}`,
   };
 }
 
@@ -1264,6 +1290,11 @@ function mountMcq(box, make) {
     box.innerHTML = `${q.html}
       <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${o}</span></button>`).join('')}</div>
       <div data-x aria-live="polite"></div><p class="small muted center" style="margin:10px 0 0" data-score>${total ? `${total} sorudan ${score} doğru` : ''}</p>`;
+    $('[data-names]', box)?.addEventListener('click', (e) => {
+      rbNamesOn = !rbNamesOn;
+      $('.rb-names p', box).hidden = !rbNamesOn;
+      e.currentTarget.textContent = rbNamesOn ? 'Renk adlarını gizle' : 'Renk adlarını göster';
+    });
     $$('.opt', box).forEach((b) => b.addEventListener('click', () => {
       const ok = q.opts[+b.dataset.k] === q.right;
       total++; if (ok) score++;
@@ -1278,6 +1309,7 @@ function mountMcq(box, make) {
 }
 
 function mountColorTopic(el) {
+  mountColorHow(el);
   mountColorBuild(el);
   mountMcq($('#rkRead', el), newColorQ);
   mountColorPaint(el);
@@ -1830,21 +1862,25 @@ export const COLOR_TOPIC = {
   id: 'renk-kodu', title: 'Direnç Renk Kodu', short: '4 ve 5 bantlı dirençleri okuma',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="renk">Renkler</button><button role="tab" data-t="oku" data-full="Direnci oku">Oku</button><button role="tab" data-t="boya" data-full="Direnci boya">Boya</button>
+      <button role="tab" data-t="nasil" data-full="Nasıl okunur?">Nasıl?</button><button role="tab" data-t="renk">Renkler</button><button role="tab" data-t="oku" data-full="Direnci oku">Oku</button><button role="tab" data-t="boya" data-full="Direnci boya">Boya</button>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
+    <section data-p="nasil">
+      <div id="rkHow"></div>
+      <details class="fold"><summary>Ek bilgi: Hangi taraftan okunur?</summary>
+        <ul><li><b>4 bantlı:</b> Altın ya da gümüş bant sağda kalır. Bu renkler rakam olmaz, sayı onlarla başlamaz.</li>
+        <li><b>5 bantlı:</b> Son bant genellikle kahverengidir (±%1). Öbür bantlardan daha <b>uzak</b> duran bant sondadır.</li>
+        <li>Emin olamazsan <b>multimetreyle ölç</b>.</li></ul></details>
+    </section>
     <section data-p="renk">
       <p>Tablodan renk seç, direnç değişsin.</p>
       <div id="rkBuild"></div>
-      <details class="fold"><summary>Hangi taraftan okunur?</summary>
-        <p>Altın ya da gümüş bant <b>sağda</b> kalır, soldan okunur. Tolerans bandı öbürlerinden biraz ayrı durur.</p></details>
       <details class="fold"><summary>Renk sırasını ezberle</summary>
         <p><b>Si</b>yah 0, <b>Ka</b>hve 1, <b>Kı</b>rmızı 2, <b>Tu</b>runcu 3, <b>Sa</b>rı 4, <b>Ye</b>şil 5, <b>Ma</b>vi 6, <b>Mo</b>r 7, <b>Gr</b>i 8, <b>Be</b>yaz 9.</p>
         <p>İlk hecelerden kendi cümleni kur.</p></details>
     </section>
     <section data-p="oku"><div id="rkRead"></div></section>
-    <section data-p="boya"><div id="rkPaint"></div>
-      <p><a class="btn ghost block" href="#/hesapla/renk" style="margin-top:14px">Renk kodu hesaplayıcısını aç</a></p></section>`,
+    <section data-p="boya"><div id="rkPaint"></div></section>`,
   mount: mountColorTopic,
 };
 
