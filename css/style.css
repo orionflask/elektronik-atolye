@@ -842,3 +842,7 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .cp-bag li span:last-child { white-space: nowrap; }
 .cp-bag .fr i { padding: 0 2px; }
 @media (max-width: 350px) { .cp-bag li { grid-template-columns: 5em 1fr; padding-left: 8px; padding-right: 4px; font-size: .92rem; } .cp-bag li span:last-child { font-size: .95rem; word-spacing: -1px; } }
+.tr-key .cp-p { background: #d33a2c; color: #fff; }
+.tr-key .cp-m { width: 18px; height: 11px; border: 1.5px solid #b8791a; }
+.cp-3 { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
+.cp-3 .chip { padding-left: 6px; padding-right: 6px; white-space: nowrap; }
