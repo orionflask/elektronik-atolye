@@ -1,10 +1,88 @@
 // Kondansatör: tanıma, dolma ve boşalma, kod okuma, seri ve paralel bağlama, alıştırma
-import { $, $$, num, shuffle } from './util.js';
-import { mountPlates } from './topics-capin.js';
+import { $, $$, num, shuffle, animate, calm } from './util.js';
 import { svg, label, zigH, mountTabs, mountMcq } from './topics-b6.js';
 import { sym, leg, tx, dot, ECAP, CDISC } from './topics-sym.js';
 
 /* ---------- Tanı ---------- */
+// Levhaların içi: pil bağlı, pil çıkarılmış, lambaya bağlı. q: yer değiştiren elektron sayısı (0-NQ)
+const W = 340, H = 262, NQ = 16, SP = 18, PY = 106, WY = 224, EL = '#2f7de0', POS = '#d33a2c';
+const SITES = (() => { const col = (x) => shuffle([0, 1, 2, 3, 4, 5, 6, 7].map((r) => [x, 43 + r * 18])); return [...col(222), ...col(240)]; })();
+const MOLS = Array.from({ length: 15 }, (_, k) => ({ x: 142 + (k % 3) * 28, y: 48 + Math.floor(k / 3) * 29, a: (k * 2.4) % 5.2 - 2.6, p: k * 1.7 }));
+const MSG = {
+  dol: 'Elektronlar sağ levhada <b>birikiyor</b>, sol levhadan <b>ayrılıyor</b>.', dolu: '<b>Doldu.</b> Elektronlar yalıtkandan geçemez, akım durur.',
+  cik: 'Pil yok ama yük <b>levhalarda kaldı</b>. Kondansatör yükü böyle depolar.', bos: 'Elektronlar lambadan geçip sol levhaya <b>dönüyor</b>. Lamba yanıyor.',
+  son: '<b>Boşaldı.</b> Yükler eşitlendi, lamba söndü. Pili yeniden bağla.', yok: 'Kondansatör <b>boş</b>. Önce pili bağla.',
+};
+function mountPlates(P) {
+  P.innerHTML = `<canvas class="tr-cv" role="img" aria-label="Kondansatörün içi: iki iletken levha, aralarında yalıtkan. Elektronlar bir levhada birikir."></canvas>
+    <p class="tr-key"><span><i style="background:${EL}"></i>elektron</span><span><i class="cp-p">+</i>artı yük</span><span><i class="cp-m"></i>yalıtkan molekülü</span></p>
+    <div class="chips cp-3">${[['dol', 'Pili bağla'], ['cik', 'Pili çıkar'], ['bos', 'Lamba bağla']].map(([k, t]) => `<button class="chip" data-m="${k}">${t}</button>`).join('')}</div>
+    <div class="tip ev-msg oh-m2" aria-live="polite"></div>`;
+  const cv = $('canvas', P), g = cv.getContext('2d'), still = calm(), at = SITES.map(() => 0);
+  let mode = 'dol', q = 0, time = 0, msg = '';
+  const say = (k) => { if (k !== msg) { msg = k; $('.ev-msg', P).innerHTML = MSG[k]; } };
+  const step = (dt) => {
+    time += dt;
+    if (mode === 'dol') q = still ? NQ : Math.min(NQ, q + ((NQ + 0.7 - q) / 2.2) * dt);
+    if (mode === 'bos') q = still ? 0 : Math.max(0, q - ((q + 0.7) / 2.4) * dt);
+    SITES.forEach((_, k) => { const on = k < Math.floor(q + 1e-6); at[k] = still ? +on : Math.max(0, Math.min(1, at[k] + (on ? dt : -dt) / 0.4)); });
+    say(mode === 'dol' ? (q >= NQ ? 'dolu' : 'dol') : mode === 'cik' ? (q < 1 ? 'yok' : 'cik') : q > 0 ? 'bos' : msg === 'yok' ? 'yok' : 'son');
+  };
+  const draw = () => {
+    const css = getComputedStyle(P), col = (n) => css.getPropertyValue(n).trim(), ink = col('--ink'), mut = col('--muted'), card = col('--card-2');
+    const k = cv.clientWidth * (window.devicePixelRatio || 1) / W;
+    if (Math.abs(cv.width - Math.round(k * W)) > 1) { cv.width = Math.round(k * W); cv.height = Math.round(k * H); }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+    const txt = (t, x, y, c, z = 13) => { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+    const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    const ball = (x, y) => { disc(x, y, 5, EL); g.fillStyle = '#fff'; g.fillRect(x - 2.6, y - 0.7, 5.2, 1.4); };
+    const box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    const f = q / NQ, glow = mode === 'bos' ? Math.sqrt(f) : 0, X = mode === 'dol' ? 214 : mode === 'bos' ? 189 : 226;
+    // Teller: sağdaki yol, soldaki onun aynası
+    g.lineJoin = 'round'; g.lineCap = 'butt';
+    for (const [w, c] of [[14, '#a8683a'], [11, '#e2ac7c']]) { g.strokeStyle = c; g.lineWidth = w; for (const m of [(x) => x, (x) => W - x]) { g.beginPath(); g.moveTo(m(247), PY); g.lineTo(m(306), PY); g.lineTo(m(306), WY); g.lineTo(m(X), WY); g.stroke(); } }
+    // d: levhadan uzaklık. q artınca sağda levhaya, solda levhadan dışarı kayar
+    const pos = (d) => (d < 58 ? [248 + d, PY] : d < 176 ? [306, PY + d - 58] : [306 - (d - 176), WY]), L = 176 + 306 - X, fr = q - Math.floor(q + 1e-6);
+    for (let n = 0; n < 20; n++) {
+      const a = (n + 1 - fr) * SP, b = (n + Math.max(0, fr)) * SP;
+      if (a < L - 4) { const [x, y] = pos(a); ball(x, y); }
+      if (b < L - 4 && b > 1) { const [x, y] = pos(b); ball(W - x, y); }
+    }
+    // Yalıtkan ve molekülleri: yük arttıkça hizalanır
+    g.fillStyle = 'rgba(224,160,60,.22)'; g.fillRect(126, 32, 88, 148);
+    g.strokeStyle = 'rgba(200,130,30,.6)'; g.lineWidth = 1; g.strokeRect(126, 32, 88, 148);
+    for (const m of MOLS) {
+      g.save(); g.translate(m.x, m.y); g.rotate(m.a * (1 - f) + (still ? 0 : Math.sin(time * 2.4 + m.p) * 0.1));
+      g.lineWidth = 1.2; g.strokeStyle = '#b8791a'; g.fillStyle = '#fff8e8'; g.beginPath(); g.ellipse(0, 0, 11.5, 7, 0, 0, 7); g.fill(); g.stroke();
+      txt('−', -5.5, 0.5, EL, 11); txt('+', 5.5, 0.5, POS, 11); g.restore();
+    }
+    // Levhalar
+    for (const x of [92, 214]) {
+      const m = g.createLinearGradient(x, 0, x + 34, 0); m.addColorStop(0, '#aab4ba'); m.addColorStop(0.45, '#e3e8eb'); m.addColorStop(1, '#a2acb2');
+      g.fillStyle = m; box(x, 28, 34, 156, 4); g.fill(); g.strokeStyle = '#6f7a81'; g.lineWidth = 1.5; g.stroke();
+    }
+    SITES.forEach(([x, y], n) => {
+      const p = at[n], e = p * p * (3 - 2 * p), mx = W - x;
+      disc(x, y, 2.4, '#8d989f');
+      if (p > 0) { disc(mx, y, 7, POS); txt('+', mx, y + 0.5, '#fff', 13); ball(250 + (x - 250) * e, PY + (y - PY) * e); if (p < 1) ball(mx + (90 - mx) * e, y + (PY - y) * e); } else disc(mx, y, 2.4, '#8d989f');
+    });
+    txt('iletken levha', 84, 14, ink); txt('yalıtkan', 170, 14, '#c07d18'); txt('iletken levha', 256, 14, ink);
+    // Alttaki eleman
+    if (mode === 'dol') {
+      g.fillStyle = '#c9a227'; box(120, WY - 7, 10, 14, 2); g.fill();
+      g.fillStyle = '#2b3338'; box(127, WY - 17, 88, 34, 6); g.fill(); g.fillStyle = '#c9782b'; box(127, WY - 17, 28, 34, 6); g.fill();
+      txt('+', 141, WY + 0.5, '#fff', 19); txt('9 V', 176, WY + 1, '#fff', 14); txt('−', 204, WY, '#fff', 19);
+    } else if (mode === 'bos') {
+      if (glow > 0.02) { const r = g.createRadialGradient(170, WY, 8, 170, WY, 40); r.addColorStop(0, `rgba(255,205,50,${0.85 * glow})`); r.addColorStop(1, 'rgba(255,205,50,0)'); disc(170, WY, 40, r); }
+      disc(170, WY, 19, card); g.globalAlpha = glow; disc(170, WY, 19, '#ffd54a'); g.globalAlpha = 1;
+      g.strokeStyle = glow > 0.35 ? '#5a4300' : ink; g.lineWidth = 2.5; g.beginPath(); g.arc(170, WY, 19, 0, 7); g.moveTo(156.6, WY - 13.4); g.lineTo(183.4, WY + 13.4); g.moveTo(183.4, WY - 13.4); g.lineTo(156.6, WY + 13.4); g.stroke();
+    } else txt('pil yok', 170, WY + 1, mut, 14);
+    txt(`${num((f * 9).toFixed(1))} V`, 170, 191, col('--bad'), 15);
+  };
+  const ui = () => $$('[data-m]', P).forEach((b) => { const on = b.dataset.m === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $$('[data-m]', P).forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m; msg = ''; if (mode === 'bos' && q < 1) { q = 0; say('yok'); } ui(); }));
+  ui(); say('dol'); animate(cv, (dt) => { step(dt); draw(); });
+}
 const FILM = `${leg('M50 56V88')}${leg('M90 56V88')}<rect x="32" y="14" width="76" height="46" rx="7" fill="#b3372b" stroke="#6f1d15"/><path d="M40 20H100" stroke="#fff" stroke-opacity=".4" stroke-width="3"/>${tx(70, 45, '473J', 18)}`;
 const TRIM = `${leg('M54 58V88')}${leg('M86 58V88')}<rect x="36" y="12" width="68" height="48" rx="6" fill="#e8e2d2" stroke="#a39d8d" stroke-width="1.500"/><circle cx="70" cy="36" r="19" fill="#c3cacf" stroke="#5e666b" stroke-width="1.500"/><path d="M57 36H83" stroke="#3a4145" stroke-width="5"/>`;
 const KINDS = [
