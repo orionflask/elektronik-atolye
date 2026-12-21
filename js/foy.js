@@ -79,8 +79,8 @@ const UYG = {
     extra: (m) => (m[3] > 0 && m[4] > 0 ? `<span>Seri bağlantı <b>${si(m[3], 'Ω')}</b>, paralel bağlantı <b>${si(m[4], 'Ω')}</b>. ${m[3] > m[4] ? 'Seride direnç büyür, paralelde küçülür.' : 'Seri daha büyük çıkmalıydı. Bağlantıları kontrol et.'}</span>` : ''),
   },
   2: {
-    title: 'Tek Dirençli Devrede Akım ve Gerilim Ölçümü', short: 'Ohm Yasası\'nı ölçerek doğrulama',
-    amac: 'Bir direncin gerilimini ve akımını ölçüp Ohm Yasası\'nı denemek.',
+    title: 'Tek Dirençli Devrede Akım ve Gerilim Ölçümü', short: 'Ohm Kanunu\'nu ölçerek doğrulama',
+    amac: 'Bir direncin gerilimini ve akımını ölçüp Ohm Kanunu\'nu denemek.',
     malzeme: ['DC güç kaynağı ya da 9 V pil', 'Breadboard', '1 direnç', 'Multimetre', 'Bağlantı kabloları'],
     inputs: [['E', 'V', 'V', '9'], ['R', 'R', 'kΩ', '1']],
     rows: (v) => [

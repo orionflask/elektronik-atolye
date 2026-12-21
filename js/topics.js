@@ -130,7 +130,7 @@ function mountGates(el) {
   draw();
 }
 
-// ---- Ohm yasası deneyi ----
+// ---- Ohm kanunu deneyi ----
 // ---- Konular ----
 const ALL = [
   {

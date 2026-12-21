@@ -5,7 +5,7 @@ import { mountRegCalc } from './topics-reg.js';
 
 export const CALCS = [
   { id: 'renk', title: 'Direnç Renk Kodu', desc: 'Bantlardan değeri, değerden rengi bul', icon: 'resistor', render: renderColor },
-  { id: 'ohm', title: 'Ohm Yasası', desc: 'V, I, R, P: ikisini gir, gerisini bul', icon: 'ohm', render: renderOhm },
+  { id: 'ohm', title: 'Ohm Kanunu', desc: 'V, I, R, P: ikisini gir, gerisini bul', icon: 'ohm', render: renderOhm },
   { id: 'led', title: 'LED Direnci', desc: 'LED\'e seri bağlanacak direnç', icon: 'led', render: renderLed },
   { id: 'seri-paralel', title: 'Seri / Paralel', desc: 'Eşdeğer direnç hesabı', icon: 'sp', render: renderSeriesParallel },
   { id: 'bolucu', title: 'Gerilim Bölücü', desc: 'İki dirençle çıkış gerilimi', icon: 'divider', render: renderDivider },
@@ -226,7 +226,7 @@ function renderColor(el) {
   drawAll();
 }
 
-/* ===================== Ohm yasası ===================== */
+/* ===================== Ohm kanunu ===================== */
 function renderOhm(el) {
   el.innerHTML = `
     <p class="page-sub">Bildiğin <b>iki</b> değeri yaz; diğer ikisi hesaplanır.</p>

@@ -149,7 +149,7 @@ export const AC_TOPIC = {
     <div id="acDemo"></div>
     <h2>AC devrede elemanlar</h2>
     <ul>
-      <li><b>Direnç:</b> Akım ve gerilim <b>aynı fazdadır</b>. Ohm yasası etkin değerlerle aynen kullanılır.</li>
+      <li><b>Direnç:</b> Akım ve gerilim <b>aynı fazdadır</b>. Ohm kanunu etkin değerlerle aynen kullanılır.</li>
       <li><b>Bobin:</b> Akım, gerilimden <b>90° geride</b>. Endüktif reaktans: X<sub>L</sub> = 2πfL. Frekans arttıkça direnci artar.</li>
       <li><b>Kondansatör:</b> Akım, gerilimden <b>90° ileride</b>. Kapasitif reaktans: X<sub>C</sub> = 1 / (2πfC). Frekans arttıkça direnci azalır; DC'yi geçirmez.</li>
     </ul>

@@ -1,4 +1,4 @@
-// Ohm Yasası: canlı devre, V-I-R üçgeni, yeni sayılı sorular ve güç
+// Ohm Kanunu: canlı devre, V-I-R üçgeni, yeni sayılı sorular ve güç
 import { $, $$, si, num, parseNum } from './util.js';
 import { bigRes, byK, byD, multColor, RES_DEFS, RK_BODY, svg, label, zigH, mountTabs } from './topics-b6.js';
 
@@ -34,7 +34,7 @@ const LIVE = `<svg class="oh-sc" viewBox="0 0 310 196" fill="none" role="img" ar
 
 function mountLive(el) {
   const P = $('#ohLive', el);
-  P.innerHTML = `<p>Akım, gerilim artınca <b>artar</b>; direnç artınca <b>azalır</b>. Buna <b>Ohm Yasası</b> denir.</p>
+  P.innerHTML = `<p>Akım, gerilim artınca <b>artar</b>; direnç artınca <b>azalır</b>. Buna <b>Ohm Kanunu</b> denir.</p>
     <div class="oh-vir">${['V', 'I', 'R'].map((k) => `<div>${t(k, TRI[k].c)}<span>${TRI[k].n}</span><small>${TRI[k].u}</small></div>`).join('')}</div>
     <div class="card ev-card"><label class="field oh-rs"><span class="lbl">Direnç ${tR}: <b id="ohRo"></b></span><input id="ohRs" type="range" min="0" max="${R_STEPS.length - 1}" step="1" value="6"></label>
     <div class="ev-row oh-row"><div class="ev-v"><input id="ohVs" type="range" min="1" max="12" step="1" value="9" aria-label="Gerilim" aria-orientation="vertical"></div>${LIVE}</div>
@@ -232,7 +232,7 @@ function mountPower(el) {
 }
 
 export const OHM_TOPIC = {
-  id: 'ohm', title: 'Ohm Yasası', short: 'V = I × R ve güç hesapları',
+  id: 'ohm', title: 'Ohm Kanunu', short: 'V = I × R ve güç hesapları',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
       <button role="tab" data-t="dene">Dene</button><button role="tab" data-t="ucgen">Ohm Kanunu</button><button role="tab" data-t="coz">Çöz</button><button role="tab" data-t="guc">Güç</button>

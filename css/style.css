@@ -509,7 +509,7 @@ section[data-p] > p:first-child { margin-top: 0; }
 .rt-rng { margin-top: 12px; }
 .rt[style*="--n:5"] button { font-size: clamp(.58rem, 2.85vw, .88rem); letter-spacing: -.02em; }
 
-/* Ohm Yasası */
+/* Ohm Kanunu */
 .oh-sc { display: block; width: 100%; max-width: 480px; margin: 0 auto 12px; }
 .oh-vir { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; text-align: center; }
 .oh-vir div { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 4px 2px 6px; }
