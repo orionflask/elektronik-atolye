@@ -74,15 +74,15 @@ function mountLive(el) {
 
 /* ---------- Üçgen ---------- */
 const TRI = {
-  V: { c: CV, n: 'Gerilim', u: 'volt (V)', d: 'M155 12L230.300 128H79.700Z', x: 155, y: 106, f: `${tV} = ${tI} × ${tR}`, q: '220 Ω dirençten 0,05 A geçiyor. Gerilim kaç?', a: '0,05 × 220 =', r: '11 V' },
-  I: { c: CI, n: 'Akım', u: 'amper (A)', d: 'M79.700 128H155V220H20Z', x: 104, y: 192, f: `${tI} = <span class="fr"><i>${tV}</i><i>${tR}</i></span>`, q: '600 Ω dirence 12 V uygulanıyor. Akım kaç?', a: '<span class="fr"><i>12</i><i>600</i></span> = 0,02 A =', r: '20 mA' },
-  R: { c: CR, n: 'Direnç', u: 'ohm (Ω)', d: 'M155 128H230.300L290 220H155Z', x: 206, y: 192, f: `${tR} = <span class="fr"><i>${tV}</i><i>${tI}</i></span>`, q: 'Uçlarında 4 V olan dirençten 0,002 A geçiyor. Direnç kaç?', a: '<span class="fr"><i>4</i><i>0,002</i></span> = 2000 Ω =', r: '2 kΩ' },
+  V: { c: CV, n: 'Gerilim', u: 'volt (V)', d: 'M155 12L230.300 128H79.700Z', x: 155, y: 106, f: `${tV} = ${tI} × ${tR}`, q: '220 Ω dirençten 0,05 A geçiyor. Gerilim kaç?', a: '0,05 × 220 =', r: '11 V' },
+  I: { c: CI, n: 'Akım', u: 'amper (A)', d: 'M79.700 128H155V220H20Z', x: 104, y: 192, f: `${tI} = <span class="fr"><i>${tV}</i><i>${tR}</i></span>`, q: '600 Ω dirence 12 V uygulanıyor. Akım kaç?', a: '<span class="fr"><i>12</i><i>600</i></span> = 0,02 A =', r: '20 mA' },
+  R: { c: CR, n: 'Direnç', u: 'ohm (Ω)', d: 'M155 128H230.300L290 220H155Z', x: 206, y: 192, f: `${tR} = <span class="fr"><i>${tV}</i><i>${tI}</i></span>`, q: 'Uçlarında 4 V olan dirençten 0,002 A geçiyor. Direnç kaç?', a: '<span class="fr"><i>4</i><i>0,002</i></span> = 2000 Ω =', r: '2 kΩ' },
 };
 function mountTri(el) {
   const P = $('#ohTri', el);
   const show = (k) => {
     const T = TRI[k];
-    P.innerHTML = `<p>Bulmak istediğin harfi <b>parmağınla kapat</b>. Kalan, formüldür.</p>
+    P.innerHTML = `<p>Üçgende <b>bulmak istediğin harfe dokun</b>. Açıkta kalan iki harf, kullanacağın formülü gösterir.</p>
       <svg class="oh-tri" viewBox="0 0 310 232" fill="none">
         ${Object.entries(TRI).map(([n, z]) => `<g data-z="${n}" role="button" tabindex="0" aria-label="${z.n} harfini kapat" aria-pressed="${n === k}">
           <path d="${z.d}" style="fill:${n === k ? z.c : 'var(--card-2)'}"/><text x="${z.x}" y="${z.y}" font-size="${n === k ? 46 : 50}" font-weight="800" text-anchor="middle" style="fill:${n === k ? '#fff' : z.c}">${n === k ? '?' : n}</text></g>`).join('')}
@@ -235,7 +235,7 @@ export const OHM_TOPIC = {
   id: 'ohm', title: 'Ohm Yasası', short: 'V = I × R ve güç hesapları',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="dene">Dene</button><button role="tab" data-t="ucgen">Üçgen</button><button role="tab" data-t="coz">Çöz</button><button role="tab" data-t="guc">Güç</button>
+      <button role="tab" data-t="dene">Dene</button><button role="tab" data-t="ucgen">Ohm Kanunu</button><button role="tab" data-t="coz">Çöz</button><button role="tab" data-t="guc">Güç</button>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}</defs></svg>
     <section data-p="dene"><div id="ohLive"></div></section>
