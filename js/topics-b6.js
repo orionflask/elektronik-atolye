@@ -1386,14 +1386,14 @@ export function olRead({ mode, power, wire, red, black }) {
 const OL_TASKS = [
   { mode: 'V', t: 'Kaynağın gerilimini ölç.', val: 5, at: ['ust+', 'ust-'], sol: ['ust+:4', 'ust-:8'], where: 'artı (+) ve eksi (−) hatlarına',
     why: 'Kırmızı prob artı hattında, siyah prob eksi hattında. Ekranda kaynağın gerilimi var.' },
-  { mode: 'V', t: "R1'in uçlarındaki gerilimi ölç.", val: 2, at: ['ust+', 'U6'], sol: ['b2', 'b6'], where: "R1'in iki ucuna (2. ve 6. sütun)",
-    why: "Multimetre R1'e paralel bağlandı. Devreyi bozmadan ölçtün." },
-  { mode: 'V', t: "R2'nin uçlarındaki gerilimi ölç.", val: 3, at: ['U6', 'ust-'], sol: ['b8', 'b12'], where: "R2'nin iki ucuna (8. ve 12. sütun)",
-    why: "R1'de 2 V, R2'de 3 V var. İkisinin toplamı kaynağın 5 V'una eşit." },
-  { mode: 'R', t: "R1'in direncini ölç.", val: 1000, at: ['ust+', 'U6'], sol: ['b2', 'b6'], where: "R1'in iki ucuna (2. ve 6. sütun)",
+  { mode: 'V', t: "R1’in uçlarındaki gerilimi ölç.", val: 2, at: ['ust+', 'U6'], sol: ['b2', 'b6'], where: "R1’in iki ucuna (2. ve 6. sütun)",
+    why: "Multimetre R1’e paralel bağlandı. Devreyi bozmadan ölçtün." },
+  { mode: 'V', t: "R2’nin uçlarındaki gerilimi ölç.", val: 3, at: ['U6', 'ust-'], sol: ['b8', 'b12'], where: "R2’nin iki ucuna (8. ve 12. sütun)",
+    why: "R1’de 2 V, R2’de 3 V var. İkisinin toplamı kaynağın 5 V’una eşit." },
+  { mode: 'R', t: "R1’in direncini ölç.", val: 1000, at: ['ust+', 'U6'], sol: ['b2', 'b6'], where: "R1’in iki ucuna (2. ve 6. sütun)",
     why: 'Enerji kesikken ölçtün. Ω kademesinde multimetre kendi pilini kullanır; devrede gerilim varsa sonuç yanlış çıkar, cihaz bozulabilir.' },
   { mode: 'A', t: 'Devreden geçen akımı ölç.', val: 0.002, sol: ['b6', 'b8'], where: "sarı kablonun çıktığı iki sütuna (6. ve 8.)",
-    why: 'Sarı kabloyu çıkarıp devreyi açtın, multimetreyi araya seri bağladın. Bütün akım artık multimetrenin içinden geçiyor.' },
+    why: 'Sarı kabloyu çıkardın, multimetreyi araya seri bağladın. Bütün akım artık multimetrenin içinden geçiyor.' },
 ];
 const OL_UNIT = { V: 'V', R: 'Ω', A: 'mA' };
 const OL_NAME = { V: 'V (gerilim)', R: 'Ω (direnç)', A: 'mA (akım)' };
@@ -1486,7 +1486,7 @@ function mountBoardMeter(el) {
     if (st.mode === 'A') {
       const gap = raw.includes('U6') && raw.includes('U8');
       if (st.wire) return ['tip', gap ? '<b>Akım kablodan geçiyor</b>Devre hâlâ kapalı; akım multimetreye uğramıyor. Sarı kabloyu çıkar.' : '<b>Multimetre paralel bağlı</b>Akım ölçerken multimetre devreye seri girer. Önce sarı kabloyu çıkarıp devreyi aç.'];
-      if (!gap) return ['tip', `<b>Yer yanlış</b>Multimetre, devreyi açtığın yere girmeli. Probları ${T.where} değdir.`];
+      if (!gap) return ['tip', `<b>Yer yanlış</b>Multimetre, kabloyu çıkardığın yere girmeli. Probları ${T.where} değdir.`];
     } else {
       if (!st.wire && st.mode === 'V') return ['tip', '<b>Devre açık</b>Sarı kablo çıkık olduğu için akım geçmiyor. Kabloyu geri tak.'];
       if (!T.at.every((x) => g.includes(x))) return ['tip', `<b>Yer yanlış</b>Bu, başka iki noktanın arası. Probları ${T.where} değdir.`];
@@ -1507,7 +1507,7 @@ function mountBoardMeter(el) {
   function render() {
     if (at >= OL_TASKS.length) {
       box.innerHTML = `<div class="note"><b>Beş ölçümü de yaptın</b>
-        <ul><li>Kaynak 5 V, R1'de 2 V, R2'de 3 V: gerilimler toplandı.</li><li>Seri devrede akım her yerde aynı: 2 mA.</li></ul></div>
+        <ul><li>Kaynak 5 V, R1’de 2 V, R2’de 3 V: gerilimler toplandı.</li><li>Seri devrede akım her yerde aynı: 2 mA.</li></ul></div>
         <button class="btn block" id="olAgain">Baştan başla</button>`;
       $('#olAgain', box).addEventListener('click', () => { at = 0; reset(); render(); });
       return;
@@ -1692,7 +1692,7 @@ export const BREADBOARD_TOPIC = {
       ${bbExample({ res: [['b3', 'b7'], ['d7', 'd11']], wires: [['ust+:2', 'a3', '#d32f2f'], ['ust-:9', 'a11', '#263238']], cols: [7], aria: 'Breadboardda seri bağlı iki direnç: R1 3 ile 7, R2 7 ile 11 numaralı sütunlar arasında' })}
       <figcaption>R1: b3–b7 · R2: d7–d11 · Ortak nokta: 7. sütun</figcaption>
     </div>
-    <p>R1'in bir bacağı ile R2'nin bir bacağı <b>aynı sütunda</b> (7. sütun, yeşil). Sütundaki delikler içeriden bağlı olduğu için arada kablo gerekmez. Akımın tek yolu vardır: önce R1'den, sonra R2'den geçer.</p>
+    <p>R1’in bir bacağı ile R2’nin bir bacağı <b>aynı sütunda</b> (7. sütun, yeşil). Sütundaki delikler içeriden bağlı olduğu için arada kablo gerekmez. Akımın tek yolu vardır: önce R1’den, sonra R2’den geçer.</p>
       </div>
       <div data-e="paralel">
     ${bbSchema('paralel')}
@@ -1708,7 +1708,7 @@ export const BREADBOARD_TOPIC = {
       ${bbExample({ res: [['c2', 'c6'], ['b6', 'b10'], ['d6', 'd10']], wires: [['ust+:1', 'a2', '#d32f2f'], ['ust-:8', 'a10', '#263238']], cols: [6, 10], aria: 'Breadboardda karışık bağlantı: R1 2 ile 6, R2 ve R3 6 ile 10 numaralı sütunlar arasında' })}
       <figcaption>R1: c2–c6 · R2: b6–b10 · R3: d6–d10 · Ortak noktalar: 6. ve 10. sütunlar</figcaption>
     </div>
-    <p><b>R2 ile R3 paralel</b>: iki uçları da ortak (6. ve 10. sütunlar). <b>R1 ise bu ikiliye seri</b>: bir bacağı 6. sütunda onlarla buluşur. Akım önce R1'den geçer, 6. sütunda ikiye ayrılır, 10. sütunda yeniden birleşir.</p>
+    <p><b>R2 ile R3 paralel</b>: iki uçları da ortak (6. ve 10. sütunlar). <b>R1 ise bu ikiliye seri</b>: bir bacağı 6. sütunda onlarla buluşur. Akım önce R1’den geçer, 6. sütunda ikiye ayrılır, 10. sütunda yeniden birleşir.</p>
       </div>
     </section>
 
@@ -1723,14 +1723,14 @@ export const BREADBOARD_TOPIC = {
     <section data-p="kur">
       <div class="chips" id="kurSec"><button class="chip" data-k="led">Devre-1</button>${SK_TASKS.map((T, i) => `<button class="chip" data-k="${T.kind}">Devre-${i + 2}</button>`).join('')}</div>
       <div data-kp="led">
-      <p class="ol-task">Bu şemayı tahtaya kur, LED'i yak.</p>
+      <p class="ol-task">Bu şemayı tahtaya kur, LED’i yak.</p>
       ${bbSchema('led', true).replace('<figcaption>Devre şeması</figcaption>', '')}
       <div id="bbc"></div>
-      <details class="fold"><summary>LED'in bacaklarını tanı</summary>
+      <details class="fold"><summary>LED’in bacaklarını tanı</summary>
         ${ledFigure()}
         <ul>
           <li><b style="color:var(--bad)">+ Anot:</b> uzun bacak; gövdenin içindeki küçük metal parça bu taraftadır.</li>
-          <li><b>− Katot:</b> kısa bacak; içerideki büyük metal parça bu taraftadır. Gerçek LED'de gövdenin alt kenarı da bu tarafta düz kesiktir.</li>
+          <li><b>− Katot:</b> kısa bacak; içerideki büyük metal parça bu taraftadır. Gerçek LED’de gövdenin alt kenarı da bu tarafta düz kesiktir.</li>
           <li>Akım anottan katoda akar: anot artıya, katot eksiye bakmalı.</li>
         </ul></details>
       </div>
@@ -1742,13 +1742,13 @@ export const BREADBOARD_TOPIC = {
           <li>Seri bağlanacak iki elemanın birer bacağı <b>aynı sütunda</b> olmalı.</li>
           <li>Kaynağı bağlamadan önce devreyi kontrol et; artı ve eksi hatları karıştırma.</li>
           <li>Kısa ve düzgün kablolar kullan: artı için kırmızı, eksi için siyah ya da mavi.</li>
-          <li>Breadboard küçük akımlar içindir (yaklaşık 1 A'e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
+          <li>Breadboard küçük akımlar içindir (yaklaşık 1 A’e kadar). Şebeke gerilimiyle <b>asla</b> kullanılmaz.</li>
         </ul></details>
     </section>`,
   mount: (el) => { mountBreadboard(el); mountBuild(el); mountFindFault(el); mountTabs(el); },
 };
 
-/* Mili çevrilen potansiyometre: 10 kΩ, 2-3 uçları LED'e seri. Açı yukarıdan ölçülür: -135° … +135° */
+/* Mili çevrilen potansiyometre: 10 kΩ, 2-3 uçları LED’e seri. Açı yukarıdan ölçülür: -135° … +135° */
 const PT = { x: 104, y: 88, r: 50, max: 135, R: 10000 };
 const ptAt = (a, r) => [PT.x + r * Math.sin((a * Math.PI) / 180), PT.y - r * Math.cos((a * Math.PI) / 180)];
 const ptArc = (a, b) => {
@@ -1760,7 +1760,7 @@ const POT_HTML = (() => {
   const led = (c, d) => `<path d="M-9 -2V-16A9 9 0 0 1 9 -16V-2Z" fill="${c}"/><path d="M-10.5 -3H9V3H-10.5A.8 .8 0 0 1 -11.3 2.2V-2.2A.8 .8 0 0 1 -10.5 -3Z" fill="${c}"/>
     <path d="M-6 3V-11H-4V3Z" fill="${d}"/><path d="M-1.6 -11.5L1.4 -15H6.5V3H1.8V-6L-1.6 -8.6Z" fill="${d}"/>`;
   return `
-      <p>Mili parmağınla çevir, LED'i ve şemayı izle.</p>
+      <p>Mili parmağınla çevir, LED’i ve şemayı izle.</p>
       <div class="card pt-card">
         <svg id="potSvg" viewBox="0 0 310 206" fill="none" role="group" aria-label="İçi görünen potansiyometre ve ona bağlı LED">
           <defs><radialGradient id="ptGlow"><stop offset="0" stop-color="#ff4a3d" stop-opacity=".85"/><stop offset=".5" stop-color="#ff5a4e" stop-opacity=".3"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient></defs>
@@ -1795,7 +1795,7 @@ const POT_HTML = (() => {
       <ul>
         <li><b>1–3 arası</b> hep aynıdır: burada 10 kΩ. Üstündeki yazı bu değerdir.</li>
         <li><b>2 numara</b> (orta uç) mille birlikte kayar.</li>
-        <li>330 Ω direnç, pot sonuna kadar çevrilince LED'i <b>korur</b>.</li>
+        <li>330 Ω direnç, pot sonuna kadar çevrilince LED’i <b>korur</b>.</li>
       </ul>`;
 })();
 
