@@ -2,6 +2,7 @@
 // breadboard, direnç türleri, renk kodu, LCR metre, devrede ölçme
 import { $, $$, si, num, shuffle } from './util.js';
 import { COLORS } from './calc.js';
+import { NEDIR_HTML, NEDIR_Q, mountNedir } from './topics-nedir.js';
 
 const svg = (vb, body, extra = '') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"${extra}>${body}</svg>`;
 const label = (x, y, t, size = 13, anchor = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="currentColor" stroke="none" text-anchor="${anchor}">${t}</text>`;
@@ -782,7 +783,7 @@ const rkPic = (k, n) => `<svg viewBox="0 0 140 92" fill="none" role="img" aria-l
 const rkSym = (k, n) => svg('0 -2 100 62', RK_SYM[k], ` role="img" aria-label="${n} sembolü"`);
 
 const RK_HTML = `
-      <p><b>Direnç</b>, akımı sınırlayan devre elemanıdır. Harfi <b>R</b>, birimi <b>ohm (Ω)</b>.</p>
+      <p>Dirençler üç gruba ayrılır.</p>
       <div class="chips">${Object.entries(RK_GROUPS).map(([g, [t]]) => `<button class="chip" data-g="${g}">${t}</button>`).join('')}</div>
       ${Object.entries(RK_GROUPS).map(([g, [, note, list]]) => `<div data-gp="${g}"><p>${note}</p>
         ${list.map(([k, n, sy, d, w]) => `<div class="rk"><div class="rk-fig"><div class="rk-pic">${rkPic(k, n)}</div><div class="rk-sym">${rkSym(sy, n)}<small>sembolü</small></div></div>
@@ -803,7 +804,7 @@ function mountGroups(el) {
   show('sabit');
 }
 
-// Hangisi? Dokuz direnç birer kez sorulur: üçü resimden, üçü sembolden, üçü addan resme
+// Dokuz direnç birer kez sorulur (üçü resimden, üçü sembolden, üçü addan resme), arada üç de “Direnç nedir?” sorusu gelir
 const RK_ALL = Object.entries(RK_GROUPS).flatMap(([g, [gn, , list]]) => list.map(([k, n, sy, d]) => ({ k, n, sy, d, g, gn })));
 function rkQuestions() {
   const syms = shuffle(RK_ALL.filter((r) => r.sy !== 'sabit')).slice(0, 3);
@@ -813,7 +814,8 @@ function rkQuestions() {
     const pool = shuffle(RK_ALL.filter((x) => x !== r && (t !== 'sym' || x.sy !== 'sabit')));
     return { t, r, opts: shuffle([r, ...pool.slice(0, 3)]) };
   };
-  return shuffle([...syms.map(make('sym')), ...rest.slice(0, 3).map(make('pic')), ...rest.slice(3).map(make('ad'))]);
+  return shuffle([...syms.map(make('sym')), ...rest.slice(0, 3).map(make('pic')), ...rest.slice(3).map(make('ad')),
+    ...NEDIR_Q.map((x) => { const r = { n: x.a[0], d: x.e, soz: x.q }; return { t: 'soz', r, opts: shuffle([r, ...x.a.slice(1).map((n) => ({ n }))]) }; })]);
 }
 
 function mountKinds(el) {
@@ -823,7 +825,7 @@ function mountKinds(el) {
   const ask = (scroll) => {
     const { t, r, opts } = qs[at];
     box.innerHTML = `<div class="q-meta"><span>Soru ${at + 1} / ${qs.length}</span><span>${right} doğru</span></div>
-      <div class="q-text">${t === 'ad' ? `Hangisi <span class="hs-ad">${/^[A-ZÇĞİÖŞÜ]{2}/.test(r.n) ? r.n : r.n[0].toLocaleLowerCase('tr') + r.n.slice(1)}</span>?` : t === 'pic' ? 'Bu hangi direnç?' : 'Bu hangi direncin sembolü?'}</div>
+      <div class="q-text">${t === 'soz' ? r.soz : t === 'ad' ? `Hangisi <span class="hs-ad">${/^[A-ZÇĞİÖŞÜ]{2}/.test(r.n) ? r.n : r.n[0].toLocaleLowerCase('tr') + r.n.slice(1)}</span>?` : t === 'pic' ? 'Bu hangi direnç?' : 'Bu hangi direncin sembolü?'}</div>
       ${t === 'pic' ? `<div class="rk-pic hs-q">${rkPic(r.k, 'Sorulan direnç')}</div>` : t === 'sym' ? `<div class="hs-q hs-sym">${rkSym(r.sy, 'Sorulan direnç')}</div>` : ''}
       ${t === 'ad' ? `<div class="hs-grid">${opts.map((o, k) => `<button class="opt hs-opt" data-i="${k}"><span class="rk-pic">${rkPic(o.k, `${k + 1}. resim`)}</span><small></small></button>`).join('')}</div>`
         : `<div class="opts">${opts.map((o, k) => `<button class="opt" data-i="${k}"><span class="l">${'ABCD'[k]}</span><span>${o.n}</span></button>`).join('')}</div>`}
@@ -838,15 +840,15 @@ function mountKinds(el) {
         if (t === 'ad') $('small', x).textContent = opts[k].n;
       });
       const fb = $('[data-fb]', box), end = at === qs.length - 1;
-      fb.innerHTML = `<div class="${ok ? 'note' : 'warn'} hs-fb"><b>${ok ? 'Doğru!' : `Doğrusu: ${r.n}`}</b><span>${r.gn} direnç. ${r.d}</span></div>
+      fb.innerHTML = `<div class="${ok ? 'note' : 'warn'} hs-fb"><b>${ok ? 'Doğru!' : `Doğrusu: ${r.n}`}</b><span>${r.soz ? '' : `${r.gn} direnç. `}${r.d}</span></div>
         <button class="btn block" data-next>${end ? 'Sonucu gör' : 'Sıradaki soru'}</button>`;
       $('[data-next]', fb).addEventListener('click', () => { at++; if (end) done(); else ask(true); });
       fb.scrollIntoView({ block: 'nearest' });
     }));
   };
   const done = () => {
-    box.innerHTML = `<div class="result"><b>${right} / ${qs.length} doğru.</b> ${wrong.length ? 'Şunlara bir daha bak:' : 'Harika, hepsini tanıdın!'}</div>
-      ${wrong.map((r) => `<div class="hs-rev"><span class="rk-pic">${rkPic(r.k, r.n)}</span><span><b>${r.n}</b><small>${r.gn}</small></span></div>`).join('')}
+    box.innerHTML = `<div class="result"><b>${right} / ${qs.length} doğru.</b> ${wrong.length ? 'Şunlara bir daha bak:' : 'Harika, hepsini bildin!'}</div>
+      ${wrong.map((r) => (r.soz ? `<div class="hs-rev"><span><b>${r.soz}</b><small>${r.n}</small></span></div>` : `<div class="hs-rev"><span class="rk-pic">${rkPic(r.k, r.n)}</span><span><b>${r.n}</b><small>${r.gn}</small></span></div>`)).join('')}
       <button class="btn block" data-again style="margin-top:12px">Yeniden dene</button>`;
     $('[data-again]', box).addEventListener('click', start);
     window.scrollTo({ top: 0 });
@@ -1662,12 +1664,14 @@ function mountPot(el) {
 }
 
 export const RES_KINDS_TOPIC = {
-  id: 'direnc-turleri', title: 'Direnç Türleri', short: 'Sabit, ayarlı ve ortam etkili dirençler',
+  id: 'direnc-turleri', title: 'Direnç Türleri', short: 'Direnç nedir, sabit, ayarlı ve ortam etkili dirençler',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="pot" data-full="Potansiyometre" aria-label="Potansiyometre">Pot</button><button role="tab" data-t="isi">Işık ve ısı</button><button role="tab" data-t="grup">Alıştırma</button>
+      <button role="tab" data-t="nedir" data-full="Direnç nedir?">Nedir?</button><button role="tab" data-t="tani" data-full="Dirençleri tanı">Tanı</button><button role="tab" data-t="pot" data-full="Potansiyometre" aria-label="Potansiyometre">Pot</button><button role="tab" data-t="isi">Işık ve ısı</button><button role="tab" data-t="grup">Alıştırma</button>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}${RK_DEFS}</defs></svg>
+    <section data-p="nedir">${NEDIR_HTML}
+    </section>
     <section data-p="tani">${RK_HTML}
     </section>
     <section data-p="pot">${POT_HTML}
@@ -1676,7 +1680,7 @@ export const RES_KINDS_TOPIC = {
       <div id="envRes"></div>
     </section>
     <section data-p="grup"><div id="kinds"></div></section>`,
-  mount: (el) => { mountGroups(el); mountPot(el); mountEnvRes(el); mountKinds(el); mountTabs(el); },
+  mount: (el) => { mountNedir(el); mountGroups(el); mountPot(el); mountEnvRes(el); mountKinds(el); mountTabs(el); },
 };
 
 export const COLOR_TOPIC = {
@@ -1710,6 +1714,7 @@ export const Q6 = [
   { t: 'breadboard', q: 'Entegreler (ör. 555) breadboarda nasıl takılır?', a: ['Orta oluğun üzerine, iki sıra bacak oluğun iki yanına gelecek şekilde', 'Besleme hattına', 'Tüm bacakları aynı sütuna', 'Breadboarda takılamaz'], e: 'Oluk üst ve alt yarıyı ayırdığı için entegrenin karşılıklı bacakları birbirine bağlanmaz; her bacak ayrı bir sütuna düşer.' },
   { t: 'breadboard', q: 'Breadboard ile hangisi yapılmamalıdır?', a: ['Şebeke gerilimiyle (230 V) devre kurmak', 'LED devresi kurmak', 'Elemanları söküp yeniden kullanmak', '5 V ile entegre beslemek'], e: 'Breadboard küçük gerilim ve akımlı deneyler içindir; şebeke gerilimi hayati tehlike yaratır.' },
   // direnç türleri
+  ...NEDIR_Q.map((x) => ({ t: 'direnc-turleri', ...x })),
   { t: 'direnc-turleri', q: 'Işık şiddeti arttıkça direnci azalan eleman hangisidir?', a: ['LDR', 'NTC', 'PTC', 'Trimpot'], e: 'LDR ışığa duyarlı dirençtir: aydınlıkta küçük, karanlıkta çok büyük direnç gösterir.' },
   { t: 'direnc-turleri', q: 'Sıcaklık arttıkça direnci artan eleman hangisidir?', a: ['PTC', 'NTC', 'LDR', 'Karbon direnç'], e: 'PTC pozitif sıcaklık katsayılıdır; sıcaklıkla direnci artar.' },
   { t: 'direnc-turleri', q: 'Devre kurulurken bir kez tornavidayla ayarlanıp sonra dokunulmayan direnç hangisidir?', a: ['Trimpot', 'Potansiyometre', 'Reosta', 'NTC'], e: 'Trimpot ayar için kullanılır ve genelde bir kez ayarlanır. Potansiyometre elle sık sık ayarlanır.' },

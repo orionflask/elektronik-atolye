@@ -1,5 +1,5 @@
 // Transistörün içi (elektron animasyonu), akım ayarı ve yükselteç denemesi
-import { $, $$ } from './util.js';
+import { $, $$, animate, calm } from './util.js';
 import { svg, label, zigH } from './topics-b6.js';
 import { chips, rows } from './topics-diode.js';
 import { Q } from './topics-bjt.js';
@@ -9,19 +9,7 @@ const VBE = 0.7, VSAT = 0.2;
 const num = (x, d) => x.toFixed(d).replace('.', ',').replace('-', '−');
 const mA = (i) => (i > 0 && i < 0.00095 ? `${num(i * 1e6, 0)} µA` : `${num(i * 1000, i ? 1 : 0)} mA`);
 const rnd = (a, b) => a + Math.random() * (b - a);
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const I = (a, b) => `${a}<tspan dy="4" font-size="11">${b}</tspan><tspan dy="-4"> </tspan>`;
-// Sayfadan çıkınca durur, gizli sekmede çizmez
-function animate(el, draw) {
-  let last = performance.now();
-  const f = (now) => {
-    if (!el.isConnected) return;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (el.offsetParent) draw(dt);
-    requestAnimationFrame(f);
-  };
-  requestAnimationFrame(f);
-}
 const dial = (k, name, min, max, step, v) => `<label class="field"><span class="lbl">${name}: <b data-o="${k}"></b></span><input type="range" data-r="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
 
 /* ---------- İçi: katmanların içinde elektronlar ---------- */

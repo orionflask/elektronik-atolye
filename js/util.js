@@ -146,3 +146,16 @@ export function icon(name) {
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
 
+
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Sayfadan çıkınca durur, gizli sekmede çizmez
+export function animate(el, draw) {
+  let last = performance.now();
+  const f = (now) => {
+    if (!el.isConnected) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (el.offsetParent) draw(dt);
+    requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
