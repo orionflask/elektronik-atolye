@@ -110,6 +110,7 @@ const MAT = {
 export const NEDIR_HTML = `
       <div class="chips"><button class="chip" data-nd="a">Direnç nedir?</button><button class="chip" data-nd="b">Ne işe yarar?</button></div>
       <div data-ndp="a"><p class="nd-def"><b>Direnç</b>, elektrik akımına karşı gösterilen <b>zorluktur</b>.</p>
+      <p>Bu zorluğu istediğimiz değerde sağlayan elemana da <b>direnç</b> denir. Devre şemasında <b>R</b> harfi ile gösterilir, birimi <b>ohm (Ω)</b>.</p>
       <p>Elektronlar ilerlerken maddenin atomlarına çarpar. Enerjilerinin bir kısmı <b>ısıya</b> dönüşür.</p>
       <button class="nd-fig" type="button"><canvas class="tr-cv nd-cv" id="ndA" role="img" aria-label="Pil, lamba ve direnç devresi: elektronlar direncin içinde atomlara çarparak ilerliyor"></canvas><span class="nd-pp" aria-hidden="true"></span></button>
       ${KEY(1)}
@@ -120,8 +121,6 @@ export const NEDIR_HTML = `
       <div class="chips">${Object.entries(MAT).map(([k, [t]]) => `<button class="chip" data-mat="${k}">${t}</button>`).join('')}</div>
       <button class="nd-fig" type="button"><canvas class="tr-cv nd-cv" id="ndB" role="img" aria-label="Aynı devrede bakır, krom-nikel ve plastik karşılaştırması"></canvas><span class="nd-pp" aria-hidden="true"></span></button>
       <div class="tip" style="margin-top:12px"><span id="ndT" aria-live="polite"></span></div>
-      <h3>Devre elemanı olarak direnç</h3>
-      <p>Bu zorluğu istediğimiz değerde sağlayan elemana da <b>direnç</b> denir. Harfi <b>R</b>, birimi <b>ohm (Ω)</b>.</p>
       <details class="fold"><summary>Ek bilgi: Direnç akımı harcar mı?</summary><p>Hayır. Dirence giren elektron kadar çıkan elektron vardır, akım direncin <b>önünde ve arkasında aynıdır</b>. Isıya dönüşen akım değil, <b>enerjidir</b>.</p><p>Direnç artınca akım yalnız dirençte değil, bütün devrede azalır.</p></details>
       <details class="fold"><summary>Ek bilgi: Elektronlar hızlı mı?</summary><p>Hayır. Elektronlar telde çok <b>yavaş</b> ilerler, saniyede bir milimetre bile gitmez. Lamba yine de hemen yanar, çünkü tel zaten elektronla doludur ve hepsi neredeyse <b>aynı anda</b> harekete geçer.</p><p>Akım, elektronun hızı değildir. Bir noktadan <b>saniyede geçen yük miktarıdır</b>.</p></details>
       <details class="fold"><summary>Ek bilgi: Telin boyu ve kalınlığı</summary><p>Tel <b>uzadıkça</b> direnci <b>artar</b>: elektron daha uzun yol gider, daha çok çarpar.</p><p>Tel <b>kalınlaştıkça</b> direnci <b>azalır</b>: elektronlara daha geniş yol açılır.</p><p>Çizimler basitleştirilmiştir, ölçekli değildir.</p></details>
