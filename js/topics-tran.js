@@ -16,17 +16,16 @@ const dial = (k, name, min, max, step, v) => `<label class="field"><span class="
 const W = 340, H = 262, Y0 = 50, Y1 = 196, X0 = 24, XB = 130, XC = 190, X1 = 316, MID = (XB + XC) / 2, D0 = XC - 10, D1 = XC + 22, WY = 123, REC = 15;
 export function mountInside(P) {
   P.innerHTML = `<p>Beyz gerilimini artır, elektronları izle.</p>
-    <canvas class="tr-cv" role="img" aria-label="NPN transistörün içi: elektronlar kollektörden girip ince beyzden geçerek emitere ulaşıyor"></canvas>
+    <canvas class="tr-cv" role="img" aria-label="NPN transistörün içi: elektronlar emiterden çıkıp ince beyzden geçerek kollektöre ulaşıyor"></canvas>
     <p class="tr-key"><span><i style="background:${EL}"></i>elektron</span><span><i class="h">+</i>oyuk</span><span><i class="f"></i>birleşme</span></p>
     ${chips('v', [['0', '0 V'], ['0.6', '0,6 V'], ['0.7', '0,7 V']], '0.7')}
     ${dial('v', 'B ile E arası gerilim', 0, 0.8, 0.01, 0.7)}
     <div class="tip"><span data-s aria-live="polite"></span></div>
-    <div class="tr-cnt"><div><b data-n="c">0</b><span>Kollektörden giren</span></div><div><b data-n="e">0</b><span>Emitere ulaşan</span></div><div><b data-n="b">0</b><span>Beyzde birleşen</span></div></div>
+    <div class="tr-cnt"><div><b data-n="e">0</b><span>Emiterden çıkan</span></div><div><b data-n="c">0</b><span>Kollektöre ulaşan</span></div><div><b data-n="b">0</b><span>Beyzde birleşen</span></div></div>
     <div class="ru-2"><button class="btn ghost" data-pause></button><button class="btn ghost" data-zero>Sayaçları sıfırla</button></div>
     <h3>Ne oluyor?</h3>
-    <ol class="tr-ol"><li>B ile E arası <b>0,7 V</b> olunca beyz ile emiter arasındaki engel kalkar.</li><li>Beyz <b>çok incedir</b>. Elektronların çoğu durmadan geçer.</li><li>Elektronlar kollektörden girer, beyzden geçip <b>emitere</b> ulaşır. Bu akım I<sub>C</sub>’dir.</li><li>Birkaç elektron beyzde oyukla <b>birleşir</b>. Bu küçük akım I<sub>B</sub>’dir.</li></ol>
-    <div class="warn"><b>Dikkat</b>Bu çizimde elektronlar, akım yönü gibi kollektörden emitere gösterildi. NPN transistörde elektronlar gerçekte <b class="in">emiterden kollektöre</b> akar.</div>
-    <details class="fold"><summary>Ek bilgi: akım yönü ve sayılar</summary><p>NPN’de akım kollektörden emitere gider. Semboldeki ok da bu yüzden dışarı bakar.</p><p>Emiter akımı öbür ikisinin toplamıdır: I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>.</p><p>Burada yaklaşık ${REC} elektrondan biri birleşir. Gerçekte bu sayı çoğunlukla 100’den fazladır. Çizim ölçekli değildir.</p></details>`;
+    <ol class="tr-ol"><li>B ile E arası <b>0,7 V</b> olunca elektronlar emiterden beyze girer.</li><li>Beyz <b>çok incedir</b>. Elektronların çoğu durmadan geçer.</li><li>Kollektör artıdadır, elektronları <b>kendine çeker</b>. Bu akım I<sub>C</sub>’dir.</li><li>Birkaç elektron beyzde oyukla <b>birleşir</b>. Bu küçük akım I<sub>B</sub>’dir.</li></ol>
+    <details class="fold"><summary>Ek bilgi: akım yönü ve sayılar</summary><p>Elektronlar emiterden kollektöre gider. Akımın yönü bunun tersi kabul edilir: kollektörden emitere. Semboldeki ok da bu yüzden dışarı bakar.</p><p>Emiter akımı öbür ikisinin toplamıdır: I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>.</p><p>Burada yaklaşık ${REC} elektrondan biri birleşir. Gerçekte bu sayı çoğunlukla 100’den fazladır. Çizim ölçekli değildir.</p></details>`;
   const cv = $('canvas', P), g = cv.getContext('2d'), sl = $('[data-r]', P);
   const bg = [];
   for (let i = 0; i < 34; i++) bg.push({ x: rnd(X0 + 6, XB - 6), y: rnd(Y0 + 8, Y1 - 8), p: rnd(0, 6) });
@@ -37,17 +36,16 @@ export function mountInside(P) {
   const rate = () => (v() < 0.5 ? 0 : Math.min(14, Math.exp((v() - 0.6) / 0.06)));
   const step = (dt) => {
     time += dt; acc += rate() * dt;
-    while (acc >= 1) { acc--; flow.push({ x: W + 5, y: WY, ty: rnd(Y0 + 10, Y1 - 10), st: 'in', rec: Math.random() < 1 / REC ? rnd(XB + 12, D0 - 8) : 0 }); }
+    while (acc >= 1) { acc--; flow.push({ x: -5, y: WY, ty: rnd(Y0 + 10, Y1 - 10), st: 'in', rec: Math.random() < 1 / REC ? rnd(XB + 12, D0 - 8) : 0 }); }
     for (const e of flow) {
-      // Elektronlar kollektörden girer, beyzden geçip emiterden çıkar (kullanıcının seçtiği gösterim)
-      if (e.st === 'in') { e.x -= 80 * dt; if (e.x <= X1) { e.st = 'C'; n.c++; } }
-      else if (e.st === 'C') { e.x -= 60 * dt; e.y += (e.ty - e.y) * Math.min(1, 3 * dt); if (e.x <= D1) e.st = 'S'; }
-      else if (e.st === 'S') { e.x -= 190 * dt; if (e.x <= D0) e.st = 'B'; }
+      if (e.st === 'in') { e.x += 80 * dt; if (e.x >= X0) e.st = 'E'; }
+      else if (e.st === 'E') { e.x += 60 * dt; e.y += (e.ty - e.y) * Math.min(1, 3 * dt); if (e.x >= XB) { e.st = 'B'; n.e++; } }
       else if (e.st === 'B') {
-        e.x -= (45 + rnd(-50, 50)) * dt; e.y = Math.max(Y0 + 6, Math.min(Y1 - 6, e.y + rnd(-60, 60) * dt));
-        if (e.rec && e.x <= e.rec) { e.off = 1; n.b++; fl.push({ x: e.x, y: e.y, t: 0 }); holes.push({ x: MID, y: H, tx: rnd(XB + 14, D0 - 8), ty: rnd(Y0 + 15, Y1 - 15), t: 0 }); }
-        else if (e.x <= XB) { e.st = 'E'; n.e++; }
-      } else if (e.st === 'E') { e.x -= 70 * dt; if (e.x < X0 + 45) e.y += (WY - e.y) * Math.min(1, 5 * dt); if (e.x <= X0) e.y = WY; if (e.x < -5) e.off = 1; }
+        e.x += (45 + rnd(-50, 50)) * dt; e.y = Math.max(Y0 + 6, Math.min(Y1 - 6, e.y + rnd(-60, 60) * dt));
+        if (e.rec && e.x >= e.rec) { e.off = 1; n.b++; fl.push({ x: e.x, y: e.y, t: 0 }); holes.push({ x: MID, y: H, tx: rnd(XB + 14, D0 - 8), ty: rnd(Y0 + 15, Y1 - 15), t: 0 }); }
+        else if (e.x >= D0) e.st = 'S';
+      } else if (e.st === 'S') { e.x += 190 * dt; if (e.x >= D1) { e.st = 'C'; n.c++; } }
+      else if (e.st === 'C') { e.x += 70 * dt; if (e.x > X1 - 45) e.y += (WY - e.y) * Math.min(1, 5 * dt); if (e.x >= X1) e.y = WY; if (e.x > W + 5) e.off = 1; }
     }
     flow = flow.filter((e) => !e.off);
     for (const h of holes) if (h.y > Y1) h.y -= 70 * dt; else { h.t += dt; h.x += (h.tx - h.x) * Math.min(1, 3 * dt); h.y += (h.ty - h.y) * Math.min(1, 3 * dt); }
@@ -89,7 +87,7 @@ export function mountInside(P) {
   };
   const ui = () => {
     $('[data-o]', P).textContent = `${num(v(), 2)} V`;
-    $('[data-s]', P).innerHTML = v() < 0.5 ? '<b>Kesim:</b> Geçit bölgesi geniş. Elektronlar emitere geçemez, akım yok.' : v() < 0.66 ? '<b>Aralanıyor:</b> Az sayıda elektron geçiyor. Gerilimi biraz artırınca akım çok artar.' : '<b>İletim:</b> Elektronlar kollektörden emitere akıyor. Pek azı beyzde kalıyor.';
+    $('[data-s]', P).innerHTML = v() < 0.5 ? '<b>Kesim:</b> Geçit bölgesi geniş. Elektronlar beyze giremez, akım yok.' : v() < 0.66 ? '<b>Aralanıyor:</b> Az sayıda elektron geçiyor. Gerilimi biraz artırınca akım çok artar.' : '<b>İletim:</b> Elektronlar kollektöre akıyor. Pek azı beyzde kalıyor.';
     $$('[data-v]', P).forEach((b) => { const on = +b.dataset.v === v(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('[data-pause]', P).textContent = stop ? 'Devam et' : 'Duraklat';
   };
