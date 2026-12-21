@@ -113,7 +113,7 @@ function mountWork(P) {
   let uf = 470, v = 0, mode = 'dur', t0 = 0, msg = 'Kondansatör <b>boş</b>. Önce doldur.';
   const glow = () => (mode === 'bos' ? Math.sqrt(Math.max(0, v - VLED) / (VB - VLED)) : 0);
   const draw = (focus) => {
-    P.innerHTML = `<p>Anahtar solda kondansatör <b>dolar</b>, sağda LED üzerinden <b>boşalır</b>.</p>
+    P.innerHTML = `<p><b>Doldur:</b> Kondansatör pile bağlanır ve dolar.<br><b>Boşalt:</b> Pilden ayrılır, LED’e bağlanır. LED yanar, sonra yavaşça söner.</p>
       <div class="chips">${[470, 2200].map((x) => `<button class="chip ${x === uf ? 'on' : ''}" data-u="${x}">${x} µF</button>`).join('')}</div>
       <div class="figure mt-fig">${workFig(mode, v, glow(), uf)}</div>
       <div class="cw-b"><span>Doluluk</span><div class="progress"><i style="width:${(v / VB) * 100}%"></i></div></div>
@@ -276,7 +276,7 @@ export const CAP_TOPIC = {
       <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="kod" data-full="Kod oku">Kod</button><button role="tab" data-t="bagla">Bağla</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">
-      <p><b>Kondansatör</b>, elektrik yükünü depolayan elemandır. Harfi <b>C</b>, birimi <b>farad (F)</b>.</p>
+      <p><b>Kondansatör</b>, elektrik yükünü depolayan elemandır. <b>C</b> harfi ile temsil edilir, birimi <b>farad (F)</b>.</p>
       <div id="cpP"></div>
       <h3>Türleri</h3>${KINDS_HTML}
       <h3>Elektrolitiğin üzerindeki yazı</h3><div class="rk-pic cp-pole">${POLE}</div>
