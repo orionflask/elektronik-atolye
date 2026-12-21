@@ -1,7 +1,7 @@
 // Uygulama föyleri: Hazırlık, adım adım Ölç ve Sonuç sekmeleri
 import { $, $$, store, si, num, esc, parseNum, UNITS } from './util.js';
 import { birimById } from './kitap.js';
-import { svg, label, zigH } from './topics-b6.js';
+import { svg, label, zigH, foyBoard } from './topics-b6.js';
 import { dmm, lead, dot, RED } from './topics-measure.js';
 import { UYG4 } from './foy4.js';
 import { UYG1 } from './foy1.js';
@@ -31,11 +31,11 @@ function serial(names, at, E) {
 }
 // Tek direnç, devrede değil
 const single = (n) => svg('14 6 306 150', `<path d="M92 46H136M196 46H240"/><path d="${zigH(136, 46)}"/>${label(166, 26, n, 15)}${lead('M100 46V116H126', RED)}${lead('M232 46V116H206', BLK)}${dot(100, 46, RED)}${dot(232, 46)}${dmm(166, 112, '')}`, ` role="img" aria-label="${n} direnci multimetreye bağlı"`);
-// Paralel ve karışık: at = 'I' (ana kol) | 'uc' | kol sırası; mix: R1 ana kolda
+// Paralel ve karışık: at = 'I' (ana kol) | 'uc' | kol sırası; mix: R1 ana kolda, at = 'r1' (R1 uçları) ve 'kol' (paralel kol uçları) da olur
 function parallel(at, E, mix) {
   const src = E !== undefined, X0 = src ? 28 : 56, B = src ? 212 : 196, X = mix ? [206, 284] : [160, 226, 292], T = 46;
-  const names = mix ? ['R2', 'R3'] : ['R1', 'R2', 'R3'], last = X.at(-1), y = 66, gap = at === 'I';
-  let s = `<path d="M${X0} ${src ? 108 : 96}V${T}${gap ? 'H36M148 46' : ''}${mix ? 'H92M152 46' : ''}H${last}M${X0} ${src ? 118 : 158}V${B}H${last}"/>${mix ? `<path d="${zigH(92, T)}"/>${label(122, 26, 'R1', 15)}` : ''}`;
+  const names = mix ? ['R2', 'R3'] : ['R1', 'R2', 'R3'], last = X.at(-1), y = 66, gap = at === 'I' && !mix, low = at === 'I' && mix;
+  let s = `<path d="M${X0} ${src ? 108 : 96}V${T}${gap ? 'H36M148 46' : ''}${mix ? 'H92M152 46' : ''}H${last}M${X0} ${src ? 118 : 158}V${B}${low ? `H60M172 ${B}` : ''}H${last}"/>${mix ? `<path d="${zigH(92, T)}"/>${label(122, 26, 'R1', 15)}` : ''}`;
   X.forEach((x, i) => {
     const on = at === i;
     s += `<path d="M${x} ${T}V${y}M${x} ${y + 60}V${on ? y + 66 : B}"/><g transform="rotate(90 ${x} ${y + 30})"><path d="${zigH(x - 30, y + 30)}"/></g>${label(x - 13, y + 35, names[i], 14, 'end')}`;
@@ -44,8 +44,11 @@ function parallel(at, E, mix) {
   });
   if (src) s += bat(X0) + label(40, 140, E, 15, 'start');
   if (gap) s += lead('M36 46H52', RED) + lead('M148 46H132', BLK) + dot(36, T, RED) + dot(148, T) + dmm(92, T, '');
+  if (low) s += lead(`M172 ${B}H156`, RED) + lead(`M60 ${B}H76`, BLK) + dot(172, B, RED) + dot(60, B) + dmm(116, B, '');
+  if (at === 'r1') s += lead('M85 46V68', RED) + lead('M159 46V68', BLK) + dot(85, T, RED) + dot(159, T) + dmm(122, 97, '');
+  if (at === 'kol') s += lead('M168 46V122', RED) + lead(`M131 178V${B}`, BLK) + dot(168, T, RED) + dot(131, B) + dmm(130, 150, '');
   if (at === 'uc') s += lead(`M${X0} 80V98`, RED) + lead(`M${X0} 154V172`, BLK) + dmm(X0, 127, '');
-  return svg(`0 6 ${src ? 340 : 310} ${B + 8}`, s, ` role="img" aria-label="${mix ? 'R1 seri, R2 ile R3 paralel' : 'Üç direnç paralel'}; multimetre ${at === 'I' ? 'ana kola seri' : at === 'uc' ? 'iki uca' : `${names[at]} koluna seri`} bağlı"`);
+  return svg(`0 6 ${src ? 340 : 310} ${B + (low ? 32 : 8)}`, s, ` role="img" aria-label="${mix ? 'R1 seri, R2 ile R3 paralel' : 'Üç direnç paralel'}; multimetre ${at === 'I' ? 'ana kola seri' : at === 'uc' ? 'iki uca' : at === 'r1' ? 'R1 uçlarına' : at === 'kol' ? 'paralel kolun uçlarına' : `${names[at]} koluna seri`} bağlı"`);
 }
 
 /* ---------- Föyler ---------- */
@@ -61,8 +64,18 @@ function parallel(at, E, mix) {
 // inH, inP: değer kutularının başlığı ve açıklaması
 // draw: çizim föyü, adımlara "Çizim" denir
 // Tür 'K' kontrol listesi: formül = maddeler. Hepsi işaretlenince tamam sayılır
+// u.ver: adımlar değişince artır, eski kayıt yeni adımlarla karışmaz. extra "!" ile başlarsa kırmızı kutu
 const R3 = ['R1', 'R2', 'R3'];
 const volt = (v) => si(v.E, 'V');
+// Değerden büyük olan en yakın kademe
+const RANGES = {
+  V: [[0.2, '200 mV'], [2, '2 V'], [20, '20 V'], [200, '200 V'], [600, '600 V']],
+  A: [[0.002, '2 mA'], [0.02, '20 mA'], [0.2, '200 mA'], [10, '10 A']],
+  R: [[200, '200 Ω'], [2e3, '2 kΩ'], [2e4, '20 kΩ'], [2e5, '200 kΩ'], [2e7, '20 MΩ']],
+};
+const kademe = (x, k) => { const r = RANGES[k].find(([m]) => x * 1.08 < m) || RANGES[k].at(-1); return `Kademe: <b class="nw">${{ V: 'DCV', A: 'mA', R: 'Ω' }[k]}, ${r[1].replace(' ', '\u00a0')}</b>.${r[1] === '10 A' ? ' Kırmızı prob <b>10A</b> soketine.' : ''}`; };
+const END = 'Multimetreyi <b>OFF</b> yap, devreyi sök, malzemeleri öğretmenine teslim et.';
+const withBoard = (f, b) => `${f}${b}<p class="small muted fy-bn">Yeşil sütunun delikleri birbirine bağlıdır.</p>`;
 const UYG = {
   1: {
     title: 'Dirençli Devrelerde Eşdeğer Direnç Ölçümü', short: 'Seri, paralel ve karışık bağlantıda eşdeğer direnç',
@@ -70,52 +83,78 @@ const UYG = {
     malzeme: ['Breadboard', '3 farklı direnç', 'Multimetre', 'Bağlantı kabloları'],
     warn: 'Bu uygulamada <b>kaynak bağlanmaz</b>. Direnç enerjisiz ölçülür.',
     inputs: [['R1', 'R', 'kΩ', '1'], ['R2', 'R', 'kΩ', '2,2'], ['R3', 'R', 'kΩ', '4,7']],
-    rows: (v) => [
-      ...R3.map((r, i) => [`${r} direnci`, 'R', v[r], r, `${i ? '' : 'Kademeyi <b>Ω</b> yap. '}${r}'${i === 0 ? 'i' : i === 1 ? 'yi' : 'ü'} tek başına ölç.`, () => single(r), 'Renk kodundan']),
-      ['Seri bağlantı', 'R', v.R1 + v.R2 + v.R3, 'Seri', 'Üç direnci <b>uç uca</b> bağla. İki uç arasını ölç.', () => serial(R3, 'uc'), 'R1 + R2 + R3'],
-      ['Paralel bağlantı', 'R', 1 / (1 / v.R1 + 1 / v.R2 + 1 / v.R3), 'Paralel', 'Üç direnci <b>aynı iki noktaya</b> bağla. İki nokta arasını ölç.', () => parallel('uc'), '1 / (1/R1 + 1/R2 + 1/R3)'],
-      ['Karışık bağlantı', 'R', v.R1 + (v.R2 * v.R3) / (v.R2 + v.R3), 'Karışık', 'R2 ile R3\'ü paralel, R1\'i onlara <b>seri</b> bağla. İki uç arasını ölç.', () => parallel('uc', undefined, true), 'R1 + (R2 × R3) / (R2 + R3)'],
-    ],
-    extra: (m) => (m[3] > 0 && m[4] > 0 ? `<span>Seri bağlantı <b>${si(m[3], 'Ω')}</b>, paralel bağlantı <b>${si(m[4], 'Ω')}</b>. ${m[3] > m[4] ? 'Seride direnç büyür, paralelde küçülür.' : 'Seri daha büyük çıkmalıydı. Bağlantıları kontrol et.'}</span>` : ''),
+    rows: (v) => {
+      const s = v.R1 + v.R2 + v.R3, p = 1 / (1 / v.R1 + 1 / v.R2 + 1 / v.R3), k = v.R1 + (v.R2 * v.R3) / (v.R2 + v.R3);
+      return [
+        ...R3.map((r, i) => [`${r} direnci`, 'R', v[r], r, `${r}’${['i', 'yi', 'ü'][i]} tek başına ölç. ${kademe(v[r], 'R')}`, () => single(r), 'Renk kodundan']),
+        ['Seri bağlantı', 'R', s, 'Seri', `Üç direnci <b>uç uca</b> bağla. İki uç arasını ölç. ${kademe(s, 'R')}`, () => withBoard(serial(R3, 'uc'), foyBoard({ res: [['b2', 'b5', v.R1], ['c5', 'c8', v.R2], ['b8', 'b11', v.R3]], probes: ['e2', 'e11'], cols: [5, 8], aria: 'Breadboardda üç direnç uç uca, problar 2. ve 11. sütunda' })), 'R1 + R2 + R3'],
+        ['Paralel bağlantı', 'R', p, 'Paralel', `Üç direnci <b>aynı iki noktaya</b> bağla. İki nokta arasını ölç. ${kademe(p, 'R')}`, () => withBoard(parallel('uc'), foyBoard({ res: [['a4', 'a9', v.R1, 1], ['c4', 'c9', v.R2, 1], ['e4', 'e9', v.R3, 2]], probes: ['d4', 'd9'], cols: [4, 9], aria: 'Breadboardda üç direnç 4. ve 9. sütunlar arasında, problar aynı sütunlarda' })), '1 / (1/R1 + 1/R2 + 1/R3)'],
+        ['Karışık bağlantı', 'R', k, 'Karışık', `R2 ile R3’ü paralel, R1’i onlara <b>seri</b> bağla. İki uç arasını ölç. ${kademe(k, 'R')}`, () => withBoard(parallel('uc', undefined, true), foyBoard({ res: [['c2', 'c6', v.R1], ['b6', 'b11', v.R2, 1], ['d6', 'd11', v.R3, 1]], probes: ['e2', 'e11'], cols: [6, 11], aria: 'Breadboardda R1 2. ve 6. sütun arasında, R2 ile R3 6. ve 11. sütun arasında' })), 'R1 + (R2 × R3) / (R2 + R3)'],
+      ];
+    },
+    extra: (m) => (m[3] > 0 && m[4] > 0 ? `${m[3] > m[4] ? '' : '!'}<span>Seri bağlantı <b>${si(m[3], 'Ω')}</b>, paralel bağlantı <b>${si(m[4], 'Ω')}</b>. ${m[3] > m[4] ? 'Seride direnç büyür, paralelde küçülür.' : 'Seri daha büyük çıkmalıydı. Bağlantıları kontrol et.'}</span>` : ''),
+    end: END,
   },
   2: {
-    title: 'Tek Dirençli Devrede Akım ve Gerilim Ölçümü', short: 'Ohm Kanunu\'nu ölçerek doğrulama',
-    amac: 'Bir direncin gerilimini ve akımını ölçüp Ohm Kanunu\'nu denemek.',
-    malzeme: ['DC güç kaynağı ya da 9 V pil', 'Breadboard', '1 direnç', 'Multimetre', 'Bağlantı kabloları'],
-    inputs: [['E', 'V', 'V', '9'], ['R', 'R', 'kΩ', '1']],
-    rows: (v) => [
-      ['Direnç', 'R', v.R, 'R', '<b>Kaynağı bağlamadan</b> önce direnci ölç. Kademe: <b>Ω</b>.', () => single('R'), 'Renk kodundan'],
-      ['Direncin gerilimi', 'V', v.E, 'V', 'Devreyi kur, enerjiyi aç. Probları direncin <b>iki ucuna</b> değdir. Kademe: <b>DCV</b>.', () => serial(['R'], 0, volt(v)), 'V = E'],
-      ['Devre akımı', 'A', v.E / v.R, 'I', 'Enerjiyi kes, bir kabloyu çıkar, multimetreyi <b>araya</b> bağla. Kademe: <b>mA</b>. Enerjiyi ver.', () => serial(['R'], 'I', volt(v)), 'I = E / R'],
-    ],
-    extra: (m) => (m[1] > 0 && m[2] > 0 ? `<span class="oh-f">R = V / I = ${si(m[1], 'V')} / ${si(m[2], 'A')} = <b>${si(m[1] / m[2], 'Ω')}</b></span>${m[0] > 0 ? `<span>Direnci tek başına <b>${si(m[0], 'Ω')}</b> ölçmüştün. İkisi yakın olmalı.</span>` : ''}` : ''),
-    after: 'Kaynak gerilimini değiştir, yeniden ölç. Gerilim artınca akım da <b>aynı oranda</b> artar.',
+    ver: 2,
+    title: 'Tek Dirençli Devrede Akım ve Gerilim Ölçümü', short: 'Ohm Kanunu’nu ölçerek doğrulama',
+    amac: 'Önce gerilimi, sonra direnci değiştirip akımın nasıl değiştiğini ölçmek.',
+    malzeme: ['Ayarlı DC güç kaynağı', 'Breadboard', '3 farklı direnç', 'Multimetre', 'Bağlantı kabloları'],
+    inputs: [['E1', 'V', 'V', '6', '1. gerilim'], ['E2', 'V', 'V', '12', '2. gerilim'], ['R1', 'R', 'kΩ', '1'], ['R2', 'R', 'kΩ', '2,2'], ['R3', 'R', 'kΩ', '4,7']],
+    rows: (v) => {
+      const e = (k) => si(v[k], 'V');
+      return [
+        ['R1 direnci', 'R', v.R1, 'R1', `<b>Kaynağı bağlamadan</b> önce direnci ölç. ${kademe(v.R1, 'R')}`, () => single('R1'), 'Renk kodundan'],
+        [`${e('E1')}: gerilim`, 'V', v.E1, `V (${e('E1')})`, `Kaynağı <b>${e('E1')}</b> yap, enerjiyi ver. Probları R1’in <b>iki ucuna</b> değdir. ${kademe(v.E1, 'V')}`, () => serial(['R1'], 0, e('E1')), 'V = E'],
+        [`${e('E2')}: gerilim`, 'V', v.E2, `V (${e('E2')})`, `Kaynağı <b>${e('E2')}</b> yap. Yine R1’in iki ucunu ölç. ${kademe(v.E2, 'V')}`, () => serial(['R1'], 0, e('E2')), 'V = E'],
+        [`${e('E1')}: akım`, 'A', v.E1 / v.R1, `I (${e('E1')})`, `Enerjiyi kes, bir kabloyu çıkar, multimetreyi yerine <b>seri</b> tak. Kaynağı <b>${e('E1')}</b> yap. ${kademe(v.E1 / v.R1, 'A')}`, () => serial(['R1'], 'I', e('E1')), 'I = E / R1'],
+        [`${e('E2')}: akım`, 'A', v.E2 / v.R1, `I (${e('E2')})`, `Kaynağı <b>${e('E2')}</b> yap, akımı yeniden oku. ${kademe(v.E2 / v.R1, 'A')}`, () => serial(['R1'], 'I', e('E2')), 'I = E / R1'],
+        ['R2 ile akım', 'A', v.E2 / v.R2, 'I (R2)', `Enerjiyi kes, R1’in yerine <b>R2</b> tak, enerjiyi ver. Kaynak ${e('E2')} kalsın. ${kademe(v.E2 / v.R2, 'A')}`, () => serial(['R2'], 'I', e('E2')), 'I = E / R2'],
+        ['R3 ile akım', 'A', v.E2 / v.R3, 'I (R3)', `Enerjiyi kes, R2’nin yerine <b>R3</b> tak, enerjiyi ver. Kaynak ${e('E2')} kalsın. ${kademe(v.E2 / v.R3, 'A')}`, () => serial(['R3'], 'I', e('E2')), 'I = E / R3'],
+      ];
+    },
+    extra: (m, v) => {
+      const out = [], x = (a) => num(Math.round(a * 10) / 10);
+      if ([1, 2, 3, 4].every((i) => m[i] > 0)) out.push(`<b>Gerilim değişince</b><span>Gerilim <b>${x(m[2] / m[1])}</b> katına, akım <b>${x(m[4] / m[3])}</b> katına çıktı. İkisi <b>aynı oranda</b> değişir.</span>`);
+      if ([4, 5, 6].every((i) => m[i] > 0)) out.push(`<b>Direnç değişince</b>${[['R1', 4], ['R2', 5], ['R3', 6]].map(([r, i]) => `<span class="fy-s">${si(v[r], 'Ω')} → <b>${si(m[i], 'A')}</b></span>`).join('')}<span>Direnç büyüdükçe akım <b>azalır</b>.</span>`);
+      return out.join('<br><br>');
+    },
+    end: END,
   },
   3: {
+    ver: 2,
     title: 'Çok Dirençli Devrelerde Akım ve Gerilim Ölçümü', short: 'Kirchhoff yasalarını ölçerek doğrulama',
-    amac: 'Seri devrede gerilimleri, paralel devrede akımları ölçüp Kirchhoff yasalarını denemek.',
-    malzeme: ['DC güç kaynağı ya da 9 V pil', 'Breadboard', '3 farklı direnç', 'Multimetre', 'Bağlantı kabloları'],
-    inputs: [['E', 'V', 'V', '9'], ['R1', 'R', 'kΩ', '1'], ['R2', 'R', 'kΩ', '2,2'], ['R3', 'R', 'kΩ', '4,7']],
+    amac: 'Seri, paralel ve karışık devrede akım ve gerilim ölçüp Kirchhoff yasalarını denemek.',
+    malzeme: ['Ayarlı DC güç kaynağı', 'Breadboard', '3 farklı direnç', 'Multimetre', 'Bağlantı kabloları'],
+    inputs: [['E', 'V', 'V', '12'], ['R1', 'R', 'kΩ', '1'], ['R2', 'R', 'kΩ', '2,2'], ['R3', 'R', 'kΩ', '4,7']],
     rows: (v) => {
-      const i = v.E / (v.R1 + v.R2 + v.R3);
+      const i = v.E / (v.R1 + v.R2 + v.R3), Rp = (v.R2 * v.R3) / (v.R2 + v.R3), im = v.E / (v.R1 + Rp), it = v.E / v.R1 + v.E / v.R2 + v.E / v.R3;
       return [
-        ['Seri: devre akımı', 'A', i, 'Seri I', 'Üç direnci <b>seri</b> bağla. Multimetreyi araya al. Kademe: <b>mA</b>.', () => serial(R3, 'I', volt(v)), 'I = E / (R1 + R2 + R3)'],
-        ...R3.map((r, k) => [`Seri: ${r} gerilimi`, 'V', i * v[r], `Seri V${k + 1}`, `${k ? '' : 'Multimetreyi çıkar, devreyi kapat. Kademe: <b>DCV</b>. '}Probları ${r}'${['in', 'nin', 'ün'][k]} <b>iki ucuna</b> değdir.`, () => serial(R3, k, volt(v)), `V${k + 1} = I × ${r}`]),
-        ...R3.map((r, k) => [`Paralel: ${r} akımı`, 'A', v.E / v[r], `Paralel I${k + 1}`, `${k ? 'Enerjiyi kes. ' : 'Enerjiyi kes, üç direnci <b>paralel</b> bağla. Kademe: <b>mA</b>. '}Multimetreyi ${r} <b>koluna</b> seri bağla.`, () => parallel(k, volt(v)), `I${k + 1} = E / ${r}`]),
-        ['Paralel: ana akım', 'A', v.E / v.R1 + v.E / v.R2 + v.E / v.R3, 'Paralel I', 'Enerjiyi kes. Multimetreyi kaynaktan çıkan <b>ana kola</b> seri bağla.', () => parallel('I', volt(v)), 'I = I1 + I2 + I3'],
+        ['Seri: devre akımı', 'A', i, 'Seri I', `Üç direnci <b>seri</b> bağla. Bir kablonun yerine multimetreyi tak, enerjiyi ver. ${kademe(i, 'A')}`, () => serial(R3, 'I', volt(v)), 'I = E / (R1 + R2 + R3)'],
+        ...R3.map((r, k) => [`Seri: ${r} gerilimi`, 'V', i * v[r], `Seri V${k + 1}`, `${k ? '' : 'Enerjiyi kes, multimetreyi çıkar, kabloyu <b>yerine tak</b>, enerjiyi ver. '}Probları ${r}’${['in', 'nin', 'ün'][k]} <b>iki ucuna</b> değdir. ${kademe(i * v[r], 'V')}`, () => serial(R3, k, volt(v)), `V${k + 1} = I × ${r}`]),
+        ...R3.map((r, k) => [`Paralel: ${r} akımı`, 'A', v.E / v[r], `Paralel I${k + 1}`, `Enerjiyi kes${k ? '' : ', üç direnci <b>paralel</b> bağla'}. Multimetreyi ${r} <b>koluna</b> seri bağla, enerjiyi ver. ${kademe(v.E / v[r], 'A')}`, () => parallel(k, volt(v)), `I${k + 1} = E / ${r}`]),
+        ['Paralel: ana akım', 'A', it, 'Paralel I', `Enerjiyi kes. Multimetreyi kaynaktan çıkan <b>ana kola</b> seri bağla, enerjiyi ver. ${kademe(it, 'A')}`, () => parallel('I', volt(v)), 'I = I1 + I2 + I3'],
+        ['Karışık: devre akımı', 'A', im, 'Karışık I', `Enerjiyi kes. R2 ile R3’ü paralel, R1’i onlara <b>seri</b> bağla. Multimetreyi ana kola tak, enerjiyi ver. ${kademe(im, 'A')}`, () => parallel('I', volt(v), true), 'I = E / (R1 + R2 ∥ R3)'],
+        ['Karışık: R1 gerilimi', 'V', im * v.R1, 'Karışık V1', `Enerjiyi kes, multimetreyi çıkar, kabloyu <b>yerine tak</b>, enerjiyi ver. R1’in <b>iki ucunu</b> ölç. ${kademe(im * v.R1, 'V')}`, () => parallel('r1', volt(v), true), 'V1 = I × R1'],
+        ['Karışık: kol gerilimi', 'V', im * Rp, 'Karışık V2', `R2 ile R3’ün <b>iki ortak ucunu</b> ölç. ${kademe(im * Rp, 'V')}`, () => parallel('kol', volt(v), true), 'V2 = E − V1'],
       ];
     },
     extra: (m, v) => {
       const out = [], all = (a) => a.every((x) => m[x] > 0);
-      if (all([1, 2, 3])) out.push(`<b>Gerilimler Yasası</b><span class="oh-f">V1 + V2 + V3 = <b>${si(m[1] + m[2] + m[3], 'V')}</b></span>Kaynak: ${si(v.E, 'V')}`);
-      if (all([4, 5, 6])) out.push(`<b>Akımlar Yasası</b><span class="oh-f">I1 + I2 + I3 = <b>${si(m[4] + m[5] + m[6], 'A')}</b></span>${m[7] > 0 ? `Ölçülen ana akım: ${si(m[7], 'A')}` : ''}`);
+      if (all([1, 2, 3])) out.push(`<b>Seri: Gerilimler Yasası</b><span class="oh-f">V1 + V2 + V3 = <b>${si(m[1] + m[2] + m[3], 'V')}</b></span>Kaynak: ${si(v.E, 'V')}`);
+      if (all([4, 5, 6])) out.push(`<b>Paralel: Akımlar Yasası</b><span class="oh-f">I1 + I2 + I3 = <b>${si(m[4] + m[5] + m[6], 'A')}</b></span>${m[7] > 0 ? `Ölçülen ana akım: ${si(m[7], 'A')}` : ''}`);
+      if (all([9, 10])) out.push(`<b>Karışık: Gerilimler Yasası</b><span class="oh-f">V1 + V2 = <b>${si(m[9] + m[10], 'V')}</b></span>Kaynak: ${si(v.E, 'V')}`);
       return out.join('<br><br>');
     },
+    end: END,
   },
 };
 
 // Her birimin föyleri kendi içinde 1'den numaralanır
 export const uygOf = (bid, n) => ({ 'tee9-1': UYG1, 'tee9-2': UYG2, 'tee9-3': UYG3, 'tee9-4': UYG4, 'tee9-5': UYG5, 'tee9-7': UYG7, 'tee9-8': UYG8, 'mk11-2': UYG11, 'mk11-3': UYG12 }[bid] || UYG)[n];
+
+// Kaydın adı
+export const foyKey = (bid, n) => `uyg_${bid}_${n}${uygOf(bid, n)?.ver ? `_v${uygOf(bid, n).ver}` : ''}`;
 
 /* ---------- Sayfa ---------- */
 const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV', W: 'W', H: 'Hz', E: 'kWh', X: '', N: 'kez', J: 'imp/kWh', D: 'dk', U: 'm', S: 'm²', Z: 'mm', Y: 'lx', P: 'd/dk', B: 'dB', O: '°C', Q: '°', I: '' };
@@ -127,7 +166,7 @@ const unitSel = (id, kind, val, du = DEF_UNIT[kind]) => (UNITS[kind].length < 2 
 
 export function mountFoy(el, bid, n) {
   const hand = bid === 'tee9-2' || bid === 'tee9-3'; // Ekranı olmayan aletler
-  const b = birimById(bid), u = uygOf(bid, n), key = `uyg_${b.id}_${n}`, saved = store.get(key, {});
+  const b = birimById(bid), u = uygOf(bid, n), key = foyKey(b.id, n), saved = store.get(key, {});
   const unit = (k) => Number(saved[k]);
   const vals = () => Object.fromEntries(u.inputs.map(([id, kind, , val, , du = DEF_UNIT[kind]]) => [id, parseNum(saved['v_' + id] ?? val) * (unit('vu_' + id) || UNITS[kind].find(([x]) => x === du)[1])]));
   const readNum = (i, kind, du = DEF_UNIT[kind]) => parseNum(saved['m_' + i]) * (unit('mu_' + i) || UNITS[kind].find(([x]) => x === du)[1]);
@@ -225,10 +264,11 @@ export function mountFoy(el, bid, n) {
         const j = judge(m[i], calc, opt);
         return `<tr><td>${s}</td><td>${opt?.range ? span(opt, kind) : val(calc, kind, opt)}</td><td>${val(m[i], kind, opt)}</td><td class="diff ${j.cls}">${j.t}</td></tr>`;
       }).join('')}</table>
-      ${ex ? `<div class="note fy-ex">${ex}</div>` : ''}
-      ${u.why === '' ? '' : `<div class="tip fy-ex"><b>Fark neden olur?</b><span>${u.why || 'Direncin toleransından, kaynaktan ve multimetreden. %5\'e kadar fark normaldir.'}</span></div>`}
+      ${ex ? `<div class="${ex[0] === '!' ? 'warn' : 'note'} fy-ex">${ex.replace(/^!/, '')}</div>` : ''}
+      ${u.why === '' ? '' : `<div class="tip fy-ex"><b>Fark neden olur?</b><span>${u.why || 'Direncin toleransından, kaynaktan ve multimetreden. %5’e kadar fark normaldir.'}</span></div>`}
       ${u.learn ? `<div class="note fy-ex"><b>Sonuç ne diyor?</b><span>${u.learn}</span></div>` : ''}
       ${u.after ? `<div class="tip fy-ex"><b>Bir de dene</b><span>${u.after}</span></div>` : ''}
+      ${u.end ? `<div class="tip fy-ex"><b>İş bitince</b><span>${u.end}</span></div>` : ''}
       <div class="btn-row"><button class="btn ghost" data-a="reset">Hepsini sil</button><a class="btn" href="#/birim/${b.id}">Birime dön</a></div>`;
     $$('[data-i]', P('sonuc')).forEach((x) => x.addEventListener('click', () => { step = +x.dataset.i; show('olc', true); }));
     $('[data-a=reset]', P('sonuc')).addEventListener('click', () => {

@@ -199,6 +199,23 @@ function bbExample({ res, wires, cols, aria }) {
   </svg>`;
 }
 
+// Föyde ölçülen diziliş: res = [delik, delik, ohm, etiket: 1 sağda, 2 daha sağda], probes = [kırmızı, siyah]
+const BAND_HEX = ['#1b1b1b', '#6d3b1d', '#c62828', '#ef6c00', '#fbc02d', '#2e7d32', '#1565c0', '#7b1fa2', '#78909c', '#f5f5f5'];
+export function foyBoard({ res, probes, cols, aria }) {
+  const P = (id) => { const h = bcHole(id); return { x: h.x, y: h.y }; };
+  const bands = (v) => { const e = Math.floor(Math.log10(v) + 1e-9), t = String(Math.round(v / 10 ** (e - 1))); return [BAND_HEX[t[0]], BAND_HEX[t[1]], BAND_HEX[e - 1] || '#c9a227']; };
+  const tag = (x, y, t) => `<rect x="${x - 11}" y="${y - 7}" width="22" height="14" rx="5" fill="#fff" stroke="#b9b3a5"/><text x="${x}" y="${y + 4}" font-size="10" font-weight="700" fill="#17211d" text-anchor="middle">${t}</text>`;
+  const probe = (id, c, dir) => { const { x, y } = P(id), q = (d) => `${x + dir * d * 0.42} ${y + d}`; return `<path d="M${q(0)}L${q(14)}" stroke="#7d868c" stroke-width="3"/><path d="M${q(14)}L${q(60)}" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M${q(24)}L${q(54)}" stroke="#fff" stroke-opacity=".3" stroke-width="2.4"/>`; };
+  return `<svg class="fy-bb" viewBox="0 52 310 168" role="img" aria-label="${aria}"><defs>${RES_DEFS}</defs>
+    <rect x="4" y="55" width="302" height="117" rx="10" fill="#f4f1ea" stroke="#d8d2c4"/>
+    <g color="#17211d">${['a', 'b', 'c', 'd', 'e'].map((r) => label(9, BC_ROW[r] + 4, r, 9)).join('')}${[1, 3, 5, 7, 9, 11, 13].map((c) => label(BC_X(c), 67, c, 9)).join('')}</g>
+    ${cols.map((c) => `<rect x="${BC_X(c) - 8}" y="71" width="16" height="90" rx="7" fill="#bfe6d2" stroke="#13865a" stroke-width="1.5"/>`).join('')}
+    ${BC_HOLES.filter((h) => h.y > 70 && h.y < 160).map((h) => `<rect x="${h.x - 3}" y="${h.y - 3}" width="6" height="6" rx="1" fill="#4b4b4b" opacity=".55"/>`).join('')}
+    ${res.map(([a, b, v]) => drawRes(P(a), P(b), bands(v))).join('')}
+    ${res.map(([a, b, , side], i) => (side ? tag(P(b).x + (side === 2 ? 38 : 20), P(b).y, `R${i + 1}`) : tag((P(a).x + P(b).x) / 2, P(a).y + 17, `R${i + 1}`))).join('')}
+    ${probe(probes[0], '#d32f2f', -1)}${probe(probes[1], '#2b2f31', 1)}</svg>`;
+}
+
 // Örneklerin devre şemaları; yeşil noktalar tahtadaki yeşil sütunlardır
 function bbSchema(kind, plain) {
   const node = (x, y) => plain ? '' : `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--accent)" stroke="none"/>`;
