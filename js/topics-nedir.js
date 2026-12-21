@@ -1,5 +1,6 @@
 // Direnç nedir? Devrede akan elektronlar ve büyütülmüş direncin içi
 import { $, $$, animate, calm } from './util.js';
+import { mountGorev } from './topics-gorev.js';
 
 const EL = '#1f6fe0', HIT = '#ffb300';
 const W = 340, H = 226, XL = 34, XR = 316, YT = 42, YB = 178, T0 = 78, T1 = 286, TH = 34;
@@ -92,7 +93,8 @@ const MAT = {
 };
 
 export const NEDIR_HTML = `
-      <p class="nd-def"><b>Direnç</b>, elektrik akımına karşı gösterilen <b>zorluktur</b>.</p>
+      <div class="chips"><button class="chip" data-nd="a">Direnç nedir?</button><button class="chip" data-nd="b">Ne işe yarar?</button></div>
+      <div data-ndp="a"><p class="nd-def"><b>Direnç</b>, elektrik akımına karşı gösterilen <b>zorluktur</b>.</p>
       <p>Elektronlar ilerlerken maddenin atomlarına çarpar. Enerjilerinin bir kısmı <b>ısıya</b> dönüşür.</p>
       <canvas class="tr-cv nd-cv" id="ndA" role="img" aria-label="Pil, lamba ve direnç devresi: elektronlar direncin içinde atomlara çarparak ilerliyor"></canvas>
       ${KEY(1)}
@@ -107,7 +109,9 @@ export const NEDIR_HTML = `
       <h3>Devre elemanı olarak direnç</h3>
       <p>Bu zorluğu istediğimiz değerde sağlayan elemana da <b>direnç</b> denir. Harfi <b>R</b>, birimi <b>ohm (Ω)</b>.</p>
       <details class="fold"><summary>Ek bilgi: Direnç akımı harcar mı?</summary><p>Hayır. Dirence giren elektron kadar çıkan elektron vardır, akım direncin <b>önünde ve arkasında aynıdır</b>. Isıya dönüşen akım değil, <b>enerjidir</b>.</p><p>Direnç artınca akım yalnız dirençte değil, bütün devrede azalır.</p></details>
-      <details class="fold"><summary>Ek bilgi: Telin boyu ve kalınlığı</summary><p>Tel <b>uzadıkça</b> direnci <b>artar</b>: elektron daha uzun yol gider, daha çok çarpar.</p><p>Tel <b>kalınlaştıkça</b> direnci <b>azalır</b>: elektronlara daha geniş yol açılır.</p><p>Çizimler basitleştirilmiştir, ölçekli değildir.</p></details>`;
+      <details class="fold"><summary>Ek bilgi: Telin boyu ve kalınlığı</summary><p>Tel <b>uzadıkça</b> direnci <b>artar</b>: elektron daha uzun yol gider, daha çok çarpar.</p><p>Tel <b>kalınlaştıkça</b> direnci <b>azalır</b>: elektronlara daha geniş yol açılır.</p><p>Çizimler basitleştirilmiştir, ölçekli değildir.</p></details>
+      <button class="bb-next" data-ndgo><span><small>Sıradaki</small><b>Ne işe yarar?</b></span><i aria-hidden="true">›</i></button></div>
+      <div data-ndp="b"></div>`;
 
 export function mountNedir(el) {
   const sl = $('#ndS', el), q = (i) => $('#nd' + i, el);
@@ -124,6 +128,10 @@ export function mountNedir(el) {
     if (q('M').innerHTML !== m) q('M').innerHTML = m;
     q('P').textContent = stop ? 'Animasyonu oynat' : 'Animasyonu durdur';
   };
+  const part = (p) => { $$('[data-nd]', el).forEach((b) => { b.classList.toggle('on', b.dataset.nd === p); b.setAttribute('aria-pressed', b.dataset.nd === p); }); $$('[data-ndp]', el).forEach((d) => { d.hidden = d.dataset.ndp !== p; }); };
+  $$('[data-nd]', el).forEach((b) => b.addEventListener('click', () => part(b.dataset.nd)));
+  $('[data-ndgo]', el).addEventListener('click', () => { part('b'); window.scrollTo({ top: 0 }); });
+  mountGorev($('[data-ndp=b]', el), el); part('a');
   const pick = (k) => { mat = k; $$('[data-mat]', el).forEach((b) => { b.classList.toggle('on', b.dataset.mat === k); b.setAttribute('aria-pressed', b.dataset.mat === k); }); q('T').innerHTML = MAT[k][2]; };
   sl.addEventListener('input', ui);
   q('P').addEventListener('click', () => { stop = !stop; ui(); });
@@ -135,7 +143,10 @@ export function mountNedir(el) {
 
 // Alıştırmada ve testte kullanılır; ilk seçenek doğrudur
 export const NEDIR_Q = [
-  { q: 'Direnç nedir?', a: ['Elektrik akımına karşı gösterilen zorluk', 'Elektronları iten kuvvet', 'Bir saniyede geçen yük miktarı', 'Pilin depoladığı enerji'], e: 'Direnç, akıma karşı gösterilen zorluktur. Birimi ohm (Ω) olur.' },
+  { q: 'Direnç nedir?', a: ['Elektrik akımına karşı gösterilen zorluk', 'Elektronları iten kuvvet', 'Bir saniyede geçen yük miktarı', 'Pilin depoladığı enerji'], e: 'Direnç, akıma karşı gösterilen zorluktur. Birimi ohm’dur (Ω).' },
   { q: 'Pil aynı kalıyor, devredeki direnç artıyor. Akım ne olur?', a: ['Bütün devrede azalır', 'Yalnız dirençten sonra azalır', 'Bütün devrede artar', 'Hiç değişmez'], e: 'Akım direncin önünde ve arkasında aynıdır. Direnç artınca her yerde birlikte azalır.' },
   { q: 'Üzerinden akım geçen direnç neden ısınır?', a: ['Elektronlar atomlara çarpar, enerjileri ısıya dönüşür', 'Akımın bir kısmı dirençte biter', 'Atomlar elektrona dönüşür', 'Pil dirence ısı gönderir'], e: 'Isıya dönüşen akım değil, elektrik enerjisidir.' },
+  { q: 'LED’e neden seri direnç bağlanır?', a: ['Akımı sınırlayıp LED’i korumak için', 'LED’in rengini değiştirmek için', 'Pili şarj etmek için', 'LED’in akımını artırmak için'], e: 'Direnç olmazsa LED’den çok fazla akım geçer ve LED bozulur.' },
+  { q: '9 V pile iki eşit direnç art arda bağlı. Her birinin gerilimi kaç volttur?', a: ['4,5 V', '9 V', '18 V', '3 V'], e: 'Eşit dirençler gerilimi eşit paylaşır: 9 V’un yarısı 4,5 V eder.' },
+  { q: 'Ekmek kızartma makinesindeki direnç telinin görevi nedir?', a: ['Isı üretmek', 'Akımı ölçmek', 'Gerilimi yükseltmek', 'Enerji depolamak'], e: 'Direnç teli elektrik enerjisini ısıya çevirir.' },
 ];

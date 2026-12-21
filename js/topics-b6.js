@@ -815,7 +815,7 @@ function rkQuestions() {
     return { t, r, opts: shuffle([r, ...pool.slice(0, 3)]) };
   };
   return shuffle([...syms.map(make('sym')), ...rest.slice(0, 3).map(make('pic')), ...rest.slice(3).map(make('ad')),
-    ...NEDIR_Q.map((x) => { const r = { n: x.a[0], d: x.e, soz: x.q }; return { t: 'soz', r, opts: shuffle([r, ...x.a.slice(1).map((n) => ({ n }))]) }; })]);
+    ...shuffle(NEDIR_Q).slice(0, 3).map((x) => { const r = { n: x.a[0], d: x.e, soz: x.q }; return { t: 'soz', r, opts: shuffle([r, ...x.a.slice(1).map((n) => ({ n }))]) }; })]);
 }
 
 function mountKinds(el) {
@@ -1667,7 +1667,7 @@ export const RES_KINDS_TOPIC = {
   id: 'direnc-turleri', title: 'Direnç Türleri', short: 'Direnç nedir, sabit, ayarlı ve ortam etkili dirençler',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="nedir" data-full="Direnç nedir?">Nedir?</button><button role="tab" data-t="tani" data-full="Dirençleri tanı">Tanı</button><button role="tab" data-t="pot" data-full="Potansiyometre" aria-label="Potansiyometre">Pot</button><button role="tab" data-t="isi">Işık ve ısı</button><button role="tab" data-t="grup">Alıştırma</button>
+      <button role="tab" data-t="nedir" data-full="Direnç nedir, ne işe yarar?">Nedir?</button><button role="tab" data-t="tani" data-full="Dirençleri tanı">Tanı</button><button role="tab" data-t="pot" data-full="Potansiyometre" aria-label="Potansiyometre">Pot</button><button role="tab" data-t="isi">Işık ve ısı</button><button role="tab" data-t="grup">Alıştırma</button>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${RES_DEFS}${RK_DEFS}</defs></svg>
     <section data-p="nedir">${NEDIR_HTML}
