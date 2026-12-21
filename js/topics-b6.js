@@ -909,6 +909,10 @@ function vdrU(v) {
   return (a + b) / 2;
 }
 
+// Şimşek: buluttan direğe inen üç ayrı kol; 2 saniyede dört kez çakar
+const BOLTS = ['M46 40L36 52L47 58L38 69L48 74L46 84', 'M52 40L58 50L46 57L55 67L43 73L46 84', 'M40 40L47 49L35 58L49 64L40 75L46 84'];
+const BOLT_MS = 2000;
+
 const ENV = [
   {
     k: 'ldr', tab: 'Gece lambası', ask: 'Işığı azalt, hava kararınca lambaya bak.', lbl: 'Işık', min: 0, max: 100, v: 85, rn: 'LDR direnci', wn: 'Lamba', key: 'lamba akımı',
@@ -988,21 +992,32 @@ const ENV = [
       ${evFlow('M30 86V40H196M228 40H285V128H30V96')}<g color="var(--bad)">${label(12, 80, '+', 16)}</g><g color="#3f86cf">${label(12, 112, '−', 16)}</g>${label(48, 97, '12 V', 15, 'start')}<g color="var(--accent)">${label(146, 23, '+t°', 15)}${label(112, 82, 'PTC', 17)}</g>${label(212, 45.5, 'M', 16)}${label(212, 82, 'Motor', 15)}`, ' role="img" aria-label="Motor koruma şeması: 12 V kaynak, PTC ve motor seri bağlı"')}</div>`,
   },
   {
-    k: 'vdr', tab: 'Priz koruması', ask: 'Yıldırım düşünce prizdeki gerilim bir an yükselir. Gerilimi artır.', lbl: 'Gelen gerilim', min: 230, max: 1000, v: 230, rn: 'VDR direnci', wn: 'TV’ye giden', key: 'TV akımı', key1: 'VDR akımı',
+    k: 'vdr', tab: 'Priz koruması', ask: 'Şimşek çakınca prizdeki gerilim bir an yükselir. Şimşek çaktır, VDR’yi izle.', btn: 'Şimşek çaktır', lbl: 'Gelen gerilim', min: 230, max: 1000, v: 230, rn: 'VDR direnci', wn: 'TV’ye giden', key: 'TV akımı', key1: 'VDR akımı',
     show: (v) => `${Math.round(v / 10) * 10} V`,
     res: (v) => Math.min(1e6, vdrU(v) / vdrI(vdrU(v))),
     out: () => 1,
     word: (o, v) => `${Math.round(vdrU(v) / 10) * 10} V`,
-    msg: (o, v) => (v > 470 ? 'Gerilim yükseldi → VDR direnci <b>çok azaldı</b> → fazla akım <b>VDR’den</b> geçiyor → TV <b>korunuyor</b>.' : v > 250 ? 'Gerilim yükseliyor → VDR direnci hâlâ <b>çok</b> → VDR yaklaşık <b>470 V’ta</b> devreye girecek.' : 'Gerilim normal → VDR direnci <b>çok</b> → VDR’den akım <b>geçmiyor</b> → TV çalışıyor.'),
+    msg: (o, v, done) => (v > 470 ? 'Gerilim yükseldi → VDR direnci <b>çok azaldı</b> → fazla akım <b>VDR’den</b> geçiyor → TV <b>korunuyor</b>.'
+      : done ? `Şimşek geçti. 1000 V geldi, TV’ye en çok <b>${Math.round(vdrU(1000) / 10) * 10} V</b> gitti: VDR TV’yi <b>korudu</b>.`
+        : 'Gerilim normal → VDR direnci <b>çok</b> → VDR’den akım <b>geçmiyor</b> → TV çalışıyor.'),
     scene: `<rect width="310" height="176" fill="#eaf2f6"/><rect width="92" height="176" fill="#8db9d8"/><rect data-v="storm" width="92" height="176" fill="#1f2d4d"/><path d="M0 160H92V176H0Z" fill="#628a5c"/>
-      <path d="M46 164V84M28 92H64" stroke="#5b4636" stroke-width="5"/><path d="M62 92C76 112 84 118 118 118M182 118C196 118 196 128 212 128H240" stroke="#39434a" stroke-width="3"/>
-      <path d="M22 50A13 13 0 0 1 24 25A18 18 0 0 1 57 20A15 15 0 0 1 70 50Z" fill="#e6ebee"/><path data-v="bolt" d="M50 46L36 68H46L40 90L60 62H49L56 46Z" fill="#ffd21f" stroke="#e09a00" stroke-width="1.500"/>
-      <rect x="112" y="58" width="76" height="86" rx="10" fill="#fff" stroke="#8b979d" stroke-width="2"/><circle data-v="warm" cx="150" cy="96" r="33" fill="#ff6a2b"/>${evPic('vdr', 101, 73, 0.7)}${evTag(150, 48, 'VDR')}
+      <path d="M46 164V84M28 92H64" stroke="#5b4636" stroke-width="5"/><path data-v="hat" d="M62 92C76 112 84 118 118 118" stroke="#39434a" stroke-width="3"/><path d="M182 118C196 118 196 128 212 128H240" stroke="#39434a" stroke-width="3"/>
+      <rect data-v="flas" width="92" height="160" fill="#dfe8ff" opacity="0"/><g data-v="bolt" stroke-linejoin="round" stroke-linecap="round" opacity="0">${['#ffb300" stroke-width="7', '#fff7c2" stroke-width="3'].map((c) => `<path pathLength="1" stroke-dasharray="1 1" stroke="${c}"/>`).join('')}</g>
+      <path data-v="bulut" d="M22 42A13 13 0 0 1 24 17A18 18 0 0 1 57 12A15 15 0 0 1 70 42Z" fill="#e6ebee"/>
+      <rect x="112" y="58" width="76" height="86" rx="10" fill="#fff" stroke="#8b979d" stroke-width="2"/><circle data-v="warm" cx="150" cy="96" r="33" fill="#ff6a2b"/>${evPic('vdr', 101, 73, 0.7)}${evTag(150, 48, 'VDR')}<g data-v="darbe" opacity="0"><circle r="10" fill="#ffc928" opacity=".45"/><circle r="5" fill="#fff3a6" stroke="#ffb300" stroke-width="1.500"/></g>
       <path d="M244 126H262V140H276V146H230V140H244Z" fill="#39434a"/><rect x="204" y="54" width="98" height="74" rx="6" fill="#262d31"/><rect x="210" y="60" width="86" height="62" fill="#79c0ea"/><circle cx="277" cy="76" r="8" fill="#ffd34d"/><path d="M210 122V104L232 84L252 106L266 94L296 118V122Z" fill="#3f9b58"/>`,
-    paint(g, v) {
+    paint(g, v, o, ms) {
       const on = v > 470, pay = evClamp(Math.log10(vdrI(vdrU(v)) / 1e-3) / 5);
       g('storm').setAttribute('opacity', (0.85 * evClamp((v - 230) / 300)).toFixed(2));
-      g('bolt').setAttribute('opacity', on ? 1 : 0);
+      g('bulut').setAttribute('fill', on ? '#9aa6b5' : '#e6ebee');
+      // Her çakış 500 ms: kol iner, parlar, söner; ışıklı nokta kablodan VDR'ye gider
+      const act = ms !== undefined, t = act ? (calm() ? 0.4 : (ms % 500) / 500) : 0;
+      g('bolt').setAttribute('opacity', act ? evClamp((1 - t) * 1.8).toFixed(2) : 0);
+      g('flas').setAttribute('opacity', act && !calm() ? (0.55 * evClamp(1 - t * 2.5)).toFixed(2) : 0);
+      g('bolt').querySelectorAll('path').forEach((p) => { p.setAttribute('d', BOLTS[act ? Math.floor(ms / 500) % 3 : 0]); p.setAttribute('stroke-dashoffset', (1 - evClamp(t / 0.2)).toFixed(2)); });
+      const hat = g('hat'), k = evClamp((t - 0.2) / 0.5), q = hat.getPointAtLength(k * hat.getTotalLength());
+      g('darbe').setAttribute('opacity', act && t > 0.2 && k < 1 ? 1 : 0); g('darbe').setAttribute('transform', `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`);
+      const src = g('src'); src.setAttribute('color', on ? 'var(--bad)' : 'currentColor'); src.firstElementChild.textContent = this.show(v);
       g('warm').setAttribute('opacity', (0.7 * pay).toFixed(2));
       // Ani yükselmede ortak hatlarda yalnız VDR akımı görünür
       const p = g('kVdr');
@@ -1013,8 +1028,8 @@ const ENV = [
       <circle cx="30" cy="100" r="16"/><path d="M21 100C24 91 28 91 30 100S36 109 39 100"/><rect x="62" y="26" width="40" height="16"/><path d="M62 34H102"/><rect x="224" y="72" width="52" height="44" rx="4"/>
       <g stroke="var(--accent)" stroke-width="2.800"><path d="${zigV(160, 64)}"/><path d="M134 116H143L178 72"/></g>
       <path data-v="kVdr" data-len="0" d="M30 84V34H160V166H30V116" stroke="#8a4fd3" stroke-dasharray="0.1 15" opacity="0"/>${evFlow('M30 84V34H250V72M250 116V166H30V116')}
-      ${evDot(160, 34, 'var(--bad)')}${evDot(160, 166, '#3f86cf')}<g color="var(--accent)">${label(132, 98, 'VDR', 17, 'end')}${label(183, 78, 'U', 15, 'start')}</g>${label(52, 128, '230 V', 15, 'start')}${label(82, 18, 'Sigorta', 15)}${label(250, 99.5, 'TV', 16)}${label(14, 78, 'L', 15)}${label(14, 132, 'N', 15)}`, ' role="img" aria-label="Priz koruması şeması: 230 V şebeke, sigorta, televizyona paralel bağlı VDR"')}</div>`,
-    fold: ['VDR neden paralel bağlanır?', '<p>Normalde direnci çok fazladır, <b>devrede yokmuş gibi</b> durur. Gerilim yükselince fazla akıma TV’nin yanından kısa bir yol açar.</p><p>Bu yükselme çok kısa sürer. Uzun sürerse VDR aşırı ısınır; <b>sigorta</b> devreyi keser.</p>'],
+      ${evDot(160, 34, 'var(--bad)')}${evDot(160, 166, '#3f86cf')}<g color="var(--accent)">${label(132, 98, 'VDR', 17, 'end')}${label(183, 78, 'U', 15, 'start')}</g><g data-v="src">${label(52, 128, '230 V', 15, 'start')}</g>${label(82, 18, 'Sigorta', 15)}${label(250, 99.5, 'TV', 16)}${label(14, 78, 'L', 15)}${label(14, 132, 'N', 15)}`, ' role="img" aria-label="Priz koruması şeması: 230 V şebeke, sigorta, televizyona paralel bağlı VDR"')}</div>`,
+    fold: ['VDR neden paralel bağlanır?', '<p>Normalde direnci çok fazladır, <b>devrede yokmuş gibi</b> durur. Gerilim yükselince fazla akıma TV’nin yanından kısa bir yol açar.</p><p>Bu yükselme gerçekte göz açıp kapayana kadar biter; burada yavaşlatılmıştır. Uzun sürerse VDR aşırı ısınır; <b>sigorta</b> devreyi keser.</p>'],
   },
 ];
 function evMer(g, t) {
@@ -1028,8 +1043,8 @@ function mountEnvRes(el) {
   box.innerHTML = `<div class="chips">${ENV.map((E) => `<button class="chip" data-ev="${E.k}">${E.tab}</button>`).join('')}</div>
     ${ENV.map((E) => `<div data-evp="${E.k}"><p>${E.ask}</p><div class="card ev-card">
         <p class="ev-in">${E.lbl}: <b data-o="in"></b></p>
-        <div class="ev-row"><svg class="ev-sc" viewBox="0 0 310 176" fill="none" aria-hidden="true">${E.scene}</svg>
-          <div class="ev-v"><input type="range" min="${E.min}" max="${E.max}" value="${E.v}" aria-label="${E.lbl}" aria-orientation="vertical"></div></div>
+        <div class="${E.btn ? '' : 'ev-row'}"><svg class="ev-sc" viewBox="0 0 310 176" fill="none" aria-hidden="true">${E.scene}</svg>
+          ${E.btn ? `<button class="btn ev-btn">⚡ ${E.btn}</button>` : `<div class="ev-v"><input type="range" min="${E.min}" max="${E.max}" value="${E.v}" aria-label="${E.lbl}" aria-orientation="vertical"></div>`}</div>
         ${E.sema}${E.key ? `<p class="ev-key"><span><i style="background:#8a4fd3"></i>${E.key1 || 'küçük akım'}</span><span><i style="background:#e8871e"></i>${E.key}</span></p>` : ''}
         <div class="kv"><div class="calc"><div class="k">${E.rn}</div><div class="v" data-o="r"></div></div><div class="calc"><div class="k">${E.wn}</div><div class="v" data-o="w"></div></div></div>
         <div class="note ev-msg" data-o="m" aria-live="polite"></div></div>${E.k === 'ptc' ? '' : `<details class="fold"><summary>Ek bilgi: ${(E.fold || EV_TRAN)[0]}</summary>${(E.fold || EV_TRAN)[1]}</details>`}</div>`).join('')}`;
@@ -1037,18 +1052,32 @@ function mountEnvRes(el) {
   const speed = {}, flow = {}, off = {};
   ENV.forEach((E) => {
     const P = $(`[data-evp=${E.k}]`, box), g = (n) => $(`[data-v=${n}]`, P), o = (n) => $(`[data-o=${n}]`, P);
-    const upd = () => {
-      const v = +$('input', P).value, r = E.res(v), y = E.out(r), m = E.msg(y, v);
+    const upd = (v, ms, done) => {
+      const r = E.res(v), y = E.out(r), m = E.msg(y, v, done);
       o('in').textContent = E.show(v); o('r').textContent = si(r, 'Ω', 2); o('w').textContent = E.word(y, v);
       if (o('m').innerHTML !== m) o('m').innerHTML = m;
       speed[E.k] = y > 0.02 ? (0.25 + 0.75 * y) * (E.spin || 0) : 0;
       flow[E.k] = y > 0.02 ? 12 + 48 * y : 0;
       g('akim').setAttribute('opacity', y > 0.02 ? (0.45 + 0.55 * y).toFixed(2) : 0);
       if (g('rots')) g('rots').setAttribute('opacity', y > 0.02 ? 1 : 0);
-      E.paint(g, v, y);
+      E.paint(g, v, y, ms);
     };
-    $('input', P).addEventListener('input', upd);
-    upd();
+    upd(E.v);
+    if (!E.btn) { const inp = $('input', P); inp.addEventListener('input', () => upd(+inp.value)); return; }
+    const b = $('.ev-btn', P);
+    b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') === 'true') return;
+      b.setAttribute('aria-disabled', 'true');
+      const t0 = performance.now();
+      const step = () => {
+        if (!box.isConnected) return;
+        const ms = performance.now() - t0;
+        if (ms >= BOLT_MS) { upd(E.v, undefined, true); b.setAttribute('aria-disabled', 'false'); return; }
+        upd(E.v + (E.max - E.v) * evClamp(Math.min(ms / 150, (BOLT_MS - ms) / 250)), ms);   // hızlı çıkar, tepede kalır, iner
+        requestAnimationFrame(step);
+      };
+      step();
+    });
   });
   const show = (k) => {
     cur = k;

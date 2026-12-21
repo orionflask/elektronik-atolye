@@ -438,11 +438,13 @@ section[data-p] > p:first-child { margin-top: 0; }
 /* Dik kaydırıcı: yatay çubuk sola 90° döndürülür, üst uç en büyük değerdir */
 .ev-v { position: relative; container-type: size; }
 .ev-v input { position: absolute; left: 50%; top: 50%; width: 150px; width: 100cqh; height: 44px; margin: 0; transform: translate(-50%, -50%) rotate(-90deg); touch-action: none; }
+.ev-btn { display: block; margin: 0 auto 12px; }
+.ev-btn[aria-disabled="true"] { opacity: .55; }
 .ev-sema { margin: 4px 0; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink); }
 .ev-sema svg { display: block; width: 100%; height: auto; max-height: 250px; }
 .ev-key { display: flex; justify-content: center; gap: 18px; margin: 2px 0 6px; font-size: .88rem; }
 .ev-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-.ev-msg { min-height: 5.6em; }
+.ev-msg { min-height: 6.4em; }
 .ev-msg b { display: inline !important; }
 
 /* Hangisi? alıştırması */
