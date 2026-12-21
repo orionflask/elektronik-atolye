@@ -276,7 +276,7 @@ export const CAP_TOPIC = {
       <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="kod" data-full="Kod oku">Kod</button><button role="tab" data-t="bagla">Bağla</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">
-      <p><b>Kondansatör</b>, elektrik yükünü depolayan elemandır. <b>C</b> harfi ile temsil edilir, birimi <b>farad (F)</b>.</p>
+      <p><b>Kondansatör</b>, elektrik yükünü depolayan elemandır. <b>C</b> harfi ile temsil edilir, birimi <b>faraddır (F)</b>.</p>
       <div id="cpP"></div>
       <h3>Türleri</h3>${KINDS_HTML}
       <h3>Elektrolitiğin üzerindeki yazı</h3><div class="rk-pic cp-pole">${POLE}</div>
