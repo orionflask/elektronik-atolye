@@ -817,3 +817,5 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .sp-tb th, .sp-tb td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .sp-w { white-space: normal; }
 .sp-w b { color: inherit; }
+.sp-no { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 10px; }
+.sp-no .chip { padding: 0; min-height: 40px; justify-content: center; text-align: center; }

@@ -1,5 +1,5 @@
 // Seri ve paralel devreler: koparılabilen canlı devreler, sadeleştirme ve sorular
-import { $, $$, si, num, shuffle } from './util.js';
+import { $, $$, si, num } from './util.js';
 import { RES_DEFS, svg, label, zigH, mountTabs } from './topics-b6.js';
 import { resAt, box, readAns } from './topics-ohm.js';
 
@@ -117,7 +117,8 @@ const W1 = 60, GAP = 16;
 function sch(blocks, aria) {
   const chain = (a) => a.length * W1 + (a.length - 1) * GAP;
   const wid = (b) => (b.p ? Math.max(...b.p.map(chain)) + 36 : W1);
-  const gap = (244 - blocks.reduce((a, b) => a + wid(b), 0)) / (blocks.length + 1);
+  const sum = blocks.reduce((a, b) => a + wid(b), 0), In = Math.max(244, sum + 10 * (blocks.length + 1)), X1 = 46 + In;
+  const gap = (In - sum) / (blocks.length + 1);
   let x = 46, d = 'M46 78V50', out = '';
   const dash = (x0, y0, w, h) => `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="10" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 6"/>`;
   const res = (a, x0, y, up) => {
@@ -142,96 +143,115 @@ function sch(blocks, aria) {
     x += w;
     d += `M${x} 50`;
   });
-  if (blocks.hi) out += dash(58, 22, 220, 44);
-  d += 'H290V132H46V88';
-  return `<div class="figure">${svg('0 -10 310 150', `<path d="${d}"/><path d="M30 78H62M38 88H54" stroke-width="3"/>${label(24, 74, '+', 14)}${out}`, ` role="img" aria-label="${aria}"`)}</div>`;
+  if (blocks.hi) out += dash(58, 22, In - 24, 44);
+  d += `H${X1}V132H46V88`;
+  return `<div class="figure">${svg(In > 244 ? `16 -10 ${X1 - 10} 150` : '0 -10 310 150', `<path d="${d}"/><path d="M30 78H62M38 88H54" stroke-width="3"/>${label(24, 74, '+', 14)}${out}`, ` role="img" aria-label="${aria}"`)}</div>`;
 }
-const hi = (a) => Object.assign(a, { hi: true });
 
-/* ---------- Karışık ---------- */
+/* ---------- Sadeleştirme: devreyi adım adım tek dirence indirir ----------
+   Devre = seri parçalar; parça = {v, t} direnç ya da {p: [kol, kol]}; kol = seri direnç dizisi */
+const pl = (x) => num(x, 6).replace(/\./g, '');
+const nm = (e) => (e.r ? `R${e.r}` : ohm4(e.v));
+const ohm4 = (v) => si(v, 'Ω', 4);
+const sumS = (a) => `${a.map(pl).join(' + ')} = <b>${pl(a.reduce((x, y) => x + y, 0))} Ω</b>`;
+const parS = (a, b) => (a === b ? `${fr(pl(a), 2)} = <b>${pl(a / 2)} Ω</b>` : `${fr(`${pl(a)} × ${pl(b)}`, `${pl(a)} + ${pl(b)}`)} = <b>${pl(par(a, b))} Ω</b>`);
+const build = (shape, v) => { let n = 0; const one = () => ({ r: n + 1, v: v[n], t: `R${n + 1} ${ohm4(v[n++])}` }); return shape.map((b) => (b === 1 ? one() : { p: b.map((c) => Array.from({ length: c }, one)) })); };
+const made = (v) => ({ v, t: ohm4(v), n: true });
+const old = (e) => ({ ...e, n: false });
+const list = (a) => (a.length > 2 ? `${a.slice(0, -1).map(nm).join(', ')} ve ${nm(a.at(-1))}` : a.map(nm).join(' ile '));
+function reduce(blocks) {
+  const out = [];
+  let b = blocks;
+  for (;;) {
+    const copy = () => b.map((x) => (x.p ? { p: x.p.map((c) => c.map(old)) } : old(x)));
+    const next = copy(), view = b.map((x) => (x.p ? { p: x.p.map((c) => [...c]) } : x));
+    const iB = b.findIndex((x) => x.p && x.p.some((c) => c.length > 1)), iP = b.findIndex((x) => x.p);
+    if (iB >= 0) {
+      const k = b[iB].p.findIndex((c) => c.length > 1), c = b[iB].p[k];
+      view[iB].p[k].hi = true;
+      next[iB].p[k] = [made(c.reduce((x, e) => x + e.v, 0))];
+      out.push({ view, go: `${list(c)} seri`, c: `<b>Seri:</b> ${sumS(c.map((e) => e.v))}` });
+    } else if (iP >= 0) {
+      const [[x], [y]] = b[iP].p;
+      view[iP].hi = true;
+      next[iP] = made(par(x.v, y.v));
+      out.push({ view, go: `${list([x, y])} paralel`, c: `<b>Paralel:</b> ${parS(x.v, y.v)}` });
+    } else if (b.length > 1) {
+      view.hi = true;
+      out.push({ view, go: `${list(b)} seri`, c: `<b>Seri:</b> ${sumS(b.map((e) => e.v))}` });
+      b = [made(b.reduce((x, e) => x + e.v, 0))];
+      continue;
+    } else { return { steps: out, end: view, r: b[0].v }; }
+    b = next;
+  }
+}
+const say = (blocks) => blocks.map((x) => (x.p ? `(${x.p.map((c) => c.map((e) => e.t).join(' + ')).join(' paralel ')})` : x.t)).join(' + ');
+
+/* ---------- Karışık: 3 dirençten 5 dirence ---------- */
 const MIX = [
-  {
-    t: 'Karışık 1', go: 'Önce kesik çizginin içi: R2 ile R3 paralel.', end: '300 Ω',
-    steps: [
-      { s: () => [{ t: 'R1 100 Ω' }, { hi: true, p: [[{ t: 'R2 300 Ω' }], [{ t: 'R3 600 Ω' }]] }] },
-      { s: () => hi([{ t: 'R1 100 Ω' }, { t: '200 Ω', n: true }]), c: `<b>Paralel:</b> ${fr('300 × 600', '300 + 600')} = <b>200 Ω</b>`, go: 'Şimdi kalan ikisi seri.' },
-      { s: () => [{ t: '300 Ω', n: true }], c: '<b>Seri:</b> 100 + 200 = <b>300 Ω</b>' },
-    ],
-  },
-  {
-    t: 'Karışık 2', go: 'Önce kesik çizginin içi: R1 ile R2 seri.', end: '200 Ω',
-    steps: [
-      { s: () => [{ p: [hi([{ t: 'R1 100 Ω' }, { t: 'R2 200 Ω' }]), [{ t: 'R3 600 Ω' }]] }] },
-      { s: () => [{ hi: true, p: [[{ t: '300 Ω', n: true }], [{ t: 'R3 600 Ω' }]] }], c: '<b>Seri:</b> 100 + 200 = <b>300 Ω</b>', go: 'Şimdi kalan ikisi paralel.' },
-      { s: () => [{ t: '200 Ω', n: true }], c: `<b>Paralel:</b> ${fr('300 × 600', '300 + 600')} = <b>200 Ω</b>` },
-    ],
-  },
-];
+  [[1, [1, 1]], [100, 300, 600]],
+  [[[2, 1]], [100, 200, 600]],
+  [[1, [1, 1], 1], [100, 300, 600, 200]],
+  [[1, [2, 1]], [100, 100, 300, 400]],
+  [[1, [1, 1], [1, 1]], [100, 300, 600, 400, 400]],
+  [[1, [2, 2]], [100, 100, 200, 200, 400]],
+].map(([shape, v]) => ({ n: v.length, ...reduce(build(shape, v)) }));
 function mountMix(P) {
   let m = 0, k = 0;
   const draw = () => {
-    const M = MIX[m], S = M.steps, end = k === S.length - 1;
+    const M = MIX[m], S = M.steps, end = k === S.length;
     P.innerHTML = `<p>Bütün dirençlerin yerine geçen tek dirence <b>eşdeğer direnç (${RT})</b> denir. Karışık devrede adım adım bulunur.</p>
-      <div class="chips">${MIX.map((x, i) => `<button class="chip ${i === m ? 'on' : ''}" data-m="${i}">${x.t}</button>`).join('')}</div>
-      ${sch(S[k].s(), `${M.t}, adım ${k + 1}`)}
-      ${k ? `<ol class="oh-st sp-ol">${S.slice(1, k + 1).map((x) => `<li>${x.c}</li>`).join('')}</ol>` : ''}
-      <div class="note ev-msg sp-go" aria-live="polite">${end ? `Bitti. Kaynak artık tek bir <b>${M.end}</b> direnç görüyor.` : S[k].go || M.go}</div>
-      <div class="btn-row"><button class="btn ghost" data-a="back" ${k ? '' : 'disabled'}>Geri</button>${end ? `<button class="btn" data-a="other">${m ? 'Karışık 1' : 'Karışık 2'}</button>` : '<button class="btn" data-a="go">Sadeleştir</button>'}</div>`;
+      <div class="sp-no" role="group" aria-label="Örnek seç">${MIX.map((x, i) => `<button class="chip ${i === m ? 'on' : ''}" data-m="${i}" aria-label="Örnek ${i + 1}, ${x.n} dirençli">${i + 1}</button>`).join('')}</div>
+      <div class="q-meta"><span>Örnek ${m + 1}: ${M.n} dirençli devre</span></div>
+      ${sch(end ? M.end : S[k].view, `Örnek ${m + 1}, adım ${k + 1}: ${say(end ? M.end : S[k].view)}`)}
+      ${k ? `<ol class="oh-st sp-ol">${S.slice(0, k).map((x) => `<li>${x.c}</li>`).join('')}</ol>` : ''}
+      <div class="note ev-msg sp-go" aria-live="polite">${end ? `Bitti. Kaynak artık tek bir <b>${ohm4(M.r)}</b> direnç görüyor.` : `${k ? 'Şimdi' : 'Önce'} kesik çizginin içi: ${S[k].go}.`}</div>
+      <div class="btn-row"><button class="btn ghost" data-a="back" ${k ? '' : 'disabled'}>Geri</button>${end ? `<button class="btn" data-a="other">${m < MIX.length - 1 ? 'Sonraki örnek' : 'Başa dön'}</button>` : '<button class="btn" data-a="go">Sadeleştir</button>'}</div>`;
     $$('[data-m]', P).forEach((b) => b.addEventListener('click', () => { m = +b.dataset.m; k = 0; draw(); }));
     const on = (a, f) => $(`[data-a=${a}]`, P)?.addEventListener('click', () => { f(); draw(); });
     on('back', () => { k--; });
     on('go', () => { k++; });
-    on('other', () => { m = 1 - m; k = 0; });
+    on('other', () => { m = (m + 1) % MIX.length; k = 0; });
   };
   draw();
 }
 
 /* ---------- Çöz ---------- */
 const VALS = [100, 120, 150, 180, 200, 220, 300, 330, 400, 470, 600, 900, 1000, 1200];
-const PAIRS = VALS.flatMap((a) => VALS.filter((b) => b >= a && par(a, b) % 10 === 0).map((b) => [a, b]));
 const any = (a) => a[Math.floor(Math.random() * a.length)];
-const R = (n, v) => ({ t: `R${n} ${ohm(v)}` });
-const sumS = (a) => `${a.map((x) => num(x, 5)).join(' + ')} = <b>${num(a.reduce((x, y) => x + y, 0), 5)} Ω</b>`;
-const parS = (a, b) => (a === b ? `${fr(num(a, 5), 2)} = <b>${num(a / 2, 5)} Ω</b>` : `${fr(`${num(a, 5)} × ${num(b, 5)}`, `${num(a, 5)} + ${num(b, 5)}`)} = <b>${num(par(a, b), 5)} Ω</b>`);
-const ASK = {
-  seri() {
-    const v = shuffle(VALS).slice(0, Math.random() < 0.5 ? 2 : 3);
-    return { v, a: v.reduce((x, y) => x + y, 0), s: v.map((x, i) => R(i + 1, x)), st: [`Seri: ${sumS(v)}`], h: 'Tek yol var, dirençler <b>seri</b>: topla.' };
-  },
-  par() {
-    const [x, y] = shuffle(any(PAIRS));
-    return { v: [x, y], a: par(x, y), s: [{ p: [[R(1, x)], [R(2, y)]] }], st: [`${x === y ? 'Eşit iki direnç' : 'Paralel'}: ${parS(x, y)}`], h: 'Akım iki kola ayrılıyor, dirençler <b>paralel</b>: çarpım bölü toplam.' };
-  },
-  k1() {
-    const r1 = any(VALS), [x, y] = shuffle(any(PAIRS)), p = par(x, y);
-    return { v: [r1, x, y], a: r1 + p, s: [R(1, r1), { p: [[R(2, x)], [R(3, y)]] }], st: [`R2 ile R3 paralel: ${parS(x, y)}`, `R1 ile seri: ${sumS([r1, p])}`], h: 'Önce <b>R2 ile R3 paralel</b>, sonra R1 ile topla.' };
-  },
-  k2() {
-    let q, t;
-    do { q = any(PAIRS); t = shuffle(VALS).flatMap((a) => VALS.filter((b) => a + b === q[1]).map((b) => [a, b])); } while (!t.length);
-    const [x, y] = any(t), r3 = q[0];
-    return { v: [x, y, r3], a: par(x + y, r3), s: [{ p: [[R(1, x), R(2, y)], [R(3, r3)]] }], st: [`R1 ile R2 seri: ${sumS([x, y])}`, `R3 ile paralel: ${parS(x + y, r3)}`], h: 'Önce <b>R1 ile R2 seri</b>, sonra R3 ile paralel.' };
-  },
-};
+// Kolaydan zora: 2 dirençten 5 dirence
+const LEVELS = [[[1, 1]], [[[1, 1]]], [[1, [1, 1]]], [[[2, 1]]], [[1, [1, 1], 1]], [[1, [2, 1]], [[1, 1], [1, 1]]], [[1, [1, 1], [1, 1]]], [[1, [2, 2]], [[2, 2], 1]]];
+// Her ara sonucu 10'un katı çıkan rastgele değerler
+function make(shape) {
+  const n = shape.reduce((a, b) => a + (b === 1 ? 1 : b.reduce((x, y) => x + y, 0)), 0);
+  for (;;) {
+    const v = Array.from({ length: n }, () => any(VALS)), blocks = build(shape, v), z = reduce(blocks);
+    const ok = blocks.every((b) => !b.p || par(...b.p.map((c) => c.reduce((x, e) => x + e.v, 0))) % 10 === 0);
+    if (!ok || new Set(v).size < Math.min(n, 3)) continue;
+    const h = shape.length > 1 && !shape.some((b) => b !== 1) ? 'Tek yol var, dirençler <b>seri</b>: topla.'
+      : z.steps.length === 1 ? 'Akım iki kola ayrılıyor, dirençler <b>paralel</b>: çarpım bölü toplam.'
+        : `Önce <b>${z.steps[0].go}</b>, sonra kalanları sadeleştir.`;
+    return { v, a: z.r, s: blocks, st: z.steps.map((x) => (z.steps.length > 1 ? `${x.go}:<br>${x.c.replace(/^<b>.*?<\/b> /, '')}` : x.c)), h, seri: shape.every((b) => b === 1) };
+  }
+}
 function mountSolve(P) {
-  let total = 0, right = 0, n = 0, last = '', kind = '';
+  let total = 0, right = 0, n = 0, last = '', kind = -1;
   const next = () => {
-    // İlk dört soru kolaydan zora; sonrası karışık
-    const order = ['seri', 'par', 'k1', 'k2'];
+    // İlk sekiz soru 2 dirençten 5 dirence çıkar; sonrası karışık
     let q;
-    const k = n < 4 ? order[n] : any(order.filter((x) => x !== kind));
+    const k = n < LEVELS.length ? n : any(LEVELS.map((_, i) => i).filter((i) => i !== kind));
     kind = k; n++;
-    do { q = ASK[k](); } while (String(q.v) === last);
+    do { q = make(any(LEVELS[k])); } while (String(q.v) === last);
     last = String(q.v);
-    P.innerHTML = `<div class="q-meta"><span>Eşdeğer direnci bul</span><span>${total ? `${total} sorudan ${right} doğru` : ''}</span></div>
-      ${sch(q.s, `${{ seri: 'Seri', par: 'Paralel', k1: 'R1, R2 ve R3 paralelinin önünde seri', k2: 'R1 ve R2 seri, R3 onlara paralel' }[k]}: ${q.v.map((v, i) => `R${i + 1} ${ohm(v)}`).join(', ')}`)}
+    P.innerHTML = `<div class="q-meta"><span>Eşdeğer direnci bul (${q.v.length} direnç)</span><span>${total ? `${total} sorudan ${right} doğru` : ''}</span></div>
+      ${sch(q.s, say(q.s))}
       <form class="oh-form"><label class="lbl" for="spIn"><b>${RT}</b> = ?</label><span class="ui"><input id="spIn" type="text" inputmode="decimal" autocomplete="off" placeholder="Sonucu yaz"><select aria-label="Birim"><option>Ω</option><option>kΩ</option></select></span>
         <div class="btn-row" style="margin-top:10px"><button type="button" class="btn ghost" data-a="sol">Çözümü göster</button><button class="btn">Kontrol et</button></div></form><div data-fb aria-live="polite"></div>`;
     const fb = $('[data-fb]', P);
     const end = (ok) => {
       total++; if (ok) right++;
       $('form', P).remove();
-      fb.innerHTML = `<div class="${ok ? 'note' : 'example'} oh-end"><b>${ok ? `Doğru! ${ohm(q.a)}` : `Çözüm: ${si(q.a, 'Ω', 4)}`}</b><ol class="oh-st">${q.st.map((x) => `<li>${x}</li>`).join('')}</ol></div><button class="btn block" data-a="next">Yeni soru</button>`;
+      fb.innerHTML = `<div class="${ok ? 'note' : 'example'} oh-end"><b>${ok ? `Doğru! ${ohm4(q.a)}` : `Çözüm: ${si(q.a, 'Ω', 4)}`}</b><ol class="oh-st">${q.st.map((x) => `<li>${x}</li>`).join('')}</ol></div><button class="btn block" data-a="next">Yeni soru</button>`;
       $('[data-a=next]', fb).addEventListener('click', next);
       $('button', fb).scrollIntoView({ block: 'nearest' });
     };
@@ -243,7 +263,7 @@ function mountSolve(P) {
       if (!a.length) { fb.innerHTML = '<div class="warn"><b>Bir sayı yaz</b>Örnek: 470</div>'; return; }
       if (is(q.a)) { document.activeElement?.blur(); end(true); return; }
       const all = q.v.reduce((x, y) => x + y, 0);
-      fb.innerHTML = `<div class="warn hs-fb"><b>Olmadı</b><span>${is(q.a * 1e3) || is(q.a / 1e3) ? 'Rakamlar doğru, <b>birimi</b> kontrol et: 1 kΩ = 1000 Ω.' : k !== 'seri' && is(all) ? `Hepsini topladın, bu yalnız seri devrede olur. ${q.h}` : q.h}</span></div>`;
+      fb.innerHTML = `<div class="warn hs-fb"><b>Olmadı</b><span>${is(q.a * 1e3) || is(q.a / 1e3) ? 'Rakamlar doğru, <b>birimi</b> kontrol et: 1 kΩ = 1000 Ω.' : !q.seri && is(all) ? `Hepsini topladın, bu yalnız seri devrede olur. ${q.h}` : q.h}</span></div>`;
     });
   };
   next();
