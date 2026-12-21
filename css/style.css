@@ -866,3 +866,4 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .dz-in { display: grid; grid-template-columns: 1fr auto; font-weight: 700; margin: 12px 0; }
 .dz-in b { color: var(--accent); }
 .dz-in input { grid-column: 1 / -1; }
+.dy-tip { margin-top: 12px; }

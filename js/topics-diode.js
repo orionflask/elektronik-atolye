@@ -104,9 +104,9 @@ function mountTest(P) {
     const tip = TIP[k - 1], bad = tip[0] === '!' || (last && !J.good);
     P.innerHTML = `<p>Bir örnek seç, adımları izle.</p>${chips('j', JOBS.map((x, i) => [String(i), x.n]), String(j))}
       <div class="figure mt-fig">${scene(J, k)}</div>
-      <ol class="kr-rows mt-rows lc-rows" aria-live="polite">${T.map((t, i) => `<li class="${i < k ? (i === k - 1 ? 'now' : 'ok') : ''}"><span>${t}</span><span>${i < k ? R[i] : ''}</span></li>`).join('')}</ol>
-      <div class="${bad ? 'warn' : 'tip'} mt-tip"><span>${tip.replace(/^!/, '')}</span></div>
-      <button class="btn block" data-go>${last ? `Sıradaki: ${JOBS[nj].n}` : 'Sonraki adım'}</button>`;
+      <button class="btn block" data-go>${last ? `Sıradaki: ${JOBS[nj].n}` : 'Sonraki adım'}</button>
+      <div class="${bad ? 'warn' : 'tip'} mt-tip dy-tip"><span>${tip.replace(/^!/, '')}</span></div>
+      <ol class="kr-rows mt-rows lc-rows" aria-live="polite">${T.map((t, i) => `<li class="${i < k ? (i === k - 1 ? 'now' : 'ok') : ''}"><span>${t}</span><span>${i < k ? R[i] : ''}</span></li>`).join('')}</ol>`;
     $('[data-go]', P).addEventListener('click', () => { if (last) { j = nj; k = 1; } else k++; draw('[data-go]'); });
     $$('[data-j]', P).forEach((b) => b.addEventListener('click', () => { j = +b.dataset.j; k = 1; draw(); }));
     if (f) $(f, P).focus({ preventScroll: true });
