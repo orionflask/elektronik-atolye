@@ -143,7 +143,7 @@ export function mountNedir(el) {
   const part = (p) => { $$('[data-nd]', el).forEach((b) => { b.classList.toggle('on', b.dataset.nd === p); b.setAttribute('aria-pressed', b.dataset.nd === p); }); $$('[data-ndp]', el).forEach((d) => { d.hidden = d.dataset.ndp !== p; }); };
   $$('[data-nd]', el).forEach((b) => b.addEventListener('click', () => part(b.dataset.nd)));
   $('[data-ndgo]', el).addEventListener('click', () => { part('b'); window.scrollTo({ top: 0 }); });
-  mountGorev($('[data-ndp=b]', el), el); part('a');
+  mountGorev($('[data-ndp=b]', el)); part('a');
   const pick = (k) => { mat = k; $$('[data-mat]', el).forEach((b) => { b.classList.toggle('on', b.dataset.mat === k); b.setAttribute('aria-pressed', b.dataset.mat === k); }); q('T').innerHTML = MAT[k][2]; };
   sl.addEventListener('input', ui);
   $$('[data-mat]', el).forEach((b) => b.addEventListener('click', () => pick(b.dataset.mat)));

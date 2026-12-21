@@ -72,9 +72,9 @@ const html = () => `<p><b>1. Akımı sınırlar.</b> LED fazla akıma dayanamaz.
   <div class="rk-pic">${HEAT_FIG}</div>
   <p style="margin-top:10px">Ekmek kızartma makinesinin içinde ısıtıcı tel vardır. Akım geçince <b>kızarır</b>. Ütü, soba ve su ısıtıcısı da böyle ısıtır.</p>
   <h3>4. Ayar ve algılama yapar</h3>
-  <div class="gv-iki">${[['pot', 'Potansiyometre', 'Ses düğmesini çevirince direnci değişir.', 'pot', 'Pot bölümü'], ['ldr', 'LDR', 'Direnci ışığa göre değişir. Sokak lambasında kullanılır.', 'isi', 'Işık bölümü']].map(([k, n, d, t, b]) => `<div class="rk"><div class="rk-pic"><svg viewBox="30 0 80 92" fill="none" role="img" aria-label="${n}">${RK_PIC[k]}</svg></div><b class="rk-n">${n}</b><p>${d}</p><button class="btn ghost block" data-git="${t}">${b}</button></div>`).join('')}</div>`;
+  <div class="gv-iki">${[['pot', 'Potansiyometre', 'Ses düğmesini çevirince direnci değişir.'], ['ldr', 'LDR', 'Direnci ışığa göre değişir. Sokak lambasında kullanılır.']].map(([k, n, d]) => `<div class="rk"><div class="rk-pic"><svg viewBox="30 0 80 92" fill="none" role="img" aria-label="${n}">${RK_PIC[k]}</svg></div><b class="rk-n">${n}</b><p>${d}</p></div>`).join('')}</div>`;
 
-export function mountGorev(P, el) {
+export function mountGorev(P) {
   P.innerHTML = html();
   const g = (n) => $(`[data-g=${n}]`, P), o = (n) => $(`[data-o=${n}]`, P), yeni = $('[data-yeni]', P);
   let r = 330, dead = false, t = 0;
@@ -104,6 +104,5 @@ export function mountGorev(P, el) {
   };
   $$('[data-div]', P).forEach((b) => b.addEventListener('click', () => div(b.dataset.div)));
   div('esit');
-  $$('[data-git]', P).forEach((b) => b.addEventListener('click', () => { $(`.bb-tabs [data-t=${b.dataset.git}]`, el).click(); window.scrollTo({ top: 0 }); }));
   set();
 }

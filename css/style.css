@@ -626,7 +626,6 @@ section[data-p] > p:first-child { margin-top: 0; }
 .gv-iki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .gv-iki .rk { display: flex; flex-direction: column; margin: 0; padding: 10px; }
 .gv-iki .rk-n { margin-top: 8px; font-size: clamp(.88rem, 4.2vw, 1rem); }
-.gv-iki .btn { margin-top: auto; padding: 10px 4px; font-size: .9rem; }
 article:has([data-p="nedir"]:not([hidden]) [data-ndp="a"]:not([hidden])) ~ .bb-next { display: none; }
 .nd-def { font-size: 1.1rem; }
 .tr-key .nd-a { background: #8d6239; }
