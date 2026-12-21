@@ -132,7 +132,7 @@ const FIXED = [
   ['Beyz akımı yoksa transistör ne yapar?', 'Akım geçirmez', ['Tam iletir', 'Kısa devre olur'], 'Bu duruma kesim denir.'],
   ['Sembolde ok hangi uçtadır?', 'Emiter', ['Beyz', 'Kollektör'], 'Ok emiterdedir. NPN’de dışarı, PNP’de içeri bakar.'],
   ['Transistörün C ve E uçları arasında iki yönde de <b>0 V</b> okunuyor. Durumu ne?', 'Kısa devre', ['Sağlam', 'Kopuk'], 'Sağlam transistörde C-E arası iki yönde de OL olur.'],
-  ['NPN transistörde emiterden çıkan elektronların çoğu nereye gider?', 'Kollektöre', ['Beyze', 'Emitere geri döner'], 'Beyz çok incedir, elektronların pek azı orada kalır.'],
+  ['NPN transistörde kollektörden giren elektronların çoğu nereye gider?', 'Emitere', ['Beyze', 'Kollektöre geri döner'], 'Beyz çok incedir, elektronların pek azı orada kalır.'],
   ['Transistör <b>doyumda</b>. Beyz akımını biraz daha artırdın. Kollektör akımı ne olur?', 'Hemen hemen değişmez', ['İki katına çıkar', 'Sıfır olur'], 'Doyumda akımı yük sınırlar.'],
   ['Lamba kısık yanıyor, beyz akımı artınca parlıyor. Transistör hangi bölgede?', 'Aktif', ['Kesim', 'Doyum'], 'Aktif bölgede kollektör akımı beyz akımıyla birlikte artar.'],
   ['Silisyum transistörün iletime geçmesi için B ile E arası en az kaç volt olmalıdır?', '0,7 V', ['0,3 V', '5 V', '12 V'], 'Germanyum transistörde bu değer yaklaşık 0,3 V’tur.'],
