@@ -1176,16 +1176,17 @@ function mountColorHow(el) {
   const lower = (c) => c.n.toLocaleLowerCase('tr');
   const draw = () => {
     const b = RB_EX[n].map(byK), dg = b.slice(0, -2), m = b.at(-2), t = b.at(-1), no = dg.map((c) => c.d).join('');
-    const val = si(bandsVal(b), 'Ω'), all = b.map((_, i) => i), sel = [[n - 1], all.slice(0, n - 2), [n - 2], [n - 1]][at];
+    const val = si(bandsVal(b), 'Ω'), all = b.map((_, i) => i), sel = [[n - 1], all.slice(0, n - 2), [n - 2], [n - 1], []][at];
     const seen = (i) => (i < n - 2 ? at > 0 : i === n - 2 ? at > 1 : at > 2);
     const steps = [
       ['Yönü bul', n === 4 ? '<b>Altın</b> ya da <b>gümüş</b> bandı sağa al, soldan oku.' : 'Öbürlerinden <b>ayrı duran</b> bandı sağa al, soldan oku.'],
       ['Rakamları yaz', `İlk ${n === 4 ? 'iki' : '<b>üç</b>'} bant rakamdır: ${dg.map((c) => `${lower(c)} ${c.d}`).join(', ')} → <b>${no}</b>`],
-      ['Çarp', `Sıradaki bant çarpandır: ${lower(m)} ${multTxt(m.m)}<br>${no} × ${m.m} = ${bandsVal(b)} Ω = <b>${val.replace(' ', '\u00a0')}</b>`],
-      ['Toleransa bak', `Son bant toleranstır: ${lower(t)} → <b>±%${num(t.t)}</b>`]];
+      ['Çarp', `Sıradaki bant çarpandır: ${lower(m)} ${multTxt(m.m)}<br>${no} × ${m.m} = <b>${bandsVal(b)} Ω</b>`],
+      ['Toleransa bak', `Son bant toleranstır: ${lower(t)} → <b>±%${num(t.t)}</b>`],
+      ['Sonucu yaz', `1000 Ω = 1 kΩ olduğundan ${bandsVal(b)} Ω = ${val.replace(' ', '\u00a0')}<br><b class="rb-son">${val.replace(' ', '\u00a0')} ±%${num(t.t)}</b>`]];
     box.innerHTML = `<div class="chips">${[4, 5].map((k) => `<button class="chip ${n === k ? 'on' : ''}" data-n="${k}">${k} bantlı</button>`).join('')}</div>
       <p>Adımlara sırayla dokun, direnci izle.</p>
-      ${bigRes(b, { sel, txt: (i) => (seen(i) ? bandTxt(b[i], bandRole(i, n)) : '') })}
+      <div class="rt-top">${bigRes(b, { sel, txt: (i) => (seen(i) ? bandTxt(b[i], bandRole(i, n)) : '') })}</div>
       <div class="rb-steps">${steps.map(([h, d], i) => `<button data-s="${i}" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}"><i>${i + 1}</i><span><b>${h}</b>${d}</span></button>`).join('')}</div>`;
     $$('[data-n]', box).forEach((x) => x.addEventListener('click', () => { n = +x.dataset.n; at = 0; draw(); }));
     $$('[data-s]', box).forEach((x) => x.addEventListener('click', () => { at = +x.dataset.s; draw(); $(`[data-s="${at}"]`, box).focus({ preventScroll: true }); }));

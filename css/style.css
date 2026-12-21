@@ -480,6 +480,7 @@ section[data-p] > p:first-child { margin-top: 0; }
 .rb-steps i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; background: var(--card-2); }
 .rb-steps button.on i { background: var(--accent); color: var(--card); }
 .rb-steps span > b:first-child { display: block; }
+.rb-son { font-size: 1.35rem; color: var(--accent); }
 .rb-names { text-align: center; margin: 0 0 14px; }
 .rb-names p { margin: 0 0 8px; }
 .hs-fb .rb-in { display: inline; }
