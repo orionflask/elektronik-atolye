@@ -486,6 +486,7 @@ section[data-p] > p:first-child { margin-top: 0; }
 .rb-hece i.dk { color: #17211d; }
 .rb-hece b, .rb-hece small { display: block; line-height: 1.25; }
 .rb-hece small { font-size: .7rem; }
+.rk-pic.rb-ist { max-width: none; padding: 10px 24px; }
 [data-rb] { max-width: 260px; margin: 0 auto; }
 .rb-son { font-size: 1.35rem; color: var(--accent); }
 .rb-names { text-align: center; margin: 0 0 14px; }
@@ -496,10 +497,12 @@ section[data-p] > p:first-child { margin-top: 0; }
 .rt-val b { font-size: 1.6rem; color: var(--accent); margin: 0 2px; }
 .rt-res .rb { margin: 0 auto; }
 .rt-ln { display: block; width: 100%; margin-top: -3px; }
-.rt { display: grid; grid-template-columns: 24.516% repeat(var(--n), minmax(0, 1fr)); align-items: stretch; }
+.rt { display: grid; align-items: stretch; }
+.rt-calc { display: block; }
 .rt-h { font-size: clamp(.62rem, 3.1vw, .78rem); line-height: 1.2; text-align: center; padding: 2px 0 6px; align-self: end; color: var(--muted); }
 .rt-n { font-size: clamp(.74rem, 3.5vw, .9rem); font-weight: 600; align-self: center; }
-.rt button { font: inherit; white-space: nowrap; font-size: clamp(.7rem, 3.4vw, .9rem); font-weight: 800; min-height: 36px; margin: 2px; padding: 0; border: 1px solid rgba(0,0,0,.22); border-radius: 8px; color: #fff; cursor: pointer; }
+.rt button { font: inherit; white-space: nowrap; font-size: clamp(.68rem, 3.3vw, .88rem); font-weight: 800; min-height: 36px; margin: 2px; padding: 0; border: 1px solid rgba(0,0,0,.22); border-radius: 8px; color: #fff; cursor: pointer; }
+.rt button.sm { font-size: clamp(.58rem, 3vw, .84rem); }
 .rt button.dk { color: #17211d; }
 .rt button.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--accent); position: relative; z-index: 1; }
 .rt i { margin: 2px; border-radius: 8px; background: var(--card-2); }
