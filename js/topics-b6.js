@@ -1239,7 +1239,7 @@ function mountColorPaint(el) {
   const start = () => {
     N = N === 4 ? 5 : 4;      // sırayla 4 ve 5 bantlı
     let d, k;
-    do { d = E12D[Math.floor(Math.random() * E12D.length)]; k = Math.floor(Math.random() * (N === 4 ? 5 : 4)); } while (d * 10 + k === last);
+    do { d = E12D[Math.floor(Math.random() * E12D.length)]; k = Math.random() < 1 / 3 ? (N === 5 || Math.random() < 0.4 ? -2 : -1) : Math.floor(Math.random() * (N === 4 ? 5 : 4)); } while (d * 10 + k === last);
     last = d * 10 + k;
     want = [byD(Math.floor(d / 10)), byD(d % 10), ...(N === 5 ? [byD(0)] : []), multColor(k), byK(N === 5 ? 'kahve' : 'altin')];
     b = want.map(() => null); sel = 0; checked = false; shown = false; draw();
@@ -1248,10 +1248,10 @@ function mountColorPaint(el) {
     const full = b.every(Boolean), okAt = (i) => b[i] === want[i], done = full && b.every((_, i) => okAt(i));
     const end = checked && done;
     const bad = b.findIndex((_, i) => !okAt(i));
-    box.innerHTML = `<p class="rb-want">Bu direnci boya: <b>${si(bandsVal(want), 'Ω')}</b> ±%${num(want.at(-1).t)} <small>(${N} bantlı)</small></p>
+    box.innerHTML = `<p class="rb-want">Bu direnci boya: <b>${ohmTxt(bandsVal(want))}</b> ±%${num(want.at(-1).t)} <small>(${N} bantlı)</small></p>
       ${bigRes(b, { sel: end ? null : sel, tap: !end, txt: (i) => (end ? bandTxt(b[i], bandRole(i, N)) : checked ? (okAt(i) ? '✓' : '✗') : ''), cls: (i) => (checked ? (okAt(i) ? 'rb-ok' : 'rb-no') : '') })}
       ${end ? `<div class="note hs-fb"><b>${shown ? 'Doğrusu böyle' : 'Doğru!'}</b><span>${want.map((c) => c.n).join(' – ')}<br>${want.map((c, i) => bandTxt(c, bandRole(i, N))).join(', ')}</span></div><button class="btn block" data-a="new">Yeni direnç</button>`
-        : `${checked ? `<div class="warn hs-fb"><b>${rbNames[N][bad]} yanlış</b><span>${['İlk rakam', 'İkinci rakam', ...(N === 5 ? ['Üçüncü rakam'] : []), 'Rakamlardan sonra gelen sıfır sayısı', `±%${num(want.at(-1).t)} tolerans`][bad]} için hangi renk gerekir? Bandı değiştir.</span></div>` : ''}
+        : `${checked ? `<div class="warn hs-fb"><b>${rbNames[N][bad]} yanlış</b><span>${['İlk rakam', 'İkinci rakam', ...(N === 5 ? ['Üçüncü rakam'] : []), want.at(-2).m < 1 ? 'Rakamlardan oluşan sayıyı küçültmek' : 'Rakamlardan sonra gelen sıfır sayısı', `±%${num(want.at(-1).t)} tolerans`][bad]} için hangi renk gerekir? Bandı değiştir.</span></div>` : ''}
         <p class="rb-pick"><b>${rbNames[N][sel]}</b> bandının rengini seç:</p>${rbPalette(sel, N, b[sel])}
         <div class="btn-row" style="margin-top:14px"><button class="btn ghost" data-a="show">Cevabı göster</button><button class="btn" data-a="check" ${full ? '' : 'disabled'}>Kontrol et</button></div>`}`;
     $$('[data-band]', box).forEach((x) => x.addEventListener('click', () => { sel = +x.dataset.band; draw(); }));
@@ -1272,19 +1272,22 @@ function mountColorPaint(el) {
 let rbNamesOn = false;   // Oku: renk adları görünsün mü, sorular boyunca hatırlanır
 function newColorQ() {
   const d = E12D[Math.floor(Math.random() * E12D.length)], five = Math.random() < 0.3;
-  const p = Math.floor(Math.random() * (five ? 4 : 5)) + (five ? 1 : 0);
+  const small = Math.random() < 1 / 3;      // 10 Ω'dan küçük, ondalıklı değer
+  const p = small ? (five || Math.random() < 0.6 ? -1 : -2) : Math.floor(Math.random() * (five ? 4 : 5)) + (five ? 1 : 0);
   const v = d * Math.pow(10, p);
   const dg = [Math.floor(d / 10), d % 10, ...(five ? [0] : [])], mul = multColor(five ? p - 1 : p);
   const bands = [...dg.map(byD), mul, byK(five ? 'kahve' : 'altin')];
   const wrongs = new Set([v * 10, v / 10, (d % 10 ? (d % 10) * 10 + Math.floor(d / 10) : d + 1) * Math.pow(10, p), v * 100]);
   wrongs.delete(v);
-  const opts = shuffle([v, ...shuffle([...wrongs].filter((w) => w >= 1)).slice(0, 3)]);
+  const pool = [...wrongs].filter((w) => w >= (small ? 0.05 : 1));
+  if (pool.length < 3) pool.push(v * 1000);      // 22, 33 gibi değerlerde ters yazım aynı sayıdır
+  const opts = shuffle([v, ...shuffle(pool).slice(0, 3)]);
   return {
     html: `<div class="q-text">Bu direncin değeri nedir?</div>${bigRes(bands)}
       <div class="rb-names"><p class="small muted center" ${rbNamesOn ? '' : 'hidden'}>${bands.map((b) => b.n).join(' · ')}</p><button class="chip" data-names>${rbNamesOn ? 'Renk adlarını gizle' : 'Renk adlarını göster'}</button></div>`,
-    opts: opts.map((o) => si(o, 'Ω')),
-    right: si(v, 'Ω'),
-    exp: `${bands.slice(0, -2).map((c) => `${c.n} ${c.d}`).join(', ')}, çarpan ${mul.n.toLocaleLowerCase('tr')} ${multTxt(mul.m)}.<br>${dg.join('')} × ${fullNum(mul.m)} = <b class="rb-in">${si(v, 'Ω')}</b>, ±%${num(bands.at(-1).t)}`,
+    opts: opts.map(ohmTxt),
+    right: ohmTxt(v),
+    exp: `${bands.slice(0, -2).map((c) => `${c.n} ${c.d}`).join(', ')}, çarpan ${mul.n.toLocaleLowerCase('tr')} ${multTxt(mul.m)}.<br>${dg.join('')} × ${fullNum(mul.m)} = <b class="rb-in">${ohmTxt(v)}</b>, ±%${num(bands.at(-1).t)}`,
   };
 }
 
@@ -1898,7 +1901,8 @@ export const COLOR_TOPIC = {
     <section data-p="oku"><div id="rkRead"></div></section>
     <section data-p="boya"><div id="rkPaint"></div></section>
     <section data-p="istisna">
-      <p>Her direnç 4 ya da 5 bantlı değildir. Bunlarla da karşılaşabilirsin.</p>
+      <p>Okurken seni şaşırtabilecek durumlar:</p>
+      <div class="rk"><b class="rk-n">Siyah başa gelmez</b><p>Siyah 0 demektir ve sayı 0 ile başlamaz. Bu yüzden <b>ilk bant siyah olmaz</b>. Başta siyah görüyorsan direnci ters tutuyor olabilirsin ya da renk kararmıştır.</p><p>Tek istisnası aşağıdaki tek bantlı 0 Ω dirençtir.</p></div>
       <div class="rk"><div class="rk-pic rb-ist" data-rb="siyah"></div><b class="rk-n">Tek siyah bant</b><p>Değeri <b>0 Ω</b>’dur. Direnç gibi görünür ama kart üzerinde köprü teli görevi yapar.</p></div>
       <div class="rk"><div class="rk-pic rb-ist" data-rb="kahve,siyah,kirmizi"></div><b class="rk-n">3 bantlı</b><p>Tolerans bandı yoktur, toleransı <b>±⁠%20</b>’dir. Buradaki: 10 × 100 = 1 kΩ</p></div>
       <div class="rk"><div class="rk-pic rb-ist" data-rb="sari,mor,siyah,kahve,altin"></div><b class="rk-n">Altın toleranslı 5 bantlı</b><p>Az da olsa vardır. Yine ilk <b>üç</b> bant rakamdır: 470 × 10 = 4,7 kΩ, ±%5</p></div>
