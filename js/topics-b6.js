@@ -1318,7 +1318,10 @@ function mountMcq(box, make) {
 
 // Ezber cümlesinin heceleri: So-Ka-K-Ta Sa-Ya-Ma-M Gi-Bi
 const RB_HECE = ['So', 'Ka', 'K', 'Ta', 'Sa', 'Ya', 'Ma', 'M', 'Gi', 'Bi'];
+// 6. bant: sıcaklık katsayısı (ppm/°C), büyükten küçüğe
+const RB_PPM = [['siyah', 250], ['kahve', 100], ['kirmizi', 50], ['sari', 25], ['yesil', 20], ['turuncu', 15], ['mavi', 10], ['mor', 5], ['gri', 1]];
 function mountColorTopic(el) {
+  $('#rkPpm', el).innerHTML = RB_PPM.map(([k, v]) => { const c = byK(k); return `<div><i class="${darkText[k] ? 'dk' : ''}" style="background:${c.hex}">${v}</i><small>${c.n.replace('Kahverengi', 'Kahve')}</small></div>`; }).join('');
   $('#rkHece', el).innerHTML = RB_HECE.map((h, d) => { const c = byD(d); return `<div><i class="${darkText[c.k] ? 'dk' : ''}" style="background:${c.hex}">${h}</i><b>${d}</b><small>${c.n.replace('Kahverengi', 'Kahve')}</small></div>`; }).join('');
   $$('[data-rb]', el).forEach((x) => { x.innerHTML = bigRes(x.dataset.rb.split(',').map(byK)); });
   mountColorHow(el);
@@ -1906,7 +1909,12 @@ export const COLOR_TOPIC = {
       <div class="rk"><div class="rk-pic rb-ist" data-rb="siyah"></div><b class="rk-n">Tek siyah bant</b><p>Değeri <b>0 Ω</b>’dur. Direnç gibi görünür ama kart üzerinde köprü teli görevi yapar.</p></div>
       <div class="rk"><div class="rk-pic rb-ist" data-rb="kahve,siyah,kirmizi"></div><b class="rk-n">3 bantlı</b><p>Tolerans bandı yoktur, toleransı <b>±⁠%20</b>’dir. Buradaki: 10 × 100 = 1 kΩ</p></div>
       <div class="rk"><div class="rk-pic rb-ist" data-rb="sari,mor,siyah,kahve,altin"></div><b class="rk-n">Altın toleranslı 5 bantlı</b><p>Az da olsa vardır. Yine ilk <b>üç</b> bant rakamdır: 470 × 10 = 4,7 kΩ, ±%5</p></div>
-      <div class="rk"><div class="rk-pic rb-ist" data-rb="sari,mor,siyah,kahve,kahve,kirmizi"></div><b class="rk-n">6 bantlı</b><p>İlk beş bant 5 bantlı gibi okunur. <b>Altıncı bant</b>, sıcaklıkla değerinin ne kadar değiştiğini gösterir.</p></div>
+      <div class="rk"><div class="rk-pic rb-ist" data-rb="kahve,siyah,siyah,kirmizi,kahve,kirmizi"></div><b class="rk-n">6 bantlı</b><p>İlk beş bant 5 bantlı gibi okunur. <b>Altıncı bant</b>, direnç ısınınca değerinin ne kadar değişeceğini söyler. Adı <b>sıcaklık katsayısı</b>, birimi ppm/°C’dir (ppm: milyonda bir).</p>
+        <p><b>Buradaki:</b> 10 kΩ, 6. bant kırmızı → 50 ppm/°C</p>
+        <ul><li>1 °C ısınınca: 10 000 × 50 ÷ 1 000 000 = <b>0,5 Ω</b> değişir.</li><li>40 °C ısınınca: 40 × 0,5 = <b>20 Ω</b> değişir.</li></ul>
+        <div class="rb-hece" id="rkPpm"></div>
+        <p>Sayı küçüldükçe direnç daha kararlıdır. Ölçü aletlerinde ve tıbbi cihazlarda kullanılır.</p>
+        <p><b>NTC ve PTC ile karıştırma:</b> Onların direnci sıcaklıkla bilerek çok değişir. Burada değişimin az olması istenir.</p></div>
       <div class="rk"><b class="rk-n">Rengi solmuş direnç</b><p>Çok ısınan dirençte kırmızı, turuncu ve kahverengi karışabilir. Renge güvenme, <b>multimetreyle ölç</b>.</p></div>
     </section>`,
   mount: mountColorTopic,
