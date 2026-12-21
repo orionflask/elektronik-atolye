@@ -434,6 +434,8 @@ section[data-p] > p:first-child { margin-top: 0; }
 .ev-sc { display: block; width: 100%; max-width: 480px; margin: 0 auto 12px; border-radius: 12px; }
 .ev-sema { margin: 4px 0; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink); }
 .ev-sema svg { display: block; width: 100%; height: auto; max-height: 250px; }
+.ev-key { display: flex; justify-content: center; gap: 18px; margin: 2px 0 6px; font-size: .88rem; }
+.ev-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .ev-msg { min-height: 5.6em; }
 .ev-msg b { display: inline !important; }
 

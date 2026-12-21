@@ -872,6 +872,8 @@ const zigV = (x, y) => `M${x} ${y} l-8 5 l16 10 l-16 10 l16 10 l-16 10 l16 10 l-
 const evDot = (x, y, c = 'currentColor') => `<circle cx="${x}" cy="${y}" r="3.600" fill="${c}" stroke="none"/>`;
 // Canlı şema: akımın yolunda ilerleyen noktalar ve motorun çevresinde dönen ok
 const evFlow = (d) => `<path data-v="akim" d="${d}" stroke="#e8871e" stroke-width="6.500" stroke-dasharray="0.1 15" opacity="0"/>`;
+// Küçük akım (mor): 100 kΩ'dan iner, düğümde LDR ile beyz arasında paylaşılır
+const evSmall = (n) => `<path data-v="${n}" stroke="#8a4fd3" stroke-dasharray="0.1 15" opacity="0"/>`;
 const evSpin = (x, y) => `<g data-v="rots" data-c="${x} ${y}" stroke="#e8871e" stroke-width="2.600" opacity="0"><path d="M${x} ${y - 21}A21 21 0 0 1 ${x + 21} ${y}M${x} ${y + 21}A21 21 0 0 1 ${x - 21} ${y}M${x + 15} ${y - 4}L${x + 21} ${y + 2}L${x + 26} ${y - 5}M${x - 15} ${y + 4}L${x - 21} ${y - 2}L${x - 26} ${y + 5}"/></g>`;
 const evNpn = (top, bot, load, railX, flow, aria) => `<div class="ev-sema">${svg('0 0 310 228', `
   <g stroke="var(--bad)"><path d="M28 116V34H${railX}"/></g>
@@ -895,8 +897,8 @@ const ENV = [
     res: (v) => Math.pow(10, 6 - (3.3 * v) / 100),
     // Taban akımı = 100 kΩ'dan gelen − LDR'den kaçan; kazanç 200, LED en fazla 9 mA
     out: (r) => evClamp((200 * (4.3 / 1e5 - 0.7 / r)) / 8.6e-3),
-    word: (o) => (o > 0.02 ? (o > 0.7 ? 'yanıyor' : 'yanmaya başladı') : 'sönük'),
-    msg: (o) => (o > 0.02 ? 'Karanlık → LDR direnci <b>arttı</b> → transistör akımı <b>geçiriyor</b> → lamba <b>yanıyor</b>.' : 'Aydınlık → LDR direnci <b>az</b> → transistör akımı <b>geçirmiyor</b> → lamba <b>sönük</b>.'),
+    word: (o) => (o > 0.02 ? (o > 0.7 ? 'yanıyor' : 'kısık') : 'sönük'),
+    msg: (o) => (o > 0.02 ? 'Karanlık → LDR direnci <b>arttı</b> → küçük akım <b>beyze</b> gidiyor → transistör açık → lamba <b>yanıyor</b>.' : 'Aydınlık → LDR direnci <b>az</b> → küçük akım <b>LDR’den</b> geçiyor → transistör kapalı → lamba <b>sönük</b>.'),
     scene: `<defs><linearGradient id="evSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ee"/><stop offset="1" stop-color="#dff1fb"/></linearGradient>
         <linearGradient id="evCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe27a" stop-opacity=".15"/></linearGradient>
         <radialGradient id="evHalo"><stop offset="0" stop-color="#fff3b8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
@@ -908,17 +910,23 @@ const ENV = [
       <g data-v="lit"><path d="M160 66L118 164H222L180 66Z" fill="url(#evCone)"/><circle cx="170" cy="64" r="34" fill="url(#evHalo)"/></g>
       <path d="M228 158V52Q228 44 220 44H176" stroke="#59646b" stroke-width="6"/><path d="M155 62L161 46H179L185 62Z" fill="#59646b"/><ellipse data-v="bulb" cx="170" cy="63" rx="13" ry="5"/>
       ${evPic('ldr', 203, 10, 0.36)}${evTag(268, 46, 'LDR')}`,
-    paint: (g, v, o) => {
+    paint(g, v, o) {
       g('sun').setAttribute('cy', 165 - 1.3 * v);
       g('night').setAttribute('opacity', (0.86 * (1 - v / 100)).toFixed(2));
       g('stars').setAttribute('opacity', evClamp((35 - v) / 35).toFixed(2));
       g('lit').setAttribute('opacity', Math.sqrt(o).toFixed(2));
       g('bulb').setAttribute('fill', o > 0.02 ? '#fff3b8' : '#c9d0d4');
       ['halo', 'led'].forEach((n) => g(n).setAttribute('opacity', Math.sqrt(o).toFixed(2)));
+      // Lamba yanarken ortak hatlarda yalnız büyük akım görünür
+      const on = o > 0.02, b = evClamp(1 - 0.7 / (this.res(v) * 4.3e-5));   // beyze giden pay
+      const put = (n, d, pay, len) => { const p = g(n); p.setAttribute('d', d); p.dataset.len = len; p.setAttribute('stroke-width', (3 + 3 * pay).toFixed(1)); p.setAttribute('opacity', pay < 0.08 ? 0 : 1); };
+      put('kUst', on ? 'M110 34V120' : 'M28 116V34H110V120', 1, 0);
+      put('kLdr', on ? 'M110 120V212' : 'M110 120V212H28V128', 1 - b, on ? 86 : 250);
+      put('kBeyz', 'M110 120H204', b, on ? 86 : 250);
     },
     sema: evNpn(`<path d="${zigV(110, 46)}"/>${label(126, 81, '100 kΩ', 15, 'start')}`,
       `<g stroke="var(--accent)" stroke-width="2.800"><path d="${zigV(110, 134)}"/><ellipse cx="110" cy="164" rx="20" ry="37"/><path d="M60 142L80 154M80 154L71 154M80 154L76 146M58 158L78 170M78 170L69 170M78 170L74 162" stroke-width="2.200"/></g><g color="var(--accent)">${label(138, 170, 'LDR', 17, 'start')}</g>`,
-      `<radialGradient id="evGl"><stop offset="0" stop-color="#ffc928"/><stop offset="1" stop-color="#ffc928" stop-opacity="0"/></radialGradient><circle data-v="halo" cx="230" cy="62" r="30" fill="url(#evGl)" stroke="none" opacity="0"/><path data-v="led" d="M216 52H244L230 72Z" fill="#ffb300" stroke="none" opacity="0"/><path d="${zigH(138, 34)}" stroke="currentColor"/><path d="M198 34H230V52M216 52H244L230 72ZM216 72H244M230 72V97M250 54L261 43M261 43H254M261 43V50M253 66L264 55M264 55H257M264 55V62"/>${label(168, 18, '330 Ω', 15)}${label(270, 68, 'LED', 15, 'start')}`,
+      `<radialGradient id="evGl"><stop offset="0" stop-color="#ffc928"/><stop offset="1" stop-color="#ffc928" stop-opacity="0"/></radialGradient><circle data-v="halo" cx="230" cy="62" r="30" fill="url(#evGl)" stroke="none" opacity="0"/><path data-v="led" d="M216 52H244L230 72Z" fill="#ffb300" stroke="none" opacity="0"/><path d="${zigH(138, 34)}" stroke="currentColor"/><path d="M198 34H230V52M216 52H244L230 72ZM216 72H244M230 72V97M250 54L261 43M261 43H254M261 43V50M253 66L264 55M264 55H257M264 55V62"/>${label(168, 18, '330 Ω', 15)}${label(270, 68, 'LED', 15, 'start')}${['kUst', 'kLdr', 'kBeyz'].map(evSmall).join('')}`,
       '138',
       'M28 116V34H230V97L204 111V129L230 143V212H28V128',
       'Gece lambası şeması: 100 kilohm direnç ile LDR gerilim bölücü; orta nokta NPN transistörün beyzine, LED ve 330 ohm kolektöre bağlı'),
@@ -971,7 +979,7 @@ function mountEnvRes(el) {
     ${ENV.map((E) => `<div data-evp="${E.k}"><p>${E.ask}</p><div class="card ev-card">
         <svg class="ev-sc" viewBox="0 0 310 176" fill="none" aria-hidden="true">${E.scene}</svg>
         <label class="field"><span class="lbl">${E.lbl}: <b data-o="in"></b></span><input type="range" min="${E.min}" max="${E.max}" value="${E.v}"></label>
-        ${E.sema}
+        ${E.sema}${E.k === 'ldr' ? '<p class="ev-key"><span><i style="background:#8a4fd3"></i>küçük akım</span><span><i style="background:#e8871e"></i>lamba akımı</span></p>' : ''}
         <div class="kv"><div class="calc"><div class="k">${E.rn}</div><div class="v" data-o="r"></div></div><div class="calc"><div class="k">${E.wn}</div><div class="v" data-o="w"></div></div></div>
         <div class="note ev-msg" data-o="m" aria-live="polite"></div></div>${E.k === 'ptc' ? '' : '<details class="fold"><summary>Ek bilgi: Transistör ne yapıyor?</summary><p>Burada <b>elektronik anahtar</b> gibi çalışır. Beyz ucuna küçük bir akım gelince büyük akımın yolunu açar.</p><p>Ayrıntısını 7. birimde göreceksin.</p></details>'}</div>`).join('')}`;
   let cur = ENV[0].k;
@@ -1013,6 +1021,10 @@ function mountEnvRes(el) {
         const r2 = $(`[data-evp=${cur}] [data-v=rots]`, box);
         r2.setAttribute('transform', `rotate(${at[cur].toFixed(1)} ${r2.dataset.c})`);
       }
+    }
+    if (cur === 'ldr' && box.offsetParent && !calm()) {
+      off.k = ((off.k || 0) - 24 * dt) % 15.1;
+      $$('[data-evp=ldr] [data-len]', box).forEach((p) => p.setAttribute('stroke-dashoffset', (off.k + +p.dataset.len).toFixed(2)));
     }
     if (flow[cur] && box.offsetParent && !calm()) {
       off[cur] = ((off[cur] || 0) - flow[cur] * dt) % 15.1;
