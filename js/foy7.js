@@ -171,18 +171,18 @@ export const UYG7 = {
     malzeme: ['Trafo 230 / 12 V', 'Trafo 230 / 2 × 12 V (orta uçlu)', '1N4007 (D1)', '2 × 1N4001 (D2–D3)', 'Köprü diyot (BR1)', '10 kΩ direnç (R)', 'Osiloskop', 'Multimetre', 'Breadboard'],
     warn: HVP, hv: HV, inputs: [],
     rows: (v, g) => {
-      const U = g(0) || 12, pk = U * Math.SQRT2, t = { tol: [10, 20] };
+      const U = g(0) || 12, pk = U * Math.SQRT2, t = { tol: [10, 20], ph: 'Hesapladığın değer' };
       return [
         ['Trafo çıkışı', 'V', 12, 'Trafo, AC', 'Multimetreyi <b>ACV</b> kademesine al. Trafonun <b>12 V</b> uçlarını ölç.', figTr, '', { range: [11, 16], far: 'Kademeyi ve trafonun uçlarını kontrol et.' }],
         ['Yarım dalga: şekil', 'G', 1, 'Yarım: şekil', 'Tek diyotlu devreyi kur. Osiloskop <b>DC</b> konumunda olsun. Ekranda ne var?', () => rectP('yarim'), SH, { bad: 'Tek diyotta dalganın yalnız yarısı geçer. Devreyi ve Time/div ayarını kontrol et.' }],
         ['Yarım dalga: tepe', 'V', pk - 0.7, 'Yarım: tepe', '0 V çizgisinden tepeye kadar olan kareleri say, <b>Volts/div</b> ile çarp.', () => rectP('yarim'), '1,41 × trafo çıkışı − 0,7', t],
-        ['Yarım dalga: periyot', 'T', 0.02, 'Yarım: periyot', 'Bir tepeden sonraki tepeye kadar olan kareleri say, <b>Time/div</b> ile çarp.', () => rectP('yarim'), '50 Hz', { tol: [5, 10] }],
+        ['Yarım dalga: periyot', 'T', 0.02, 'Yarım: periyot', 'Bir tepeden sonraki tepeye kadar olan kareleri say, <b>Time/div</b> ile çarp.', () => rectP('yarim'), '50 Hz', { tol: [5, 10], ph: 'Hesapladığın değer' }],
         ['Orta uçlu: şekil', 'G', 2, 'Orta uçlu: şekil', 'Fişi çek. <b>2 × 12 V</b> trafo ve iki diyotla devreyi kur. Ekranda ne var?', () => rectP('orta'), SH, { bad: 'İki yarım da geçmeliydi. Diyotlardan biri ters ya da kopuk olabilir.' }],
-        ['Orta uçlu: periyot', 'T', 0.01, 'Orta uçlu: periyot', 'Bir tepeden sonraki tepeye kadar olan süreyi ölç.', () => rectP('orta'), '100 Hz', { tol: [5, 10] }],
+        ['Orta uçlu: periyot', 'T', 0.01, 'Orta uçlu: periyot', 'Bir tepeden sonraki tepeye kadar olan süreyi ölç.', () => rectP('orta'), '100 Hz', { tol: [5, 10], ph: 'Hesapladığın değer' }],
         ['Köprü: giriş', 'V', pk, 'Köprü: giriş', 'Fişi çek, köprüyü kur. <b>Önce yalnız girişi</b> ölç. Ortadan tepeye kaç volt?', rectIn, '1,41 × trafo çıkışı', t],
         ['Köprü: çıkış şekli', 'G', 2, 'Köprü: şekil', 'Fişi çek. Probu ve kıskacı <b>girişten sök</b>, çıkışa bağla. İkisi aynı anda ölçülmez. Ekranda ne var?', () => rectP('kopru'), SH, { bad: 'İki yarım da geçmeliydi. Köprüdeki diyotların yönünü kontrol et.' }],
         ['Köprü: çıkış tepesi', 'V', pk - 1.4, 'Köprü: tepe', '0 V çizgisinden tepeye kadar ölç.', () => rectP('kopru'), '1,41 × trafo çıkışı − 1,4', t],
-        ['Köprü: periyot', 'T', 0.01, 'Köprü: periyot', 'Bir tepeden sonraki tepeye kadar olan süreyi ölç.', () => rectP('kopru'), '100 Hz', { tol: [5, 10] }],
+        ['Köprü: periyot', 'T', 0.01, 'Köprü: periyot', 'Bir tepeden sonraki tepeye kadar olan süreyi ölç.', () => rectP('kopru'), '100 Hz', { tol: [5, 10], ph: 'Hesapladığın değer' }],
       ];
     },
     extra: () => '',
@@ -197,9 +197,9 @@ export const UYG7 = {
     hv: `${HV} 30 saniye bekle, kondansatör boşalsın.`, inputs: [],
     rows: (v, g) => {
       const pk = g(0) || 15.6, rip = (c, r) => pk / (100 * r * c * 1e-6);
-      const R = (c, r, rt, how) => [`${c} µF ve ${rt}`, 'M', rip(c, r), `${c} µF, ${rt}`, how, () => filP(c, rt), 'tepe / (100 × R × C)', { tol: [30, 50] }];
+      const R = (c, r, rt, how) => [`${c} µF ve ${rt}`, 'M', rip(c, r), `${c} µF, ${rt}`, how, () => filP(c, rt), 'tepe / (100 × R × C)', { tol: [30, 50], ph: 'Hesapladığın değer' }];
       return [
-        ['Filtresiz: tepe', 'V', 15.6, 'Filtresiz tepe', 'Köprüyü ve 1 kΩ yükü kur, <b>kondansatör takma</b>. Osiloskopla çıkışın tepesini ölç.', () => filP(0, '1 kΩ'), '', { range: [14, 22], far: 'Köprüyü, trafoyu ve Volts/div ayarını kontrol et.' }],
+        ['Filtresiz: tepe', 'V', 15.6, 'Filtresiz tepe', 'Köprüyü ve 1 kΩ yükü kur, <b>kondansatör takma</b>. Osiloskopla çıkışın tepesini ölç.', () => filP(0, '1 kΩ'), '', { range: [14, 22], ph: 'Hesapladığın değer', far: 'Köprüyü, trafoyu ve Volts/div ayarını kontrol et.' }],
         ['Filtresiz: DC', 'V', 0.637 * pk, 'Filtresiz DC', 'Aynı yeri multimetreyle ölç. Kademe: <b>DCV</b>.', () => filP(0, '1 kΩ', 1), '0,637 × tepe', { tol: [10, 20] }],
         ['470 µF ile: DC', 'V', pk, '470 µF, DC', 'Fişi çek, 470 µF kondansatörü tak. <b>+ ucuna dikkat et</b>. Multimetreyle yeniden ölç.', () => filP(470, '1 kΩ', 1), 'tepeye yakın', { tol: [10, 20] }],
         R(470, 1000, '1 kΩ', 'Osiloskopu <b>AC</b> konumuna al, <b>Volts/div</b> değerini küçült. Dalganın altından üstüne kaç volt?'),
