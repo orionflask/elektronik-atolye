@@ -860,3 +860,9 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .tr-key .bo-l { width: 20px; height: 0; border-radius: 0; border-top: 3px dashed #8a55e0; }
 .br-m { margin-top: 12px; min-height: 6.4em; }
 @media (max-width: 350px) { .br-m { min-height: 7.4em; } }
+.dy-cv { aspect-ratio: 340 / 262; margin-top: 12px; }
+.dz-cv { aspect-ratio: 340 / 318; margin-top: 12px; }
+.tr-key .dy-h { background: #fff; border: 2px solid #d33a2c; }
+.dz-in { display: grid; grid-template-columns: 1fr auto; font-weight: 700; margin: 12px 0; }
+.dz-in b { color: var(--accent); }
+.dz-in input { grid-column: 1 / -1; }

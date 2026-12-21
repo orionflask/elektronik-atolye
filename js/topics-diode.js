@@ -1,34 +1,39 @@
-// Diyot: tanıma, devrede çalışma, multimetreyle kontrol, alıştırma
+// Diyot: tanıma, çalışma, zener, LED, multimetreyle kontrol, alıştırma
 import { $, $$, shuffle } from './util.js';
 import { svg, label, zigH, mountTabs, mountMcq } from './topics-b6.js';
 import { sym, symPic, dot } from './topics-sym.js';
 import { meter, SOCK } from './topics-meter.js';
+import { mountInside, mountZener } from './topics-diyot.js';
 
 const CI = '#3a8bd0', LEAD = '#8a9299';
 const nb = (t) => `<span style="white-space:nowrap">${t}</span>`;
 
 /* ---------- Tanı ---------- */
 const KIND = [
-  ['diyot', 'Kristal diyot', 'Akımı tek yönde geçirir. Doğrultma diyodu da denir.', 'Adaptör ve güç kaynağı'],
-  ['zener', 'Zener diyot', 'Ters bağlanır. Uçlarındaki gerilimi sabit tutar.', 'Gerilim sabitleme, koruma'],
-  ['led', 'LED', 'Akım geçince ışık verir. Rengi malzemesine göre değişir.', 'Gösterge ve aydınlatma'],
+  ['diyot', 'Kristal diyot', 'Akımı tek yönde geçirir. Adaptörlerde, güç kaynaklarında.'],
+  ['zener', 'Zener diyot', 'Ters bağlanır, uçlarındaki gerilimi sabit tutar.'],
+  ['led', 'LED', 'Akım geçince ışık verir. Göstergelerde, aydınlatmada.'],
 ];
 // Yatay diyot gövdesi; kat = 1 ise şerit sağda
 const body = (x, y, kat, w = 48, h = 24, t = '') => `<g stroke="none"><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="4" fill="#23282b" stroke="#59646b"/><rect x="${x + kat * w * 0.34 - w * 0.07}" y="${y - h / 2}" width="${w * 0.14}" height="${h}" fill="#dfe3e6"/>${t ? `<text x="${x - kat * w * 0.1}" y="${y + 5}" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${t}</text>` : ''}</g>`;
 const ENDS = svg('0 0 330 136', `<path d="M14 58H146" stroke="${LEAD}" stroke-width="5"/>${body(80, 58, 1, 78, 34, '1N4007')}
   <path d="M106 26V37M101 32L106 38L111 32"/>${label(106, 19, 'şerit', 14)}${label(26, 88, 'anot', 14)}${label(134, 88, 'katot', 14)}
   <g stroke="none"><svg x="164" y="0" width="156" height="103" viewBox="0 0 140 92">${/<svg[^>]*>([\s\S]*)<\/svg>/.exec(symPic('led', ''))[1]}</svg></g>
-  ${label(224, 108, 'uzun', 14, 'end')}${label(224, 125, 'anot', 14, 'end')}${label(250, 108, 'kısa', 14, 'start')}${label(250, 125, 'katot', 14, 'start')}`, ' role="img" aria-label="Diyotta şeritli uç katot, LED\'de kısa bacak katottur"');
-const TANI = `<p><b>Diyot</b>, akımı <b>tek yönde</b> geçirir. Harfi <b>D</b>, uçları <b>anot (+)</b> ve <b>katot (−)</b>.</p>
-  ${KIND.map(([k, n, d, w]) => `<div class="rk"><div class="rk-fig"><div class="rk-pic">${symPic(k, n)}</div><div class="rk-sym">${sym(k, `${n} sembolü`)}<small>sembolü</small></div></div>
-    <b class="rk-n">${n}</b><p>${d}</p><small class="rk-w">${w}</small></div>`).join('')}
+  ${label(224, 108, 'uzun', 14, 'end')}${label(224, 125, 'anot', 14, 'end')}${label(250, 108, 'kısa', 14, 'start')}${label(250, 125, 'katot', 14, 'start')}`, ' role="img" aria-label="Diyotta şeritli uç katot, LED’de kısa bacak katottur"');
+const TANI = `<p><b>Diyot</b>, akımı <b>tek yönde</b> geçiren yarı iletken devre elemanıdır. <b>D</b> harfi ile temsil edilir. <b>Anot (+)</b> ve <b>katot (−)</b> olmak üzere iki ucu vardır.</p>
+  <h3>Çeşitleri</h3>
+  <ul class="sy-list cp-kind">${KIND.map(([k, n, d]) => `<li><span class="rk-pic">${symPic(k, n)}</span>${sym(k, `${n} sembolü`)}<span><b>${n}</b><small>${d}</small></span></li>`).join('')}</ul>
   <h3>Katot hangi uç?</h3><div class="rk-pic cp-pole">${ENDS}</div>
-  <div class="tip"><span>Sembolde <b>düz çizgi</b> katottur. Gövdedeki şerit de aynı uçtadır.</span></div>
+  <div class="tip"><span>Sembolde <b class="in">düz çizgi</b> katottur. Gövdedeki şerit de aynı uçtadır.</span></div>
   <h3>Üstünde ne yazar?</h3>
-  <div class="tbl-wrap"><table class="tbl"><tr><th>Yazan</th><th>Anlamı</th></tr>
-    <tr><td><b>1N4007</b></td><td>Model adı. Özelliği katalogdan bulunur.</td></tr><tr><td><b>5V1</b></td><td>5,1 V zener (V, virgülün yerinde)</td></tr></table></div>`;
+  <p>Diyotta model adı, zenerde zener gerilimi yazar. Modelin sınır değerleri katalogdan bulunur.</p>
+  <div class="tbl-wrap"><table class="tbl"><tr><th>Yazan</th><th>En çok akım</th><th>En çok ters gerilim</th></tr>
+    <tr><td><b>1N4001</b></td><td>1 A</td><td>50 V</td></tr><tr><td><b>1N4007</b></td><td>1 A</td><td>1000 V</td></tr></table></div>
+  <div class="tbl-wrap"><table class="tbl"><tr><th>Yazan</th><th>Zener gerilimi</th></tr>
+    <tr><td><b>5V1</b></td><td>5,1 V (V harfi virgülün yerindedir)</td></tr></table></div>
+  <div class="warn"><b>Sınır aşılmaz</b>Akım ya da ters gerilim bu değerleri aşarsa diyot bozulur.</div>`;
 
-/* ---------- Çalıştır ---------- */
+/* ---------- Şemalar ve LED ---------- */
 const GLOW = { k: ['Kırmızı', '#ff4436', '2'], s: ['Sarı', '#ffc928', '2,1'], y: ['Yeşil', '#35d06a', '2,2'], m: ['Mavi', '#3d8bff', '3,1'], b: ['Beyaz', '#ffefa8', '3,1'] };
 // Sembol; rot = 0 iken akım yönü sağa
 const D = (x, y, rot, kind = 'd', fill = '') => `<g transform="translate(${x} ${y}) rotate(${rot})">${fill ? `<circle r="30" fill="${fill}" fill-opacity=".28" stroke="none"/>` : ''}<path d="M-13 -15L13 0L-13 15Z" ${fill ? `fill="${fill}"` : ''}/><path d="${kind === 'z' ? 'M6 -21L13 -15V15L20 21' : 'M13 -16V16'}" stroke-width="3.500"/></g>`;
@@ -46,28 +51,23 @@ const figZen = (v, ask) => svg('0 0 320 176', `${BAT}<path d="M36 60H95M155 60H1
 const figLed = (c) => svg('0 0 320 176', `${BAT}<path d="M36 60H95M155 60H190V97M190 123V160H36"/>${Rs}${D(190, 110, 90, 'd', GLOW[c][1])}<path d="M166 102L152 92M152 92H160M152 92V100M166 118L152 108M152 108H160M152 108V116" stroke-width="1.900"/>${volt(`${GLOW[c][2]} V`)}`, ` role="img" aria-label="12 volt kaynak, 1 kilohm direnç ve ${GLOW[c][0].toLocaleLowerCase('tr')} LED"`);
 const rows = (l) => `<ol class="kr-rows mt-rows cp-rows" aria-live="polite">${l.map(([a, b, now]) => `<li class="${now ? 'now' : 'ok'}"><span>${a}</span><span>${now ? `<b>${b}</b>` : b}</span></li>`).join('')}</ol>`;
 const chips = (a, o, on) => `<div class="chips">${o.map(([k, t]) => `<button class="chip ${k === on ? 'on' : ''}" aria-pressed="${k === on}" data-${a}="${k}">${t}</button>`).join('')}</div>`;
-function mountRun(P) {
-  let c = 'lamba', fwd = true, z = '5,1', led = 'k';
-  const BODY = {
-    lamba: () => `<p>Diyodu ters çevir, lambaya bak.</p><div class="figure">${figLamp(fwd)}</div>
-      <button class="btn block" data-flip>Diyodu ters çevir</button>
-      ${rows(fwd ? [['Anot', 'artıya bakıyor'], ['Diyot', 'iletir'], ['Lamba', 'Yanar', 1]] : [['Anot', 'eksiye bakıyor'], ['Diyot', 'geçirmez'], ['Lamba', 'Yanmaz', 1]])}
-      <div class="tip"><span>${fwd ? 'Buna <b>doğru polarma</b> denir. Diyot üzerinde yaklaşık 0,7 V kalır.' : 'Buna <b>ters polarma</b> denir. Gerilim çok yükselirse diyot bozulur.'}</span></div>`,
-    zener: () => `<p>Zeneri değiştir, voltmetreye bak. Kaynak hep 12 V.</p>${chips('z', [['3,3', '3V3'], ['5,1', '5V1'], ['9,1', '9V1']], z)}
-      <div class="figure">${figZen(z)}</div>
-      ${rows([['Kaynak', '12 V'], ['Dirençte', `${String((12 - +z.replace(',', '.')).toFixed(1)).replace('.', ',')} V`], ['Zenerde', `${z} V`, 1]])}
-      <div class="tip"><span>Zener <b>ters</b> bağlanır: katodu artı tarafa bakar. Fazla gerilimi direnç alır.</span></div>`,
-    led: () => `<p>Rengi değiştir, LED'in gerilimine bak.</p>${chips('l', Object.entries(GLOW).map(([k, [n]]) => [k, n]), led)}
-      <div class="figure">${figLed(led)}</div>
-      ${rows([['Kaynak', '12 V'], ['Dirençte', `yaklaşık ${String((12 - +GLOW[led][2].replace(',', '.')).toFixed(1)).replace('.', ',').replace(',0', '')}\u00a0V`], ['LED\'de', `yaklaşık ${GLOW[led][2]}\u00a0V`, 1]])}
-      <div class="warn"><span>LED'i kaynağa <b>dirençsiz bağlama</b>. Akım çok artar, LED yanar.</span></div>
-      <p><a class="btn ghost block" href="#/hesapla/led">Hangi direnç? LED hesaplayıcısı</a></p>`,
-  };
+const E12 = { k: [150, 330], s: [150, 330], y: [150, 330], m: [100, 220], b: [100, 220] }; // 5 V için, bir üst standart değer
+function mountLed(P) {
+  let led = 'k';
   const draw = (f) => {
-    P.innerHTML = `${chips('c', [['lamba', 'Diyot ve lamba'], ['zener', 'Zener'], ['led', 'LED']], c)}${BODY[c]()}`;
-    const on = (a, set) => $$(`[data-${a}]`, P).forEach((b) => b.addEventListener('click', () => { set(b.dataset[a]); draw(`[data-${a}="${b.dataset[a]}"]`); }));
-    on('c', (v) => { c = v; }); on('z', (v) => { z = v; }); on('l', (v) => { led = v; });
-    $('[data-flip]', P)?.addEventListener('click', () => { fwd = !fwd; draw('[data-flip]'); });
+    const [n, , v] = GLOW[led], num = (x) => String(x.toFixed(1)).replace('.', ',').replace(',0', '');
+    P.innerHTML = `<p><b>LED</b>, doğru polarmada ışık yayan diyottur. Her rengin çalışma gerilimi farklıdır. Rengi değiştir, gerilimine bak.</p>${chips('l', Object.entries(GLOW).map(([k, [t]]) => [k, t]), led)}
+      <div class="figure">${figLed(led)}</div>
+      ${rows([['Kaynak', '12 V'], ['Dirençte', `yaklaşık ${num(12 - +v.replace(',', '.'))}\u00a0V`], [`${n} LED’de`, `yaklaşık ${v}\u00a0V`, 1]])}
+      <div class="warn"><b>Dirençsiz bağlanmaz</b>Direnç olmazsa akım çok artar, LED yanar.</div>
+      <h3>Direnç nasıl bulunur?</h3>
+      <div class="formula">R = (V<sub>kaynak</sub> − V<sub>LED</sub>) ÷ I</div>
+      <p>Örnek: 5 V kaynak, 2 V’luk kırmızı LED, 20 mA akım.<br>R = (5 − 2) ÷ 0,02 = <b>150 Ω</b></p>
+      <h3>5 V için ön dirençler</h3>
+      <div class="tbl-wrap"><table class="tbl"><tr><th>Renk</th><th>Gerilim</th><th>20 mA</th><th>10 mA</th></tr>${Object.entries(GLOW).map(([k, [t, , x]]) => `<tr class="${k === led ? 'hl' : ''}"><td><b>${t}</b></td><td>${x} V</td><td>${E12[k][0]} Ω</td><td>${E12[k][1]} Ω</td></tr>`).join('')}</table></div>
+      <p>Hesaplanan değer satılmıyorsa bir <b>üst</b> standart direnç seçilir. 20 mA parlak, 10 mA daha kısık yanar.</p>
+      <p><a class="btn ghost block" href="#/hesapla/led">LED direnci hesaplayıcısı</a></p>`;
+    $$('[data-l]', P).forEach((b) => b.addEventListener('click', () => { led = b.dataset.l; draw(`[data-l="${led}"]`); }));
     if (f) $(f, P)?.focus({ preventScroll: true });
   };
   draw();
@@ -78,7 +78,7 @@ const JOBS = [
   { n: 'Sağlam', a: '0.62', b: 'OL', ok: 'Sağlam', good: true, end: 'Bir yönde yaklaşık <b>0,6 V</b>, öbür yönde <b>OL</b>: diyot sağlam.' },
   { n: 'Kısa devre', a: '0.00', b: '0.00', ok: 'Bozuk: kısa devre', end: 'İki yönde de <b>0</b>: akım her yöne geçiyor. Diyodu değiştir.' },
   { n: 'Kopuk', a: 'OL', b: 'OL', ok: 'Bozuk: kopuk', end: 'İki yönde de <b>OL</b>: akım hiç geçmiyor. Diyodu değiştir.' },
-  { n: 'LED', led: true, a: '1.85', b: 'OL', ok: 'Sağlam', good: true, end: 'LED\'de değer daha büyüktür ve LED <b>hafifçe yanar</b>. Mavi LED\'de bazı cihazlar OL gösterebilir.' },
+  { n: 'LED', led: true, a: '1.85', b: 'OL', ok: 'Sağlam', good: true, end: 'LED’de değer daha büyüktür ve LED <b>hafifçe yanar</b>. Mavi LED’de bazı cihazlar OL gösterebilir.' },
 ];
 const Z = 0.7, X1 = 222, X2 = 298, Y = 130;
 function scene(J, k) {
@@ -121,10 +121,20 @@ const NAMES = KIND.map((k) => k[1]);
 const ST = ['Sağlam', 'Kısa devre', 'Kopuk'];
 const FIXED = [
   ['Diyodun gövdesindeki <b>şerit</b> hangi ucu gösterir?', 'Katot', ['Anot', 'Artı uç', 'Hiçbiri'], 'Şeritli uç katottur (−).'],
-  ['LED\'in <b>kısa</b> bacağı hangi uçtur?', 'Katot (−)', ['Anot (+)', 'Fark etmez'], 'Uzun bacak anot, kısa bacak katottur.'],
+  ['LED’in <b>kısa</b> bacağı hangi uçtur?', 'Katot (−)', ['Anot (+)', 'Fark etmez'], 'Uzun bacak anot, kısa bacak katottur.'],
   ['Üzerinde <b>5V1</b> yazıyor. Bu ne demek?', '5,1 V zener', ['51 V zener', '5 A diyot', '1,5 V zener'], 'V harfi virgülün yerini tutar.'],
-  ['LED\'e neden seri direnç bağlanır?', 'Akımı sınırlamak için', ['Işığı artırmak için', 'Rengini değiştirmek için', 'Ters bağlayabilmek için'], 'Direnç olmazsa akım çok artar, LED yanar.'],
+  ['LED’e neden seri direnç bağlanır?', 'Akımı sınırlamak için', ['Işığı artırmak için', 'Rengini değiştirmek için', 'Ters bağlayabilmek için'], 'Direnç olmazsa akım çok artar, LED yanar.'],
   ['Gerilimi sabit tutmak için hangisi kullanılır?', 'Zener diyot', ['LED', 'Kristal diyot'], 'Zener ters bağlanır ve uçlarındaki gerilimi sabitler.'],
+  ['Diyodun <b>P</b> bölgesine bağlı uç hangisidir?', 'Anot', ['Katot', 'Beyz'], 'P bölgesi anot, N bölgesi katottur.'],
+  ['<b>Ters polarmada</b> engel bölgesi ne olur?', 'Genişler', ['Daralır', 'Kaybolur'], 'Engel genişlediği için akım geçmez.'],
+  ['<b>Doğru polarmada</b> engel bölgesi ne olur?', 'Daralır', ['Genişler', 'Değişmez'], 'Engel daralınca akım geçer.'],
+  ['Silisyum diyot iletimdeyken uçlarında yaklaşık kaç volt kalır?', '0,7 V', ['0 V', '5 V', '12 V'], 'Germanyum diyotta yaklaşık 0,3 V kalır.'],
+  ['12 V pil, doğru bağlı silisyum diyot ve lamba seri bağlı. Lambaya kaç volt kalır?', '11,3 V', ['12 V', '0,7 V', '12,7 V'], '12 − 0,7 = 11,3 V.'],
+  ['5V1 zenerli devrede giriş 12 V’tan 15 V’a çıktı. Çıkış ne olur?', '5,1 V’ta kalır', ['15 V olur', '8,1 V olur', '3 V artar'], 'Fazla gerilim dirençte düşer.'],
+  ['5V1 zenerli devrenin girişine <b>4 V</b> verildi. Çıkış kaç volttur?', '4 V', ['5,1 V', '0 V', '9,1 V'], 'Giriş zener geriliminden düşük, sabitleme olmaz.'],
+  ['Zenere neden seri direnç bağlanır?', 'Akımı sınırlamak için', ['Zener gerilimini artırmak için', 'Zeneri doğru polarmak için'], 'Direnç olmazsa zener yanar.'],
+  ['Devrede diyoda <b>400 V</b> ters gerilim geliyor. Hangisi kullanılır?', '1N4007', ['1N4001', 'İkisi de olur'], '1N4007 1000 V’a, 1N4001 yalnız 50 V’a dayanır.'],
+  ['1N4001’den en çok kaç amper geçirilebilir?', '1 A', ['5 A', '10 A', '50 A'], 'Bu değer aşılırsa diyot bozulur.'],
   ['Diyot testinde ekranda <b>OL</b> yazıyor. Ne demek?', 'Akım geçmiyor', ['Diyot çok ısındı', 'Pil bitti', 'Akım çok yüksek'], 'Ters yönde OL görünmesi normaldir.'],
 ];
 const READS = [['0,58 V', 'OL', 0], ['0,65 V', 'OL', 0], ['0 V', '0 V', 1], ['OL', 'OL', 2]];
@@ -144,19 +154,18 @@ function nextQ() {
 }
 
 export const DIODE_TOPIC = {
-  id: 'diyot', title: 'Diyot ve LED', short: 'Çeşitleri, çalışması, multimetreyle kontrol',
+  id: 'diyot', title: 'Diyot ve LED', short: 'Çeşitleri, çalışması, zener, LED, multimetreyle kontrol',
   html: `
     <div class="seg bb-tabs dy-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalıştır</button><button role="tab" data-t="test">Sağlam mı?</button><button role="tab" data-t="soru">Alıştırma</button>
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="zener" data-full="Zener diyot">Zener</button><button role="tab" data-t="led">LED</button><button role="tab" data-t="test">Sağlam mı?</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">${TANI}</section>
-    <section data-p="calis"><div id="dyA"></div>
-      <details class="fold"><summary>Ek bilgi: LED direnci nasıl bulunur?</summary><div class="formula">R = (V<sub>kaynak</sub> − V<sub>LED</sub>) / I</div>
-        <p>Örnek: 5 V kaynak, 2 V LED, 20 mA için (5 − 2) / 0,02 = <b>150 Ω</b>.</p></details>
-      <details class="fold"><summary>Başka nerede kullanılır?</summary><p><b>Doğrultma:</b> AC gerilimi DC'ye çevirir. <a href="#/konu/dogrultma">Konuya git</a></p><p><b>Röle koruması:</b> Bobinin ters gerilimini söndürür. <a href="#/konu/role">Röle konusuna git</a></p></details></section>
+    <section data-p="calis"><div id="dyA"></div></section>
+    <section data-p="zener"><div id="dyZ"></div></section>
+    <section data-p="led"><div id="dyL"></div></section>
     <section data-p="test"><div id="dyB"></div>${SUM}</section>
     <section data-p="soru"><div id="dyQ"></div></section>`,
-  mount: (el) => { mountRun($('#dyA', el)); mountTest($('#dyB', el)); mountMcq($('#dyQ', el), nextQ); mountTabs(el); },
+  mount: (el) => { mountInside($('#dyA', el)); mountZener($('#dyZ', el)); mountLed($('#dyL', el)); mountTest($('#dyB', el)); mountMcq($('#dyQ', el), nextQ); mountTabs(el); },
 };
 
 // Test soruları da kullanır

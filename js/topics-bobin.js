@@ -6,7 +6,7 @@ const WIRE = [[2, '#a8683a'], [0, '#e2ac7c']];
 
 /* ---------- Ortak çizim parçaları ---------- */
 // Yol parçaları: { len, at(d) => [x, y, önde mi] }
-const lines = (pts) => pts.slice(1).map(([x, y], i) => { const [a, b] = pts[i], len = Math.hypot(x - a, y - b); return { len, at: (d) => [a + ((x - a) * d) / len, b + ((y - b) * d) / len, true] }; });
+export const lines = (pts) => pts.slice(1).map(([x, y], i) => { const [a, b] = pts[i], len = Math.hypot(x - a, y - b); return { len, at: (d) => [a + ((x - a) * d) / len, b + ((y - b) * d) / len, true] }; });
 // Sarım: iki ucu da altta, ön yüzde tel aşağıdan yukarı çıkar
 const helixAt = (x0, x1, cy, R, n, t) => [x0 + ((x1 - x0) * t) / (2 * Math.PI * n), cy + R * Math.cos(t), Math.sin(t) >= -0.05];
 export const helix = (x0, x1, cy, R, n, rev) => { const len = 2 * Math.PI * R * n; return { len, at: (d) => helixAt(x0, x1, cy, R, n, (rev ? len - d : d) / R) }; };
@@ -31,7 +31,7 @@ export function coil(g, x0, x1, cy, R, n, w, core) {
   if (core) core();
   for (const [d, c] of WIRE) { g.strokeStyle = c; g.lineWidth = w + d; for (let k = 0; k < n; k++) half(2 * k * Math.PI, (2 * k + 1) * Math.PI); }
 }
-function stage(P, H) {
+export function stage(P, H) {
   const cv = $('canvas', P), g = cv.getContext('2d');
   return { cv, g, begin() {
     const css = getComputedStyle(P), c = (n) => css.getPropertyValue(n).trim(), k = cv.clientWidth * (window.devicePixelRatio || 1) / W;
@@ -41,8 +41,8 @@ function stage(P, H) {
   }, txt(s, x, y, c, z = 13, a = 'center') { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(s, x, y); },
   box(x, y, w, h, r, c) { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); } };
 }
-const chip = (a, k, t, on) => `<button class="chip ${on ? 'on' : ''}" data-${a}="${k}" aria-pressed="${!!on}">${t}</button>`;
-const mark = (P, a, v) => $$(`[data-${a}]`, P).forEach((b) => { const on = b.dataset[a] === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+export const chip = (a, k, t, on) => `<button class="chip ${on ? 'on' : ''}" data-${a}="${k}" aria-pressed="${!!on}">${t}</button>`;
+export const mark = (P, a, v) => $$(`[data-${a}]`, P).forEach((b) => { const on = b.dataset[a] === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 
 /* ---------- Tanı: manyetik alan ---------- */
 const LEVEL = { hava: [7, 24], ferrit: [42, 100], demir: [42, 100] }, LOOPS = { hava: [1, 2], ferrit: [3, 5], demir: [3, 5] };
