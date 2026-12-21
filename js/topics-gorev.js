@@ -38,7 +38,7 @@ const divFig = () => svg('0 0 310 196', `<path d="M40 88V20H150${zig(28)}V104${z
   ${label(66, 100, '9 V', 16, 'start')}${label(130, 63, 'R1', 15, 'end')}${label(130, 141, 'R2', 15, 'end')}<g color="var(--accent)">${label(196, 64, '4,5 V', 19, 'start')}${label(196, 142, '4,5 V', 19, 'start')}</g>`,
 ' role="img" aria-label="9 V pile seri bağlı iki eşit direncin her birinde 4,5 V"');
 
-const HEAT_FIG = `<svg viewBox="0 0 310 170" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ekmek kızartma makinesi: içindeki direnç telleri kızarmış">
+const HEAT_FIG = `<svg viewBox="0 0 310 170" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ekmek kızartma makinesi: içindeki ısıtıcı teller kızarmış">
   <defs><linearGradient id="gvT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edef"/><stop offset="1" stop-color="#a9b3b9"/></linearGradient><radialGradient id="gvH"><stop offset="0" stop-color="#ff7a2f" stop-opacity=".85"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient></defs>
   <path d="M106 60V32Q92 14 116 12H194Q218 14 204 32V60Z" fill="#d79a52" stroke="#8f5a22" stroke-width="3"/><path d="M116 58V32Q106 22 120 21H190Q204 22 194 32V58Z" fill="#f0cb8c"/>
   <rect x="58" y="46" width="194" height="104" rx="20" fill="url(#gvT)" stroke="#6b757b" stroke-width="2"/><rect x="70" y="150" width="24" height="8" rx="2" fill="#2b3034"/><rect x="216" y="150" width="24" height="8" rx="2" fill="#2b3034"/>
@@ -59,7 +59,7 @@ const html = () => `<p><b>1. Akımı sınırlar.</b> LED fazla akıma dayanamaz.
   <p>Art arda bağlı <b>eşit</b> dirençler gerilimi eşit paylaşır. Biri daha büyükse gerilimin <b>çoğu onda</b> kalır.</p>
   <h3>3. Isı üretir</h3>
   <div class="rk-pic">${HEAT_FIG}</div>
-  <p style="margin-top:10px">Ekmek kızartma makinesinin içinde direnç teli vardır. Akım geçince <b>kızarır</b>. Ütü, soba ve su ısıtıcısı da böyle ısıtır.</p>
+  <p style="margin-top:10px">Ekmek kızartma makinesinin içinde ısıtıcı tel vardır. Akım geçince <b>kızarır</b>. Ütü, soba ve su ısıtıcısı da böyle ısıtır.</p>
   <h3>4. Ayar ve algılama yapar</h3>
   <div class="gv-iki">${[['pot', 'Potansiyometre', 'Ses düğmesini çevirince direnci değişir.', 'pot', 'Pot bölümü'], ['ldr', 'LDR', 'Direnci ışığa göre değişir. Sokak lambasında kullanılır.', 'isi', 'Işık bölümü']].map(([k, n, d, t, b]) => `<div class="rk"><div class="rk-pic"><svg viewBox="30 0 80 92" fill="none" role="img" aria-label="${n}">${RK_PIC[k]}</svg></div><b class="rk-n">${n}</b><p>${d}</p><button class="btn ghost block" data-git="${t}">${b}</button></div>`).join('')}</div>`;
 

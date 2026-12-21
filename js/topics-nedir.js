@@ -103,7 +103,7 @@ function scene(cv, state) {
 const KEY = (hit) => `<p class="tr-key"><span><i style="background:${EL}"></i>elektron</span><span><i class="nd-a"></i>atom</span>${hit ? '<span><i class="f"></i>çarpma</span>' : ''}</p>`;
 const MAT = {
   bakir: ['Bakır', { n: 9, p: 0.04, v: 95, l: 1, body: '#eec1a0', atom: '#a8532a' }, '<b>Bakırın</b> direnci çok azdır. Elektronlar rahat geçer. Bu yüzden kablolar bakırdan yapılır.'],
-  tel: ['Direnç teli', { n: 9, p: 0.75, v: 26, l: 0.12, body: '#cdd4d8', atom: '#6b757b' }, '<b>Direnç teli</b> zorluk çıkarır. Elektronlar sık sık çarpar, tel ısınır. Ütü ve soba bununla ısıtır.'],
+  tel: ['Krom-nikel', { n: 9, p: 0.75, v: 26, l: 0.12, body: '#cdd4d8', atom: '#6b757b' }, '<b>Krom-nikelin</b> direnci bakırdan çok fazladır. Elektronlar sık sık çarpar, tel ısınır. Ütü ve sobanın ısıtıcı teli bundan yapılır.'],
   plastik: ['Plastik', { n: 9, p: 0, v: 0, l: 0, body: '#d9ead0', atom: '#5f8f4e', still: 1 }, '<b>Plastiğin</b> direnci çok fazladır. Elektronlar atomlara bağlı kalır, akım yok denecek kadar azdır. Kablo kılıfı bu yüzden plastiktir.'],
 };
 
@@ -118,7 +118,7 @@ export const NEDIR_HTML = `
       <div class="tip" style="margin-top:12px"><span id="ndM" aria-live="polite"></span></div>
       <h3>Her maddenin direnci var</h3>
       <div class="chips">${Object.entries(MAT).map(([k, [t]]) => `<button class="chip" data-mat="${k}">${t}</button>`).join('')}</div>
-      <button class="nd-fig" type="button"><canvas class="tr-cv nd-cv" id="ndB" role="img" aria-label="Aynı devrede bakır, direnç teli ve plastik karşılaştırması"></canvas><span class="nd-pp" aria-hidden="true"></span></button>
+      <button class="nd-fig" type="button"><canvas class="tr-cv nd-cv" id="ndB" role="img" aria-label="Aynı devrede bakır, krom-nikel ve plastik karşılaştırması"></canvas><span class="nd-pp" aria-hidden="true"></span></button>
       <div class="tip" style="margin-top:12px"><span id="ndT" aria-live="polite"></span></div>
       <h3>Devre elemanı olarak direnç</h3>
       <p>Bu zorluğu istediğimiz değerde sağlayan elemana da <b>direnç</b> denir. Harfi <b>R</b>, birimi <b>ohm (Ω)</b>.</p>
@@ -161,5 +161,5 @@ export const NEDIR_Q = [
   { q: 'Üzerinden akım geçen direnç neden ısınır?', a: ['Elektronlar atomlara çarpar, enerjileri ısıya dönüşür', 'Akımın bir kısmı dirençte biter', 'Atomlar elektrona dönüşür', 'Pil dirence ısı gönderir'], e: 'Isıya dönüşen akım değil, elektrik enerjisidir.' },
   { q: 'LED’e neden seri direnç bağlanır?', a: ['Akımı sınırlayıp LED’i korumak için', 'LED’in rengini değiştirmek için', 'Pili şarj etmek için', 'LED’in akımını artırmak için'], e: 'Direnç olmazsa LED’den çok fazla akım geçer ve LED bozulur.' },
   { q: '9 V pile iki eşit direnç art arda bağlı. Her birinin gerilimi kaç volttur?', a: ['4,5 V', '9 V', '18 V', '3 V'], e: 'Eşit dirençler gerilimi eşit paylaşır: 9 V’un yarısı 4,5 V eder.' },
-  { q: 'Ekmek kızartma makinesindeki direnç telinin görevi nedir?', a: ['Isı üretmek', 'Akımı ölçmek', 'Gerilimi yükseltmek', 'Enerji depolamak'], e: 'Direnç teli elektrik enerjisini ısıya çevirir.' },
+  { q: 'Ekmek kızartma makinesindeki ısıtıcı telin görevi nedir?', a: ['Isı üretmek', 'Akımı ölçmek', 'Gerilimi yükseltmek', 'Enerji depolamak'], e: 'Isıtıcı telin direnci elektrik enerjisini ısıya çevirir.' },
 ];
