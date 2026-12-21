@@ -1664,7 +1664,7 @@ function mountPot(el) {
 }
 
 export const RES_KINDS_TOPIC = {
-  id: 'direnc-turleri', title: 'Direnç Türleri', short: 'Direnç nedir, sabit, ayarlı ve ortam etkili dirençler',
+  id: 'direnc-turleri', title: 'Dirençler', short: 'Direnç nedir, ne işe yarar, türleri',
   html: `
     <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
       <button role="tab" data-t="nedir" data-full="Direnç nedir, ne işe yarar?">Nedir?</button><button role="tab" data-t="tani" data-full="Dirençleri tanı">Tanı</button><button role="tab" data-t="pot" data-full="Potansiyometre" aria-label="Potansiyometre">Pot</button><button role="tab" data-t="isi">Işık ve ısı</button><button role="tab" data-t="grup">Alıştırma</button>
