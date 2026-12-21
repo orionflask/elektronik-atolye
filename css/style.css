@@ -424,6 +424,8 @@ section[data-p] > p:first-child { margin-top: 0; }
 #ptHit { touch-action: none; cursor: grab; outline: none; }
 #ptHit:active { cursor: grabbing; }
 #ptHit:focus-visible { stroke: var(--accent); stroke-width: 3; }
+.pt-sema { margin: 6px 0 4px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.pt-sema svg { display: block; width: 100%; height: auto; }
 .pt-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #e8871e; margin-right: 6px; }
 #ptMsg { min-height: 5.6em; }
 #ptMsg b { display: inline; }

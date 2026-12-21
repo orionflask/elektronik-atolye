@@ -1583,7 +1583,7 @@ const POT_HTML = (() => {
   const led = (c, d) => `<path d="M-9 -2V-16A9 9 0 0 1 9 -16V-2Z" fill="${c}"/><path d="M-10.5 -3H9V3H-10.5A.8 .8 0 0 1 -11.3 2.2V-2.2A.8 .8 0 0 1 -10.5 -3Z" fill="${c}"/>
     <path d="M-6 3V-11H-4V3Z" fill="${d}"/><path d="M-1.6 -11.5L1.4 -15H6.5V3H1.8V-6L-1.6 -8.6Z" fill="${d}"/>`;
   return `
-      <p>Mili parmağınla çevir, LED'i izle.</p>
+      <p>Mili parmağınla çevir, LED'i ve şemayı izle.</p>
       <div class="card pt-card">
         <svg id="potSvg" viewBox="0 0 310 206" fill="none" role="group" aria-label="İçi görünen potansiyometre ve ona bağlı LED">
           <defs><radialGradient id="ptGlow"><stop offset="0" stop-color="#ff4a3d" stop-opacity=".85"/><stop offset=".5" stop-color="#ff5a4e" stop-opacity=".3"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient></defs>
@@ -1601,19 +1601,20 @@ const POT_HTML = (() => {
           <g transform="translate(252 108) scale(2.500)">${led('#b9807c', '#7d3d39')}<g id="ptOn">${led('#ff4b40', '#b3201a')}</g>
             <path d="M-6 -18A6 6 0 0 1 -1 -23" stroke="#fff" stroke-opacity=".6" stroke-width="1.200" stroke-linecap="round"/></g>
         </svg>
+        <div class="pt-sema">${svg('0 0 310 132', `
+        <circle id="ptGl2" cx="147" cy="30" r="27" fill="url(#ptGlow)" stroke="none"/><path id="ptOn2" d="M136 18V42L158 30Z" fill="#ff4b40" stroke="none"/>
+        <path d="M30 66V30H48${zigH(48, 30).replace(/^M\S+ \S+/, '')}H136M136 18V42L158 30ZM158 18V42M158 30H185M260 84H288V118H30V76"/>
+        <path d="M20 66H40" stroke-width="2.600"/><path d="M25 76H35" stroke-width="2.600"/>
+        <path d="M148 14L157 5M157 5H151M157 5V11M159 16L168 7M168 7H162M168 7V13" stroke-width="1.800"/>
+        <path d="M176 84H190${zigH(190, 84).replace(/^M\S+ \S+/, '')}H262"/><circle cx="173" cy="84" r="3"/>
+        <path id="ptW" stroke="#e8871e" stroke-width="2.600"/>
+        ${label(78, 14, '330 Ω')}${label(147, 60, 'LED')}${label(13, 62, '+', 12)}${label(46, 76, '5 V', 13, 'start')}${label(172, 104, '1 (boş)', 12)}${label(268, 104, '3', 12)}${label(227, 108, '10 kΩ')}<g id="ptW2"></g>`, ' role="img" aria-label="Devre şeması: 5 V kaynak, 330 ohm direnç, LED ve potansiyometrenin 2 ile 3 numaralı uçları seri bağlı; 1 numaralı uç boş"')}</div>
         <div class="kv">
           <div class="calc"><div class="k">1–2 arası</div><div class="v" id="pt12"></div></div>
           <div class="calc"><div class="k"><i class="pt-dot"></i>2–3 arası</div><div class="v" id="pt23"></div></div>
         </div>
         <div class="note" id="ptMsg" aria-live="polite"></div>
       </div>
-      <div class="figure">${svg('0 0 310 132', `
-        <path d="M30 66V30H48${zigH(48, 30).replace(/^M\S+ \S+/, '')}H136M136 18V42L158 30ZM158 18V42M158 30H185M260 84H288V118H30V76"/>
-        <path d="M20 66H40" stroke-width="2.600"/><path d="M25 76H35" stroke-width="2.600"/>
-        <path d="M148 14L157 5M157 5H151M157 5V11M159 16L168 7M168 7H162M168 7V13" stroke-width="1.800"/>
-        <path d="M176 84H190${zigH(190, 84).replace(/^M\S+ \S+/, '')}H262"/><circle cx="173" cy="84" r="3"/>
-        <path id="ptW" stroke="#e8871e" stroke-width="2.600"/>
-        ${label(78, 14, '330 Ω')}${label(147, 60, 'LED')}${label(13, 62, '+', 12)}${label(46, 76, '5 V', 13, 'start')}${label(172, 104, '1 (boş)', 12)}${label(268, 104, '3', 12)}${label(227, 108, '10 kΩ')}<g id="ptW2"></g>`, ' role="img" aria-label="Devre şeması: 5 V kaynak, 330 ohm direnç, LED ve potansiyometrenin 2 ile 3 numaralı uçları seri bağlı; 1 numaralı uç boş"')}<figcaption>Devre şeması</figcaption></div>
       <ul>
         <li><b>1–3 arası</b> hep aynıdır: burada 10 kΩ. Üstündeki yazı bu değerdir.</li>
         <li><b>2 numara</b> (orta uç) mille birlikte kayar.</li>
@@ -1632,6 +1633,8 @@ function mountPot(el) {
     $('#ptArm', el).setAttribute('transform', `rotate(${a.toFixed(1)} ${PT.x} ${PT.y})`);
     $('#ptOn', el).setAttribute('opacity', lum.toFixed(2));
     $('#ptGl', el).setAttribute('opacity', Math.max(0, (lum - 0.15) / 0.85).toFixed(2));
+    $('#ptOn2', el).setAttribute('opacity', lum.toFixed(2));
+    $('#ptGl2', el).setAttribute('opacity', $('#ptGl', el).getAttribute('opacity'));
     $('#pt12', el).textContent = si(PT.R - r23, 'Ω', 2);
     $('#pt23', el).textContent = si(r23, 'Ω', 2);
     const x = 192 + 56 * t;
