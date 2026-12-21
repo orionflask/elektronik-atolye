@@ -322,7 +322,7 @@ export const CAP_TOPIC = {
     <section data-p="kod"><div id="cpA"></div></section>
     <section data-p="bagla"><div id="cpB"></div></section>
     <section data-p="soru"><div id="cpQ"></div></section>`,
-  mount: (el) => { mountPlates($('#cpP', el)); mountCode($('#cpA', el)); mountWork($('#cpW', el)); mountCurve($('#cpC', el)); mountDcAc($('#cpD', el)); mountMcq($('#cpQ', el), capQ); mountJoin($('#cpB', el)); mountTabs(el); },
+  mount: (el) => { mountPlates($('#cpP', el)); mountCode($('#cpA', el)); mountWork($('#cpW', el)); mountCurve($('#cpC', el)); mountDcAc($('#cpD', el), 'kondansator'); mountMcq($('#cpQ', el), capQ); mountJoin($('#cpB', el)); mountTabs(el); },
 };
 
 // Test soruları da kullanır

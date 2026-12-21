@@ -855,3 +855,8 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .kr-rows.da-r li { grid-template-columns: minmax(0, 1fr) auto; }
 .kr-rows.da-r[hidden] { display: none; }
 .da-l { margin-top: 8px; }
+.bo-cv { aspect-ratio: 340 / 268; }
+.br-cv { aspect-ratio: 340 / 306; margin: 10px 0; }
+.tr-key .bo-l { width: 20px; height: 0; border-radius: 0; border-top: 3px dashed #8a55e0; }
+.br-m { margin-top: 12px; min-height: 6.4em; }
+@media (max-width: 350px) { .br-m { min-height: 7.4em; } }
