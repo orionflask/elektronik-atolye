@@ -34,6 +34,7 @@ import { nokFig } from './topics-nokia.js';
 import { hFig, l298, bobFig, stPin, svFig, svPin } from './topics-mot.js';
 import { nodFig, webFig, SAY, harFig, drvFig } from './topics-wifi.js';
 import { chipFig, sevFig, aktFig, kapiFig, semFig, devreFig } from './topics-lojik.js';
+import { harita, terim, topla, tabloFig } from './topics-karno.js';
 import { DB, parcalar, sema, tahta, ARIZA } from './topics-lojikbb.js';
 import { bitFig as ikiFig, grupFig, acFig, islFig, bolFig as bol2Fig } from './topics-sayi.js';
 import { nrfPin, verFig, turFig as radFig, mpuPin, egFig, qtrFig, qtrPin, yansiFig } from './topics-kabl.js';
@@ -690,6 +691,17 @@ export const QF = [
   { t: 'lojik-devre', q: 'A = 1, B = 0, C = 1. Çıkış kaçtır?', f: () => devreFig(['or', ['and', 'A', 'B'], 'C']), a: ['1', '0', 'Belirsiz', '2'], e: '1 · 0 = 0, 0 + 1 = 1.' },
   { t: 'lojik-devre', q: 'A = 1, B = 1, C = 0. Çıkış kaçtır?', f: () => devreFig(['and', ['or', 'A', 'B'], 'C']), a: ['0', '1', 'Belirsiz', '2'], e: '1 + 1 = 1, 1 · 0 = 0.' },
   { t: 'lojik-devre', q: 'A · B + C ifadesi kaç kapıyla kurulur?', a: ['2', '1', '3', '4'], e: 'Bir VE, bir VEYA kapısı yeter.' },
+  { t: 'sadelestirme', q: `${terim({ m: 3, v: 3 }, 2)} + ${terim({ m: 3, v: 2 }, 2)} neye eşittir?`, a: ['A', 'B', 'A · B', '1'], e: 'Değişen harf B, atılır.' },
+  { t: 'sadelestirme', q: 'Bu tablodan yazılan ifade kaç terimli olur?', f: () => tabloFig(3, [1, 3, 5, 6, 7]), a: ['5', '3', '8', '2'], e: 'Çıkışı 1 olan her satır bir terim olur.' },
+  { t: 'sadelestirme', q: 'A = 1, B = 0, C = 1 satırının çıkışı 1. Terimi hangisidir?', a: [5, 7, 2, 4].map((v) => terim({ m: 7, v }, 3)), e: '1 olan harf düz, 0 olan harf üstü çizgili yazılır.' },
+  { t: 'sadelestirme', q: 'Sadeleştirilen devrede ne aynı kalır?', a: ['Doğruluk tablosu', 'Kapı sayısı', 'Entegre sayısı', 'Kablo sayısı'], e: 'Devre kısalır ama aynı işi yapar.' },
+  { t: 'karno', q: 'Karnaugh haritasında sütunlar hangi sırayla yazılır?', a: ['00, 01, 11, 10', '00, 01, 10, 11', '11, 10, 01, 00', '00, 11, 10, 01'], e: 'Yan yana iki sütunda yalnız bir harf değişmelidir.' },
+  { t: 'karno', q: 'Bu grubun ifadesi hangisidir?', f: () => harita(3, { on: [0, 2, 4, 6], g: [{ m: 1, v: 0 }] }), a: [[1, 0], [1, 1], [2, 0], [4, 0]].map(([m, v]) => terim({ m, v }, 3)), e: 'A ve B değişir, atılır. C hep 0’dır.' },
+  { t: 'karno', q: 'Bu haritanın en kısa ifadesi hangisidir?', f: () => harita(3, { on: [1, 3, 5, 6, 7] }), a: [[[6, 6], [1, 1]], [[6, 6], [1, 0]], [[4, 4], [1, 1]], [[5, 5], [2, 2]]].map((l) => `Y = ${topla(l.map(([m, v]) => ({ m, v })), 3)}`), e: 'Dörtlü grup C, ikili grup A · B verir.' },
+  { t: 'karno', q: 'Haritada bir grupta kaç kutu olamaz?', a: ['6', '2', '4', '8'], e: 'Kutu sayısı 1, 2, 4 ya da 8 olur.' },
+  { t: 'karno-4', q: 'Dört köşedeki 1’ler hangi ifadeyi verir?', f: () => harita(4, { on: [0, 2, 8, 10], g: [{ m: 5, v: 0 }] }), a: [[5, 0], [5, 5], [10, 0], [15, 0]].map(([m, v]) => terim({ m, v }, 4)), e: 'A ve C değişir, atılır. B ve D hep 0’dır.' },
+  { t: 'karno-4', q: '4 değişkenli haritada 4 kutuluk grup kaç harf verir?', a: ['2', '1', '3', '4'], e: 'Grup her iki katına çıktığında bir harf atılır.' },
+  { t: 'karno-4', q: 'Haritada X yazan kutu ne demektir?', a: ['Bu durumda çıkış fark etmez', 'Çıkış kesin 1’dir', 'Çıkış kesin 0’dır', 'Devre arızalıdır'], e: 'X, grubu büyütüyorsa 1 gibi alınır.' },
   { t: 'lojik-bb', q: 'Lojik entegre breadboardda nereye takılır?', a: ['Orta oluğun üstüne', 'Besleme hattına', 'Yalnız üst yarıya', 'Yalnız alt yarıya'], e: 'Oluk sayesinde karşılıklı bacaklar birbirine bağlanmaz.' },
   { t: 'lojik-bb', q: 'Sarı parlayan tel hangi bacağa gider?', f: () => { const P = parcalar(DB.alarm); return sema(DB.alarm, P, P.find((x) => x.id === 'M').s); }, a: ['7432, 1. bacak', '7432, 3. bacak', '7408, 1. bacak', '7432, 14. bacak'], e: '7408’in çıkışı (3), 7432’nin girişine (1) bağlanır.' },
   { t: 'lojik-bb', q: 'A = 1, B = 1. LED yanmıyor. Hata nedir?', f: () => tahta(ARIZA[0].P(), { v: { A: 1, B: 1 }, ad: 'Arızalı devre' }), a: ['14. bacağın kablosu yok', 'LED ters takılmış', 'B’nin kablosu yok', 'Entegre ters takılmış'], e: '14. bacak +5 V hattına bağlanmamış.' },

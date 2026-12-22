@@ -176,6 +176,7 @@ export const KITAP11 = {
         'Lojik kapıların doğruluk tablosunu çıkarmak',
         'Lojik ifadeden devre, devreden ifade elde etmek',
         'Kapıları entegreyle kurup denemek',
+        'Lojik ifadeyi Karnaugh haritasıyla sadeleştirmek',
       ],
       bolumler: [
         { no: '1.1', title: 'Sayı Sistemleri', konular: ['sayi-sistemleri', 'ikilik-islem'] },
@@ -183,8 +184,9 @@ export const KITAP11 = {
         { no: '1.3', title: 'Lojik Entegreler', konular: ['lojik-entegre', 'lojik-seviye'] },
         { no: '1.4', title: 'Lojik Kapılar', konular: ['lojik', 've-degil', 'ozel-veya'] },
         { no: '1.5', title: 'Lojik Devreler', konular: ['lojik-devre', 'lojik-bb'] },
+        { no: '1.6', title: 'Karnaugh Haritaları', konular: ['sadelestirme', 'karno', 'karno-4'] },
       ],
-      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     },
     {
       no: 2, id: 'mk11-2', title: 'Mikrodenetleyici ve Programlama',

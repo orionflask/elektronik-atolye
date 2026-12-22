@@ -12,7 +12,7 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const kar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = rnd(0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const more = (b, h) => `<details class="st"><summary><span style="flex:1">Ek bilgi: ${b}</span><span class="chev">›</span></summary>${h}</details>`;
 // Üstü çizgili (değil) yazı
-const ov = (s) => `<i style="font-style:normal;border-top:2px solid;padding-top:1px;display:inline-block;line-height:1.15" title="değili">${s}</i>`;
+export const ov = (s) => `<i style="font-style:normal;border-top:2px solid;padding-top:1px;display:inline-block;line-height:1.15" title="değili">${s}</i>`;
 
 /* ===================== Kapılar ===================== */
 // bir: tek girişli, not: çıkışta yuvarlak

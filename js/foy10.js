@@ -4,6 +4,7 @@ import { pic, line, INK } from './topics-solder.js';
 import { tw } from './topics-sim.js';
 import { KP, IC, chipFig, govde, ucu } from './topics-lojik.js';
 import { foyTahta, bbCiz, sayiParca, toplaParca, parcalar, sema, DB } from './topics-lojikbb.js';
+import { harita, tabloFig } from './topics-karno.js';
 
 const BL = '#1f62a8', RED = '#c0392b', OR = '#e07b1f', YL = '#ffc928', GR = '#1c8a4c';
 const w = (d, on) => line(d, on ? OR : INK, 3);
@@ -34,16 +35,16 @@ function foy(no, o) {
     ver: 2,
     title: `${no} ile ${K.ad} Kapısı`, short: `Doğruluk tablosunu devreyle çıkarma`,
     amac: `${no} entegresiyle ${K.ad} kapısını kurup doğruluk tablosunu çıkarmak.`,
-    malzeme: [`${no === '4077' ? '4077' : `${no} (74LS${no.slice(2)} ya da 74HC${no.slice(2)})`} entegresi`, '5 V güç kaynağı', 'Breadboard', bir ? 'Üç bacaklı sürgülü anahtar' : 'İki tane üç bacaklı sürgülü anahtar', bir ? '2 LED' : '3 LED', `${bir && !o.up ? 2 : 3} tane 330 Ω direnç`, 'Multimetre', 'Bağlantı kabloları'],
+    malzeme: [`${no === '4077' ? '4077' : `${no} (74LS${no.slice(2)} ya da 74HC${no.slice(2)})`} entegresi`, '5 V güç kaynağı', 'Breadboard', bir ? 'Üç bacaklı sürgülü anahtar' : 'İki tane üç bacaklı sürgülü anahtar', bir ? '2 LED' : '3 LED', `${bir && !o.up ? 2 : 3} tane 330 Ω direnç`, 'Multimetre', 'Bağlantı kabloları'],
     warn: `${WARN}${o.warn ? ` ${o.warn}` : ''}`, start: 'İşe başla', tab: 'Yap', inputs: [], why: o.why || 'Çıkış gerilimi entegrenin ailesine göre değişir. 74HC’de 5 V’a yakın, 74LS’de 3 – 4 V çıkar.',
     rows: () => [
       list('Entegreyi tak', 'Entegre', 'Entegreyi breadboard’un <b>orta oluğunun</b> üstüne, çentiği solda tak. Beslemesini bağla. Üst ve alt besleme hatlarını birer kabloyla birleştir.' + (o.bos || ''), () => foyTahta(no, { i: 1 }), ['Kaynak kapalı', 'Çentik solda', '14. bacak +5 V hattında', '7. bacak GND hattında']),
       list('Girişleri bağla', 'Giriş', `Anahtarın <b>orta ucu</b> girişe gelir. Kenar uçların biri +5 V’a, öbürü GND’ye bağlanır.${bir ? '' : ` A <b>${gi[0]}</b>, B <b>${gi[1]}</b> numaralı bacaktır.`} Kabloyu yandaki boş sütundan geçir, LED için yer kalır.`, () => chipFig(no, { g: 0, l: bir ? { [gi[0]]: ['A', BL], ...BES } : { [gi[0]]: ['A', BL], [gi[1]]: ['B', BL], ...BES } }) + foyTahta(no, { i: 2 }), [`A anahtarının orta ucu ${gi[0]} numaralı bacakta`, ...(bir ? [] : [`B anahtarının orta ucu ${gi[1]} numaralı bacakta`]), 'Kenar uçlar +5 V ve GND’de']),
-      list(bir ? 'Giriş LED’ini bağla' : 'Giriş LED’lerini bağla', 'Giriş LED’i', `${bir ? 'Anahtarın' : 'Her anahtarın'} orta ucundan 330 Ω dirence, dirençten LED’in <b>uzun</b> bacağına git. Kısa bacak GND’ye. Giriş <b>1</b> olunca bu LED yanar.`, () => devFig(no) + foyTahta(no, { i: 3 }), bir ? ['Direnç A anahtarının orta ucunda', 'LED’in kısa bacağı GND’de'] : ['A anahtarının LED’i takılı', 'B anahtarının LED’i takılı', 'Kısa bacaklar GND’de']),
-      list('Çıkış LED’ini bağla', 'Çıkış LED’i', `<b>${c}</b> numaralı bacaktan 330 Ω dirence, dirençten LED’in <b>uzun</b> bacağına git. Kısa bacak GND’ye.`, () => devFig(no) + foyTahta(no, { i: 4 }), [`Direnç ${c} numaralı bacakta`, 'LED’in kısa bacağı GND’de', OK2]),
+      list(bir ? 'Giriş LED’ini bağla' : 'Giriş LED’lerini bağla', 'Giriş LED’i', `${bir ? 'Anahtarın' : 'Her anahtarın'} orta ucundan 330 Ω dirence, dirençten LED’in <b>uzun</b> bacağına git. Kısa bacak GND’ye. Giriş <b>1</b> olunca bu LED yanar.`, () => devFig(no) + foyTahta(no, { i: 3 }), bir ? ['Direnç A anahtarının orta ucunda', 'LED’in kısa bacağı GND’de'] : ['A anahtarının LED’i takılı', 'B anahtarının LED’i takılı', 'Kısa bacaklar GND’de']),
+      list('Çıkış LED’ini bağla', 'Çıkış LED’i', `<b>${c}</b> numaralı bacaktan 330 Ω dirence, dirençten LED’in <b>uzun</b> bacağına git. Kısa bacak GND’ye.`, () => devFig(no) + foyTahta(no, { i: 4 }), [`Direnç ${c} numaralı bacakta`, 'LED’in kısa bacağı GND’de', OK2]),
       ...(o.up ? [
         see('Dirençsiz dene', 'Pull-up yok', 'Kaynağı aç. A anahtarını <b>+5 V</b>’a al. Giriş LED’i yanar. <b>Çıkış</b> LED’ine bak.', () => devFig(no, [1]), LED, 'Bu devrede LED’in yanmaması gerekir. Bağlantıları ve entegrenin 7407 olduğunu kontrol et.', 2),
-        list('Pull-up ekle', 'Pull-up', `Kaynağı kapat. <b>${c}</b> numaralı bacak ile <b>+5 V</b> arasına 330 Ω direnç tak. Kaynağı aç.`, () => devFig(no, [], up) + foyTahta(no, up2), ['Direncin bir ucu +5 V’ta', `Öbür ucu ${c} numaralı bacakta`]),
+        list('Pull-up ekle', 'Pull-up', `Kaynağı kapat. <b>${c}</b> numaralı bacak ile <b>+5 V</b> arasına 330 Ω direnç tak. Kaynağı aç.`, () => devFig(no, [], up) + foyTahta(no, up2), ['Direncin bir ucu +5 V’ta', `Öbür ucu ${c} numaralı bacakta`]),
       ] : []),
       ...D.map((x, i) => gun(no, x, up, i || o.up ? '' : ' Önce kaynağı aç.')),
       ['Çıkış gerilimi', 'V', o.v || 4, 'Y = 1', `<b>${gv(ilk1)}</b> yap. ${c} numaralı bacak ile GND arasını ölç. Kademe: <b>DCV, 20 V</b>.`, () => devFig(no, ilk1, up), '', { range: o.r || [2.4, 5.2], far: 'Siyah prob GND’de mi? Çıkışın 1 olduğundan ve beslemenin 5 V olduğundan emin ol.' }],
@@ -137,7 +138,8 @@ const DA = DB.alarm, S11 = parcalar(DA), D3 = [0, 1, 2, 3, 4, 5, 6, 7].map((n) =
 const isFig = () => pic(320, 164, `${[['A', 'Kapı', 'açık = 1'], ['B', 'Sistem', 'kurulu = 1'], ['C', 'Panik butonu', 'basılı = 1']].map(([h, a, b], i) => `<rect x="6" y="${10 + i * 50}" width="138" height="42" rx="8" fill="#fff" stroke="${INK}" stroke-width="2.2"/>${tw(22, 37 + i * 50, h, 18, BL)}${tw(38, 28 + i * 50, a, 14, INK, 'start')}${tw(38, 45 + i * 50, b, 12, GR, 'start')}${line(`M144 ${31 + i * 50}H178`, INK, 3)}`).join('')}<rect x="178" y="14" width="56" height="134" rx="8" fill="#fbd3a6" stroke="${INK}" stroke-width="2.5"/>${tw(206, 92, '?', 34, INK)}${line('M234 81H262', INK, 3)}<circle cx="284" cy="81" r="20" fill="${YL}" stroke="${INK}" stroke-width="2.5"/>${tw(284, 87, 'Y', 17, INK)}${tw(284, 122, 'Alarm', 14, BL)}`, 'Kapı, sistem ve panik butonundan alarm');
 const kur11 = (i0, i) => () => sema(DA, S11, i, undefined, i0) + bbCiz(S11, { i0, i });
 const DUR = (v) => `Kapı <b>${v.A ? 'açık' : 'kapalı'}</b>, sistem <b>${v.B ? 'kurulu' : 'kurulu değil'}</b>, butona <b>${v.C ? 'basıldı' : 'basılmadı'}</b>.`;
-const bas11 = 8;
+const bas11 = 8, sekiz = () => D3.map((v, i) => see(`A = ${v.A}, B = ${v.B}, C = ${v.C}`, `${v.A} – ${v.B} – ${v.C}`, `${i ? '' : 'Kaynağı aç. '}${DUR(v)} Anahtarları buna göre ayarla, LED’e bak.`, () => sema(DA, S11), ['Alarm çalar (LED yanar)', 'Alarm çalmaz (LED sönük)'], 'Önce iki entegrenin beslemesini, sonra 7408’in 3. bacağından 7432’nin 1. bacağına giden kabloyu kontrol et.', F11(v) ? 1 : 2));
+const tablo8 = (m) => { const r = m.slice(bas11, bas11 + 8); if (!r.every((x) => x > 0)) return ''; const ok = r.every((x, i) => (x === 1 ? 1 : 0) === F11(D3[i])); return `${ok ? '' : '!'}<b>Senin doğruluk tablon</b><table class="tbl"><tr><th>Kapı</th><th>Sistem</th><th>Buton</th><th>Alarm</th></tr>${D3.map((v, i) => `<tr><td>${v.A}</td><td>${v.B}</td><td>${v.C}</td><td><b class="in">${r[i] === 1 ? 1 : 0}</b></td></tr>`).join('')}</table><span>${ok ? 'Devren isteği karşılıyor: Y = A · B + C.' : 'Tablo isteğe uymuyor. Kırmızı satırların bağlantısını yeniden dene.'}</span>`; };
 const FOY11 = {
   title: 'Panik Butonlu Alarm', short: 'Cümleden ifadeye, ifadeden çalışan devreye',
   amac: 'Verilen isteği lojik ifadeye çevirmek, devresini iki entegreyle kurup bütün durumlarda denemek.',
@@ -148,17 +150,42 @@ const FOY11 = {
     karma(see('İfadeyi bul', 'İfade', '<b>İstek:</b> Sistem kuruluyken kapı açılırsa alarm çalsın. Panik butonuna basılınca her durumda çalsın. Hangi ifade doğrudur?', isFig, ['Y = A · B + C', 'Y = (A + B) · C', 'Y = A · B · C'], '“Kapı açık <b>ve</b> sistem kurulu” A · B olur. “<b>Ya da</b> butona basıldı” + C olur.'), 1),
     karma(see('Durumları say', 'Kaç durum', 'Defterine 8 satırlık doğruluk tablosunu çıkar. Alarm kaç durumda çalar?', isFig, ['5', '3', '4'], 'C = 1 olan 4 satırda çalar. A = 1, B = 1, C = 0 satırını da ekle.'), 2),
     karma(see('Entegreleri seç', 'Entegreler', 'Y = A · B + C için hangi iki entegre gerekir?', isFig, ['7408 ve 7432', '7408 ve 7404', '7432 ve 7486'], 'Nokta VE KAPISI’dır (7408). Artı VEYA KAPISI’dır (7432).'), 0),
-    list('Entegreleri tak', 'Besleme', 'Sola <b>7408</b>, sağa <b>7432</b> tak, çentikler solda olsun. 14. bacaklar +5 V’a, 7. bacaklar GND’ye gider.', () => bbCiz(S11, { i0: 0, i: 2 }), ['Kaynak kapalı', 'Çentikler solda', 'İki 14. bacak da +5 V hattında', 'İki 7. bacak da GND hattında']),
+    list('Entegreleri tak', 'Besleme', 'Sola <b>7408</b>, sağa <b>7432</b> tak, çentikler solda olsun. 14. bacaklar +5 V’a, 7. bacaklar GND’ye gider.', () => bbCiz(S11, { i0: 0, i: 2 }), ['Kaynak kapalı', 'Çentikler solda', 'İki 14. bacak da +5 V hattında', 'İki 7. bacak da GND hattında']),
     list('Kapı ve sistem anahtarı', 'A ve B', '<b>A</b> kapıdaki sensörün, <b>B</b> alarm kurma anahtarının yerine geçer. Orta uçları 7408’in <b>1.</b> ve <b>2.</b> bacağına bağla.', kur11(3, 4), ['A, 7408’in 1. bacağında', 'B, 7408’in 2. bacağında', 'Kenar uçlar +5 V ve GND’de']),
     list('Kapıları birleştir', 'Ara kablo', '7408’in <b>3.</b> bacağı A · B sonucunu verir. Bunu 7432’nin <b>1.</b> bacağına bağla.', kur11(5, 5), ['7408 / 3 ile 7432 / 1 bağlı']),
     list('Panik butonu', 'C', '<b>C</b> anahtarı panik butonunun yerine geçer. Orta ucunu 7432’nin <b>2.</b> bacağına bağla.', kur11(6, 6), ['C, 7432’nin 2. bacağında', 'Kenar uçlar +5 V ve GND’de']),
     list('Alarm LED’i', 'Çıkış', '7432’nin <b>3.</b> bacağından 330 Ω dirence, dirençten LED’in <b>uzun</b> bacağına git. Kısa bacak GND’ye. LED alarmın yerine geçer.', kur11(7, 7), ['Direnç 7432’nin 3. bacağında', 'LED’in kısa bacağı GND’de', OK2]),
-    ...D3.map((v, i) => see(`A = ${v.A}, B = ${v.B}, C = ${v.C}`, `${v.A} – ${v.B} – ${v.C}`, `${i ? '' : 'Kaynağı aç. '}${DUR(v)} Anahtarları buna göre ayarla, LED’e bak.`, () => sema(DA, S11), ['Alarm çalar (LED yanar)', 'Alarm çalmaz (LED sönük)'], 'Önce iki entegrenin beslemesini, sonra 7408’in 3. bacağından 7432’nin 1. bacağına giden kabloyu kontrol et.', F11(v) ? 1 : 2)),
+    ...sekiz(),
     ['Ara nokta gerilimi', 'V', 4, 'A · B = 1', 'A = 1, B = 1, C = 0 yap. <b>7408’in 3. bacağı</b> ile GND arasını ölç. Kademe: <b>DCV, 20 V</b>.', () => sema(DA, S11), '', { range: [2.4, 5.2], far: 'Siyah prob GND’de mi? A ve B’nin +5 V tarafında olduğundan emin ol.' }],
   ],
-  extra: (m) => { const r = m.slice(bas11, bas11 + 8); if (!r.every((x) => x > 0)) return ''; const ok = r.every((x, i) => (x === 1 ? 1 : 0) === F11(D3[i])); return `${ok ? '' : '!'}<b>Senin doğruluk tablon</b><table class="tbl"><tr><th>Kapı</th><th>Sistem</th><th>Buton</th><th>Alarm</th></tr>${D3.map((v, i) => `<tr><td>${v.A}</td><td>${v.B}</td><td>${v.C}</td><td><b class="in">${r[i] === 1 ? 1 : 0}</b></td></tr>`).join('')}</table><span>${ok ? 'Devren isteği karşılıyor: Y = A · B + C.' : 'Tablo isteğe uymuyor. Kırmızı satırların bağlantısını yeniden dene.'}</span>`; },
+  extra: tablo8,
   learn: 'Bir devre dört adımda tasarlanır: <b>istek</b>, <b>ifade</b>, <b>tablo</b>, <b>devre</b>. Tablodaki her satırı denemeden devre bitmiş sayılmaz.',
   after: 'Kaynağı kapat, 7408 ile 7432’nin yerini değiştir. Kablolara dokunma. Devre bu kez (A + B) · C olur. Önce tablosunu tahmin et, sonra dene.',
   end: 'Kaynağı kapat, devreyi sök. Entegreleri iki ucundan <b class="in">eşit</b> kaldırarak çıkar.',
 };
-Object.assign(UYG10, { 9: FOY9, 10: FOY10, 11: FOY11 });
+
+/* ===================== 12. Sadeleştir ve kur ===================== */
+const ON12 = [1, 3, 5, 6, 7], g4 = { m: 1, v: 1 }, g2 = { m: 6, v: 6, renk: 1 };
+const FOY12 = {
+  title: 'Sadeleştir ve Kur', short: 'Karnaugh haritasıyla kısalt, iki entegreyle dene',
+  amac: 'Doğruluk tablosu verilen devreyi Karnaugh haritasıyla sadeleştirmek, kısa hâlini kurup bütün durumlarda denemek.',
+  malzeme: FOY11.malzeme.filter((x) => x !== 'Multimetre'), warn: FOY11.warn,
+  start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
+  rows: () => [
+    karma(see('Terimleri say', 'Terim sayısı', 'Bu tablo bir alarma ait. A kapı, B sistem, C panik butonudur. İfadeyi doğrudan tablodan yazarsan kaç <b>terim</b> olur?', () => tabloFig(3, ON12), ['5', '3', '8'], 'Çıkışı 1 olan her satır bir terim olur. 1’leri say.'), 1),
+    karma(see('Haritayı doldur', 'A = 0 satırı', 'Haritayı defterine çiz, tabloyu geçir. <b>A = 0</b> satırına soldan sağa ne yazılır?', () => harita(3, { bos: 1 }) + tabloFig(3, ON12).replace('<svg ', '<svg class="fy-bb" '), ['0 1 1 0', '0 1 0 1', '0 0 1 1'], 'Sütunlar 00, 01, <b>11</b>, <b>10</b> sırasındadır. Tablodaki son iki satır yer değiştirir.'), 0),
+    karma(see('Dörtlü grup', '1. grup', 'Mavi grubun içinde hangi harf <b>değişmiyor</b>? Grubun ifadesi nedir?', () => harita(3, { on: ON12, g: [g4] }), ['C', 'A', 'B'], 'A ve B değişiyor, atılır. C hep 1’dir.'), 2),
+    karma(see('İkili grup', '2. grup', 'Kırmızı grubun ifadesi nedir?', () => harita(3, { on: ON12, g: [g4, g2] }), ['A · B', 'A · C', 'B · C'], 'C değişiyor, atılır. A ve B hep 1’dir.'), 1),
+    karma(see('Sonucu yaz', 'İfade', 'İki grubu birleştir. En kısa ifade hangisidir?', () => harita(3, { on: ON12, g: [g4, g2] }), ['Y = A · B + C', 'Y = A · B · C', 'Y = (A + B) · C'], 'Grupların ifadeleri + ile toplanır.'), 0),
+    karma(see('Kapıları say', 'Kapı sayısı', 'Bu ifade <b>iki girişli</b> kapılarla kurulacak. Kaç kapı gerekir?', () => sema(DA, S11), ['2', '5', '7'], 'Bir VE KAPISI ve bir VEYA KAPISI yeter.'), 1),
+    list('Entegreleri tak', 'Besleme', 'Sola <b>7408</b>, sağa <b>7432</b> tak, çentikler solda olsun. 14. bacaklar +5 V’a, 7. bacaklar GND’ye gider.', () => bbCiz(S11, { i0: 0, i: 2 }), ['Kaynak kapalı', 'Çentikler solda', 'İki 14. bacak da +5 V hattında', 'İki 7. bacak da GND hattında']),
+    list('Girişleri bağla', 'Girişler', '<b>A</b> ve <b>B</b> anahtarını 7408’in 1. ve 2. bacağına bağla. 7408’in <b>3.</b> bacağını 7432’nin <b>1.</b> bacağına, <b>C</b> anahtarını <b>2.</b> bacağına bağla.', kur11(3, 6), ['A ve B, 7408’de', '7408 / 3 ile 7432 / 1 bağlı', 'C, 7432’nin 2. bacağında']),
+    list('LED’i bağla', 'Çıkış', '7432’nin <b>3.</b> bacağından 330 Ω dirence, dirençten LED’in <b>uzun</b> bacağına git. Kısa bacak GND’ye.', kur11(7, 7), ['Direnç 7432’nin 3. bacağında', 'LED’in kısa bacağı GND’de', OK2]),
+    ...sekiz(),
+  ],
+  extra: (m) => tablo8(m.slice(1)),
+  learn: 'Tablodan yazılan ifade <b>5 terimliydi</b>. Harita onu iki kapıya indirdi, tablo değişmedi. Daha az kapı, daha az kablo ve daha az hata demektir.',
+  after: 'Panik butonu yalnız sistem kuruluyken çalışsın. Yeni tabloyu ve haritayı çiz. Hangi ifade çıkıyor? İpucu: aynı iki entegre yeter.',
+  end: FOY11.end,
+};
+Object.assign(UYG10, { 9: FOY9, 10: FOY10, 11: FOY11, 12: FOY12 });
