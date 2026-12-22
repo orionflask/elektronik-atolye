@@ -71,9 +71,9 @@ const STEPS = [
 const stepPic = (i) => pic(320, 214, STEPS[i][3](), `${i + 1}. adım: ${STEPS[i][0]}`);
 // Sök bölümü de aynı düzeni kullanır. L: [ad, ne yapılır, not, çizim]
 const stepper = (L, i, draw, end) => `<div class="figure ld-fig">${draw(i)}</div>
+  <div class="btn-row"><button class="btn ghost" data-prev ${i ? '' : 'disabled'}>Geri</button><button class="btn" data-next>${i < L.length - 1 ? 'Sonraki adım' : end}</button></div>
   <div class="q-meta"><span><b>${L[i][0]}</b></span><span>Adım ${i + 1} / ${L.length}</span></div><div class="progress"><i style="width:${((i + 1) / L.length) * 100}%"></i></div>
-  <div class="ld-say" aria-live="polite"><p>${L[i][1]}</p><div class="tip"><span>${L[i][2]}</span></div></div>
-  <div class="btn-row"><button class="btn ghost" data-prev ${i ? '' : 'disabled'}>Geri</button><button class="btn" data-next>${i < L.length - 1 ? 'Sonraki adım' : end}</button></div>`;
+  <div class="ld-say" aria-live="polite"><p>${L[i][1]}</p><div class="tip"><span>${L[i][2]}</span></div></div>`;
 const bindStep = (P, i, n, go) => {
   $('[data-prev]', P).addEventListener('click', () => go(i - 1, i > 1 ? '[data-prev]' : '[data-next]'));
   $('[data-next]', P).addEventListener('click', () => go((i + 1) % n, '[data-next]'));

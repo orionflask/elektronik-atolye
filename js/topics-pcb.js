@@ -38,7 +38,7 @@ function card(k, o = {}) {
     if (o.pads) s += pad(X(244), 80) + pad(X(244), 120);
     else s += `<circle cx="${X(244)}" cy="94" r="13" fill="${o.lit ? '#fff3c4' : '#ff8a80'}" fill-opacity="${o.lit ? 1 : 0.7}"/>`;
   }
-  if (o.names) s += `${C.R.map(([n, a, b, y]) => t(X((a + b) / 2), y - 14, n, 'middle', fs)).join('')}${t(X(244), 146 + fs * 0.6, 'LED', 'middle', fs)}`;
+  if (o.names) s += `${C.R.map(([n, a, b, y]) => t(X((a + b) / 2), y - 17, n, 'middle', fs)).join('')}${t(X(244), 146 + fs * 0.6, 'LED', 'middle', fs)}`;
   if (o.sign ?? o.names) s += `${t(X(30), C.jp + fs * 0.35, '+', 'middle', fs + 4)}${t(X(30), 136 + fs * 0.35, '−', 'middle', fs + 4)}`;
   return s;
 }
@@ -60,12 +60,12 @@ const VIEW = [
 const mini = (b, n) => pic(150, 92, `<rect x="8" y="8" width="134" height="76" rx="5" fill="${BOARD}"/>${b}`, n);
 const tr = (d, w = 8) => `<path d="${d}" stroke="${CU}" stroke-width="${w}"/>`;
 const TERMS = [
-  ['Ped', 'Bacağın lehimlendiği bakır ada.', pad(75, 46, 22, 7)],
+  ['Ped (pad)', 'Bacağın lehimlendiği bakır ada.', pad(75, 46, 22, 7)],
   ['Yol', 'Pedleri bağlayan bakır çizgi.', tr('M30 62H70L100 32H122', 10) + pad(30, 62, 11) + pad(122, 32, 11)],
   ['Delik', 'Bacağın geçtiği yer. Pedin ortasında açılır.', `${pad(75, 46, 24, 10)}<circle cx="75" cy="46" r="10" fill="#2c3033"/>`],
   ['Atlama teli', 'Yolun geçemediği yerde, üstten takılan tel.', `${tr('M75 10V82', 10)}${pad(30, 46, 11)}${pad(120, 46, 11)}${line('M30 46Q75 14 120 46', '#1d3d5e', 7)}${line('M30 46Q75 14 120 46', '#4f86bd', 4)}`],
 ];
-const TANI = `<p><b>Patern</b>, devre şemasının bakır yollara dönüştürülmüş çizimidir. Kartta breadboard ve kablo kalmaz, bağlantıyı bu yollar yapar.</p>
+const TANI = `<p><b>Baskı devre (PCB)</b>, elemanları bakır yollarla birbirine bağlayan karttır. <b>Patern</b>, devre şemasının bu bakır yollara dönüştürülmüş çizimidir.</p>
   <h3>Aynı devre, üç görünüş</h3><div id="pcV"></div>
   <h3>Dört terim</h3><div class="bj-two ld-tools">${TERMS.map(([n, d, b]) => `<figure>${mini(b, n)}<figcaption><b>${n}</b>${d}</figcaption></figure>`).join('')}</div>`;
 function mountView(P) {
@@ -86,7 +86,7 @@ const PAIR = () => `${at(3, 62, 0.48, card('seri', { pads: 1, tracks: 1, names: 
 const mid = (b) => `<g transform="translate(0 7)">${b}</g>`;
 const STEPS = [
   ['Şemayı çiz', 'Devrenin şemasını çiz. Her elemana <b>ad ver</b>.', 'Adlar sonra yerleşimde ve kontrolde işine yarar.', () => mid(SCHEMA)],
-  ['Elemanları yerleştir', 'Elemanları plakete <b>üstten bakar gibi</b> diz.', 'Şemadaki sıraya yakın dizersen yollar kısa olur ve kesişmez.', () => mid(card('seri', { parts: 1, names: 1 }))],
+  ['Elemanları yerleştir', 'Önce <b>plaketin boyutunu</b> belirle. Sonra elemanları <b>üstten bakar gibi</b> diz.', 'Şemadaki sıraya yakın dizersen yollar kısa olur ve kesişmez.', () => mid(card('seri', { parts: 1, names: 1 }))],
   ['Pedleri işaretle', 'Milimetrik kâğıtta her bacağın yerine bir <b>ped</b> çiz.', 'Pedlerin arası, elemanın bacak aralığı kadar olmalı. Elemanı kâğıda koyup ölç.', () => mid(card('seri', { pads: 1, names: 1, grid: 1 }))],
   ['Yolları çiz', 'Şemada bağlı olan pedleri <b>yollarla birleştir</b>.', 'Köşeleri eğik dön. Yollar kesişmesin.', () => mid(card('seri', { pads: 1, tracks: 1, names: 1, grid: 1 }))],
   ['Şemayla karşılaştır', 'Şemadaki her bağlantıyı paternde bul. Burada <b>3 bağlantı</b> var.', 'Fazla yol kısa devre, eksik yol açık devre yapar.', CHECK],
@@ -100,6 +100,7 @@ function mountDraw(P) {
 
 /* ---------- Kurallar ---------- */
 const res = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">${line('M-26 0H26', '#7d8589', 3)}<rect x="-15" y="-7" width="30" height="14" rx="5" fill="#e2c48d" stroke="#7a5b24" stroke-width="1.600"/>${pad(-28, 0, 6, 2.2)}${pad(28, 0, 6, 2.2)}</g>`;
+const VIDA = (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="#fff" stroke="${INK}" stroke-width="2"/>${line(`M${x - 4} ${y}H${x + 4}M${x} ${y - 4}V${y + 4}`, INK, 1.8)}`;
 const RULE = {
   kes: { n: 'Kesişme', bad: 'Yollar kesişiyor', rule: 'Yollar kesişmez', why: 'Kesişen yollar birleşir, kısa devre olur', more: 'Etrafından dolaş. Olmuyorsa atlama teli kullan',
     d: [`${tr('M34 46H104')}${tr('M70 20V72')}${pad(34, 46)}${pad(104, 46)}${pad(70, 20)}${pad(70, 72)}`, `${tr('M26 46H96')}${tr('M62 20H112L128 34V58L112 72H62')}${pad(26, 46)}${pad(96, 46)}${pad(62, 20)}${pad(62, 72)}`] },
@@ -107,12 +108,14 @@ const RULE = {
     d: [`<path d="M28 26H114V68" stroke="${CU}" stroke-width="10" stroke-linejoin="miter"/>${pad(28, 26)}${pad(114, 68)}`, `${tr('M28 26H90L114 48V68', 10)}${pad(28, 26)}${pad(114, 68)}`] },
   ara: { n: 'Aralık', bad: 'Yollar çok yakın', rule: 'Yollar arası en az 0,5 – 1 mm', why: 'Yakın yollar arasında bakır ya da lehim kalabilir', more: 'Yer varsa arayı daha da aç',
     d: [`${tr('M28 22L52 41H98L122 22')}${tr('M28 70L52 51H98L122 70')}${pad(28, 22)}${pad(122, 22)}${pad(28, 70)}${pad(122, 70)}`, `${tr('M28 22H122')}${tr('M28 70H122')}${pad(28, 22)}${pad(122, 22)}${pad(28, 70)}${pad(122, 70)}`] },
-  kal: { n: 'Kalınlık', bad: 'Yol çok ince', rule: 'Yol en az 0,3 – 0,5 mm', why: 'İnce yol ısınır ya da erirken kopar', more: 'Besleme ve toprak yollarını daha kalın çiz',
+  kal: { n: 'Kalınlık', bad: 'Yol çok ince', rule: 'Yol en az 0,3 – 0,5 mm', why: 'İnce yol ısınır ya da erirken kopar', more: 'Besleme ve toprak yollarını kalın ve kısa çiz',
     d: [`${tr('M28 46H122', 2)}${pad(28, 46, 12)}${pad(122, 46, 12)}`, `${tr('M28 46H122', 14)}${pad(28, 46, 12)}${pad(122, 46, 12)}`] },
   ped: { n: 'Ped', bad: 'Ped çok küçük', rule: 'Ped çapı en az 2 mm', why: 'Küçük pede lehim tutmaz, delinirken kopar', more: 'Deliğin çevresinde bolca bakır kalsın',
     d: [`${tr('M28 46H122')}${pad(28, 46, 6, 4.5)}${pad(122, 46, 6, 4.5)}`, `${tr('M28 46H122')}${pad(28, 46, 15, 4.5)}${pad(122, 46, 15, 4.5)}`] },
   duz: { n: 'Düzen', bad: 'Elemanlar dağınık', rule: 'Aynı tür elemanlar paralel durur', why: 'Düzenli kartta takmak ve hata aramak kolaydır', more: 'Ayarlı elemanları kartın kenarına koy',
     d: [`${res(46, 34, -32)}${res(102, 34, 48)}${res(76, 68, 8)}`, `${res(75, 22, 0)}${res(75, 46, 0)}${res(75, 70, 0)}`] },
+  mon: { n: 'Montaj', bad: 'Yol vida deliğinden geçiyor', rule: 'Vida deliklerinin çevresi boş kalır', why: 'Metal vida bakır yola değerse kısa devre yapar', more: 'Trafoyu doğrudan plakete takma, kutuya sabitle',
+    d: [`${tr('M34 66V38L50 22H122')}${pad(34, 66)}${pad(122, 22)}${VIDA(50, 22)}${VIDA(122, 68)}`, `${tr('M50 66H72L98 40V24')}${pad(50, 66)}${pad(98, 24)}${VIDA(24, 24)}${VIDA(126, 68)}`] },
 };
 const rulePic = (k, i = 0) => mini(RULE[k].d[i], i ? 'Doğru çizim' : 'Yanlış çizim');
 function mountRule(P) {
@@ -147,7 +150,7 @@ const AYNA = `<p>Elemanlar plaketin bir yüzünde, bakır yollar <b>öbür yüz�
   <h3>Aynasını almazsan</h3>
   <div class="bj-two ld-tools pc-pair"><figure>${trans('ECB')}<figcaption class="yes">✓ Ayna alındı</figcaption></figure><figure>${trans('BCE')}<figcaption class="no">✗ Ayna alınmadı</figcaption></figure></div>
   <p>Üstte transistörün bacakları, altta kartın yolları var. Ayna alınmazsa <b>E ile B yer değiştirir</b>, devre çalışmaz.</p>
-  <details class="fold"><summary>Ek bilgi: ütüleme yöntemi</summary><p>Ütülemede kâğıt, plaketin üstüne <b>ters kapanır</b>. Bu yüzden görüntü kendiliğinden döner.</p><p>Üstten görünüş çizimini kâğıda olduğu gibi basarsın. Ayrıca aynasını alırsan iki kez dönmüş olur.</p><p>Her yöntemde son kontrol aynıdır: <b>bakır yüzdeki yollar, üstten çizimin aynası olmalı</b>.</p></details>`;
+  <details class="fold"><summary>Ek bilgi: ütüleme yöntemi</summary><p>Ütülemede kâğıt, plaketin üstüne <b>ters kapanır</b>. Bu yüzden görüntü kendiliğinden döner.</p><ul class="ld-ul"><li>Çizim <b>üstten</b> yapıldıysa: olduğu gibi basılır.</li><li>Çizim <b>bakır yüzden</b> yapıldıysa: aynası alınıp basılır.</li></ul><p>Her yöntemde son kontrol aynıdır: <b>bakır yüzdeki yollar, üstten çizimin aynası olmalı</b>.</p></details>`;
 
 /* ---------- Alıştırma ---------- */
 const FIX = [
@@ -156,6 +159,10 @@ const FIX = [
   ['Hangi yollar daha kalın çizilir?', 'Besleme ve toprak', ['Sinyal yolları', 'En kısa yollar'], 'Bu yollardan daha çok akım geçer.'],
   ['Paternde bir yol eksik. Devrede ne olur?', 'Açık devre', ['Kısa devre', 'Hiçbir şey'], 'Akım o bağlantıdan geçemez.'],
   ['Ped çapı en az ne kadar olmalı?', '2 mm', ['0,2 mm', '0,5 mm', '20 mm'], 'Delinince çevresinde lehim için bakır kalır.'],
+  ['Direnç ve diyot karta genellikle nasıl takılır?', 'Yatay', ['Dikey', 'Bakır yüze'], 'Transistör ve kondansatör ise dikey takılır.'],
+  ['Kart kutuya vidalanacak. Paternde ne yaparsın?', 'Vida delikleri için boş yer bırakırım', ['Yolları deliklerin üstünden geçiririm', 'Pedleri küçültürüm'], 'Vida bakır yola değmemelidir.'],
+  ['Paternde köşeler nasıl dönülür?', '45° eğik ya da kavisli', ['90° dik', 'Yol kesilerek'], 'Dik köşe bakır erirken incelip kopabilir.'],
+  ['Paternin aynası neden alınır?', 'Yollar elemanların karşı yüzündedir', ['Yollar kısalır', 'Bakır daha çabuk erir', 'Lehim daha iyi tutar'], 'Kart çevrilince sağ ile sol yer değiştirir.'],
   ['Trimpot kartın neresine konur?', 'Kenarına', ['Ortasına', 'Bakır yüzüne'], 'Ayar yaparken kolay ulaşılır.'],
 ];
 // Ayna sorusu: aynası, aynısı ve 180° dönmüşü

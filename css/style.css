@@ -746,7 +746,8 @@ article:has([data-p="nedir"]:not([hidden]) [data-ndp="a"]:not([hidden])) ~ .bb-n
 .ld-tools svg { display: block; margin: 0 auto 6px; }
 .ld-ul { margin: 6px 0 0; padding-left: 1.2em; }
 .ld-ul b { display: inline !important; }
-.ld-say { min-height: 11em; }
+.ld-fig + .btn-row { margin-bottom: 16px; }
+.ld-say { min-height: 8em; }
 #ldB .kr-rows li { grid-template-columns: 5.6em 1fr; }
 #ldB .kr-rows li b { font-size: 1.05rem; }
 
