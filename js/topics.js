@@ -21,6 +21,7 @@ import { NOK_TOPIC } from './topics-nokia.js';
 import { DC_TOPIC, STEP_TOPIC, SERVO_TOPIC } from './topics-mot.js';
 import { HAB_TOPIC, BT_TOPIC, IR_TOPIC, RF_TOPIC } from './topics-hab.js';
 import { WIFI_TOPIC, ROB_TOPIC } from './topics-wifi.js';
+import { SAYI_TOPIC, ISLEM_TOPIC, CEVIR_TOPIC, ONALTI_TOPIC } from './topics-sayi.js';
 import { KABL_TOPIC, IVME_TOPIC, CIZGI_TOPIC } from './topics-kabl.js';
 import { ISI_TOPIC, PIR_TOPIC, MES_TOPIC } from './topics-algi.js';
 import { RELAY_TOPIC } from './topics-relay.js';
@@ -265,6 +266,10 @@ const ALL = [
   RF_TOPIC,
   WIFI_TOPIC,
   ROB_TOPIC,
+  SAYI_TOPIC,
+  ISLEM_TOPIC,
+  CEVIR_TOPIC,
+  ONALTI_TOPIC,
   KABL_TOPIC,
   IVME_TOPIC,
   CIZGI_TOPIC,

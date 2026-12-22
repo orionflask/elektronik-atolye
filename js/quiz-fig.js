@@ -33,6 +33,7 @@ import { lmFig, ldrFig, pirFig, mesFig } from './topics-algi.js';
 import { nokFig } from './topics-nokia.js';
 import { hFig, l298, bobFig, stPin, svFig, svPin } from './topics-mot.js';
 import { nodFig, webFig, SAY, harFig, drvFig } from './topics-wifi.js';
+import { bitFig as ikiFig, grupFig, acFig, islFig, bolFig as bol2Fig } from './topics-sayi.js';
 import { nrfPin, verFig, turFig as radFig, mpuPin, egFig, qtrFig, qtrPin, yansiFig } from './topics-kabl.js';
 import { turFig, sigFig as uartFig, bolFig, irFig, rfFig, rfPin } from './topics-hab.js';
 import { linkFig } from './topics-seri.js';
@@ -631,4 +632,29 @@ export const QF = [
   { t: 'cizgi-izleyen', q: 'Konum 3500 okundu. Hata kaçtır?', f: () => qtrFig(3.5), a: ['0', '3500', '7000', '−3500'], e: 'Çizgi tam ortadadır.' },
   { t: 'cizgi-izleyen', q: 'KP çok büyükse robot ne yapar?', a: ['Zikzak çizer', 'Hiç dönmez', 'Durur', 'Geri gider'], e: 'Küçük hataya bile sert döner.' },
   { t: 'cizgi-izleyen', q: 'Bu programda neden Uno yerine Nano kullanılır?', f: () => qtrPin(), a: ['Sekiz analog pini vardır', 'Wi-Fi’si vardır', '3,3 V ile çalışır', 'Motor sürücüsü vardır'], e: 'Uno’da altı analog pin vardır.' },
+  // 11. sınıf 1. birim: sayı sistemleri
+  { t: 'sayi-sistemleri', q: '1 byte kaç bittir?', a: ['8', '4', '16', '2'], e: '4 bit nibble, 8 bit byte, 16 bit word adını alır.' },
+  { t: 'sayi-sistemleri', q: 'Onaltılık sistemde B harfi hangi sayıdır?', a: ['11', '10', '12', '13'], e: 'A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.' },
+  { t: 'sayi-sistemleri', q: 'Hangisi ikilik sistemde yazılmış bir sayı olabilir?', a: ['1101', '1201', '1A01', '1091'], e: 'İkilik sistemde yalnız 0 ve 1 vardır.' },
+  { t: 'sayi-sistemleri', q: 'İkilik sayının en sağındaki basamağa ne denir?', f: () => ikiFig('10110010', { on: 7 }), a: ['LSB', 'MSB', 'Nibble', 'Taban'], e: 'LSB en düşük değerli bittir, ağırlığı 1’dir.' },
+  { t: 'sayi-sistemleri', q: '8 bitle yazılabilen en büyük sayı kaçtır?', f: () => ikiFig('11111111', { w: 1 }), a: ['255', '256', '128', '99'], e: 'Bütün ağırlıkların toplamı 255’tir.' },
+  { t: 'sayi-sistemleri', q: 'Onaltılık 2F onluk sistemde kaçtır?', f: () => ikiFig('2F', { w: 1, g: 16 }), a: ['47', '215', '32', '17'], e: '2 × 16 + 15 = 47.' },
+  { t: 'ikilik-islem', q: 'Bu toplamanın sonucu kaçtır?', f: () => islFig(5, 3, '+', 0), a: ['1000', '112', '110', '1010'], e: 'Onlukta 5 + 3 = 8.' },
+  { t: 'ikilik-islem', q: 'Bu toplamanın sonucu kaçtır?', f: () => islFig(12, 7, '+', 0), a: ['10011', '10001', '1011', '10111'], e: 'Onlukta 12 + 7 = 19.' },
+  { t: 'ikilik-islem', q: 'Bu çıkarmanın sonucu kaçtır?', f: () => islFig(10, 3, '−', 0), a: ['111', '101', '1001', '110'], e: 'Onlukta 10 − 3 = 7.' },
+  { t: 'ikilik-islem', q: 'Bu çıkarmanın sonucu kaçtır?', f: () => islFig(12, 5, '−', 0), a: ['111', '1001', '1101', '110'], e: 'Onlukta 12 − 5 = 7.' },
+  { t: 'ikilik-islem', q: 'İkilik sistemde 1 + 1 işlemi nasıl yapılır?', a: ['0 yazılır, elde 1 olur', '2 yazılır', '1 yazılır, elde 1 olur', '1 yazılır, borç alınır'], e: 'Toplam 2’dir, ikilik yazılışı 10’dur.' },
+  { t: 'ikilik-islem', q: '0 − 1 işleminde soldan alınan borç bu basamağa kaç olarak gelir?', a: ['2', '1', '10', '8'], e: 'Soldaki basamağın ağırlığı 2 katıdır. 2 − 1 = 1 olur.' },
+  { t: 'onluk-ikilik', q: 'Onluk 25 ikilik sistemde nasıl yazılır?', a: ['11001', '10011', '11010', '10101'], e: '16 + 8 + 1 = 25.' },
+  { t: 'onluk-ikilik', q: 'Bu ikilik sayı onluk sistemde kaçtır?', f: () => ikiFig('10110'), a: ['22', '26', '20', '13'], e: '16 + 4 + 2 = 22.' },
+  { t: 'onluk-ikilik', q: 'Bu bölmenin sonucu olan ikilik sayı hangisidir?', f: () => bol2Fig(11, 3), a: ['1011', '1101', '1110', '1001'], e: 'Son bölmede 1 : 2 = 0, kalan 1’dir. Kalanlar aşağıdan yukarı okunur: 1011.' },
+  { t: 'onluk-ikilik', q: '2’ye bölme yönteminde ilk kalan hangi basamaktır?', a: ['En sağdaki (LSB)', 'En soldaki (MSB)', 'Ortadaki', 'Sonuca yazılmaz'], e: 'Kalanlar aşağıdan yukarı okunduğu için ilk kalan en sağa gelir.' },
+  { t: 'onluk-ikilik', q: 'İkilik sayıda sağdan 5. basamağın ağırlığı kaçtır?', a: ['16', '5', '10', '32'], e: 'Ağırlıklar sağdan sola 1, 2, 4, 8, 16 diye gider.' },
+  { t: 'onluk-ikilik', q: 'Onluk 32 ikilik sistemde kaç basamaklıdır?', a: ['6', '5', '4', '32'], e: '32 = 100000. Ağırlıklar 32, 16, 8, 4, 2, 1.' },
+  { t: 'onaltilik', q: 'Bu ikilik sayı onaltılık sistemde nasıl yazılır?', f: () => grupFig('10101111', 0), a: ['AF', 'FA', 'BF', 'AE'], e: '1010 = A, 1111 = F.' },
+  { t: 'onaltilik', q: 'Bu onaltılık sayı ikilik sistemde nasıl yazılır?', f: () => acFig('C5', 0), a: ['1100 0101', '0101 1100', '1101 0101', '1100 0110'], e: 'C = 1100, 5 = 0101.' },
+  { t: 'onaltilik', q: 'İkilikten onaltılığa çevirirken bitler nasıl gruplanır?', a: ['Sağdan dörderli', 'Soldan dörderli', 'Sağdan üçerli', 'Soldan ikişerli'], e: 'Solda eksik kalan yer 0 ile tamamlanır.' },
+  { t: 'onaltilik', q: 'Onaltılık bir basamak kaç bite karşılık gelir?', a: ['4', '2', '8', '16'], e: '4 bitle 0 – 15 arası yazılır.' },
+  { t: 'onaltilik', q: 'İkilik 111101 onaltılık sistemde nasıl yazılır?', a: ['3D', 'F1', '7D', 'D3'], e: 'Sağdan gruplanır: 0011 1101. 0011 = 3, 1101 = D.' },
+  { t: 'onaltilik', q: 'Arduino programında 0x1A sayısının değeri kaçtır?', a: ['26', '110', '16', '10'], e: '0x onaltılık olduğunu gösterir. 1 × 16 + 10 = 26.' },
 ];

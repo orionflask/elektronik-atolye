@@ -166,7 +166,25 @@ export const KITAP11 = {
   title: 'Mikrodenetleyici ve Kodlama',
   alan: 'Elektrik-Elektronik Teknolojisi Alanı',
   birimler: [
-    { no: 1, title: 'Sayı Sistemleri ve Lojik Kapılar' },
+    {
+      no: 1, id: 'mk11-1', title: 'Sayı Sistemleri ve Lojik Kapılar',
+      hedefler: [
+        'Onluk, ikilik ve onaltılık sayıları tanımak',
+        'İkilik sayılarla toplama ve çıkarma yapmak',
+        'Sayıları bir sistemden öbürüne çevirmek',
+        'Lojik entegreleri tanımak, bacaklarını bulmak',
+        'Lojik kapıların doğruluk tablosunu çıkarmak',
+        'Lojik ifadeden devre, devreden ifade elde etmek',
+      ],
+      bolumler: [
+        { no: '1.1', title: 'Sayı Sistemleri', konular: ['sayi-sistemleri', 'ikilik-islem'] },
+        { no: '1.2', title: 'Sayı Sistemlerinin Dönüşümü', konular: ['onluk-ikilik', 'onaltilik'] },
+        { no: '1.3', title: 'Lojik Entegreler', konular: [], bekle: ['Lojik Entegreler', 'Lojik Seviyeler'] },
+        { no: '1.4', title: 'Lojik Kapılar', konular: [], bekle: ['Lojik Kapılar', 'VE DEĞİL ve VEYA DEĞİL', 'ÖZEL VEYA Kapıları'] },
+        { no: '1.5', title: 'Lojik Devreler', konular: [], bekle: ['Lojik İfade ve Devre'] },
+      ],
+      uygulamalar: [],
+    },
     {
       no: 2, id: 'mk11-2', title: 'Mikrodenetleyici ve Programlama',
       hedefler: [
