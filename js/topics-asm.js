@@ -25,14 +25,24 @@ const top = (o) => at(OX, OY, S, card('seri', { parts: 1, names: 1, fs: 20, ...o
 /* ---------- Tak ---------- */
 const drill = `<path d="M0 134H320V166H0Z" fill="${BOARD}" stroke="#8f7740" stroke-width="1.500"/><rect x="30" y="126" width="90" height="8" fill="${CU}"/><rect x="150" y="126" width="120" height="8" fill="${CU}"/><rect x="66" y="126" width="12" height="40" fill="#f7f5ef"/>${t(72, 190, 'Delik', 'middle', 15)}<path d="M206 150L200 142V74H212V142Z" fill="${SILVER}" stroke="#59646b" stroke-width="1.500"/>${line('M200 92l12 -8M200 106l12 -8M200 120l12 -8M200 134l12 -8', '#59646b', 2)}<path d="M188 46H224L216 76H196Z" fill="#59646b"/><rect x="172" y="-10" width="68" height="58" rx="8" fill="#2f8f6a" stroke="#1b5a42" stroke-width="2"/>${t(120, 112, 'Bakır', 'end', 15)}`;
 const cutter = `<g transform="translate(176 62)"><path d="M0 0L34 -16L46 -2L34 2Z" fill="${SILVER}" stroke="#59646b" stroke-width="1.500"/><path d="M0 6L34 20L46 8L34 2Z" fill="#8b9499" stroke="#59646b" stroke-width="1.500"/><path d="M42 -8Q88 -34 138 -32M42 12Q88 40 138 38" stroke="#c0392b" stroke-width="13"/></g>`;
+// Kart dışı elemanlar: trafo, potansiyometre, anahtar. Uçlardaki koyu parçalar yalıtım makaronu
+const klem = (Y) => `<rect x="192" y="${Y[0] - 9}" width="22" height="${Y[Y.length - 1] - Y[0] + 18}" rx="3" fill="#4f9a6a" stroke="#1b5a42" stroke-width="1.800"/>${Y.map((y) => `<circle cx="203" cy="${y}" r="5" fill="#d7dcdf" stroke="#59646b" stroke-width="1.200"/>`).join('')}`;
+const cable = (x, y, c) => `${line(`M${x} ${y}H203`, c, 3.5)}<rect x="${x - 2}" y="${y - 4}" width="20" height="8" rx="2" fill="#2c3033"/>`;
+const outer = `<rect x="182" y="8" width="128" height="198" rx="6" fill="${BOARD}" stroke="#8f7740" stroke-width="2"/>${klem([26, 44])}${klem([92, 106, 120])}${klem([161, 179])}
+  <rect x="236" y="30" width="58" height="30" rx="4" fill="#2c3033"/>${line('M244 66V60M258 66V60M272 66V60M286 66V60M244 24V30M258 24V30M272 24V30M286 24V30', '#8b9499', 3)}<circle cx="264" cy="106" r="20" fill="#274a74" stroke="#16304e" stroke-width="2"/><path d="M276 90a20 20 0 0 1 0 32Z" fill="#cdd9e6"/>${line('M232 164H298', '#8b9499', 3)}<rect x="244" y="155" width="42" height="18" rx="7" fill="#e2c48d" stroke="#7a5b24" stroke-width="1.800"/>
+  ${cable(98, 26, '#2f5f8f')}${cable(98, 44, '#2f5f8f')}${cable(92, 92, '#c0392b')}${cable(92, 106, '#12855a')}${cable(92, 120, '#23282b')}${cable(98, 161, '#c0392b')}${cable(98, 179, '#c0392b')}
+  <rect x="34" y="12" width="64" height="44" rx="3" fill="#8b9499" stroke="#59646b" stroke-width="2"/><rect x="46" y="6" width="40" height="56" rx="4" fill="#d98a3a" stroke="#8d5216" stroke-width="2"/>${line('M46 18H86M46 28H86M46 38H86M46 48H86', '#8d5216', 1.5)}${t(66, 76, 'Trafo')}
+  <g transform="translate(0 6)"><rect x="78" y="82" width="16" height="36" rx="2" fill="#8b9499"/><circle cx="66" cy="100" r="19" fill="#59646b" stroke="#2c3033" stroke-width="2"/><circle cx="66" cy="100" r="9" fill="#d7dcdf" stroke="#2c3033" stroke-width="1.500"/>${line('M66 100L72 93', INK, 2.5)}</g>${t(74, 140, 'Potansiyometre')}
+  <g transform="translate(0 5)"><rect x="38" y="148" width="60" height="34" rx="4" fill="#2c3033"/><path d="M46 154H68V176H46Z" fill="#c0392b"/><path d="M68 154H90V176H68Z" fill="#8e1f17"/></g>${t(66, 203, 'Anahtar')}`;
 const inner = (k) => joint(k, 1).replace(/^<svg[^>]*>/, '').replace('</svg>', '');
 const PUT = [
   ['Del', `Pedlerin ortasını ${nb('0,8 – 1 mm')} <b>matkap ucuyla</b> del.`, 'Gözlük tak. Önce pedin ortasını sivri uçla işaretle ki matkap kaymasın.', () => drill],
   ['Temizle', 'Deliklerin çapağını <b>ince zımparayla</b> al, tozunu sil.', 'Parlak bakıra lehim daha iyi tutar.', () => `${at(0, 7, 1, face(DONE))}<g transform="rotate(-14 190 108)"><rect x="152" y="70" width="84" height="66" rx="5" fill="#8a5a3a" stroke="#5c3a22" stroke-width="2"/><rect x="160" y="70" width="76" height="66" rx="5" fill="#c9a27c" stroke="#5c3a22" stroke-width="2"/></g>`],
-  ['Yolları ölç', 'Multimetreyi buzzer kademesine al. Probları <b>aynı yolun iki ucuna</b> değdir: ötmeli.', 'Yan yana iki yol arasında <b class="in">ötmemeli</b>. Öterse aradaki bakırı kazı.', () => probes(PADS[5], PADS[4], 1)],
-  ['Elemanları tak', 'Elemanları <b>bakırsız yüzden</b> geçir. Önce alçak, sonra yüksek olanları tak.', 'Kutuplu elemanların yönüne bak. Resimleri aşağıda.', () => at(0, 7, 1, card('seri', { parts: 1, names: 1 }))],
+  ['Yolları ölç', 'Multimetreyi buzzer kademesine al. Probları <b>aynı yolun iki ucuna</b> değdir: ötmeli.', 'Yan yana iki yol arasında <b class="in">ötmemeli</b>. Öterse aradaki bakırı <b class="in">maket bıçağıyla</b> kazı.', () => probes(PADS[5], PADS[4], 1)],
+  ['Elemanları tak', 'Elemanları <b>bakırsız yüzden</b> geçir. Önce alçak, sonra yüksek olanları tak.', 'Eleman plakete tam otursun. Bacaklarını hafifçe kıvır ki düşmesin. Kutupluların yönü aşağıda.', () => at(0, 7, 1, card('seri', { parts: 1, names: 1 }))],
   ['Lehimle', 'Kartı çevir, her pedi <b>bakır yüzden</b> lehimle.', 'Adımlar Lehimleme konusunda.', () => at(0, 7, 1, face({ ...DONE, tin: 1 }))],
   ['Bacakları kes', 'Fazla bacağı <b>lehimin hemen üstünden</b> yan keskiyle kes.', 'Lehimi kesme. Parça fırlar, gözlük tak.', () => `${at(0, 0, 1, inner('iyi').replace(/<rect x="\d+" y="50" width="232"/, '<rect x="0" y="0" width="320"'))}${cutter}`],
+  ['Dış elemanları bağla', 'Trafo, potansiyometre ve anahtar gibi kart dışındaki elemanları <b>kablolarla</b> bağla.', 'Açık uç bırakma, uçları yalıt.', () => outer],
 ];
 const mini = (b, n) => pic(150, 92, b, n);
 const POL = [
@@ -41,7 +51,7 @@ const POL = [
   ['Elektrolitik kondansatör', 'Şeritli taraf ve kısa bacak eksi.', `${line('M64 58V88', '#8b9499', 4)}${line('M86 58V78', '#8b9499', 4)}<rect x="48" y="6" width="54" height="54" rx="5" fill="#274a74" stroke="#16304e" stroke-width="2"/><rect x="82" y="7" width="15" height="52" fill="#cdd9e6"/>${t(89.5, 28, '−', 'middle', 17)}${t(89.5, 48, '−', 'middle', 17)}${t(46, 82, '+', 'middle', 18)}${t(104, 76, '−', 'middle', 18)}`],
   ['Transistör', 'Bacak sırasına bak. BD139: E, C, B.', `${['E', 'C', 'B'].map((l, i) => `${line(`M${57 + i * 18} 52V74`, '#8b9499', 4)}${t(57 + i * 18, 88, l, 'middle', 14)}`).join('')}<rect x="44" y="4" width="62" height="50" rx="4" fill="#2c3033"/><circle cx="75" cy="16" r="6" fill="#f7f5ef"/>${white(t(75, 43, 'BD139', 'middle', 14))}`],
 ];
-const TAK = `<div id="asA"></div><h3>Yönü olan elemanlar</h3><div class="bj-two ld-tools">${POL.map(([n, d, b]) => `<figure>${mini(b, n)}<figcaption><b>${n}</b>${d}</figcaption></figure>`).join('')}</div><p>Direncin yönü yoktur, iki türlü de takılır.</p>`;
+const TAK = `<p><b>Montaj</b>, elemanları deliklere takıp lehimleyerek kartı tamamlamaktır.</p><div id="asA"></div><h3>Yönü olan elemanlar</h3><div class="bj-two ld-tools">${POL.map(([n, d, b]) => `<figure>${mini(b, n)}<figcaption><b>${n}</b>${d}</figcaption></figure>`).join('')}</div><p>Direncin ve <b>mercimek kondansatörün</b> yönü yoktur, iki türlü de takılırlar.</p>`;
 
 /* ---------- Test ---------- */
 const TEST = [
@@ -57,7 +67,7 @@ const FAULT = {
   yok: { n: 'LED yanmıyor', why: 'Yol kopuk, lehim tutmamış ya da LED ters', find: 'Enerjiyi kes. Her yolun iki ucunu buzzerla ölç', fix: 'Kopuk yere tel lehimle, ters elemanı çevir', d: () => pic(320, 200, face({ ...DONE, tin: 1, gap: 1 }), 'Kopuk yol') },
   kisa: { n: 'Gerilim düşüyor', why: 'Kısa devre var, kaynağın gerilimi düşüyor', find: 'Hemen enerjiyi kes. Köprü ve bakır artığı ara', fix: 'Köprüyü pompayla al, artığı maket bıçağıyla kazı', d: () => joint('kopru') },
   isi: { n: 'Eleman ısınıyor', why: 'Eleman ters takılmış ya da değeri yanlış', find: 'Enerjiyi kes. Yönünü ve değerini şemayla karşılaştır', fix: 'Elemanı sök, sağlam olanı doğru yönde tak', d: () => pic(320, 120, `<g transform="translate(85 8)">${POL[2][2].replace(`${t(46, 82, '+', 'middle', 18)}${t(104, 76, '−', 'middle', 18)}`, '')}${t(38, 84, '−', 'middle', 20)}${t(112, 84, '+', 'middle', 20)}</g>${t(160, 114, 'Şerit, artı tarafa gelmiş', 'middle', 14)}`, 'Ters takılmış kondansatör') },
-  bazen: { n: 'Bazen çalışıyor', why: 'Soğuk ya da çatlak lehim', find: 'Kartı hafifçe oynat, LED göz kırpıyorsa o yere bak', fix: 'O pedi yeniden ısıt, az lehim ver', d: () => joint('soguk') },
+  bazen: { n: 'Bazen çalışıyor', why: 'Soğuk ya da çatlamış lehim', find: 'Kartı hafifçe oynat, LED göz kırpıyorsa o yere bak', fix: 'O pedi yeniden ısıt, az lehim ver', d: () => joint('soguk') },
 };
 function mountFault(P) {
   const draw = (k, f) => {
@@ -78,6 +88,10 @@ const FIX = [
   ['Buzzerla ölçerken kartta enerji olmalı mı?', 'Hayır, enerji kesik olmalı', ['Evet, tam gerilim', 'Evet, yarım gerilim'], 'Enerjili kartta buzzer ve direnç ölçülmez.'],
   ['Artı ile eksi giriş arasında buzzer öttü. Ne yaparsın?', 'Enerji vermem, kısa devreyi ararım', ['Enerji veririm', 'Gerilimi düşürüp denerim'], 'Öten yer kısa devredir.'],
   ['Pedler hangi uçla delinir?', '0,8 – 1 mm', ['0,1 mm', '3 mm', '5 mm'], 'Eleman bacakları bu deliğe rahat geçer.'],
+  ['Yan yana iki yol arasında kısa devre var. Nasıl giderilir?', 'Aradaki bakır maket bıçağıyla kazınır', ['Üstüne lehim sürülür', 'Plaket yeniden delinir', 'Gerilim artırılır'], 'Kazıdıktan sonra buzzerla yeniden ölç.'],
+  ['Takılan elemanın bacakları neden hafifçe kıvrılır?', 'Kart çevrilince düşmesin diye', ['Lehim çabuk erisin diye', 'Akım artsın diye', 'Bacak kısalsın diye'], 'Kart lehimlenirken ters durur.'],
+  ['Trafo karta nasıl bağlanır?', 'Kart dışından, yalıtılmış kabloyla', ['Bakır yüze lehimlenerek', 'Klemense yapıştırılarak'], 'Trafo ağırdır, plaketin üstüne takılmaz.'],
+  ['Pedler delindikten sonra ne yapılır?', 'Çapaklar temizlenir', ['Hemen enerji verilir', 'Boya sürülür', 'Kart asit banyosuna konur'], 'Çapak, elemanın oturmasını ve lehimi bozar.'],
   ['Hangi eleman önce takılır?', 'Alçak olan', ['Yüksek olan', 'Kutuplu olan'], 'Önce yüksekler takılırsa alçaklar yerine oturmaz.'],
 ];
 const WRONG = {
@@ -98,7 +112,7 @@ function nextQ() {
   if (!deck.length) deck = shuffle([...FIX.map((x) => () => x), beepQ, beepQ, beepQ, beepQ,
     ...Object.keys(WRONG).map((k) => () => ['Bakır yüze bak. Ne yanlış?', WRONG[k][0], Object.keys(WRONG).filter((x) => x !== k).map((x) => WRONG[x][0]), WRONG[k][1], wrongPic(k)]),
     ...[0, 1].map((f) => () => ['LED doğru takılmış mı?', f ? 'Hayır, ters' : 'Evet, doğru', [f ? 'Evet, doğru' : 'Hayır, ters'], 'Düz kenar eksi yola bakmalı.', ledPic(f)]),
-    ...['kopru', 'soguk', 'catlak'].map((k) => () => ['Bu lehim kartta neye yol açar?', k === 'kopru' ? 'Kısa devreye' : 'Bazen çalışıp bazen durmaya', [k === 'kopru' ? 'Bazen çalışıp bazen durmaya' : 'Kısa devreye', 'Hiçbir şeye'], { kopru: 'Lehim köprüsü iki pedi birleştirir.', soguk: 'Soğuk lehimde temas bir var bir yoktur.', catlak: 'Çatlak lehimde temas bir var bir yoktur.' }[k], joint(k, 1)])]);
+    ...['kopru', 'soguk', 'catlak'].map((k) => () => ['Bu lehim kartta neye yol açar?', k === 'kopru' ? 'Kısa devreye' : 'Bazen çalışıp bazen durmaya', [k === 'kopru' ? 'Bazen çalışıp bazen durmaya' : 'Kısa devreye', 'Hiçbir şeye'], { kopru: 'Lehim köprüsü iki pedi birleştirir.', soguk: 'Soğuk lehimde temas bir var bir yoktur.', catlak: 'Çatlamış lehimde temas bir var bir yoktur.' }[k], joint(k, 1)])]);
   const [q, right, wrong, exp, f] = deck.pop()();
   return { html: `<p class="q-text">${q}</p>${f ? `<div class="figure ld-fig">${f}</div>` : ''}`, opts: shuffle([right, ...wrong]), right, exp };
 }
