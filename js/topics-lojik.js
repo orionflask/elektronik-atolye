@@ -1,0 +1,366 @@
+// 11. sınıf 1.3–1.5 Lojik entegreler, seviyeler, kapılar, ifade ve devre
+import { $, $$, num } from './util.js';
+import { mountTabs, mountMcq } from './topics-b6.js';
+import { rows, chips } from './topics-diode.js';
+import { pic, t, line, INK } from './topics-solder.js';
+import { deckOf, tabs, choose, pick } from './topics-vam.js';
+import { example } from './topics-guc.js';
+import { fig, tw } from './topics-sim.js';
+
+const BL = '#1f62a8', RED = '#c0392b', GR = '#1c8a4c', GY = '#8b949a', OR = '#e07b1f', ON = '#fbd3a6', YL = '#ffc928';
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const kar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = rnd(0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const more = (b, h) => `<details class="st"><summary><span style="flex:1">Ek bilgi: ${b}</span><span class="chev">›</span></summary>${h}</details>`;
+// Üstü çizgili (değil) yazı
+const ov = (s) => `<i style="font-style:normal;border-top:2px solid;padding-top:1px;display:inline-block;line-height:1.15" title="değili">${s}</i>`;
+
+/* ===================== Kapılar ===================== */
+// bir: tek girişli, not: çıkışta yuvarlak
+export const KP = {
+  not: { ad: 'DEĞİL', en: 'NOT', ic: '7404', bir: 1, yuv: 1, sek: 'buf', f: (a) => 1 - a, y: ov('A'), d: 'Girişin <b>tersini</b> verir.' },
+  buf: { ad: 'TAMPON', en: 'BUFFER', ic: '7407', bir: 1, sek: 'buf', f: (a) => a, y: 'A', d: 'Çıkış, girişin <b>aynısıdır</b>. Zayıf sinyali güçlendirmek için kullanılır.' },
+  and: { ad: 'VE', en: 'AND', ic: '7408', sek: 'and', f: (a, b) => a & b, y: 'A · B', d: 'Yalnız <b>bütün girişler 1</b> iken çıkış 1 olur.' },
+  or: { ad: 'VEYA', en: 'OR', ic: '7432', sek: 'or', f: (a, b) => a | b, y: 'A + B', d: 'Girişlerden <b>en az biri 1</b> ise çıkış 1 olur.' },
+  nand: { ad: 'VE DEĞİL', en: 'NAND', ic: '7400', yuv: 1, sek: 'and', f: (a, b) => 1 - (a & b), y: ov('A · B'), d: 'VE kapısının tersi. Yalnız <b>bütün girişler 1</b> iken çıkış 0 olur.' },
+  nor: { ad: 'VEYA DEĞİL', en: 'NOR', ic: '7402', yuv: 1, sek: 'or', f: (a, b) => 1 - (a | b), y: ov('A + B'), d: 'VEYA kapısının tersi. Yalnız <b>bütün girişler 0</b> iken çıkış 1 olur.' },
+  xor: { ad: 'ÖZEL VEYA', en: 'XOR', ic: '7486', sek: 'xor', f: (a, b) => a ^ b, y: 'A ⊕ B', d: 'Girişler <b>birbirinden farklıysa</b> çıkış 1 olur.' },
+  xnor: { ad: 'ÖZEL VEYA DEĞİL', en: 'XNOR', ic: '4077', yuv: 1, sek: 'xor', f: (a, b) => 1 - (a ^ b), y: ov('A ⊕ B'), d: 'Girişler <b>birbirinin aynısıysa</b> çıkış 1 olur.' },
+};
+// Kapı gövdesi: sola bakan taban ortası (0,0), boyu 40, eni 40. Uç noktası: 40 ya da yuvarlakla 48
+const govde = (k, w = 2.5, fl = '#fff') => {
+  const { sek, yuv } = KP[k], st = `fill="${fl}" stroke="${INK}" stroke-width="${w}"`;
+  const p = { buf: 'M0 -20L40 0L0 20Z', and: 'M0 -20H20A20 20 0 0 1 20 20H0Z', or: 'M-4 -20Q26 -20 40 0Q26 20 -4 20Q8 0 -4 -20Z' };
+  return `<path d="${p[sek] || p.or}" ${st}/>${sek === 'xor' ? `<path d="M-11 -20Q1 0 -11 20" fill="none" stroke="${INK}" stroke-width="${w}"/>` : ''}${yuv ? `<circle cx="44" cy="0" r="4.5" ${st}/>` : ''}`;
+};
+const ucu = (k) => (KP[k].yuv ? 49 : 40);
+const RK = (v) => (v === undefined ? INK : v ? OR : GY);
+const LED = (x, y, v, ad = 'Y') => `${v ? `<circle cx="${x}" cy="${y}" r="25" fill="${YL}" opacity=".35"/>` : ''}<circle cx="${x}" cy="${y}" r="16" fill="${v ? YL : '#fff'}" stroke="${INK}" stroke-width="2.5"/>${tw(x, y + 6, v === undefined ? '?' : v, 17, INK)}${ad ? tw(x, y - 28, ad, 16, BL) : ''}`;
+const GIR = (x, y, ad, v, tap) => `<g ${tap ? `class="hsw" data-in="${ad}" style="cursor:pointer"` : ''}><rect x="${x - 34}" y="${y - 19}" width="60" height="38" rx="8" fill="${v ? ON : '#fff'}" stroke="${v ? OR : INK}" stroke-width="2.5"/>${tw(x - 18, y + 6, ad, 18, BL)}${tw(x + 8, y + 7, v === undefined ? '?' : v, 20, INK)}</g>`;
+const kapiCiz = (k, a, b, tap, y0 = 62, giz) => {
+  const K = KP[k], y = K.f(a, b), u = ucu(k);
+  return `${K.bir ? line(`M70 ${y0}H140`, RK(a), 4) : line(`M70 ${y0 - 24}H112V${y0 - 11}H142`, RK(a), 4) + line(`M70 ${y0 + 24}H112V${y0 + 11}H142`, RK(b), 4)}${line(`M${138 + u} ${y0}H262`, giz ? INK : RK(y), 4)}<g transform="translate(138 ${y0})">${govde(k)}</g>${K.bir ? GIR(44, y0, 'A', a, tap) : GIR(44, y0 - 24, 'A', a, tap) + GIR(44, y0 + 24, 'B', b, tap)}${LED(278, y0, giz ? undefined : y)}`;
+};
+export const kapiFig = (k, a, b, giz) => pic(320, 118, kapiCiz(k, a, b, 0, 62, giz), giz === 2 ? 'Bir lojik kapı sembolü' : `${KP[k].ad} kapısı, A ${a}${KP[k].bir ? '' : `, B ${b}`}`);
+export const semFig = (k) => pic(200, 92, `${KP[k].bir ? line('M30 46H80', INK, 3) : line('M30 35H82M30 57H82', INK, 3)}${line(`M${78 + ucu(k)} 46H172`, INK, 3)}<g transform="translate(78 46)">${govde(k)}</g>`, 'Lojik kapı sembolü');
+
+/* ---------- Anahtarlı eşdeğer devre ---------- */
+// Yatay anahtar: sol ucu (x,y), boyu 44
+const anh = (x, y, on, ad, dik) => `<g class="hsw" data-in="${ad}" style="cursor:pointer"><rect x="${x - 6}" y="${y - 30}" width="56" height="40" fill="transparent"/><g ${dik ? `transform="rotate(90 ${x} ${y})"` : ''}>${line(on ? `M${x} ${y}H${x + 44}` : `M${x} ${y}L${x + 38} ${y - 18}`, on ? OR : INK, 3.5)}<circle cx="${x}" cy="${y}" r="4" fill="${INK}"/><circle cx="${x + 44}" cy="${y}" r="4" fill="${INK}"/></g></g>`;
+const lmb = (x, y, v) => `${v ? `<circle cx="${x}" cy="${y}" r="24" fill="${YL}" opacity=".4"/>` : ''}<circle cx="${x}" cy="${y}" r="15" fill="${v ? YL : '#fff'}" stroke="${INK}" stroke-width="2.5"/>${line(`M${x - 10} ${y - 10}L${x + 10} ${y + 10}M${x + 10} ${y - 10}L${x - 10} ${y + 10}`, INK, 2)}`;
+const dg = (x, y) => `<circle cx="${x}" cy="${y}" r="4" fill="${INK}"/>`;
+const anahCiz = (k, a, b, Y) => {
+  const y = KP[k].f(a, b), w = (d) => line(d, INK, 2.5), son = `${w(`M252 ${Y}H292V${Y + 30}M280 ${Y + 30}H304M285 ${Y + 36}H299`)}${tw(236, Y + 38, 'Y', 15, BL)}`, art = tw(26, Y - 12, '+5 V', 14, RED);
+  if (k === 'and') return `${art}${w(`M12 ${Y}H50M94 ${Y}H134M178 ${Y}H221`)}${anh(50, Y, a, 'A')}${anh(134, Y, b, 'B')}${tw(72, Y + 24, 'A', 16, BL)}${tw(156, Y + 24, 'B', 16, BL)}${lmb(236, Y, y)}${son}`;
+  if (k === 'or') return `${art}${w(`M12 ${Y}H70M70 ${Y - 24}V${Y + 26}M70 ${Y - 24}H96M70 ${Y + 26}H96M140 ${Y - 24}H166V${Y + 26}H140M166 ${Y}H221`)}${dg(70, Y)}${dg(166, Y)}${anh(96, Y - 24, a, 'A')}${anh(96, Y + 26, b, 'B')}${tw(118, Y - 4, 'A', 16, BL)}${tw(118, Y + 45, 'B', 16, BL)}${lmb(236, Y, y)}${son}`;
+  if (k === 'buf') return `${art}${w(`M12 ${Y}H90M134 ${Y}H221`)}${anh(90, Y, a, 'A')}${tw(112, Y + 24, 'A', 16, BL)}${lmb(236, Y, y)}${son}`;
+  if (k === 'xor' || k === 'xnor') {
+    // İki vavien: üst tel A = 1, alt tel A = 0. XOR'da B ters bağlı
+    const ya = a ? Y - 20 : Y + 20, bu = k === 'xor' ? !b : b, yb = bu ? Y - 20 : Y + 20;
+    const e = (x, yy, s, g) => `<g class="hsw" data-in="${g}" style="cursor:pointer"><rect x="${Math.min(x, x + s * 34) - 6}" y="${Y - 30}" width="46" height="60" fill="transparent"/>${line(`M${x} ${Y}L${x + s * 32} ${yy}`, OR, 3.5)}</g>`;
+    const no = (x, h, v) => tw(x, h, v, 13, GY);
+    return `${art}${w(`M12 ${Y}H62M96 ${Y - 20}H148M96 ${Y + 20}H148M182 ${Y}H221`)}${[[62, Y], [96, Y - 20], [96, Y + 20], [148, Y - 20], [148, Y + 20], [182, Y]].map((p) => dg(...p)).join('')}${e(62, ya, 1, 'A')}${e(182, yb, -1, 'B')}${tw(62, Y + 26, 'A', 16, BL)}${tw(182, Y + 26, 'B', 16, BL)}${no(96, Y - 27, 1)}${no(96, Y + 36, 0)}${no(148, Y - 27, k === 'xor' ? 0 : 1)}${no(148, Y + 36, k === 'xor' ? 1 : 0)}${lmb(236, Y, y)}${son}`;
+  }
+  // Tersleyenler: anahtar lambayı köprüler, akımı direnç sınırlar
+  const T = Y - 34, B = Y + 40, x2 = k === 'nor' ? 190 : 0;
+  const r = `<rect x="58" y="${T - 9}" width="44" height="18" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.5"/>${tw(80, T + 28, 'R', 15, INK)}`, gnd = w(`M12 ${B}H270M12 ${B}V${B + 8}M2 ${B + 8}H22M6 ${B + 14}H18`);
+  const lam = `${w(`M250 ${T}V${Y - 12}M250 ${Y + 18}V${B}`)}${lmb(250, Y + 3, y)}${tw(280, Y + 9, 'Y', 15, BL)}`, ust = `${tw(26, T - 10, '+5 V', 14, RED)}${w(`M12 ${T}H58M102 ${T}H250M250 ${B}H252`)}${r}`;
+  const dik = (x, y1, on, ad) => `<g class="hsw" data-in="${ad}" style="cursor:pointer"><rect x="${x - 26}" y="${y1 - 4}" width="44" height="42" fill="transparent"/>${line(on ? `M${x} ${y1}V${y1 + 32}` : `M${x} ${y1 + 32}L${x - 16} ${y1 + 5}`, on ? OR : INK, 3.5)}${dg(x, y1)}${dg(x, y1 + 32)}</g>${tw(x + 14, y1 + 22, ad, 16, BL)}`;
+  if (k === 'nand') return `${ust}${gnd.replace('H270', 'H250')}${dg(160, T)}${dg(160, B)}${line(`M160 ${T}V${T + 4}M160 ${T + 36}V${T + 38}M160 ${T + 70}V${B}`, INK, 2.5)}${dik(160, T + 4, a, 'A')}${dik(160, T + 38, b, 'B')}${lam}`;
+  const tek = (x, on, ad) => `${dg(x, T)}${dg(x, B)}${w(`M${x} ${T}V${Y - 14}M${x} ${Y + 18}V${B}`)}${dik(x, Y - 14, on, ad)}`;
+  return `${ust}${gnd.replace('H270', 'H250')}${tek(x2 ? 140 : 160, a, 'A')}${x2 ? tek(x2, b, 'B') : ''}${lam}`;
+};
+const ANAC = {
+  and: 'İki anahtar <b>seri</b>. Lamba, ikisi de kapanınca yanar.', or: 'İki anahtar <b>paralel</b>. Biri kapanınca lamba yanar.', buf: 'Anahtar kapanınca lamba yanar, açılınca söner.',
+  not: 'Anahtar kapanınca akım lambadan değil <b>anahtardan</b> geçer, lamba söner.', nand: 'İki anahtar da kapanınca lambanın iki ucu birleşir, lamba söner.', nor: 'Anahtarlardan biri kapanınca lambanın iki ucu birleşir, lamba söner.',
+  xor: 'İki vavien anahtar. Konumları <b>farklıysa</b> akım geçer.', xnor: 'İki vavien anahtar. Konumları <b>aynıysa</b> akım geçer.',
+};
+export const tabloH = (k, a, b, giz) => { const K = KP[k], r = K.bir ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]]; return `<table class="tbl"><tr><th>A</th>${K.bir ? '' : '<th>B</th>'}<th>Y</th></tr>${r.map((x) => `<tr class="${x[0] === a && (K.bir || x[1] === b) ? 'hl' : ''}">${x.map((v) => `<td>${v}</td>`).join('')}<td>${giz ? '?' : K.f(...x)}</td></tr>`).join('')}</table>`; };
+// Kapı + anahtarlı devre + tablo; girişlere dokunulur
+function kapiDene(box, ks, ust = '') {
+  const s = { k: ks[0], A: 0, B: 0 };
+  const go = (f) => {
+    const K = KP[s.k], tr = ['not', 'nand', 'nor'].includes(s.k);
+    box.innerHTML = `${ust}${chips('k', ks.map((k) => [k, KP[k].ad]), s.k)}${fig(pic(320, tr ? 246 : 210, `${kapiCiz(s.k, s.A, s.B, 1)}${line('M12 122H308', '#d5d1c4', 2)}${anahCiz(s.k, s.A, s.B, tr ? 182 : 164)}`, `${K.ad} kapısı ve anahtarlı eşdeğeri, A ${s.A}${K.bir ? '' : `, B ${s.B}`}, çıkış ${K.f(s.A, s.B)}`))}<p class="small muted center" style="margin:6px 0">Girişe ya da anahtara dokun.</p><p>${K.d}</p>${tabloH(s.k, s.A, s.B)}<p>${ANAC[s.k]}</p>${rows([['İngilizcesi', K.en], ['İfadesi', `Y = ${K.y}`, 1], ['Entegresi', K.ic]])}`;
+    $$('[data-k]', box).forEach((b) => b.addEventListener('click', () => { s.k = b.dataset.k; go(`[data-k="${s.k}"]`); }));
+    $$('[data-in]', box).forEach((b) => b.addEventListener('click', () => { s[b.dataset.in] ^= 1; go(); }));
+    if (f) $(f, box).focus({ preventScroll: true });
+  };
+  go();
+}
+
+/* ===================== Entegre bacakları ===================== */
+const DORT = [[[1, 2], 3], [[4, 5], 6], [[9, 10], 8], [[12, 13], 11]], TEK6 = [[[1], 2], [[3], 4], [[5], 6], [[9], 8], [[11], 10], [[13], 12]];
+export const IC = {
+  7404: ['not', TEK6], 7407: ['buf', TEK6], 7408: ['and', DORT], 7432: ['or', DORT], 7400: ['nand', DORT], 7486: ['xor', DORT],
+  7402: ['nor', [[[2, 3], 1], [[5, 6], 4], [[8, 9], 10], [[11, 12], 13]]],
+  4077: ['xnor', [[[1, 2], 3], [[5, 6], 4], [[8, 9], 10], [[12, 13], 11]]],
+};
+const PX = (p) => (p <= 7 ? 40 + (p - 1) * 40 : 40 + (14 - p) * 40), alt = (p) => p <= 7;
+// 14 bacaklı entegre, üstten görünüş. o.l: { bacak: [yazı, renk] }, o.g: vurgulu kapı sırası, o.bos: kapılar gizli, o.q: bacak numarası yerine ? konan bacak
+export const chipFig = (no, o = {}) => {
+  const [k, G] = IC[no] || [], T = 44, B = 212, wr = (d, on) => line(d, on ? OR : INK, on ? 3 : 2);
+  const kapi = ([gi, c], i) => {
+    const a = alt(c), s = a ? -1 : 1, y0 = a ? B - 14 : T + 14, on = o.g === i, xs = gi.map(PX).sort((m, n) => m - n), cx = xs.length > 1 ? (xs[0] + xs[1]) / 2 : xs[0], xo = PX(c), sc = 0.72, uc = y0 + s * (ucu(k) * sc), yt = uc + s * 7, kenar = a ? B : T;
+    return `${xs.length > 1 ? xs.map((x, j) => wr(`M${x} ${kenar}V${y0 - s * 6}H${cx + (j ? 7 : -7)}V${y0 + s * 3}`, on)).join('') : wr(`M${cx} ${kenar}V${y0}`, on)}${wr(`M${cx} ${uc}V${yt}H${xo}V${kenar}`, on)}<g transform="translate(${cx} ${y0}) rotate(${a ? -90 : 90}) scale(${sc})">${govde(k, 2.8, on ? ON : '#fff')}</g>`;
+  };
+  const bac = (p) => { const x = PX(p), a = alt(p), l = o.l?.[p], y = a ? B : T - 22; return `<rect x="${x - 9}" y="${y}" width="18" height="22" fill="${l ? l[1] || OR : '#c9d0d4'}" stroke="${INK}" stroke-width="1.5"/>${tw(x, y + 16, o.q === p ? '?' : p, 13, l && l[1] !== YL ? '#fff' : INK)}${l ? tw(x, a ? B + 40 : T - 30, l[0], 14, l[1] === YL ? INK : l[1] || OR) : ''}`; };
+  return pic(320, 262, `<rect x="14" y="${T}" width="292" height="${B - T}" rx="6" fill="#eef0ee" stroke="${INK}" stroke-width="3"/><path d="M14 ${128 - 13}A13 13 0 0 1 14 ${128 + 13}" fill="#c9d0d4" stroke="${INK}" stroke-width="2.5"/><circle cx="22" cy="${B - 9}" r="3.5" fill="${INK}"/>${o.bos || !k ? '' : G.map(kapi).join('')}${tw(160, 133, o.ad ?? no, 15, INK)}${Array.from({ length: 14 }, (_, i) => bac(i + 1)).join('')}`, `${o.ad ?? no} entegresi, üstten görünüş`, 0, -6);
+};
+const BES = { 14: ['+5 V', RED], 7: ['GND', INK] };
+const gAd = (no) => KP[IC[no][0]].ad;
+
+/* ===================== 5. Lojik entegreler ===================== */
+const AILE = {
+  ttl: ['TTL', '74LS08', [['İçinde', 'Transistör (BJT)'], ['Besleme', '5 V', 1], ['Boş giriş', '1 gibi davranır'], ['Serisi', '74LS, 74F']], 'Beslemesi tam <b>5 V</b> ister. 5,25 V’u geçme.'],
+  cmos: ['CMOS', '4077', [['İçinde', 'MOSFET'], ['Besleme', '3 – 15 V', 1], ['Boş giriş', 'Belirsiz, bazen 0 bazen 1'], ['Serisi', '4000, 74HC']], 'Az akım çeker. <b>Statik elektriğe</b> karşı hassastır, bacaklarına dokunma. 74HC serisi 2 – 6 V ile çalışır.'],
+};
+const KOD = {
+  sn: ['SN', 'Üretici', 'Firmanın kısaltması. SN: Texas Instruments, HD: Hitachi, DM: National.'], s: ['74', 'Seri', '74: genel kullanım, 0 – 70 °C. 54: askerî, −55 – 125 °C.'],
+  t: ['LS', 'Teknoloji', 'LS: az güç harcayan TTL. HC: hızlı CMOS. HCT: TTL ile uyumlu CMOS. Yazmıyorsa eski standart TTL.'], i: ['08', 'İşi', 'İçinde ne olduğunu bu sayı söyler. 08: dört tane VE kapısı.'], k: ['N', 'Kılıf', 'N: breadboard’a takılan iki sıra bacaklı plastik kılıf. D: yüzeye lehimlenen küçük kılıf.'],
+};
+const kodFig = (k) => { const P = Object.entries(KOD), W = [52, 52, 52, 52, 32]; let x = 40; return pic(320, 124, `<rect x="24" y="30" width="272" height="64" rx="6" fill="#33393d"/><path d="M24 50A12 12 0 0 1 24 74" fill="#6b747a"/>${Array.from({ length: 7 }, (_, i) => `<rect x="${42 + i * 36}" y="16" width="16" height="14" fill="#c9d0d4" stroke="${INK}"/><rect x="${42 + i * 36}" y="94" width="16" height="14" fill="#c9d0d4" stroke="${INK}"/>`).join('')}${P.map(([a, v], i) => { const c = x + W[i] / 2, s = `<rect x="${x + 1}" y="42" width="${W[i] - 2}" height="40" rx="5" fill="${a === k ? OR : 'none'}"/>${tw(c, 71, v[0], 25, '#fff')}`; x += W[i]; return s; }).join('')}`, 'SN74LS08N yazılı entegre'); };
+const icAd = ['7404', '7408', '7432', '7407', '7400', '7402', '7486', '4077'];
+const eNext = deckOf(() => [
+  ...Array(4).fill(0).map(() => () => { const n = pick(icAd); return [`<b>${n}</b> entegresinde hangi kapılar vardır?`, gAd(n), kar(icAd.filter((x) => x !== n)).slice(0, 3).map(gAd), `${n}: ${IC[n][1].length} tane ${gAd(n)} kapısı.`]; }),
+  ...Array(3).fill(0).map(() => () => { const n = pick(icAd), g = rnd(0, IC[n][1].length - 1), [gi, c] = IC[n][1][g]; return ['Boyalı kapının çıkışı kaç numaralı bacaktır?', String(c), kar([...gi, c + 1, c - 1, c + 2, c - 2].filter((x, i, a) => x !== c && x > 0 && x < 15 && a.indexOf(x) === i)).slice(0, 3).map(String), 'Çıkış, kapının sivri ucundan çıkan bacaktır.', chipFig(n, { g })]; }),
+  () => ['14 bacaklı lojik entegrede +5 V hangi bacağa bağlanır?', '14', ['7', '1', '8'], '14 besleme, 7 GND’dir.', chipFig('', { bos: 1, ad: '' })],
+  () => { const p = pick([8, 9, 13, 6, 10]); return ['Soru işaretli bacağın numarası kaçtır?', String(p), kar([...new Set([15 - p, p + 1, p - 1, p + 2])].filter((x) => x !== p && x < 15)).slice(0, 3).map(String), 'Çentik solda iken 1 numara sol alttadır. Saat yönünün tersine sayılır.', chipFig('', { bos: 1, ad: '', q: p, l: { [p]: ['', OR] } })]; },
+  () => ['SN74<b>LS</b>08 yazısında LS neyi gösterir?', 'Teknolojiyi', ['Üreticiyi', 'Kılıfı', 'Kapı sayısını'], 'LS, az güç harcayan TTL’dir.'],
+  () => ['Hangisi CMOS entegredir?', '4077', ['74LS08', '74LS32', '7404'], '4000 serisi CMOS’tur.'],
+  () => ['74LS serisi kaç voltla beslenir?', '5 V', ['12 V', '3 V', '9 V'], 'En çok 5,25 V verilebilir.'],
+  () => ['Kullanılmayan giriş bacağı ne yapılır?', '+5 V’a ya da GND’ye bağlanır', ['Boş bırakılır', 'Çıkışa lehimlenir', 'Kesilir'], 'Boş giriş belirsizdir, çıkış kendiliğinden değişebilir.'],
+]);
+export const ENTEGRE_TOPIC = {
+  id: 'lojik-entegre', title: 'Lojik Entegreler', short: 'TTL ve CMOS, kod okuma, bacak sayma',
+  html: tabs([['ned', 'Nedir?'], ['kod', 'Kod'], ['bac', 'Bacaklar'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'le'),
+  mount: (el) => {
+    choose($('#lened', el), [['k', Object.entries(AILE).map(([k, v]) => [k, v[0]])]], ([k], g) => { const [a, no, r, y] = AILE[k]; return `<p><b>Lojik entegre</b>, içinde hazır lojik kapılar bulunan elemandır. 0 ve 1 ile çalışır. İki ailesi vardır.</p>${g(0)}${fig(chipFig(k === 'ttl' ? '7408' : '4077', { ad: no, l: k === 'ttl' ? BES : { 14: ['+', RED], 7: ['GND', INK] } }))}${rows(r)}<p>${y}</p>`; });
+    choose($('#lekod', el), [['k', Object.entries(KOD).map(([k, v]) => [k, v[1]])]], ([k], g) => `<p>Entegrenin üstündeki yazı parça parça okunur.</p>${g(0)}${fig(kodFig(k))}${rows([[KOD[k][1], KOD[k][0], 1]])}<p>${KOD[k][2]}</p>`);
+    $('#lekod', el).insertAdjacentHTML('afterend', '<div class="note"><b>Adını kısa söyleriz</b>Atölyede <b class="in">7408</b> deyince 74LS08, 74HC08 gibi hepsi anlaşılır. Kapıları ve bacakları aynıdır.</div>');
+    choose($('#lebac', el), [['n', icAd.map((n) => [n, n])]], ([n], g) => `<p>Çentiği <b>sola</b> al. 1 numara <b>sol alttadır</b>. Saat yönünün <b>tersine</b> say.</p>${g(0)}${fig(chipFig(n, { l: BES }))}${rows([['İçinde', `${IC[n][1].length} tane ${gAd(n)}`, 1], ['14. bacak', '+5 V'], ['7. bacak', 'GND']])}${n === '7402' ? '<div class="warn"><b>7402 farklıdır</b>Çıkış <b class="in">1. bacaktır</b>, girişler 2 ve 3’tür. 7408’in yerine takılırsa çalışmaz.</div>' : n === '4077' ? '<div class="note"><b>Çıkışların yeri</b>3, 4, 10 ve 11. bacaklar çıkıştır.</div>' : n === '7407' ? '<div class="note"><b>Çıkışına direnç ister</b>7407’nin çıkışı tek başına 1 veremez. Çıkıştan +5 V’a bir direnç bağlanır (pull-up).</div>' : ''}`);
+    $('#lebac', el).insertAdjacentHTML('afterend', '<div class="warn"><b>Beslemeyi ters bağlama</b>+5 V ile GND yer değişirse entegre ısınır ve bozulur. Önce 14 ile 7. bacağı kontrol et.</div><div class="tip"><b>Boş giriş bırakma</b>Kullandığın kapının girişi boşta kalmasın. Kullanmadığın kapıların girişlerini de GND’ye bağla.</div>');
+    example($('#leorn', el), { k: 'g', n: '7408', g: 0 }, () => { const k = pick(['g', 'g', 'n', 'c']), n = pick(icAd); return k === 'g' ? { k, n, g: rnd(0, IC[n][1].length - 1) } : k === 'n' ? { k, n } : { k, i: rnd(0, 2) }; }, (r, o) => {
+      if (r.k === 'g') { const [gi, c] = IC[r.n][1][r.g]; return `<p><b>${r.n}</b> entegresinde <b>${c}</b> numaralı bacak hangi kapının çıkışıdır, girişleri hangileridir?</p>${fig(chipFig(r.n, o ? { g: r.g } : {}))}${o ? rows([['Kapı', gAd(r.n)], [gi.length > 1 ? 'Girişler' : 'Giriş', gi.join(' ve '), 1]]) : ''}`; }
+      if (r.k === 'n') { const m = r.n === '4077'; return `<p>Üstünde <b>${m ? 'CD4077BE' : `SN74LS${r.n.slice(2)}N`}</b> yazan entegre nedir?</p>${o ? rows([['Ailesi', m ? 'CMOS' : 'TTL, az güç harcayan'], ['İçinde', `${IC[r.n][1].length} tane ${gAd(r.n)}`, 1], ['Besleme', m ? '3 – 15 V' : '5 V']]) : ''}`; }
+      const S = [['Entegre çok ısındı. Ne yaparsın?', 'Hemen enerjiyi kes. Beslemenin ters bağlanıp bağlanmadığına bak.'], ['Entegrenin çentiği yok, köşesinde nokta var. Ne anlama gelir?', 'Nokta 1 numaralı bacağı gösterir.'], ['74LS08 yerine 74HC08 takılır mı?', 'Beslemesi 5 V olan basit devrelerde takılır. Kapıları ve bacakları aynıdır.']][r.i];
+      return `<p>${S[0]}</p>${o ? `<div class="note"><span>${S[1]}</span></div>` : ''}`;
+    });
+    mountMcq($('#lesoru', el), eNext); mountTabs(el);
+  },
+};
+
+/* ===================== 6. Lojik seviyeler ===================== */
+const SEV = { ttl: ['TTL', 0.8, 2], cmos: ['CMOS', 1.5, 3.5] };
+const sevD = (a, v) => (v <= SEV[a][1] ? 0 : v >= SEV[a][2] ? 1 : 'Belirsiz');
+export const sevFig = (a, v, giz) => {
+  const [ad, l, h] = SEV[a], Y = (x) => 184 - x * 32, d = sevD(a, v);
+  return pic(320, 204, `<rect x="70" y="${Y(5)}" width="86" height="${Y(h) - Y(5)}" fill="${ON}"/><rect x="70" y="${Y(h)}" width="86" height="${Y(l) - Y(h)}" fill="#e6e6e2"/><rect x="70" y="${Y(l)}" width="86" height="${Y(0) - Y(l)}" fill="#cfe0f2"/><rect x="70" y="${Y(5)}" width="86" height="160" fill="none" stroke="${INK}" stroke-width="2.5"/>${tw(113, (Y(5) + Y(h)) / 2 + 7, 1, 20, INK)}${tw(113, (Y(h) + Y(l)) / 2 + 5, 'Belirsiz', 14, INK)}${tw(113, (Y(l) + Y(0)) / 2 + 7, 0, 20, INK)}${[0, l, h, 5].map((x) => tw(62, Y(x) + 5, `${num(x)} V`, 14, BL, 'end')).join('')}${v === undefined ? '' : `${line(`M160 ${Y(v)}H206M170 ${Y(v) - 7}L160 ${Y(v)}L170 ${Y(v) + 7}`, RED, 4)}${tw(258, Math.min(Y(v), 160) + 5, `${num(v)} V`, 18, RED)}${giz ? '' : tw(258, Math.min(Y(v), 160) + 27, d === 'Belirsiz' ? d : `Lojik ${d}`, 16, INK)}`}`, `${ad} girişinde lojik seviyeler${v === undefined ? '' : `, gerilim ${num(v)} volt`}`);
+};
+const sinFig = (k) => { const g = `${line('M44 14V136H308', INK, 2.5)}${tw(38, 32, '5 V', 13, BL, 'end')}${tw(38, 140, '0', 13, BL, 'end')}${tw(292, 156, 'zaman', 13, BL)}`; return pic(320, 162, `${g}${k === 'a' ? line('M46 90C76 20 96 20 120 70S170 140 196 86S250 30 304 60', RED, 4) : line('M46 132H86V28H136V132H166V28H236V132H270V28H304', RED, 4) + [[66, 0], [111, 1], [151, 0], [201, 1], [253, 0], [287, 1]].map(([x, b]) => tw(x, b ? 50 : 122, b, 16, INK)).join('')}`, k === 'a' ? 'Analog sinyal' : 'Dijital sinyal'); };
+// Çıkışa bağlı LED: h: 1 iken yanar, l: 0 iken yanar
+export const aktFig = (k, v, giz) => { const on = k === 'h' ? v : 1 - v, w = (d, c) => line(d, c, 3), c = on && !giz ? OR : INK, res = (y) => `<rect x="221" y="${y}" width="18" height="34" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.5"/>${tw(250, y + 22, '330 Ω', 14, INK, 'start')}`, led = (y) => `${on && !giz ? `<circle cx="230" cy="${y + 12}" r="24" fill="${YL}" opacity=".5"/>` : ''}<path d="M216 ${y}H244L230 ${y + 24}Z" fill="${on && !giz ? YL : '#fff'}" stroke="${INK}" stroke-width="2.5"/>${line(`M216 ${y + 24}H244`, INK, 3)}`;
+  return pic(320, 176, `<rect x="24" y="54" width="104" height="68" rx="6" fill="#eef0ee" stroke="${INK}" stroke-width="3"/>${tw(76, 82, 'Çıkış', 16, INK)}${tw(76, 108, v, 22, v ? OR : BL)}${k === 'h' ? `${w('M128 88H180V26H230V34M230 68V84M230 108V146', c)}${line('M214 146H246M220 153H240M226 160H234', INK, 3)}${res(34)}${led(84)}` : `${w('M230 24V32M230 66V80M230 104V134H180V88H128', c)}${tw(230, 18, '+5 V', 15, RED)}${res(32)}${led(80)}`}`, `${k === 'h' ? 'High' : 'Low'} aktif LED, çıkış ${v}`); };
+const vNext = deckOf(() => [
+  ...Array(4).fill(0).map(() => () => { const a = pick(['ttl', 'cmos']), v = pick(a === 'ttl' ? [0.2, 0.5, 0.7, 1.1, 1.5, 2.4, 3.3, 5] : [0.3, 0.8, 1.2, 2, 2.5, 3, 4, 5]), d = sevD(a, v), f = (x) => (x === 'Belirsiz' ? x : `Lojik ${x}`); return [`${SEV[a][0]} girişine ${num(v)} V geldi. Entegre bunu nasıl okur?`, f(d), [0, 1, 'Belirsiz'].filter((x) => x !== d).map(f), `${SEV[a][0]}’de en çok ${num(SEV[a][1])} V lojik 0, en az ${num(SEV[a][2])} V lojik 1 sayılır.`, sevFig(a, v, 1)]; }),
+  ...Array(2).fill(0).map(() => () => { const k = pick(['h', 'l']), v = rnd(0, 1), on = k === 'h' ? v : 1 - v; return [`Çıkış ${v} iken LED ne durumdadır?`, on ? 'Yanar' : 'Söner', [on ? 'Söner' : 'Yanar', 'Yanıp söner'], k === 'h' ? 'LED’in katodu GND’de. Çıkış 1 olunca akım geçer.' : 'LED’in anodu +5 V tarafında. Çıkış 0 olunca akım geçer.', aktFig(k, v, 1)]; }),
+  () => ['Bu sinyalin türü nedir?', 'Dijital', ['Analog', 'Belirsiz'], 'Yalnız iki değeri vardır: 0 ve 5 V.', sinFig('d')],
+  () => ['Bu sinyalin türü nedir?', 'Analog', ['Dijital', 'Belirsiz'], 'Arada her değeri alabilir.', sinFig('a')],
+  () => ['Hangisi analog sinyaldir?', 'Sıcaklık sensörünün gerilimi', ['Butonun çıkışı', 'Lojik kapının çıkışı', 'Sayacın çıkışı'], 'Sıcaklık yavaş yavaş, ara değerlerden geçerek değişir.'],
+  () => [`Bacağın adının üstünde çizgi var: ${ov('E')}. Ne demektir?`, 'Low aktif, 0 gelince çalışır', ['High aktif, 1 gelince çalışır', 'Kullanılmaz', 'Besleme bacağıdır'], 'Üst çizgi “değil” anlamındadır.'],
+  () => ['TTL girişinde 0,8 V ile 2 V arasına ne ad verilir?', 'Belirsiz bölge', ['Lojik 0', 'Lojik 1', 'Besleme'], 'Entegre bu aralıkta 0 da 1 de okuyabilir.'],
+]);
+export const SEVIYE_TOPIC = {
+  id: 'lojik-seviye', title: 'Lojik Seviyeler', short: 'Kaç volt 0, kaç volt 1; Low ve High aktif',
+  html: tabs([['sin', 'Sinyal'], ['sev', 'Seviye'], ['akt', 'Aktif'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'lv'),
+  mount: (el) => {
+    choose($('#lvsin', el), [['k', [['a', 'Analog'], ['d', 'Dijital']]]], ([k], g) => `<p>İki tür sinyal vardır.</p>${g(0)}${fig(sinFig(k))}<p>${k === 'a' ? '<b>Analog</b> sinyal en küçükten en büyüğe <b>her değeri</b> alabilir. Örnek: mikrofon, sıcaklık sensörü.' : '<b>Dijital</b> sinyalin yalnız <b>iki değeri</b> vardır: 0 ve 1. Örnek: buton, lojik kapı.'}</p>${rows(k === 'a' ? [['Değer', 'Sonsuz çeşit'], ['Gürültü', 'Değeri bozar']] : [['Değer', '0 ya da 1'], ['Gürültü', 'Az etkiler']])}`);
+    $('#lvsin', el).insertAdjacentHTML('afterend', rows([['Lojik 0', 'Low, düşük, yaklaşık 0 V'], ['Lojik 1', 'High, yüksek, yaklaşık 5 V']]));
+    const S = $('#lvsev', el), s = { a: 'ttl', v: 1.4 };
+    const ciz = () => { $('[data-f]', S).innerHTML = fig(sevFig(s.a, s.v)); $('[data-g]', S).innerHTML = `${num(s.v)} V`; $('[data-r]', S).innerHTML = rows([['Lojik 0', `En çok ${num(SEV[s.a][1])} V`], ['Lojik 1', `En az ${num(SEV[s.a][2])} V`], ['Entegre okur', sevD(s.a, s.v), 1]]); };
+    const kur = () => { S.innerHTML = `<p>Entegre, girişindeki gerilime bakıp 0 ya da 1 olduğuna karar verir.</p>${chips('a', [['ttl', 'TTL'], ['cmos', 'CMOS']], s.a)}<div data-f></div><label class="field"><span class="lbl">Girişteki gerilim: <b data-g></b></span><input type="range" min="0" max="5" step="0.1" value="${s.v}"></label><div data-r aria-live="polite"></div><div class="warn"><b>Belirsiz bölge</b>Bu aralıkta sonuç kesin değildir. Devrede girişin gerilimi burada kalmamalı.</div>`; $$('[data-a]', S).forEach((b) => b.addEventListener('click', () => { s.a = b.dataset.a; kur(); $(`[data-a="${s.a}"]`, S).focus({ preventScroll: true }); })); $('input', S).addEventListener('input', (e) => { s.v = +e.target.value; ciz(); }); ciz(); };
+    kur();
+    S.insertAdjacentHTML('afterend', '<p class="small muted">Değerler 5 V besleme içindir. CMOS’ta sınırlar beslemenin yaklaşık %30’u ve %70’idir.</p>');
+    choose($('#lvakt', el), [['k', [['h', 'High aktif'], ['l', 'Low aktif']]], ['v', [['0', 'Çıkış 0'], ['1', 'Çıkış 1']]]], ([k, v], g) => `<p>Bir uç <b>1</b> iken iş yapıyorsa <b>High aktif</b>, <b>0</b> iken iş yapıyorsa <b>Low aktif</b> denir.</p>${g(0)}${g(1)}${fig(aktFig(k, +v))}${rows([['Çıkış', v], ['LED', (k === 'h') === (v === '1') ? 'Yanar' : 'Söner', 1]])}<p>${k === 'h' ? 'Akım çıkıştan LED’e, oradan GND’ye gider.' : 'Akım +5 V’tan LED’e, oradan çıkışa girer.'}</p>`);
+    $('#lvakt', el).insertAdjacentHTML('afterend', `<div class="note"><b>Şemada nasıl anlaşılır?</b>Low aktif ucun adının üstünde <b class="in">çizgi</b> (${ov('E')}) ya da sembolünde <b class="in">yuvarlak</b> vardır.</div>${more('Neden Low aktif?', '<p>TTL çıkışlar 0 iken 1’dekine göre çok daha fazla akım taşır. Bu yüzden LED ve röle çoğu zaman Low aktif bağlanır.</p>')}`);
+    example($('#lvorn', el), { k: 's', a: 'ttl', v: 0.4 }, () => (Math.random() < 0.6 ? { k: 's', a: pick(['ttl', 'cmos']), v: rnd(0, 50) / 10 } : { k: 'l', a: pick(['h', 'l']), v: rnd(0, 1) }), (r, o) => (r.k === 's' ? `<p>${SEV[r.a][0]} entegrenin girişinde <b>${num(r.v)} V</b> ölçtün. Bu lojik kaçtır?</p>${fig(sevFig(r.a, r.v, !o))}${o ? rows([['Sınırlar', `${num(SEV[r.a][1])} V ve ${num(SEV[r.a][2])} V`], ['Sonuç', sevD(r.a, r.v) === 'Belirsiz' ? 'Belirsiz' : `Lojik ${sevD(r.a, r.v)}`, 1]]) : ''}` : `<p>Çıkış <b>${r.v}</b>. LED yanar mı?</p>${fig(aktFig(r.a, r.v, !o))}${o ? rows([['Bağlantı', r.a === 'h' ? 'High aktif' : 'Low aktif'], ['LED', (r.a === 'h') === !!r.v ? 'Yanar' : 'Söner', 1]]) : ''}`));
+    mountMcq($('#lvsoru', el), vNext); mountTabs(el);
+  },
+};
+
+/* ===================== Kapı soruları ===================== */
+const kd = (l) => kar(l);
+const kSoru = (ks) => [
+  ...Array(3).fill(0).map(() => () => { const k = pick(ks), K = KP[k], a = rnd(0, 1), b = rnd(0, 1), y = K.f(a, b); return ['Çıkış (Y) kaçtır?', String(y), [String(1 - y), 'Belirsiz'], `${K.ad}: ${K.d}`, kapiFig(k, a, b, 1)]; }),
+  ...Array(2).fill(0).map(() => () => { const k = pick(ks); return ['Bu sembol hangi kapıya aittir?', KP[k].ad, kd(Object.keys(KP).filter((x) => x !== k)).slice(0, 3).map((x) => KP[x].ad), `${KP[k].ad}${KP[k].yuv ? '. Çıkıştaki yuvarlak “değil” demektir.' : '.'}`, semFig(k)]; }),
+  ...Array(2).fill(0).map(() => () => { const k = pick(ks.filter((x) => !KP[x].bir)); return ['Bu tablo hangi kapınındır?' + tabloH(k), KP[k].ad, kd(['and', 'or', 'nand', 'nor', 'xor', 'xnor'].filter((x) => x !== k)).slice(0, 3).map((x) => KP[x].ad), KP[k].d]; }),
+];
+const kapiMk = (ks) => () => ({ k: pick(ks), a: rnd(0, 1), b: rnd(0, 1) });
+const kapiOrn = (r, o) => { const K = KP[r.k]; return `<p>Çıkışı bul.</p>${fig(kapiFig(r.k, r.a, r.b, !o))}${o ? rows([['Kapı', K.ad], ['İfade', `Y = ${K.y}`], ['Çıkış', K.f(r.a, r.b), 1]]) : ''}`; };
+const gunluk = (box, l, mk, ks) => example(box, { k: ks[0], a: 1, b: 1 }, () => (Math.random() < 0.4 ? { i: rnd(0, l.length - 1) } : mk()), (r, o) => (r.i === undefined ? kapiOrn(r, o) : `<p>${l[r.i][0]} Hangi kapı kullanılır?</p>${o ? `${fig(semFig(l[r.i][1]))}${rows([['Kapı', KP[l[r.i][1]].ad, 1]])}<p>${l[r.i][2]}</p>` : ''}`));
+
+/* ===================== 7. Lojik kapılar ===================== */
+const K1 = ['not', 'and', 'or', 'buf'];
+const G1 = [
+  ['Alarm, kapı açıksa <b>ve</b> sistem kuruluysa çalsın.', 'and', 'İki şart birden gerekir.'], ['Arabada sürücü kapısı <b>ya da</b> yolcu kapısı açılınca tavan lambası yansın.', 'or', 'Kapılardan biri yeter.'],
+  ['Hava karanlık olunca lamba yansın. Sensör aydınlıkta 1 veriyor.', 'not', 'Sensör 0 verince lamba 1 olmalı, sinyal terslenir.'], ['Pres makinesi, iki butona <b>birlikte</b> basılınca çalışsın.', 'and', 'İşçinin iki eli de butonlarda olur, elini kaptırmaz.'], ['Zil, ön <b>ya da</b> arka kapıdaki butonla çalsın.', 'or', 'Butonlardan birine basmak yeter.'],
+];
+const satirT = () => { const n = pick([1, 2, 3, 4]); return [`${n} girişli bir kapının doğruluk tablosu kaç satırdır?`, String(2 ** n), [...new Set([n, 2 * n, 2 ** n + 1, 2 ** (n + 1), 10])].filter((x) => x !== 2 ** n).slice(0, 3).map(String), `2 üzeri ${n} = ${2 ** n}.`]; };
+const k1Next = deckOf(() => [...kSoru(K1), ...G1.slice(0, 4).map(([q, k, e]) => () => [`${q} Hangi kapı kullanılır?`, KP[k].ad, K1.filter((x) => x !== k).map((x) => KP[x].ad), e]), satirT, satirT,
+  () => ['Kullanılmayan giriş boş bırakılırsa ne olur?', 'Çıkış belirsiz olur', ['Çıkış hep 0 olur', 'Entegre kapanır', 'Hiçbir şey olmaz'], 'Boş girişler +5 V’a ya da GND’ye bağlanır.']]);
+export const KAPI_TOPIC = {
+  id: 'lojik', title: 'Lojik Kapılar', short: 'DEĞİL, VE, VEYA, TAMPON ve doğruluk tabloları',
+  html: tabs([['den', 'Dene'], ['kul', 'Kullan'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'lk'),
+  mount: (el) => {
+    kapiDene($('#lkden', el), K1, '<p><b>Lojik kapı</b>, girişindeki 0 ve 1’lere bakıp çıkışını 0 ya da 1 yapan devredir.</p>');
+    choose($('#lkkul', el), [['i', G1.slice(0, 3).map((_, i) => [String(i), ['Alarm', 'Araba lambası', 'Gece lambası'][i]])], ['a', [['0', 'A = 0'], ['1', 'A = 1']]], ['b', [['0', 'B = 0'], ['1', 'B = 1']]]], ([i, a, b], g) => { const [q, k, e] = G1[+i], y = KP[k].f(+a, +b), N = [['Kapı açık (A)', 'Sistem kurulu (B)', 'Alarm'], ['Sürücü kapısı (A)', 'Yolcu kapısı (B)', 'Tavan lambası'], ['Aydınlık (A)', '', 'Gece lambası']][+i], EH = (x) => (+x ? 'Evet, 1' : 'Hayır, 0'); return `<p>${q}</p>${g(0)}${fig(kapiFig(k, +a, +b))}${g(1)}${KP[k].bir ? '' : g(2)}${rows([[N[0], EH(a)], ...(KP[k].bir ? [] : [[N[1], EH(b)]]), [N[2], y ? ['Çalar', 'Yanar', 'Yanar'][+i] : ['Çalmaz', 'Yanmaz', 'Yanmaz'][+i], 1]])}<p>${e}</p>`; });
+    $('#lkkul', el).insertAdjacentHTML('afterend', `<h3>Doğruluk tablosu</h3><p>Girişlerin <b>bütün</b> durumlarını ve çıkışı gösterir.</p>${rows([['1 giriş', '2 satır'], ['2 giriş', '4 satır'], ['3 giriş', '8 satır'], ['n giriş', '2ⁿ satır', 1]])}${more('Tampon ne işe yarar?', '<p>Çıkışı girişiyle aynıdır ama daha çok akım verebilir. Mikrodenetleyici ile röle ya da LED dizisi arasına konur.</p>')}`);
+    gunluk($('#lkorn', el), G1, kapiMk(K1), ['and']);
+    mountMcq($('#lksoru', el), k1Next); mountTabs(el);
+  },
+};
+
+/* ===================== İfade ağacı ===================== */
+// Düğüm: 'A' ya da [kapı, giriş...]
+export const degH = (d, v) => (typeof d === 'string' ? v[d] : KP[d[0]].f(...d.slice(1).map((x) => degH(x, v))));
+const harf = (d) => (typeof d === 'string' ? [d] : [...new Set(d.slice(1).flatMap(harf))].sort());
+export const ifade = (d, ust) => {
+  if (typeof d === 'string') return d;
+  const [k, ...g] = d, i = { and: ' · ', nand: ' · ', or: ' + ', nor: ' + ', xor: ' ⊕ ', xnor: ' ⊕ ' }[k];
+  if (k === 'not') return ov(ifade(g[0]));
+  if (k === 'buf') return ifade(g[0]);
+  const s = g.map((x) => ifade(x, i)).join(i);
+  return KP[k].yuv ? ov(s) : ust && !(ust === ' + ' && k === 'and') ? `(${s})` : s;
+};
+const satirlar = (hs) => Array.from({ length: 2 ** hs.length }, (_, n) => Object.fromEntries(hs.map((h, i) => [h, (n >> (hs.length - 1 - i)) & 1])));
+const imza = (d, hs) => satirlar(hs).map((v) => degH(d, v)).join('');
+const derin = (d) => (typeof d === 'string' ? 0 : 1 + Math.max(...d.slice(1).map(derin)));
+// Kapıları işlem sırasıyla listeler (içten dışa)
+const kapilar = (d) => (typeof d === 'string' ? [] : [...d.slice(1).flatMap(kapilar), d]);
+// v: giriş değerleri (yoksa yazılmaz), son: kaç kapı çizilsin, on: vurgulu kapı, tap
+export const devreFig = (d, o = {}) => {
+  const G = kapilar(d), n = o.son ?? G.length, D = derin(d), dx = Math.min(84, 196 / D), x1 = 62, P = new Map();
+  let sat = 0;
+  const yer = (x) => { if (typeof x === 'string') { sat += 1; return { y: 30 + (sat - 1) * 46, x: x1 - 8, h: x }; } const g = x.slice(1).map(yer), q = { y: g.reduce((s, a) => s + a.y, 0) / g.length, x: x1 + (derin(x) - 1) * dx + 26, g, d: x, i: G.indexOf(x) }; P.set(x, q); return q; };
+  const kok = yer(d), H = 30 + (sat - 1) * 46 + 32, val = (x) => (o.v && (typeof x === 'string' || P.get(x).i < n) ? degH(x, o.v) : undefined);
+  let tel = '', gov = '';
+  const ciz = (q) => {
+    if (q.h) return `<g ${o.tap ? `class="hsw" data-in="${q.h}" style="cursor:pointer"` : ''}><rect x="4" y="${q.y - 16}" width="${o.v ? 46 : 28}" height="32" rx="7" fill="${o.v?.[q.h] ? ON : '#fff'}" stroke="${o.v?.[q.h] ? OR : INK}" stroke-width="2.2"/>${tw(18, q.y + 6, q.h, 17, BL)}${o.v ? tw(37, q.y + 6, o.v[q.h], 17, INK) : ''}</g>`;
+    const k = q.d[0], sc = 0.8, m = q.g.length > 1, var1 = q.i < n;
+    q.g.forEach((c, i) => { const hd = m ? q.y + (i ? 9 : -9) : q.y, xs = c.h ? (o.v ? 50 : 32) : c.x + ucu(c.d[0]) * sc, xm = q.x - 16; if (var1) tel += line(Math.abs(hd - c.y) < 1 ? `M${xs} ${c.y}H${q.x + 3}` : `M${xs} ${c.y}H${xm}V${hd}H${q.x + 3}`, RK(val(c.h || c.d)), 3); });
+    if (var1) gov += `<g transform="translate(${q.x} ${q.y}) scale(${sc})">${govde(k, 3, o.on === q.i ? ON : '#fff')}</g>${o.no ? tw(q.x + (KP[k].bir ? 9 : 14), q.y + 5, q.i + 1, 14, BL) : ''}`;
+    return q.g.map(ciz).join('');
+  };
+  const gir = ciz(kok), xe = kok.x + ucu(d[0]) * 0.8;
+  const cik = n >= G.length ? `${line(`M${xe} ${kok.y}H280`, RK(val(d)), 3)}${o.v ? LED(294, kok.y, o.giz ? undefined : val(d), '') : tw(294, kok.y + 6, 'Y', 18, BL)}` : '';
+  return pic(320, H, tel + gov + gir + cik, o.ad || `${G.length} kapılı lojik devre`);
+};
+const tabloD = (d, v) => { const hs = harf(d); return `<table class="tbl"><tr>${hs.map((h) => `<th>${h}</th>`).join('')}<th>Y</th></tr>${satirlar(hs).map((r) => `<tr class="${v && hs.every((h) => r[h] === v[h]) ? 'hl' : ''}">${hs.map((h) => `<td>${r[h]}</td>`).join('')}<td>${degH(d, r)}</td></tr>`).join('')}</table>`; };
+const dokun = (box, s, go) => $$('[data-in]', box).forEach((b) => b.addEventListener('click', () => { s[b.dataset.in] ^= 1; go(); }));
+
+/* ===================== 8. VE DEĞİL ve VEYA DEĞİL ===================== */
+const nA = (k, x) => [k, x, x];
+export const EVR = {
+  nand: { not: ['nand', 'A', 'A'], and: nA('nand', ['nand', 'A', 'B']), or: ['nand', nA('nand', 'A'), nA('nand', 'B')] },
+  nor: { not: ['nor', 'A', 'A'], or: nA('nor', ['nor', 'A', 'B']), and: ['nor', nA('nor', 'A'), nA('nor', 'B')] },
+};
+// Aynı sinyal iki girişe gidiyorsa tek telle çizilir
+const evrFig = (d, v, tap) => {
+  const [k, x, y] = d, bir = (e) => typeof e !== 'string' && e[1] === e[2], u = ucu(k) * 0.8, E = (cx, cy) => `<g transform="translate(${cx} ${cy}) scale(.8)">${govde(k, 3)}</g>`, c = (e) => RK(degH(e, v)), g = (h, cy) => GIR(40, cy, h, v[h], tap), iki = (x0, cx, cy, col) => line(`M${x0} ${cy}H${cx - 14}M${cx - 14} ${cy - 9}V${cy + 9}M${cx - 14} ${cy - 9}H${cx + 3}M${cx - 14} ${cy + 9}H${cx + 3}`, col, 3) + `<circle cx="${cx - 14}" cy="${cy}" r="4" fill="${col}"/>`, son = (x0, cy) => `${line(`M${x0} ${cy}H270`, c(d), 3)}${LED(282, cy, degH(d, v), '')}`;
+  let s, H = 90;
+  if (d[1] === 'A' && d[2] === 'A') s = `${iki(66, 140, 45, c('A'))}${E(140, 45)}${son(140 + u, 45)}${g('A', 45)}`;
+  else if (bir(d)) { H = 124; s = `${line('M66 36H92V53H113', c('A'), 3)}${line('M66 88H92V71H113', c('B'), 3)}${iki(110 + u, 200, 62, c(x))}${E(110, 62)}${E(200, 62)}${son(200 + u, 62)}${g('A', 36)}${g('B', 88)}`; }
+  else { H = 140; s = `${iki(66, 112, 36, c('A'))}${iki(66, 112, 104, c('B'))}${line(`M${112 + u} 36H182V61H203`, c(x), 3)}${line(`M${112 + u} 104H182V79H203`, c(y), 3)}${E(112, 36)}${E(112, 104)}${E(200, 70)}${son(200 + u, 70)}${g('A', 36)}${g('B', 104)}`; }
+  return pic(320, H, s, `Yalnız ${KP[k].ad} kapılarıyla kurulmuş devre`);
+};
+const K2 = ['nand', 'nor'];
+const G2 = [['İki kapı da kapalıyken (ikisi de 0) “Hazır” lambası yansın.', 'nor', 'Yalnız 0 – 0 iken 1 veren kapı budur.'], ['Kemerler takılı değilse uyarı çalsın. İki kemer de takılınca (1 – 1) sussun.', 'nand', 'Yalnız 1 – 1 iken 0 veren kapı budur.'], ['Depoda gaz <b>ya da</b> duman algılanınca (1) makine dursun (0).', 'nor', 'Girişlerden biri 1 olunca çıkış 0 olmalı.']];
+// Aynı kapının çıkışı iki yere gidiyorsa bir kez sayılır
+const say = (d) => new Set(kapilar(d)).size;
+const k2Next = deckOf(() => [...kSoru(K2), ...G2.map(([q, k, e]) => () => [`${q} Hangi kapı kullanılır?`, KP[k].ad, kd(['and', 'or', 'xor', 'nand', 'nor'].filter((x) => x !== k)).slice(0, 3).map((x) => KP[x].ad), e]),
+  ...Array(3).fill(0).map(() => () => { const k = pick(K2), h = pick(['not', 'and', 'or']); return ['Bu devre hangi kapı gibi çalışır?', KP[h].ad, kd(['not', 'and', 'or', 'xor'].filter((x) => x !== h)).map((x) => KP[x].ad), `${say(EVR[k][h])} tane ${KP[k].ad} ile ${KP[h].ad} kapısı elde edilir.`, evrFig(EVR[k][h], { A: 0, B: 0 })]; }),
+  () => ['Evrensel kapı ne demektir?', 'Bütün kapılar yalnız onunla kurulabilir', ['Her gerilimde çalışır', 'Her ülkede satılır', 'Girişi yoktur'], 'VE DEĞİL ve VEYA DEĞİL evrensel kapılardır.'],
+  () => ['VE DEĞİL kapısının iki girişi birleştirilirse ne olur?', 'DEĞİL kapısı olur', ['VE kapısı olur', 'Çıkış hep 1 olur', 'Çıkış hep 0 olur'], '0 – 0 iken 1, 1 – 1 iken 0 verir.', evrFig(EVR.nand.not, { A: 0 })]]);
+export const NAND_TOPIC = {
+  id: 've-degil', title: 'VE DEĞİL ve VEYA DEĞİL', short: 'NAND, NOR ve evrensel kapılar',
+  html: tabs([['den', 'Dene'], ['evr', 'Evrensel'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'nd'),
+  mount: (el) => {
+    kapiDene($('#ndden', el), K2, '<p>VE ve VEYA kapılarının çıkışı terslenirse bu iki kapı elde edilir. Çıkıştaki <b>yuvarlak</b> “değil” demektir.</p>');
+    const B = $('#ndevr', el), s = { A: 0, B: 0, k: 'nand', h: 'not' };
+    const go = (f) => { const d = EVR[s.k][s.h], y = degH(d, s); B.innerHTML = `<p>Bu iki kapıya <b>evrensel kapı</b> denir. Öbür kapıların hepsi yalnız bunlarla kurulabilir.</p>${chips('k', K2.map((k) => [k, KP[k].ad]), s.k)}${chips('h', ['not', 'and', 'or'].map((k) => [k, `${KP[k].ad} yap`]), s.h)}${fig(evrFig(d, s, 1))}<p class="small muted center" style="margin:6px 0">Girişe dokun.</p>${rows([['Kapı sayısı', say(d)], [`${KP[s.h].ad} çıkışı`, KP[s.h].f(s.A, s.B)], ['Devrenin çıkışı', y, 1]])}<p>${s.h === 'not' ? 'İki giriş birleştirilir. Kapıya hep aynı değer gider.' : (s.k === 'nand') === (s.h === 'and') ? 'İkinci kapı, birincinin çıkışını yeniden tersler.' : 'Önce girişler terslenir, sonra kapıya verilir.'}</p>`; for (const g of ['k', 'h']) $$(`[data-${g}]`, B).forEach((b) => b.addEventListener('click', () => { s[g] = b.dataset[g]; go(`[data-${g}="${s[g]}"]`); })); dokun(B, s, go); if (f) $(f, B).focus({ preventScroll: true }); };
+    go();
+    B.insertAdjacentHTML('afterend', '<div class="tip"><b>Ne işe yarar?</b>Devrede tek çeşit entegre kullanılır. Boş kalan VE DEĞİL kapısı, DEĞİL kapısı olarak değerlendirilir.</div>');
+    gunluk($('#ndorn', el), G2, kapiMk(K2), ['nand']);
+    mountMcq($('#ndsoru', el), k2Next); mountTabs(el);
+  },
+};
+
+/* ===================== 9. ÖZEL VEYA ===================== */
+const K3 = ['xor', 'xnor'];
+const G3 = [['Merdiven lambası, alttaki ya da üstteki anahtarın yeri değişince durum değiştirsin.', 'xor', 'Anahtarların konumu farklıysa 1, aynıysa 0 olur.'], ['İki bit aynıysa “Eşit” lambası yansın.', 'xnor', 'Girişler aynı iken 1 veren kapı budur.'], ['Gönderilen bit ile alınan bit farklıysa hata lambası yansın.', 'xor', 'Farkı yakalayan kapı budur.']];
+const toplFig = (a, b, tap) => { const s = a ^ b, c = a & b, d = (x, y) => `<circle cx="${x}" cy="${y}" r="4" fill="${INK}"/>`; return pic(320, 184, `${line('M66 40H143M106 40V120H143', RK(a), 3)}${line('M66 88H86V62H143M86 88V142H143', RK(b), 3)}${d(106, 40)}${d(86, 88)}${line('M178 51H266', RK(s), 3)}${line('M178 131H266', RK(c), 3)}<g transform="translate(140 51)">${govde('xor')}</g><g transform="translate(140 131)">${govde('and')}</g>${GIR(40, 40, 'A', a, tap)}${GIR(40, 88, 'B', b, tap)}${LED(276, 51, s, 'Toplam')}${LED(276, 131, c, 'Elde')}`, `Yarım toplayıcı, A ${a}, B ${b}, toplam ${s}, elde ${c}`); };
+const k3Next = deckOf(() => [...kSoru(K3), ...G3.map(([q, k, e]) => () => [`${q} Hangi kapı kullanılır?`, KP[k].ad, kd(['and', 'or', 'nor', 'xor', 'xnor'].filter((x) => x !== k)).slice(0, 3).map((x) => KP[x].ad), e]),
+  () => ['ÖZEL VEYA ile VEYA kapısı hangi satırda farklıdır?', 'A = 1, B = 1', ['A = 0, B = 0', 'A = 0, B = 1', 'A = 1, B = 0'], 'İki giriş de 1 iken VEYA 1, ÖZEL VEYA 0 verir.'],
+  () => ['ÖZEL VEYA’nın bir girişi hep 1 yapılırsa ne olur?', 'Öbür girişi tersler', ['Çıkış hep 1 olur', 'Çıkış hep 0 olur', 'Öbür girişi aynen verir'], '0 ⊕ 1 = 1, 1 ⊕ 1 = 0. DEĞİL kapısı gibi çalışır.'],
+  () => ['Hangisi ÖZEL VEYA kapısının işaretidir?', '⊕', ['·', '+', '×'], '· VE, + VEYA işaretidir.'],
+  () => { const a = rnd(0, 1), b = rnd(0, 1); return [`Yarım toplayıcıya A = ${a}, B = ${b} verildi. Toplam ve elde kaçtır?`, `Toplam ${a ^ b}, elde ${a & b}`, [[0, 0], [1, 0], [0, 1], [1, 1]].filter(([x, y]) => x !== (a ^ b) || y !== (a & b)).map(([x, y]) => `Toplam ${x}, elde ${y}`), 'Toplam ÖZEL VEYA’dan, elde VE’den çıkar.']; }]);
+export const XOR_TOPIC = {
+  id: 'ozel-veya', title: 'ÖZEL VEYA Kapıları', short: 'Aynı mı, farklı mı? XOR ve XNOR',
+  html: tabs([['den', 'Dene'], ['kul', 'Kullan'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'xr'),
+  mount: (el) => {
+    kapiDene($('#xrden', el), K3, '<p>Bu iki kapı girişlerin <b>aynı mı, farklı mı</b> olduğuna bakar.</p>');
+    $('#xrden', el).insertAdjacentHTML('afterend', '<div class="tip"><b>Tanıdık geldi mi?</b>Anahtarlı devre, merdivendeki <b class="in">vavien</b> tesisatıdır. İki anahtardan biri değişince lamba da değişir.</div>');
+    const B = $('#xrkul', el), s = { A: 1, B: 1 };
+    const go = () => { const t0 = s.A ^ s.B, c = s.A & s.B; B.innerHTML = `<p>İki biti toplayan devreye <b>yarım toplayıcı</b> denir. ÖZEL VEYA <b>toplamı</b>, VE <b>eldeyi</b> verir.</p>${fig(toplFig(s.A, s.B, 1))}<p class="small muted center" style="margin:6px 0">Girişe dokun.</p>${rows([['İşlem', `${s.A} + ${s.B}`], ['Elde ve toplam', `${c}${t0}`, 1], ['Onlukta', s.A + s.B]])}`; dokun(B, s, go); };
+    go();
+    B.insertAdjacentHTML('afterend', `${rows([['ÖZEL VEYA', 'Farkı bulur: hata, vavien, toplama'], ['ÖZEL VEYA DEĞİL', 'Eşitliği bulur: karşılaştırma']])}${more('4077 yerine 74266', '<p>74266 entegresinde de dört ÖZEL VEYA DEĞİL kapısı vardır ve bacakları aynıdır. Ama çıkışı tek başına 1 veremez. Çıkışla +5 V arasına <b>pull-up</b> direnci bağlanır.</p>')}`);
+    gunluk($('#xrorn', el), G3, kapiMk(K3), ['xor']);
+    mountMcq($('#xrsoru', el), k3Next); mountTabs(el);
+  },
+};
+
+/* ===================== 10. Lojik ifade ve devre ===================== */
+const N = (x) => ['not', x];
+export const DV = [
+  ['or', ['and', 'A', 'B'], 'C'], ['and', ['or', 'A', 'B'], 'C'], ['and', N('A'), 'B'], ['or', ['and', N('A'), 'B'], ['and', 'A', N('B')]],
+  ['and', 'A', N('B')], ['or', N('A'), 'B'], ['or', ['and', 'A', 'B'], N('C')], ['and', ['or', N('A'), 'B'], 'C'], ['nand', ['or', 'A', 'B'], 'C'], ['nor', ['and', 'A', 'B'], 'C'], ['or', ['and', 'A', 'B'], ['and', 'B', 'C']], ['and', ['or', 'A', 'B'], ['or', 'A', 'C']], ['xor', ['and', 'A', 'B'], 'C'],
+];
+const yanlis = (d, l = DV) => { const h = harf(d), gor = new Set([ifade(d)]); return kar(l).filter((x) => harf(x).join() === h.join() && imza(x, h) !== imza(d, h) && !gor.has(ifade(x)) && gor.add(ifade(x))).slice(0, 3); };
+const EK2 = [['or', 'A', N('B')], ['nand', 'A', 'B'], ['xnor', 'A', 'B']];
+const HAV = [...DV, ...EK2];
+const Y = (d) => `Y = ${ifade(d)}`;
+const kapAdi = (g) => `${KP[g[0]].ad}: <i style="font-style:normal;white-space:nowrap">${ifade(g)}</i>`;
+function devAdim(box, giris, l, ters) {
+  const s = { d: 0, i: ters ? 0 : 0 };
+  const go = (f) => {
+    const d = DV[l[s.d]], G = kapilar(d), n = G.length, son = s.i >= n;
+    box.innerHTML = `${giris}${chips('d', l.map((k, j) => [String(j), ters ? `${j + 1}. devre` : ifade(DV[k])]), String(s.d))}${ters ? '' : `<p class="center" style="font-size:1.25rem;font-weight:800">${Y(d)}</p>`}${fig(ters ? devreFig(d, { on: s.i - 1, no: 1 }) : s.i ? devreFig(d, { son: s.i, on: s.i - 1, no: 1 }) : devreFig(d, { son: 0 }))}<button class="btn block" data-n style="margin:10px 0">${son ? 'Baştan başla' : 'Sonraki adım'}</button><div aria-live="polite" data-r>${s.i ? `${rows(G.slice(0, s.i).map((g, j) => [`${j + 1}. kapı`, kapAdi(g), j === s.i - 1 ? 1 : 0]))}${son ? `<div class="note"><b>${ters ? 'İfade' : 'Devre'} tamam</b>${ters ? Y(d) : 'Son kapının çıkışı Y’dir.'}</div>` : ''}` : `<p>${ters ? 'Girişlerden başla. Her kapının çıkışına ifadesini yaz.' : 'Önce girişleri çiz. Sonra <b>içten dışa</b> git: değil, parantez, çarpma, toplama.'}</p>`}</div>`;
+    $$('[data-d]', box).forEach((b) => b.addEventListener('click', () => { s.d = +b.dataset.d; s.i = 0; go(`[data-d="${s.d}"]`); }));
+    $('[data-n]', box).addEventListener('click', () => { s.i = son ? 0 : s.i + 1; go('[data-n]'); });
+    if (f) $(f, box).focus({ preventScroll: true });
+  };
+  go();
+}
+const dNext = deckOf(() => [
+  ...kar(DV).slice(0, 5).map((d) => () => ['Bu devrenin ifadesi hangisidir?', Y(d), yanlis(d, HAV).map(Y), kapilar(d).map((g, i) => `${i + 1}. ${kapAdi(g)}`).join('<br>'), devreFig(d)]),
+  ...kar(DV).slice(0, 4).map((d) => () => { const v = Object.fromEntries(harf(d).map((h) => [h, rnd(0, 1)])), y = degH(d, v); return ['Çıkış kaçtır?', String(y), [String(1 - y), 'Belirsiz'], kapilar(d).map((g, i) => `${i + 1}. ${KP[g[0]].ad} çıkışı ${degH(g, v)}`).join('<br>'), devreFig(d, { v, son: say(d), giz: 1 }).replace(new RegExp(`stroke="${OR}"|stroke="${GY}"`, 'g'), `stroke="${INK}"`)]; }),
+  ...kar(DV).slice(0, 2).map((d) => () => [`<b>${Y(d)}</b> için kaç kapı gerekir?`, String(say(d)), [1, 2, 3, 4, 5, 6].filter((x) => x !== say(d)).slice(0, 3).map(String), kapilar(d).map(kapAdi).join('<br>')]),
+  () => ['İfadede + işareti hangi kapıdır?', 'VEYA', ['VE', 'DEĞİL', 'ÖZEL VEYA'], '· VE, + VEYA, üst çizgi DEĞİL demektir.'],
+  () => ['A + B · C ifadesinde önce hangi işlem yapılır?', 'B · C', ['A + B', 'A + C', 'Fark etmez'], 'Parantez yoksa önce çarpma (VE) yapılır.'],
+]);
+export const DEVRE_TOPIC = {
+  id: 'lojik-devre', title: 'Lojik İfade ve Devre', short: 'İfadeden devre, devreden ifade',
+  html: tabs([['ifd', 'Devreye'], ['dvi', 'İfadeye'], ['tab', 'Tablo'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'ld'),
+  mount: (el) => {
+    devAdim($('#ldifd', el), '<p>Lojik ifadeden devre çizilir. Her işaret bir <b>kapıdır</b>.</p>', [2, 0, 1, 3]);
+    $('#ldifd', el).insertAdjacentHTML('afterend', `${rows([['Nokta  ·', 'VE'], ['Artı  +', 'VEYA'], [`Üst çizgi  ${ov('A')}`, 'DEĞİL'], ['⊕', 'ÖZEL VEYA']])}<div class="tip"><b>Aynı harf aynı uçtur</b>Çizimde A iki yerde görünse de tek giriştir. Gerçek devrede tel ikiye ayrılır.</div>`);
+    devAdim($('#lddvi', el), '<p>Devreden ifade yazılır. <b>Girişten çıkışa</b> doğru ilerlenir.</p>', [6, 7, 8, 10], 1);
+    const B = $('#ldtab', el), s = { A: 0, B: 0, C: 0, d: 0 }, L = [0, 1, 3, 9];
+    const go = (f) => { const d = DV[L[s.d]]; B.innerHTML = `<p>Tablo için girişlerin bütün durumları tek tek denenir.</p>${chips('d', L.map((k, j) => [String(j), ifade(DV[k])]), String(s.d))}${fig(devreFig(d, { v: s, tap: 1 }))}<p class="small muted center" style="margin:6px 0">Girişe dokun. Turuncu tel 1, gri tel 0’dır.</p>${tabloD(d, s)}`; $$('[data-d]', B).forEach((b) => b.addEventListener('click', () => { s.d = +b.dataset.d; go(`[data-d="${s.d}"]`); })); dokun(B, s, go); if (typeof f === 'string') $(f, B).focus({ preventScroll: true }); };
+    go();
+    example($('#ldorn', el), { k: 'd', i: 0 }, () => ({ k: pick(['d', 'i', 't']), i: rnd(0, DV.length - 1) }), (r, o) => { const d = DV[r.i], G = kapilar(d), ad = rows(G.map((g, j) => [`${j + 1}. kapı`, kapAdi(g), j === G.length - 1 ? 1 : 0]));
+      if (r.k === 'd') return `<p>Bu ifadenin devresini defterine çiz.</p><p class="center" style="font-size:1.25rem;font-weight:800">${Y(d)}</p>${o ? `${fig(devreFig(d, { no: 1 }))}${ad}` : ''}`;
+      if (r.k === 'i') return `<p>Bu devrenin ifadesini yaz.</p>${fig(devreFig(d, o ? { no: 1 } : {}))}${o ? `${ad}<div class="note"><b>Sonuç</b>${Y(d)}</div>` : ''}`;
+      return `<p>Bu devrenin doğruluk tablosunu çıkar.</p>${fig(devreFig(d))}${o ? `<p>${Y(d)}</p>${tabloD(d)}` : ''}`; });
+    mountMcq($('#ldsoru', el), dNext); mountTabs(el);
+  },
+};

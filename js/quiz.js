@@ -125,10 +125,10 @@ const Q = [
   // lojik
   { t: 'lojik', q: 'VE (AND) kapısında A = 1, B = 0 ise çıkış nedir?', a: ['0', '1', 'Belirsiz', 'A\'ya eşit'], e: 'VE kapısı yalnızca tüm girişler 1 iken 1 verir.' },
   { t: 'lojik', q: 'VEYA (OR) kapısında A = 0, B = 1 ise çıkış nedir?', a: ['1', '0', 'Belirsiz', 'B\'nin tersi'], e: 'VEYA kapısında girişlerden biri 1 ise çıkış 1\'dir.' },
-  { t: 'lojik', q: 'Girişler birbirinden farklıyken 1 veren kapı hangisidir?', a: ['ÖZEL VEYA (XOR)', 'VE (AND)', 'VEYA DEĞİL (NOR)', 'DEĞİL (NOT)'], e: 'XOR: 0-1 ve 1-0 durumlarında çıkış 1.' },
-  { t: 'lojik', q: 'Evrensel kapı olarak bilinen kapı hangisidir?', a: ['VE DEĞİL (NAND)', 'VE (AND)', 'VEYA (OR)', 'ÖZEL VEYA (XOR)'], e: 'NAND (ve NOR) ile diğer tüm kapılar kurulabilir.' },
+  { t: 'ozel-veya', q: 'Girişler birbirinden farklıyken 1 veren kapı hangisidir?', a: ['ÖZEL VEYA (XOR)', 'VE (AND)', 'VEYA DEĞİL (NOR)', 'DEĞİL (NOT)'], e: 'XOR: 0-1 ve 1-0 durumlarında çıkış 1.' },
+  { t: 've-degil', q: 'Evrensel kapı olarak bilinen kapı hangisidir?', a: ['VE DEĞİL (NAND)', 'VE (AND)', 'VEYA (OR)', 'ÖZEL VEYA (XOR)'], e: 'NAND (ve NOR) ile diğer tüm kapılar kurulabilir.' },
   { t: 'lojik', q: '3 girişli bir kapının doğruluk tablosunda kaç satır vardır?', a: ['8', '6', '3', '9'], e: '2³ = 8 satır.' },
-  { t: 'lojik', q: '7400 entegresinin içinde hangi kapılar bulunur?', a: ['VE DEĞİL (NAND)', 'VE (AND)', 'DEĞİL (NOT)', 'VEYA (OR)'], e: '7400 dört adet 2 girişli NAND kapısı içerir.' },
+  { t: 've-degil', q: '7400 entegresinin içinde hangi kapılar bulunur?', a: ['VE DEĞİL (NAND)', 'VE (AND)', 'DEĞİL (NOT)', 'VEYA (OR)'], e: '7400 dört adet 2 girişli NAND kapısı içerir.' },
 ];
 
 const COUNT = 10;

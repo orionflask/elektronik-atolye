@@ -33,6 +33,7 @@ import { lmFig, ldrFig, pirFig, mesFig } from './topics-algi.js';
 import { nokFig } from './topics-nokia.js';
 import { hFig, l298, bobFig, stPin, svFig, svPin } from './topics-mot.js';
 import { nodFig, webFig, SAY, harFig, drvFig } from './topics-wifi.js';
+import { chipFig, sevFig, aktFig, kapiFig, semFig, devreFig } from './topics-lojik.js';
 import { bitFig as ikiFig, grupFig, acFig, islFig, bolFig as bol2Fig } from './topics-sayi.js';
 import { nrfPin, verFig, turFig as radFig, mpuPin, egFig, qtrFig, qtrPin, yansiFig } from './topics-kabl.js';
 import { turFig, sigFig as uartFig, bolFig, irFig, rfFig, rfPin } from './topics-hab.js';
@@ -657,4 +658,36 @@ export const QF = [
   { t: 'onaltilik', q: 'Onaltılık bir basamak kaç bite karşılık gelir?', a: ['4', '2', '8', '16'], e: '4 bitle 0 – 15 arası yazılır.' },
   { t: 'onaltilik', q: 'İkilik 111101 onaltılık sistemde nasıl yazılır?', a: ['3D', 'F1', '7D', 'D3'], e: 'Sağdan gruplanır: 0011 1101. 0011 = 3, 1101 = D.' },
   { t: 'onaltilik', q: 'Arduino programında 0x1A sayısının değeri kaçtır?', a: ['26', '110', '16', '10'], e: '0x onaltılık olduğunu gösterir. 1 × 16 + 10 = 26.' },
+  // 11. sınıf 1. birim: lojik
+  { t: 'lojik-entegre', q: 'Bu entegrede 1 numaralı bacak nerededir?', f: () => chipFig('', { bos: 1, ad: '', q: 0 }).replace(/>(\d+)<\/text>/g, '></text>'), a: ['Sol altta', 'Sol üstte', 'Sağ altta', 'Sağ üstte'], e: 'Çentik solda iken 1 numara sol alttadır. Saat yönünün tersine sayılır.' },
+  { t: 'lojik-entegre', q: 'Bu entegrenin içinde hangi kapılar vardır?', f: () => chipFig('7408'), a: ['VE', 'VEYA', 'DEĞİL', 'VE DEĞİL'], e: '7408 dört tane 2 girişli VE kapısı içerir.' },
+  { t: 'lojik-entegre', q: '7404 entegresinde kaç tane DEĞİL kapısı vardır?', f: () => chipFig('7404'), a: ['6', '4', '7', '12'], e: 'Her kapıya 2 bacak düşer: 6 × 2 = 12, iki bacak da beslemedir.' },
+  { t: 'lojik-entegre', q: '74LS serisi entegre kaç voltla beslenir?', a: ['5 V', '9 V', '12 V', '3 V'], e: 'TTL entegreler 5 V ister, 5,25 V geçilmez.' },
+  { t: 'lojik-entegre', q: '14 bacaklı lojik entegrede 7. bacak nereye bağlanır?', f: () => chipFig('', { bos: 1, ad: '', l: { 7: ['', '#e07b1f'] } }), a: ['GND', '+5 V', 'Çıkışa', 'Boş kalır'], e: '7. bacak GND, 14. bacak +5 V’tur.' },
+  { t: 'lojik-entegre', q: '7402’nin 7408’den farkı nedir?', f: () => chipFig('7402'), a: ['Çıkış 1. bacaktadır', 'Beslemesi 12 V’tur', '16 bacaklıdır', 'Tek kapısı vardır'], e: '7402’de ilk kapının çıkışı 1, girişleri 2 ve 3’tür.' },
+  { t: 'lojik-seviye', q: 'TTL girişine 0,5 V geldi. Entegre bunu nasıl okur?', f: () => sevFig('ttl', 0.5, 1), a: ['Lojik 0', 'Lojik 1', 'Belirsiz', 'Analog'], e: 'TTL’de en çok 0,8 V lojik 0 sayılır.' },
+  { t: 'lojik-seviye', q: '5 V ile çalışan CMOS girişine 2,5 V geldi. Sonuç nedir?', f: () => sevFig('cmos', 2.5, 1), a: ['Belirsiz', 'Lojik 0', 'Lojik 1', 'Entegre yanar'], e: '1,5 V ile 3,5 V arası belirsiz bölgedir.' },
+  { t: 'lojik-seviye', q: 'Çıkış 0 iken bu LED ne durumdadır?', f: () => aktFig('l', 0, 1), a: ['Yanar', 'Söner', 'Yanıp söner', 'Yarım yanar'], e: 'Low aktif bağlantıdır. Akım +5 V’tan LED’e, oradan çıkışa girer.' },
+  { t: 'lojik-seviye', q: 'Çıkış 0 iken bu LED ne durumdadır?', f: () => aktFig('h', 0, 1), a: ['Söner', 'Yanar', 'Yanıp söner', 'Yarım yanar'], e: 'High aktif bağlantıdır. LED’in yanması için çıkış 1 olmalı.' },
+  { t: 'lojik-seviye', q: 'Hangisi dijital sinyal verir?', a: ['Buton', 'Mikrofon', 'LM35', 'Potansiyometre'], e: 'Buton ya basılıdır ya değildir, iki durumu vardır.' },
+  { t: 'lojik-seviye', q: 'Low aktif bir uç ne zaman çalışır?', a: ['0 gelince', '1 gelince', 'Her zaman', 'Boşta kalınca'], e: 'Low, lojik 0 demektir.' },
+  { t: 'lojik', q: 'Bu kapının çıkışı kaçtır?', f: () => kapiFig('and', 1, 1, 1), a: ['1', '0', 'Belirsiz', '2'], e: 'VE kapısında bütün girişler 1 iken çıkış 1 olur.' },
+  { t: 'lojik', q: 'Bu sembol hangi kapıya aittir?', f: () => semFig('not'), a: ['DEĞİL', 'VE', 'VEYA', 'TAMPON'], e: 'Üçgenin ucundaki yuvarlak “değil” demektir.' },
+  { t: 'lojik', q: 'Bu sembol hangi kapıya aittir?', f: () => semFig('or'), a: ['VEYA', 'VE', 'ÖZEL VEYA', 'VE DEĞİL'], e: 'Girişi içe kavisli, çıkışı sivri kapı VEYA’dır.' },
+  { t: 'lojik', q: 'Pres makinesi iki butona birlikte basılınca çalışacak. Hangi kapı kullanılır?', a: ['VE', 'VEYA', 'DEĞİL', 'VEYA DEĞİL'], e: 'İki şart birden gerekir.' },
+  { t: 've-degil', q: 'Bu kapının çıkışı kaçtır?', f: () => kapiFig('nand', 1, 1, 1), a: ['0', '1', 'Belirsiz', '2'], e: 'VE DEĞİL kapısı yalnız bütün girişler 1 iken 0 verir.' },
+  { t: 've-degil', q: 'Bu kapının çıkışı kaçtır?', f: () => kapiFig('nor', 0, 0, 1), a: ['1', '0', 'Belirsiz', '2'], e: 'VEYA DEĞİL kapısı yalnız bütün girişler 0 iken 1 verir.' },
+  { t: 've-degil', q: 'Bu sembol hangi kapıya aittir?', f: () => semFig('nor'), a: ['VEYA DEĞİL', 'VEYA', 'VE DEĞİL', 'ÖZEL VEYA'], e: 'VEYA sembolünün ucunda yuvarlak vardır.' },
+  { t: 've-degil', q: 'VE DEĞİL kapısının iki girişi birbirine bağlanırsa hangi kapı elde edilir?', a: ['DEĞİL', 'VE', 'VEYA', 'TAMPON'], e: 'Girişler hep aynı olur: 0 – 0 iken 1, 1 – 1 iken 0.' },
+  { t: 'ozel-veya', q: 'Bu kapının çıkışı kaçtır?', f: () => kapiFig('xor', 1, 1, 1), a: ['0', '1', 'Belirsiz', '2'], e: 'Girişler aynı olduğu için ÖZEL VEYA 0 verir.' },
+  { t: 'ozel-veya', q: 'Bu kapının çıkışı kaçtır?', f: () => kapiFig('xnor', 0, 0, 1), a: ['1', '0', 'Belirsiz', '2'], e: 'Girişler aynı olduğu için ÖZEL VEYA DEĞİL 1 verir.' },
+  { t: 'ozel-veya', q: 'Bu sembol hangi kapıya aittir?', f: () => semFig('xor'), a: ['ÖZEL VEYA', 'VEYA', 'VE', 'VEYA DEĞİL'], e: 'Girişinde ikinci bir kavisli çizgi vardır.' },
+  { t: 'ozel-veya', q: 'İki bitin eşit olup olmadığını hangi kapı bulur?', a: ['ÖZEL VEYA DEĞİL', 'VE', 'VEYA', 'VE DEĞİL'], e: 'Girişler aynı iken 1 verir.' },
+  { t: 'ozel-veya', q: 'Yarım toplayıcıda toplam bitini hangi kapı verir?', a: ['ÖZEL VEYA', 'VE', 'VEYA', 'DEĞİL'], e: 'Eldeyi VE kapısı verir.' },
+  { t: 'lojik-devre', q: 'Bu devrenin ifadesi hangisidir?', f: () => devreFig(['or', ['and', 'A', 'B'], 'C']), a: ['A · B + C', '(A + B) · C', 'A · B · C', 'A + B + C'], e: 'Önce A ile B VE kapısına, sonuç C ile VEYA kapısına girer.' },
+  { t: 'lojik-devre', q: 'Bu devrenin ifadesi hangisidir?', f: () => devreFig(['and', ['or', 'A', 'B'], 'C']), a: ['(A + B) · C', 'A · B + C', 'A + B + C', 'A + B · C'], e: 'VEYA önce yapıldığı için parantez içine alınır.' },
+  { t: 'lojik-devre', q: 'A = 1, B = 0, C = 1. Çıkış kaçtır?', f: () => devreFig(['or', ['and', 'A', 'B'], 'C']), a: ['1', '0', 'Belirsiz', '2'], e: '1 · 0 = 0, 0 + 1 = 1.' },
+  { t: 'lojik-devre', q: 'A = 1, B = 1, C = 0. Çıkış kaçtır?', f: () => devreFig(['and', ['or', 'A', 'B'], 'C']), a: ['0', '1', 'Belirsiz', '2'], e: '1 + 1 = 1, 1 · 0 = 0.' },
+  { t: 'lojik-devre', q: 'A · B + C ifadesi kaç kapıyla kurulur?', a: ['2', '1', '3', '4'], e: 'Bir VE, bir VEYA kapısı yeter.' },
+  { t: 'lojik-devre', q: 'Lojik ifadede harfin üstündeki çizgi ne demektir?', a: ['DEĞİL', 'VE', 'VEYA', 'ÖZEL VEYA'], e: 'O girişin tersi alınır.' },
 ];

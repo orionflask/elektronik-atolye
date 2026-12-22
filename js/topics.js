@@ -21,6 +21,7 @@ import { NOK_TOPIC } from './topics-nokia.js';
 import { DC_TOPIC, STEP_TOPIC, SERVO_TOPIC } from './topics-mot.js';
 import { HAB_TOPIC, BT_TOPIC, IR_TOPIC, RF_TOPIC } from './topics-hab.js';
 import { WIFI_TOPIC, ROB_TOPIC } from './topics-wifi.js';
+import { ENTEGRE_TOPIC, SEVIYE_TOPIC, KAPI_TOPIC, NAND_TOPIC, XOR_TOPIC, DEVRE_TOPIC } from './topics-lojik.js';
 import { SAYI_TOPIC, ISLEM_TOPIC, CEVIR_TOPIC, ONALTI_TOPIC } from './topics-sayi.js';
 import { KABL_TOPIC, IVME_TOPIC, CIZGI_TOPIC } from './topics-kabl.js';
 import { ISI_TOPIC, PIR_TOPIC, MES_TOPIC } from './topics-algi.js';
@@ -71,66 +72,6 @@ const battery = (x, cy) => `<path d="M${x - 15} ${cy - 5}h30M${x - 8} ${cy + 5}h
   <text x="${x + 20}" y="${cy - 4}" font-size="13" font-weight="700" fill="currentColor" stroke="none">+</text>`;
 const svg = (vb, body) => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const label = (x, y, t, size = 13) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">${t}</text>`;
-
-// ---- Mantık kapıları ----
-const GATES = {
-  VE: { en: 'AND', ic: '7408', f: (a, b) => a & b, sym: 'Y = A · B', desc: 'Çıkış yalnızca <b>tüm girişler 1</b> iken 1 olur.' },
-  VEYA: { en: 'OR', ic: '7432', f: (a, b) => a | b, sym: 'Y = A + B', desc: 'Girişlerden <b>en az biri 1</b> ise çıkış 1 olur.' },
-  DEĞİL: { en: 'NOT', ic: '7404', f: (a) => 1 - a, sym: 'Y = A̅', desc: 'Girişin <b>tersini</b> verir. Tek girişlidir.', one: true },
-  'VE DEĞİL': { en: 'NAND', ic: '7400', f: (a, b) => 1 - (a & b), sym: 'Y = (A · B)̅', desc: 'VE kapısının tersi. Yalnızca tüm girişler 1 iken çıkış 0 olur.' },
-  'VEYA DEĞİL': { en: 'NOR', ic: '7402', f: (a, b) => 1 - (a | b), sym: 'Y = (A + B)̅', desc: 'VEYA kapısının tersi. Yalnızca tüm girişler 0 iken çıkış 1 olur.' },
-  'ÖZEL VEYA': { en: 'XOR', ic: '7486', f: (a, b) => a ^ b, sym: 'Y = A ⊕ B', desc: 'Girişler <b>birbirinden farklıysa</b> çıkış 1 olur.' },
-};
-
-function gateSvg(name, a, b, y) {
-  const on = (v) => (v ? 'var(--accent)' : 'var(--muted)');
-  const g = GATES[name];
-  const isOr = name.includes('VEYA');
-  const bubble = name === 'DEĞİL' || name.includes('DEĞİL');
-  let body, outX;
-  if (name === 'DEĞİL') { body = '<path d="M50 20L110 50L50 80Z"/>'; outX = 110; }
-  else if (isOr) {
-    body = '<path d="M40 15Q100 15 125 50Q100 85 40 85Q60 50 40 15Z"/>' + (name === 'ÖZEL VEYA' ? '<path d="M28 15Q48 50 28 85" fill="none"/>' : '');
-    outX = 125;
-  } else { body = '<path d="M45 15H85A35 35 0 0 1 85 85H45Z"/>'; outX = 120; }
-  const ins = g.one
-    ? `<path d="M0 50H50" stroke="${on(a)}" stroke-width="4"/>`
-    : `<path d="M0 30H${isOr ? 52 : 45}" stroke="${on(a)}" stroke-width="4"/><path d="M0 70H${isOr ? 52 : 45}" stroke="${on(b)}" stroke-width="4"/>`;
-  const bx = outX + 6;
-  return `<svg viewBox="0 0 170 100" fill="var(--card)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
-    ${ins}${body}${bubble ? `<circle cx="${bx}" cy="50" r="6"/>` : ''}
-    <path d="M${bubble ? bx + 6 : outX} 50H170" stroke="${on(y)}" stroke-width="4"/></svg>`;
-}
-
-function mountGates(el) {
-  const box = $('#gates', el);
-  const st = { g: 'VE', a: 0, b: 1 };
-  function draw() {
-    const g = GATES[st.g];
-    const y = g.f(st.a, st.b);
-    const rows = g.one ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
-    box.innerHTML = `
-      <div class="chips">${Object.keys(GATES).map((k) => `<button class="chip ${k === st.g ? 'on' : ''}" data-g="${k}">${k}</button>`).join('')}</div>
-      <p><b>${st.g} (${g.en})</b> · ${g.desc}<br><span class="muted small">Entegre örneği: ${g.ic} · ${g.sym}</span></p>
-      <div class="gate-play">
-        <div class="ins">
-          <button class="toggle ${st.a ? 'on' : ''}" data-in="a" aria-label="A girişi">A=${st.a}</button>
-          ${g.one ? '' : `<button class="toggle ${st.b ? 'on' : ''}" data-in="b" aria-label="B girişi">B=${st.b}</button>`}
-        </div>
-        ${gateSvg(st.g, st.a, st.b, y)}
-        <div class="lamp ${y ? 'on' : ''}">${y}</div>
-      </div>
-      <p class="small muted center" style="margin-top:8px">Girişlere dokun, çıkışı izle.</p>
-      <table class="tbl"><tr>${g.one ? '<th>A</th>' : '<th>A</th><th>B</th>'}<th>Y</th></tr>
-        ${rows.map((r) => {
-          const hl = g.one ? r[0] === st.a : r[0] === st.a && r[1] === st.b;
-          return `<tr class="${hl ? 'hl' : ''}">${r.map((v) => `<td>${v}</td>`).join('')}<td>${g.f(r[0], r[1])}</td></tr>`;
-        }).join('')}</table>`;
-    $$('.chip', box).forEach((c) => c.addEventListener('click', () => { st.g = c.dataset.g; draw(); }));
-    $$('.toggle', box).forEach((t) => t.addEventListener('click', () => { st[t.dataset.in] ^= 1; draw(); }));
-  }
-  draw();
-}
 
 // ---- Ohm kanunu deneyi ----
 // ---- Konular ----
@@ -270,26 +211,16 @@ const ALL = [
   ISLEM_TOPIC,
   CEVIR_TOPIC,
   ONALTI_TOPIC,
+  ENTEGRE_TOPIC,
+  SEVIYE_TOPIC,
+  KAPI_TOPIC,
+  NAND_TOPIC,
+  XOR_TOPIC,
+  DEVRE_TOPIC,
   KABL_TOPIC,
   IVME_TOPIC,
   CIZGI_TOPIC,
   T555_TOPIC,
-  {
-    id: 'lojik', title: 'Lojik Kapılar', short: 'VE, VEYA, DEĞİL ve doğruluk tabloları',
-    html: `
-      <p>Dijital elektronikte yalnızca iki durum vardır: <b>0</b> (düşük, yaklaşık 0 V) ve <b>1</b> (yüksek, TTL'de 5 V). Lojik kapılar bu değerlerle işlem yapar.</p>
-      <h2>Dene: Kapı oyun alanı</h2>
-      <div class="card" id="gates"></div>
-      <h2>Bilmen gerekenler</h2>
-      <ul>
-        <li><b>Doğruluk tablosu:</b> Bir kapının tüm giriş durumları için çıkışını gösterir. n girişli kapıda 2ⁿ satır olur.</li>
-        <li><b>VE DEĞİL (NAND)</b> ve <b>VEYA DEĞİL (NOR)</b> <b>evrensel kapılardır</b>: diğer tüm kapılar yalnızca bunlarla kurulabilir.</li>
-        <li>74xx serisi TTL entegrelerde besleme genelde <b>14. bacak (+5 V)</b> ve <b>7. bacak (GND)</b>'dir.</li>
-        <li>Kullanılmayan girişleri boşta bırakma; uygun şekilde 0 ya da 1'e bağla.</li>
-      </ul>
-      <div class="example"><b>Örnek</b>Bir alarm, kapı açıksa (A = 1) <b>ve</b> sistem kuruluysa (B = 1) çalsın: bu bir <b>VE</b> kapısıdır.</div>`,
-    mount: mountGates,
-  },
 ];
 
 // ---- Dersler ----
