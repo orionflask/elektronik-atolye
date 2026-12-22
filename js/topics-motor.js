@@ -103,14 +103,14 @@ function mountServo(el) {
     $('#svT', box).textContent = a + '°';
     // Kol: 0° solda, 180° sağda
     const rad = Math.PI - (a / 180) * Math.PI;
-    const x = 150 + 62 * Math.cos(rad), y = 110 - 62 * Math.sin(rad);
+    const x = 150 + 70 * Math.cos(rad), y = 110 - 70 * Math.sin(rad);
     $('#svFig', box).innerHTML = `${svgOpen('0 0 300 130')}
+      ${a ? `<path d="M150 110H80A70 70 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}Z" fill="#f28c1e" opacity=".22" stroke="none"/>` : ''}
       <path d="M80 110A70 70 0 0 1 220 110" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 5"/>
       ${label(76, 124, '0°', 11, 'end')}${label(150, 30, '90°', 11)}${label(224, 124, '180°', 11, 'start')}
       <rect x="110" y="92" width="80" height="34" rx="6" fill="#2f6fb3" stroke="#1d4f86"/>
-      <path d="M150 110L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#f4f4f4" stroke-width="11"/>
-      <path d="M150 110L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#bbb" stroke-width="1.5"/>
-      <circle cx="150" cy="110" r="10" fill="#f4f4f4" stroke="#999"/></svg>`;
+      <path d="M150 101L90 106.500L80 110L90 113.500L150 119Z" transform="rotate(${a} 150 110)" fill="#f26a1b" stroke="#7a2c00" stroke-width="2"/>
+      <circle cx="150" cy="110" r="11" fill="#f26a1b" stroke="#7a2c00" stroke-width="2"/><circle cx="150" cy="110" r="4" fill="#fff" stroke="#7a2c00" stroke-width="1.500"/></svg>`;
     const w = 260 * (ms / 20) * 4; // darbe genişliği 4 kat büyütülmüş
     $('#svWave', box).innerHTML = `<svg viewBox="0 0 290 80" fill="none" stroke-linecap="round" stroke-linejoin="round">
         <path d="M14 60H282" stroke="var(--muted)" stroke-width="1"/>
