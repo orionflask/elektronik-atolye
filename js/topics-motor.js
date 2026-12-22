@@ -46,7 +46,7 @@ export const MOTOR_TOPIC = {
     <p>Motorun <b>iki yöne</b> dönmesi gerekiyorsa H köprüsü kullanılır.</p>
     <p><a class="btn ghost block" href="#/konu/dc-motor">DC Motor konusuna git</a></p>
     <h2>Güçlü step motor: NEMA 17</h2>
-    <p>3D yazıcı ve CNC makinelerinde kullanılır. <b>A4988</b> ya da <b>DRV8825</b> sürücüsüyle çalışır, Arduino’dan iki sinyal yeter:</p>
+    <p>3D yazıcı, CNC makinesi ve kamera kaydırıcıda kullanılır. <b>A4988</b> ya da <b>DRV8825</b> sürücüsüyle çalışır, Arduino’dan iki sinyal yeter:</p>
     <div class="tbl-wrap"><table class="tbl">
       <tr><th>Uç</th><th>Görevi</th></tr>
       <tr><td>STEP</td><td>Her darbede motor bir adım döner</td></tr>
