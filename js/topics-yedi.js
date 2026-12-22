@@ -12,6 +12,7 @@ const BL = '#1f62a8', RED = '#d32f2f', SY = '#263238', GR = '#1c8a4c', GY = '#8b
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const kar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = rnd(0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const iki = (x) => x.toString(2).padStart(4, '0');
+const nw = (x) => `<span style="white-space:nowrap">${x}</span>`;
 const odak = (box, f) => f && $(f, box)?.focus({ preventScroll: true });
 const dokun = (box, q, c) => $$(q, box).forEach((b) => { b.addEventListener('click', () => c(b)); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c(b, 1); } }); });
 
@@ -72,12 +73,27 @@ function tur(box) {
   go();
   box.insertAdjacentHTML('afterend', '<h3>Türünü nasıl anlarım?</h3><p>Multimetreyi <b>diyot</b> kademesine al. <b>Kırmızı</b> probu ortadaki uca, <b>siyah</b> probu başka bir uca değdir.</p><ul><li>Parça yanıyorsa <b>ortak anotludur</b>.</li><li>Problar yer değiştirince yanıyorsa <b>ortak katotludur</b>.</li></ul><div class="warn"><b>Birbirinin yerine takılmaz</b>Yanlış tür takılırsa LED’ler ters kalır, gösterge hiç yanmaz.</div><div class="note"><b>Hangisini nerede kullanıyoruz?</b><span>7447 entegresi <b>ortak anotlu</b> göstergeyle çalışır. Arduino birimindeki gösterge uygulamasında ise <b>ortak katotlu</b> kullanılır.</span></div>');
 }
+// Dirençli devre: t = 1 her parçaya ayrı direnç, 0 ortak uca tek direnç. Tel kalınlığı akımı gösterir (5 V, 330 Ω, 2 V'luk LED)
+const akim = (t, r) => (t ? 9 : 9 / RK[r].length), mA = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+const dirSema = (t, r) => {
+  const X = (i) => 34 + i * 42, I = akim(t, r), top = t ? 9 * RK[r].length : 9, kal = (x) => Math.min(8, 1.8 + x * 0.36), yr = t ? 34 : 64, yl = yr + 16, yk = t ? yl + 58 : yl + 34, yan = (h) => RK[r].includes(h);
+  const res = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.2"/>`, ok = (x, y) => `<path d="M${x - 6} ${y - 6}L${x + 5} ${y}L${x - 6} ${y + 6}Z" fill="${OR}"/>`;
+  const bas = t
+    ? `${line(`M12 ${yr}H${X(6)}`, OR, kal(top))}${tw(4, yr - 14, '+5 V', 14, RED, 'start')}${tw(116, yr - 14, 'Her direnç 330 Ω', 13, INK)}${tw(312, yr - 14, `Toplam ${mA(top)} mA`, 14, '#b4560a', 'end')}`
+    : `${line(`M12 30H${X(6)}V${yr}H${X(0)}`, OR, kal(9))}${tw(4, 16, '+5 V', 14, RED, 'start')}${ok(66, 30)}${res(100, 22, 46, 16)}${tw(123, 16, '330 Ω', 13, INK)}${tw(312, 16, `Toplam ${mA(top)} mA`, 14, '#b4560a', 'end')}`;
+  return pic(320, yk + 72, `${bas}${PR.map((h, i) => {
+    const x = X(i), on = yan(h), op = I > 6 ? 1 : I > 3 ? 0.65 : 0.2, c = on ? OR : '#c3cace', w = on ? kal(I) : 2;
+    return `${line(`M${x} ${yr}V${yk}`, c, w)}${on ? `<circle cx="${x}" cy="${yl + 9}" r="17" fill="#ff4a3d" opacity="${op * 0.35}"/>` : ''}<path d="M${x - 10} ${yl}H${x + 10}L${x} ${yl + 17}Z" fill="#fff"/><path d="M${x - 10} ${yl}H${x + 10}L${x} ${yl + 17}Z" fill="${on ? '#ff4a3d' : '#fff'}" ${on ? `fill-opacity="${op}"` : ''} stroke="${INK}" stroke-width="2"/>${line(`M${x - 10} ${yl + 18}H${x + 10}`, INK, 2.6)}${t ? res(x - 7, yl + 27, 14, 24) : ''}<rect x="${x - 13}" y="${yk}" width="26" height="24" rx="5" fill="#fff" stroke="${on ? OR : GY}" stroke-width="2"/>${tw(x, yk + 18, on ? 0 : 1, 16, on ? INK : GY)}${tw(x, yk + 42, h, 16, BL)}${tw(x, yk + 63, on ? mA(I) : '–', 15, on ? '#b4560a' : GY)}`;
+  }).join('')}`, `${r} yazarken ${t ? 'her parçada ayrı direnç' : 'ortak uçta tek direnç'}. Yanan her parçanın akımı ${mA(I)} mA`);
+};
 function direnc(box) {
-  const s = { t: 1 };
+  const s = { t: 1, r: 8 };
   const go = (f) => {
-    const G = (r, x) => { const n = RK[r].length, op = s.t ? 1 : n === 2 ? 0.72 : 0.22; return `${gos(x, 34, 0.9, RK[r], { op })}`; };
-    box.innerHTML = `<p>Her parça bir LED’dir, akımı sınırlamak için <b>direnç</b> ister. Direnç, her parçaya <b>ayrı</b> takılır.</p>${chips('t', [['1', '7 ayrı direnç'], ['0', 'Ortak uca tek direnç']], String(s.t))}${fig(pic(320, 162, `${G(1, 52)}${G(8, 212)}`, `1 ve 8 rakamları, ${s.t ? 'aynı parlaklıkta' : '8 sönük'}`))}<div aria-live="polite">${s.t ? '<p>Her parçanın akımı kendi direncinden geçer. 1 de 8 de <b>aynı parlaklıkta</b> görünür.</p>' : '<p>Bütün akım tek dirençten geçer ve yanan parçalara <b>bölünür</b>. 1 yazınca iki parçaya, 8 yazınca yedi parçaya paylaşılır. 8 <b>sönük</b> kalır.</p>'}<table class="tbl"><tr><th>Rakam</th><th>Yanan parça</th><th>Bir parçanın akımı</th></tr>${[1, 8].map((r) => `<tr><td>${r}</td><td>${RK[r].length}</td><td>${s.t ? '9 mA' : r === 1 ? '4,5 mA' : '1,3 mA'}</td></tr>`).join('')}</table><p class="small muted">5 V besleme, 330 Ω direnç, 2 V’luk LED için yaklaşık değerler.</p></div>`;
-    $$('[data-t]', box).forEach((b) => b.addEventListener('click', () => { s.t = +b.dataset.t; go(`[data-t="${s.t}"]`); })); odak(box, f);
+    const G = (r, x) => gos(x, 34, 0.9, RK[r], { op: s.t ? 1 : r === 1 ? 0.72 : 0.22 }), n = RK[s.r].length, I = mA(akim(s.t, s.r));
+    box.innerHTML = `<p>Her parça bir LED’dir, akımı sınırlamak için <b>direnç</b> ister. Direnç, her parçaya <b>ayrı</b> takılır. Nedenini iki şemayı karşılaştırarak gör.</p>${chips('t', [['1', '7 ayrı direnç'], ['0', 'Ortak uca tek direnç']], String(s.t))}${chips('r', [['1', '1 yaz'], ['8', '8 yaz']], String(s.r))}${fig(dirSema(s.t, s.r))}<p class="small muted center" style="margin:6px 0">En alttaki sayılar, parçaların akımıdır (mA). Tel kalınsa akım çoktur.</p><div aria-live="polite">${s.t
+      ? `<p><b>Akımın yolu:</b> +5 V’tan çıkan akım ${n} kola ayrılır. Her kolda <b>kendi direnci</b> vardır. Kollar birbirini etkilemez, yanan her parçadan <b>${nw(`${I} mA`)}</b> geçer.</p>`
+      : `<p><b>Akımın yolu:</b> Bütün akım önce <b>tek dirençten</b> geçer. Direnç toplam akımı ${nw('9 mA’de')} tutar. Bu akım yanan ${n} parçaya bölünür: ${nw(`9 / ${n} ${n === 2 ? '=' : '≈'} <b>${I} mA</b>`)}.</p>`}</div><h3>Göstergede nasıl görünür?</h3>${fig(pic(320, 162, `${G(1, 52)}${G(8, 212)}`, `1 ve 8 rakamları, ${s.t ? 'aynı parlaklıkta' : '8 sönük'}`))}<p>${s.t ? '1 de 8 de <b>aynı parlaklıkta</b> görünür. Rakam değişince parlaklık değişmez.' : '1 daha parlak, 8 <b>sönük</b> görünür. Rakam değiştikçe göstergenin parlaklığı da değişir.'}</p><table class="tbl"><tr><th>Rakam</th><th>Yanan parça</th><th>Bir parçanın akımı</th><th>Toplam</th></tr>${[1, 8].map((r) => `<tr class="${r === s.r ? 'hl' : ''}"><td>${r}</td><td>${RK[r].length}</td><td>${nw(`${mA(akim(s.t, r))} mA`)}</td><td>${nw(`${s.t ? 9 * RK[r].length : 9} mA`)}</td></tr>`).join('')}</table><p class="small muted">5 V besleme, 330 Ω direnç, 2 V’luk LED için yaklaşık değerler. Şema ortak anotlu gösterge içindir.</p>`;
+    ['t', 'r'].forEach((k) => $$(`[data-${k}]`, box).forEach((b) => b.addEventListener('click', () => { s[k] = +b.dataset[k]; go(`[data-${k}="${s[k]}"]`); }))); odak(box, f);
   };
   go();
   box.insertAdjacentHTML('afterend', '<div class="warn"><b>Dirençsiz bağlama</b>Dirençsiz parçadan fazla akım geçer. Hem gösterge hem onu süren entegre bozulur.</div>');
