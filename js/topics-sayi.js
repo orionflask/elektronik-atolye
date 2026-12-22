@@ -108,7 +108,7 @@ export const SAYI_TOPIC = {
   id: 'sayi-sistemleri', title: 'Sayı Sistemleri', short: 'Onluk, ikilik, onaltılık; bit ve byte',
   html: tabs([['ned', 'Nedir?'], ['say', 'Say'], ['bit', 'Bit'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'ss'),
   mount: (el) => {
-    choose($('#ssned', el), [['k', Object.entries(SIS).map(([k, v]) => [k, v[0]])]], ([k], g) => { const [, s, b, y, r] = SIS[k]; return `<p>Sayıları yazmanın birden çok yolu vardır. Her yolun bir <b>tabanı</b> olur.</p>${g(0)}${fig(bitFig(s, { w: 1, v: 1, g: b }))}<p>${y}</p>${rows([['Taban', b], ['Örnek', T(s, b)], ['Değeri', r, 1]])}`; });
+    choose($('#ssned', el), [['k', Object.entries(SIS).map(([k, v]) => [k, v[0]])]], ([k], g) => { const [, s, b, y, r] = SIS[k]; return `<p>Sayılar farklı <b>sayı sistemleriyle</b> yazılabilir. Bir sistemde kaç farklı rakam kullanılıyorsa, o sayıya sistemin <b>tabanı</b> denir.</p>${g(0)}${fig(bitFig(s, { w: 1, v: 1, g: b }))}<p>${y}</p>${rows([['Taban', b], ['Örnek', T(s, b)], ['Değeri', r, 1]])}`; });
     $('#ssned', el).insertAdjacentHTML('afterend', '<div class="note"><b>Basamak ağırlığı</b>Mavi sayılar basamağın ağırlığıdır. Her basamak ağırlığıyla çarpılır, sonuçlar toplanır.</div><p>Sayının sağ altındaki küçük sayı <b>tabanı</b> gösterir. (10)<sub>2</sub> ile (10)<sub>10</sub> aynı sayı değildir.</p>');
     const S = $('#sssay', el);
     S.innerHTML = '<p>Kaydırıcıyı oynat. Aynı sayının üç yazılışını karşılaştır.</p><div data-f></div><label class="field"><span class="lbl">Onluk sayı: <b data-a></b></span><input type="range" min="0" max="15" value="10"></label><div data-s></div>';
