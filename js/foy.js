@@ -10,6 +10,7 @@ import { UYG3 } from './foy3.js';
 import { UYG5 } from './foy5.js';
 import { UYG7 } from './foy7.js';
 import { UYG8 } from './foy8.js';
+import { UYG10 } from './foy10.js';
 import { UYG11 } from './foy11.js';
 import { UYG12 } from './foy12.js';
 import { codeBox } from './topics-sim.js';
@@ -151,7 +152,7 @@ const UYG = {
 };
 
 // Her birimin föyleri kendi içinde 1'den numaralanır
-export const uygOf = (bid, n) => ({ 'tee9-1': UYG1, 'tee9-2': UYG2, 'tee9-3': UYG3, 'tee9-4': UYG4, 'tee9-5': UYG5, 'tee9-7': UYG7, 'tee9-8': UYG8, 'mk11-2': UYG11, 'mk11-3': UYG12 }[bid] || UYG)[n];
+export const uygOf = (bid, n) => ({ 'tee9-1': UYG1, 'tee9-2': UYG2, 'tee9-3': UYG3, 'tee9-4': UYG4, 'tee9-5': UYG5, 'tee9-7': UYG7, 'tee9-8': UYG8, 'mk11-1': UYG10, 'mk11-2': UYG11, 'mk11-3': UYG12 }[bid] || UYG)[n];
 
 // Kaydın adı
 export const foyKey = (bid, n) => `uyg_${bid}_${n}${uygOf(bid, n)?.ver ? `_v${uygOf(bid, n).ver}` : ''}`;

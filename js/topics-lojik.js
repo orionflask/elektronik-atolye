@@ -27,12 +27,12 @@ export const KP = {
   xnor: { ad: 'ÖZEL VEYA DEĞİL', en: 'XNOR', ic: '4077', yuv: 1, sek: 'xor', f: (a, b) => 1 - (a ^ b), y: ov('A ⊕ B'), d: 'Girişler <b>birbirinin aynısıysa</b> çıkış 1 olur.' },
 };
 // Kapı gövdesi: sola bakan taban ortası (0,0), boyu 40, eni 40. Uç noktası: 40 ya da yuvarlakla 48
-const govde = (k, w = 2.5, fl = '#fff') => {
+export const govde = (k, w = 2.5, fl = '#fff') => {
   const { sek, yuv } = KP[k], st = `fill="${fl}" stroke="${INK}" stroke-width="${w}"`;
   const p = { buf: 'M0 -20L40 0L0 20Z', and: 'M0 -20H20A20 20 0 0 1 20 20H0Z', or: 'M-4 -20Q26 -20 40 0Q26 20 -4 20Q8 0 -4 -20Z' };
   return `<path d="${p[sek] || p.or}" ${st}/>${sek === 'xor' ? `<path d="M-11 -20Q1 0 -11 20" fill="none" stroke="${INK}" stroke-width="${w}"/>` : ''}${yuv ? `<circle cx="44" cy="0" r="4.5" ${st}/>` : ''}`;
 };
-const ucu = (k) => (KP[k].yuv ? 49 : 40);
+export const ucu = (k) => (KP[k].yuv ? 49 : 40);
 const RK = (v) => (v === undefined ? INK : v ? OR : GY);
 const LED = (x, y, v, ad = 'Y') => `${v ? `<circle cx="${x}" cy="${y}" r="25" fill="${YL}" opacity=".35"/>` : ''}<circle cx="${x}" cy="${y}" r="16" fill="${v ? YL : '#fff'}" stroke="${INK}" stroke-width="2.5"/>${tw(x, y + 6, v === undefined ? '?' : v, 17, INK)}${ad ? tw(x, y - 28, ad, 16, BL) : ''}`;
 const GIR = (x, y, ad, v, tap) => `<g ${tap ? `class="hsw" data-in="${ad}" style="cursor:pointer"` : ''}><rect x="${x - 34}" y="${y - 19}" width="60" height="38" rx="8" fill="${v ? ON : '#fff'}" stroke="${v ? OR : INK}" stroke-width="2.5"/>${tw(x - 18, y + 6, ad, 18, BL)}${tw(x + 8, y + 7, v === undefined ? '?' : v, 20, INK)}</g>`;
