@@ -184,7 +184,7 @@ export const KITAP11 = {
         { no: '1.4', title: 'Lojik Kapılar', konular: ['lojik', 've-degil', 'ozel-veya'] },
         { no: '1.5', title: 'Lojik Devreler', konular: ['lojik-devre', 'lojik-bb'] },
       ],
-      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8],
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
     },
     {
       no: 2, id: 'mk11-2', title: 'Mikrodenetleyici ve Programlama',

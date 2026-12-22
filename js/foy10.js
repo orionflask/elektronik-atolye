@@ -3,7 +3,7 @@ import { list, see } from './foy11.js';
 import { pic, line, INK } from './topics-solder.js';
 import { tw } from './topics-sim.js';
 import { KP, IC, chipFig, govde, ucu } from './topics-lojik.js';
-import { foyTahta } from './topics-lojikbb.js';
+import { foyTahta, bbCiz, sayiParca, toplaParca, parcalar, sema, DB } from './topics-lojikbb.js';
 
 const BL = '#1f62a8', RED = '#c0392b', OR = '#e07b1f', YL = '#ffc928', GR = '#1c8a4c';
 const w = (d, on) => line(d, on ? OR : INK, 3);
@@ -69,3 +69,96 @@ export const UYG10 = {
   7: foy('4077', { bos: ' Kullanmadığın girişleri kısa kablolarla GND’ye bağla.', geri: '5 ve 6 numaralı bacakların GND telini çıkar, 1 ve 2’yi GND’ye bağla. ', warn: '4077 CMOS’tur. Bacaklarına dokunma, kullanmadığın girişleri (5, 6, 8, 9, 12, 13) <b class="in">GND’ye</b> bağla.', r: [1.8, 5.2], v: 3, why: '4077’nin çıkışı az akım verir. Çıkış LED’i soluk yanar, çıkış gerilimi de 5 V’un altına düşer.', ek: () => [], learn: 'ÖZEL VEYA DEĞİL, girişler <b>aynıysa</b> 1 verir. İki biti karşılaştırmada kullanılır.', after: '4077 yoksa 74266 kullan. Bacakları aynıdır ama çıkış ile +5 V arasına 330 Ω pull-up direnci ister.' }),
   8: foy('7407', { up: 1, r: [2.8, 4.4], v: 3.5, why: 'Pull-up direnci ile LED’in direnci gerilimi paylaşır. LED’in rengine göre sonuç biraz değişir.', ek: () => [], learn: 'TAMPON girişi <b>aynen</b> verir. 7407’nin çıkışı yalnız GND’ye bağlanabilir ya da boşta kalır. 1’i <b>pull-up</b> direnci sağlar.', after: 'Pull-up direncini 10 kΩ yap. Çıkış LED’i neden sönük yanar? İpucu: akım bu dirençten geçer.' }),
 };
+
+/* ===================== 9. İkilik sayı göstergesi ===================== */
+const gnd = (x, y) => line(`M${x - 11} ${y}H${x + 11}M${x - 7} ${y + 5}H${x + 7}M${x - 3} ${y + 10}H${x + 3}`, INK, 2.6);
+const ledS = (x, y, ad, yon = 'v') => (yon === 'v' ? `<path d="M${x - 10} ${y}H${x + 10}L${x} ${y + 17}Z" fill="#fff" stroke="${INK}" stroke-width="2.4"/>${line(`M${x - 10} ${y + 17}H${x + 10}`, INK, 2.8)}` : `<path d="M${x} ${y - 10}V${y + 10}L${x + 17} ${y}Z" fill="#fff" stroke="${INK}" stroke-width="2.4"/>${line(`M${x + 17} ${y - 10}V${y + 10}`, INK, 2.8)}`) + (ad ? tw(yon === 'v' ? x + 21 : x + 8, yon === 'v' ? y + 15 : y - 17, ad, 15, BL) : '');
+const sayiSema = () => pic(320, 226, `${line('M34 22H308', RED, 3)}${tw(16, 27, '+5 V', 12, RED)}${line('M34 204H308', INK, 3)}${tw(17, 209, 'GND', 12, INK)}${['8', '4', '2', '1'].map((h, i) => { const x = 62 + i * 68; return `${line(`M${x - 12} 22V44M${x + 12} 44H${x + 30}V204M${x} 78V98M${x} 128V142M${x} 159V204`, INK, 2.6)}${dot(x - 12, 46)}${dot(x + 12, 46)}${dot(x, 78)}${line(`M${x} 78L${x + 10} 49`, INK, 3.4)}<rect x="${x - 8}" y="98" width="16" height="30" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.4"/>${ledS(x, 142)}${tw(x - 22, 157, h, 18, BL)}`; }).join('')}${tw(48, 117, '330 Ω', 11, INK, 'end')}`, 'Dört anahtarlı, dört LED’li gösterge şeması');
+const S9 = sayiParca(), bit = (n) => n.toString(2).padStart(4, '0'), hx = (n) => n.toString(16).toUpperCase(), sv = (n) => Object.fromEntries(['8', '4', '2', '1'].map((h, i) => [h, +bit(n)[i]]));
+const top9 = (n) => ['8', '4', '2', '1'].filter((h) => n & +h).join(' + ');
+const yaz9 = (n, x, ek = '') => see(`${n}’${{ 5: 'i', 10: 'u', 13: 'ü' }[n]} ikilik yaz`, `${n} yaz`, `Anahtarlarla <b>${n}</b> sayısını yaz. Hangi değerler toplanınca ${n} eder? Yanan LED’leri soldan sağa oku.${ek}`, () => bbCiz(S9), [bit(n), ...x], `${n} = ${top9(n)}. Bu değerlerin anahtarını 1, öbürlerini 0 yap.`);
+const oku9 = (n, x) => see('Göstergeyi oku', `${bit(n)} oku`, 'Anahtarlarını şekildeki gibi ayarla. Yanan LED’lerin değerlerini <b>topla</b>. Onluk sayı kaçtır?', () => bbCiz(S9, { v: sv(n) }), [String(n), ...x], 'Yalnız yanan LED’lerin değerlerini topla. Sönük LED 0 sayılır.');
+const karma = (r, k) => { const o = [...r[6]], d = o.shift(); o.splice(k, 0, d); r[6] = o; r[2] = k + 1; return r; };   // doğru şık hep başta olmasın
+const FOY9 = {
+  title: 'İkilik Sayı Göstergesi', short: '4 anahtar, 4 LED ile sayı yazma ve okuma',
+  amac: 'Dört anahtar ve dört LED ile 0’dan 15’e kadar sayıları ikilik olarak yazıp okumak.',
+  malzeme: ['5 V güç kaynağı', 'Breadboard', '4 tane üç bacaklı sürgülü anahtar', '4 LED', '4 tane 330 Ω direnç', 'Bağlantı kabloları'],
+  warn: 'Devreyi <b class="in">enerji yokken</b> kur. Kaynağı önce <b class="in">5 V’a</b> ayarla, sonra bağla. Anahtarın kenar uçlarından biri +5 V’a, öbürü GND’ye gider. İkisini aynı sütuna takma, kısa devre olur.',
+  start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
+  rows: () => [
+    list('Anahtarları tak', 'Anahtarlar', 'Dört anahtarı yan yana tak. Kenar uçların <b>solunu +5 V</b>’a, <b>sağını GND</b>’ye bağla. Soldan sağa değerleri 8, 4, 2, 1’dir.', () => sayiSema() + bbCiz(S9, { i: 1 }), ['Kaynak kapalı', 'Dört anahtarın sol ucu +5 V’ta', 'Dört anahtarın sağ ucu GND’de', 'Üst ve alt GND hatları birleşik']),
+    list('LED’leri bağla', 'LED’ler', 'Her anahtarın orta ucundan 330 Ω dirence, dirençten LED’in <b>uzun</b> bacağına git. Kısa bacak GND’ye.', () => sayiSema() + bbCiz(S9, { i: 2 }), ['4 direnç takılı', 'LED’lerin kısa bacakları GND’de', OK2]),
+    karma(see('En büyük sayı', 'Hepsi 1', 'Kaynağı aç. Bütün anahtarları <b>1</b> yap, dört LED de yanar. Değerlerini topla. Kaç eder?', () => bbCiz(S9), ['15', '16', '8'], '8 + 4 + 2 + 1 işlemini yap. Yanmayan LED varsa yönüne bak.'), 1),
+    karma(yaz9(5, ['0110', '1010']), 2), karma(yaz9(10, ['0101', '1100']), 0), karma(yaz9(13, ['1011', '1110']), 1),
+    karma(oku9(9, ['10', '6']), 0), karma(oku9(6, ['3', '12']), 2),
+    karma(see('Onaltılık oku', '1100 oku', 'Anahtarlarını şekildeki gibi ayarla. Bu sayının <b>onaltılık</b> karşılığı nedir?', () => bbCiz(S9, { v: sv(12) }), ['C', 'B', 'D'], '8 + 4 = 12. Onaltılıkta 10 A, 11 B, 12 C diye yazılır.'), 1),
+    karma(see('Onaltılık yaz', 'B yaz', 'Anahtarlarla onaltılık <b>B</b> sayısını yaz. LED’leri soldan sağa oku.', () => bbCiz(S9), ['1011', '1101', '1010'], 'B = 11 = 8 + 2 + 1.'), 0),
+    karma(see('7’den 8’e geç', '7 → 8', 'Önce <b>7</b>’yi, sonra <b>8</b>’i yaz. Kaç anahtarın yerini değiştirdin?', () => bbCiz(S9, { v: sv(7) }), ['4', '1', '2'], '7 = 0111, 8 = 1000. Bütün basamaklar değişir.'), 2),
+  ],
+  extra: (m) => (m.slice(2).every((x) => x > 0) ? `<b>Yazdığın ve okuduğun sayılar</b><table class="tbl"><tr><th>8 4 2 1</th><th>Onluk</th><th>Onaltılık</th></tr>${[5, 6, 9, 10, 11, 12, 13, 15].map((n) => `<tr><td>${bit(n)}</td><td>${n}</td><td>${hx(n)}</td></tr>`).join('')}</table>` : ''),
+  learn: 'Her LED’in bir <b>basamak değeri</b> vardır: 8, 4, 2, 1. Yananların toplamı onluk sayıyı verir. 4 bit ile 0’dan 15’e kadar 16 sayı yazılır, bu da tek bir onaltılık basamaktır.',
+  after: 'Sola beşinci bir anahtar ve LED eklersen değeri kaç olur? Yazabileceğin en büyük sayı kaça çıkar?',
+  end: 'Kaynağı kapat, devreyi sök. LED ve dirençleri kutularına koy.',
+};
+
+/* ===================== 10. Yarım toplayıcı ===================== */
+const kpS = (no, x, y) => `<g transform="translate(${x} ${y}) scale(.8)">${govde(IC[no][0], 3)}</g>${tw(x + 15, y + 32, no, 12, INK)}`;
+const gS = (h, y) => `<rect x="6" y="${y - 14}" width="28" height="28" rx="6" fill="#fff" stroke="${INK}" stroke-width="2.2"/>${tw(20, y + 6, h, 16, BL)}`;
+const topSema = () => {
+  const cik = (x, y, ad, c) => `${line(`M${x} ${y}H206`, c, 3.4)}${line(`M240 ${y}H258M275 ${y}H296V${y + 14}`, INK, 2.6)}<rect x="206" y="${y - 8}" width="34" height="16" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.4"/>${tw(223, y - 13, '330 Ω', 11, INK)}${ledS(258, y, '', 'h')}${tw(272, y - 16, ad, 14, BL)}${gnd(296, y + 14)}`, M = '#1565c0', S = '#c79100';
+  return pic(320, 186, `${line('M34 39H134', M, 3.4)}${line('M34 57H134', S, 3.4)}${line('M64 39V123H134', M, 3.4)}${line('M88 57V141H134', S, 3.4)}<circle cx="64" cy="39" r="4.5" fill="${M}"/><circle cx="88" cy="57" r="4.5" fill="${S}"/>${gS('A', 30)}${gS('B', 66)}${cik(164, 48, 'Toplam', '#e0591f')}${cik(162, 132, 'Elde', '#7b1fa2')}${kpS('7486', 131, 48)}${kpS('7408', 131, 132)}${[[116, 34, 1], [116, 71, 2], [173, 42, 3], [116, 118, 1], [116, 155, 2], [173, 126, 3]].map(([x, y, n]) => tw(x, y, n, 12, GR)).join('')}`, 'Yarım toplayıcı şeması, bacak numaralı');
+};
+const S10 = toplaParca(), IKI = ['İki LED de sönük', 'Yalnız Toplam yanar', 'Yalnız Elde yanar'], D2 = [[0, 0], [0, 1], [1, 0], [1, 1]];
+const bas10 = 4;
+const FOY10 = {
+  title: 'Yarım Toplayıcı', short: '7486 ve 7408 ile iki biti toplama',
+  amac: 'ÖZEL VEYA ve VE kapılarıyla iki biti toplayan devreyi kurmak, sonucu ikilik olarak okumak.',
+  malzeme: ['7486 entegresi', '7408 entegresi', '5 V güç kaynağı', 'Breadboard', '2 tane üç bacaklı sürgülü anahtar', '2 LED', '2 tane 330 Ω direnç', 'Multimetre', 'Bağlantı kabloları'],
+  warn: `${WARN} İki entegrenin de beslemesini bağlamayı unutma.`,
+  start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Çıkış gerilimi entegrenin ailesine göre değişir. 74HC’de 5 V’a yakın, 74LS’de 3 – 4 V çıkar.',
+  rows: () => [
+    list('Entegreleri tak', 'Entegreler', 'Sola <b>7486</b>, sağa <b>7408</b> tak. Çentikler solda olsun. İkisinde de 14. bacak +5 V’a, 7. bacak GND’ye gider.', () => bbCiz(S10, { i0: 0, i: 1 }), ['Kaynak kapalı', 'Çentikler solda', 'İki 14. bacak da +5 V hattında', 'İki 7. bacak da GND hattında']),
+    list('Anahtarları bağla', 'Anahtarlar', 'A anahtarının orta ucunu 7486’nın <b>1.</b>, B’ninkini <b>2.</b> bacağına bağla. Kenar uçlar +5 V ve GND’ye gider.', () => topSema() + bbCiz(S10, { i: 2 }), ['A, 7486’nın 1. bacağında', 'B, 7486’nın 2. bacağında', 'Kenar uçlar +5 V ve GND’de']),
+    list('Girişleri paylaştır', '7408 girişleri', 'Aynı A ve B, 7408’e de gider. 7486’nın <b>1.</b> bacağından 7408’in <b>1.</b> bacağına, <b>2.</b> bacağından <b>2.</b> bacağına kablo çek.', () => topSema() + bbCiz(S10, { i: 3 }), ['1. bacaklar birbirine bağlı', '2. bacaklar birbirine bağlı']),
+    list('Çıkış LED’lerini bağla', 'Çıkışlar', '7486’nın 3. bacağı <b>Toplam</b>, 7408’in 3. bacağı <b>Elde</b> LED’ine gider. Her LED’e bir 330 Ω direnç tak. Kısa bacaklar GND’ye.', () => topSema() + bbCiz(S10, { i: 4 }), ['Toplam LED’i 7486’da', 'Elde LED’i 7408’de', 'Kısa bacaklar GND’de', OK2]),
+    ...D2.map(([a, b], i) => see(`${a} + ${b} işlemi`, `${a} + ${b}`, `${i ? '' : 'Kaynağı aç. '}A anahtarını <b>${YER[a]}</b>’${a ? 'a' : 'ye'}, B anahtarını <b>${YER[b]}</b>’${b ? 'a' : 'ye'} al. LED’lere bak.`, topSema, IKI, 'İki entegrenin beslemesini ve A ile B’nin ikisine de gittiğini kontrol et.', [1, 2, 2, 3][i])),
+    karma(see('Sonucu oku', '1 + 1 sonucu', 'A = 1, B = 1 iken önce <b>Elde</b>, sonra <b>Toplam</b> LED’ini oku. Yanan 1, sönük 0’dır. Hangi ikilik sayı çıktı?', topSema, ['10', '01', '11'], 'Elde yanıyor (1), Toplam sönük (0). Önce Elde yazılır.'), 2),
+    ['Elde gerilimi', 'V', 4, 'Elde = 1', 'A = 1, B = 1 kalsın. <b>7408’in 3. bacağı</b> ile GND arasını ölç. Kademe: <b>DCV, 20 V</b>.', topSema, '', { range: [2.4, 5.2], far: 'Siyah prob GND’de mi? İki anahtarın da +5 V tarafında olduğundan emin ol.' }],
+    see('Elde olmasaydı', 'Eldesiz', 'Kaynağı kapat, <b>Elde</b> LED’inin direncini çıkar. Kaynağı aç, 1 + 1 yap. Devre artık kaç gösteriyor?', topSema, ['0 gösterir, sonuç yanlıştır', '2 gösterir, sonuç doğrudur'], 'Toplam LED’i 1 + 1’de sönüktür. Elde olmayınca sonuç 0 gibi görünür.'),
+  ],
+  extra: (m) => { const r = m.slice(bas10, bas10 + 4); if (!r.every((x) => x > 0)) return ''; const ok = r.every((x, i) => x === [1, 2, 2, 3][i]); return `${ok ? '' : '!'}<b>Senin tablon</b><table class="tbl"><tr><th>İşlem</th><th>Onluk</th><th>Elde</th><th>Toplam</th></tr>${D2.map(([a, b], i) => `<tr><td>${a} + ${b}</td><td>${a + b}</td><td><b class="in">${r[i] === 3 ? 1 : 0}</b></td><td><b class="in">${r[i] === 2 ? 1 : 0}</b></td></tr>`).join('')}</table><span>${ok ? 'Elde VE KAPISI’nın, Toplam ÖZEL VEYA KAPISI’nın tablosudur.' : 'Tablo toplama işlemine uymuyor. Kırmızı satırların bağlantısını yeniden dene.'}</span>`; },
+  learn: '1 + 1 = 2’dir, ikilik yazılışı <b>10</b>’dur. ÖZEL VEYA KAPISI sağdaki basamağı, VE KAPISI eldeyi bulur. Hesap makinesi de toplamayı böyle kapılarla yapar.',
+  after: 'Üç biti (A, B ve önceki basamağın eldesi) toplamak için iki yarım toplayıcı ve bir VEYA KAPISI gerekir. Buna <b>tam toplayıcı</b> denir. Şemasını defterine çiz.',
+  end: 'Kaynağı kapat, devreyi sök. Entegreleri iki ucundan <b class="in">eşit</b> kaldırarak çıkar.',
+};
+
+/* ===================== 11. Panik butonlu alarm ===================== */
+const DA = DB.alarm, S11 = parcalar(DA), D3 = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => ({ A: n >> 2 & 1, B: n >> 1 & 1, C: n & 1 })), F11 = (v) => (v.A & v.B) | v.C;
+const isFig = () => pic(320, 164, `${[['A', 'Kapı', 'açık = 1'], ['B', 'Sistem', 'kurulu = 1'], ['C', 'Panik butonu', 'basılı = 1']].map(([h, a, b], i) => `<rect x="6" y="${10 + i * 50}" width="138" height="42" rx="8" fill="#fff" stroke="${INK}" stroke-width="2.2"/>${tw(22, 37 + i * 50, h, 18, BL)}${tw(38, 28 + i * 50, a, 14, INK, 'start')}${tw(38, 45 + i * 50, b, 12, GR, 'start')}${line(`M144 ${31 + i * 50}H178`, INK, 3)}`).join('')}<rect x="178" y="14" width="56" height="134" rx="8" fill="#fbd3a6" stroke="${INK}" stroke-width="2.5"/>${tw(206, 92, '?', 34, INK)}${line('M234 81H262', INK, 3)}<circle cx="284" cy="81" r="20" fill="${YL}" stroke="${INK}" stroke-width="2.5"/>${tw(284, 87, 'Y', 17, INK)}${tw(284, 122, 'Alarm', 14, BL)}`, 'Kapı, sistem ve panik butonundan alarm');
+const kur11 = (i0, i) => () => sema(DA, S11, i, undefined, i0) + bbCiz(S11, { i0, i });
+const DUR = (v) => `Kapı <b>${v.A ? 'açık' : 'kapalı'}</b>, sistem <b>${v.B ? 'kurulu' : 'kurulu değil'}</b>, butona <b>${v.C ? 'basıldı' : 'basılmadı'}</b>.`;
+const bas11 = 8;
+const FOY11 = {
+  title: 'Panik Butonlu Alarm', short: 'Cümleden ifadeye, ifadeden çalışan devreye',
+  amac: 'Verilen isteği lojik ifadeye çevirmek, devresini iki entegreyle kurup bütün durumlarda denemek.',
+  malzeme: ['7408 entegresi', '7432 entegresi', '5 V güç kaynağı', 'Breadboard', '3 tane üç bacaklı sürgülü anahtar', 'LED', '330 Ω direnç', 'Multimetre', 'Bağlantı kabloları'],
+  warn: `${WARN} İki entegrenin de beslemesini bağlamayı unutma.`,
+  start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Çıkış gerilimi entegrenin ailesine göre değişir. 74HC’de 5 V’a yakın, 74LS’de 3 – 4 V çıkar.',
+  rows: () => [
+    karma(see('İfadeyi bul', 'İfade', '<b>İstek:</b> Sistem kuruluyken kapı açılırsa alarm çalsın. Panik butonuna basılınca her durumda çalsın. Hangi ifade doğrudur?', isFig, ['Y = A · B + C', 'Y = (A + B) · C', 'Y = A · B · C'], '“Kapı açık <b>ve</b> sistem kurulu” A · B olur. “<b>Ya da</b> butona basıldı” + C olur.'), 1),
+    karma(see('Durumları say', 'Kaç durum', 'Defterine 8 satırlık doğruluk tablosunu çıkar. Alarm kaç durumda çalar?', isFig, ['5', '3', '4'], 'C = 1 olan 4 satırda çalar. A = 1, B = 1, C = 0 satırını da ekle.'), 2),
+    karma(see('Entegreleri seç', 'Entegreler', 'Y = A · B + C için hangi iki entegre gerekir?', isFig, ['7408 ve 7432', '7408 ve 7404', '7432 ve 7486'], 'Nokta VE KAPISI’dır (7408). Artı VEYA KAPISI’dır (7432).'), 0),
+    list('Entegreleri tak', 'Besleme', 'Sola <b>7408</b>, sağa <b>7432</b> tak, çentikler solda olsun. 14. bacaklar +5 V’a, 7. bacaklar GND’ye gider.', () => bbCiz(S11, { i0: 0, i: 2 }), ['Kaynak kapalı', 'Çentikler solda', 'İki 14. bacak da +5 V hattında', 'İki 7. bacak da GND hattında']),
+    list('Kapı ve sistem anahtarı', 'A ve B', '<b>A</b> kapıdaki sensörün, <b>B</b> alarm kurma anahtarının yerine geçer. Orta uçları 7408’in <b>1.</b> ve <b>2.</b> bacağına bağla.', kur11(3, 4), ['A, 7408’in 1. bacağında', 'B, 7408’in 2. bacağında', 'Kenar uçlar +5 V ve GND’de']),
+    list('Kapıları birleştir', 'Ara kablo', '7408’in <b>3.</b> bacağı A · B sonucunu verir. Bunu 7432’nin <b>1.</b> bacağına bağla.', kur11(5, 5), ['7408 / 3 ile 7432 / 1 bağlı']),
+    list('Panik butonu', 'C', '<b>C</b> anahtarı panik butonunun yerine geçer. Orta ucunu 7432’nin <b>2.</b> bacağına bağla.', kur11(6, 6), ['C, 7432’nin 2. bacağında', 'Kenar uçlar +5 V ve GND’de']),
+    list('Alarm LED’i', 'Çıkış', '7432’nin <b>3.</b> bacağından 330 Ω dirence, dirençten LED’in <b>uzun</b> bacağına git. Kısa bacak GND’ye. LED alarmın yerine geçer.', kur11(7, 7), ['Direnç 7432’nin 3. bacağında', 'LED’in kısa bacağı GND’de', OK2]),
+    ...D3.map((v, i) => see(`A = ${v.A}, B = ${v.B}, C = ${v.C}`, `${v.A} – ${v.B} – ${v.C}`, `${i ? '' : 'Kaynağı aç. '}${DUR(v)} Anahtarları buna göre ayarla, LED’e bak.`, () => sema(DA, S11), ['Alarm çalar (LED yanar)', 'Alarm çalmaz (LED sönük)'], 'Önce iki entegrenin beslemesini, sonra 7408’in 3. bacağından 7432’nin 1. bacağına giden kabloyu kontrol et.', F11(v) ? 1 : 2)),
+    ['Ara nokta gerilimi', 'V', 4, 'A · B = 1', 'A = 1, B = 1, C = 0 yap. <b>7408’in 3. bacağı</b> ile GND arasını ölç. Kademe: <b>DCV, 20 V</b>.', () => sema(DA, S11), '', { range: [2.4, 5.2], far: 'Siyah prob GND’de mi? A ve B’nin +5 V tarafında olduğundan emin ol.' }],
+  ],
+  extra: (m) => { const r = m.slice(bas11, bas11 + 8); if (!r.every((x) => x > 0)) return ''; const ok = r.every((x, i) => (x === 1 ? 1 : 0) === F11(D3[i])); return `${ok ? '' : '!'}<b>Senin doğruluk tablon</b><table class="tbl"><tr><th>Kapı</th><th>Sistem</th><th>Buton</th><th>Alarm</th></tr>${D3.map((v, i) => `<tr><td>${v.A}</td><td>${v.B}</td><td>${v.C}</td><td><b class="in">${r[i] === 1 ? 1 : 0}</b></td></tr>`).join('')}</table><span>${ok ? 'Devren isteği karşılıyor: Y = A · B + C.' : 'Tablo isteğe uymuyor. Kırmızı satırların bağlantısını yeniden dene.'}</span>`; },
+  learn: 'Bir devre dört adımda tasarlanır: <b>istek</b>, <b>ifade</b>, <b>tablo</b>, <b>devre</b>. Tablodaki her satırı denemeden devre bitmiş sayılmaz.',
+  after: 'Kaynağı kapat, 7408 ile 7432’nin yerini değiştir. Kablolara dokunma. Devre bu kez (A + B) · C olur. Önce tablosunu tahmin et, sonra dene.',
+  end: 'Kaynağı kapat, devreyi sök. Entegreleri iki ucundan <b class="in">eşit</b> kaldırarak çıkar.',
+};
+Object.assign(UYG10, { 9: FOY9, 10: FOY10, 11: FOY11 });

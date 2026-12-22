@@ -80,6 +80,34 @@ export function foyParca(no, o = {}) {
   P.n = 25; P.son = 9; P.kay = [16, 17];
   return P;
 }
+// 4 anahtar, 4 LED: ikilik sayı göstergesi. Anahtarın adı basamak değeridir. s: 1 anahtarlar, 2 LED'ler
+export function sayiParca() {
+  const P = [{ t: 'kay', s: 1 }], w = (id, a, b, c, s) => P.push({ t: 'w', id, a, b, c, s });
+  ['8', '4', '2', '1'].forEach((h, i) => {
+    const b = 2 + i * 6;
+    P.push({ t: 'sw', h, col: b, ust: 1, s: 1 });
+    w(`${h}+`, `a${b}`, `ust+${b}`, RED, 1); w(`${h}-`, `a${b + 2}`, `ust-${b + 2}`, SY, 1);
+    w(h, `e${b + 1}`, `f${b + 1}`, RENK.A, 2); P.push({ t: 'r', a: `h${b + 1}`, b: `h${b + 4}`, s: 2 }, { t: 'led', g: h, deg: 1, an: `f${b + 4}`, ka: `f${b + 5}`, s: 2 });
+    w(`${h}L`, `j${b + 5}`, `alt-${b + 5}`, SY, 2);
+  });
+  P.n = 26; P.son = 2; P.kay = [13, 15];
+  return P;
+}
+// Yarım toplayıcı: 7486 toplamı, 7408 eldeyi verir. s: 1 besleme, 2 anahtarlar ve 7486, 3 7408'in girişleri, 4 LED'ler
+export function toplaParca() {
+  const P = [], w = (id, a, b, c, s, via) => P.push({ t: 'w', id, a, b, c, via, s });
+  [['7486', 5], ['7408', 13]].forEach(([no, c]) => { P.push({ t: 'ic', no, col: c, s: 0 }); w(`v${c}`, `a${c}`, `ust+${c}`, RED, 1); w(`g${c}`, `j${c + 6}`, `alt-${c + 6}`, SY, 1); });
+  P.push({ t: 'kay', s: 1 });
+  [['A', 1, 'a', 'ust'], ['B', 0, 'j', 'alt']].forEach(([h, ust, r, n]) => { P.push({ t: 'sw', h, col: 1, ust, s: 2 }); w(`${h}+`, `${r}1`, `${n}+1`, RED, 2); w(`${h}-`, `${r}3`, `${n}-3`, SY, 2); });
+  w('A', 'e2', 'g5', RENK.A, 2, [[4.17, 'e'], [4.17, 'g']]); w('B', 'f2', 'i6', RENK.B, 2, [[3.7, 'f'], [3.7, 'i']]);
+  w('A2', 'h5', 'h13', RENK.A, 3); w('B2', 'g6', 'g14', RENK.B, 3);
+  w('E', 'g15', 'e21', RENK.C, 4, [[20.2, 'g'], [20.2, 'e']]); w('T', 'i7', 'i21', RENK.Y, 4);
+  P.push({ t: 'r', a: 'a21', b: 'a24', et: 0, s: 4 }, { t: 'led', g: 'E', yaz: 'Elde', an: 'e24', ka: 'e25', cy: 93, s: 4 }, { t: 'r', a: 'j21', b: 'j24', et: 0, s: 4 }, { t: 'led', g: 'T', yaz: 'Toplam', an: 'f24', ka: 'f25', cy: 187, s: 4 });
+  w('EL', 'a25', 'ust-23', SY, 4); w('TL', 'j25', 'alt-23', SY, 4);
+  P.n = 25; P.son = 4;
+  return P;
+}
+export const bbCiz = (P, o = {}) => tahta(P, o).replace('<svg ', '<svg class="fy-bb" ');
 export const foyTahta = (no, o = {}) => tahta(foyParca(no, o), { i: o.i ?? 9, ad: `${no} deneyi, breadboard` }).replace('<svg ', '<svg class="fy-bb" ');
 
 /* ===================== Elektriksel çözüm ===================== */
@@ -114,7 +142,7 @@ const koyu = (c, w) => `stroke="${c}" stroke-width="${w}" stroke-linecap="round"
 export function tahta(P, o = {}) {
   const n = P.n, p = 282 / n, X = (c) => 24 + (c - 0.5) * p, son = o.i ?? 99, par = P.filter((q) => q.s <= son), v = o.v || {}, R = coz(par, v);
   const yer = (h) => { const m = h.match(/^(ust[+-]|alt[+-]|[a-j])(\d+)$/); return [X(+m[2]), SY_[m[1]]]; };
-  const yeni = (q) => o.i !== undefined && q.s === o.i;
+  const yeni = (q) => o.i !== undefined && q.s >= (o.i0 ?? o.i) && q.s <= o.i;
   let s = `<rect width="320" height="264" rx="9" fill="#fff"/><rect x="2" y="18" width="316" height="244" rx="9" fill="#f7f4ec" stroke="#cfc8b8" stroke-width="1.5"/><rect x="3" y="133" width="314" height="14" fill="#e2dccd"/>`;
   s += [['ust+', RED], ['ust-', '#1565c0'], ['alt+', RED], ['alt-', '#1565c0']].map(([r, c]) => `<path d="M22 ${SY_[r] + (r[3] === '+' ? -7 : 7)}H306" stroke="${c}" stroke-width="1.3"/>${tw(12, SY_[r] + 5, r[3] === '+' ? '+' : '−', 14, c)}`).join('');
   for (let c = 1; c <= n; c++) for (const r in SY_) if (r.length < 2 || c % 6) s += `<rect x="${X(c) - 2.3}" y="${SY_[r] - 2.3}" width="4.6" height="4.6" rx="1" fill="#77736a"/>`;
@@ -137,14 +165,14 @@ export function tahta(P, o = {}) {
   };
   const cizSw = (q) => {
     const y = SY_[q.ust ? 'c' : 'h'], x0 = X(q.col) - p * 0.55, w = X(q.col + 2) - X(q.col) + p * 1.1, a = v[q.h] ? 1 : 0, yr = w / 2;
-    const g = `<rect x="${x0 - 9}" y="${q.ust ? 54 : 156}" width="${w + 18}" height="70" fill="transparent"/>${yeni(q) ? `<rect x="${x0 - 3}" y="${y - 17}" width="${w + 6}" height="34" rx="6" fill="#ffd54a" opacity=".8"/>` : ''}<rect x="${x0}" y="${y - 14}" width="${w}" height="28" rx="4" fill="#3d464c" stroke="#20262a"/><rect x="${x0 + (a ? 2 : yr)}" y="${y - 12}" width="${yr - 2}" height="24" rx="3" fill="#fff"/>${tw(x0 + (a ? yr / 2 + 1 : yr * 1.5 - 1), y + 5, q.h, 14, RENK[q.h])}${o.v ? tw(x0 + (a ? yr * 1.5 : yr / 2), y + 5, a, 14, a ? '#ffb74d' : '#fff') : ''}`;
+    const g = `<rect x="${x0 - 9}" y="${q.ust ? 54 : 156}" width="${w + 18}" height="70" fill="transparent"/>${yeni(q) ? `<rect x="${x0 - 3}" y="${y - 17}" width="${w + 6}" height="34" rx="6" fill="#ffd54a" opacity=".8"/>` : ''}<rect x="${x0}" y="${y - 14}" width="${w}" height="28" rx="4" fill="#3d464c" stroke="#20262a"/><rect x="${x0 + (a ? 2 : yr)}" y="${y - 12}" width="${yr - 2}" height="24" rx="3" fill="#fff"/>${tw(x0 + (a ? yr / 2 + 1 : yr * 1.5 - 1), y + 5, q.h, 14, RENK[q.h] || INK)}${o.v ? tw(x0 + (a ? yr * 1.5 : yr / 2), y + 5, a, 14, a ? '#ffb74d' : '#fff') : ''}`;
     return o.tap ? `<g class="hsw" data-in="${q.h}" role="button" tabindex="0" aria-pressed="${!!a}" aria-label="${q.h} anahtarı, ${a}" style="cursor:pointer">${g}</g>` : g;
   };
   const cizR = (q) => { const [x1, y] = yer(q.a), [x2] = yer(q.b), m = (x1 + x2) / 2, h = Math.min(13, (x2 - x1) * 0.36); return `${yeni(q) ? `<path d="M${x1} ${y}H${x2}" ${koyu('#ffd54a', 15)} opacity=".75"/>` : ''}<path d="M${x1} ${y}H${x2}" stroke="#8d969b" stroke-width="2"/><rect x="${m - h}" y="${y - 5}" width="${2 * h}" height="10" rx="4" fill="#e3c48f" stroke="#8a6d3b" stroke-width=".8"/>${['#ef6c00', '#ef6c00', '#6d3b1d', '#c9a227'].map((c, i) => `<rect x="${m - h + 3 + i * (h * 0.42) + (i > 2 ? 1.5 : 0)}" y="${y - 5}" width="2.4" height="10" fill="${c}"/>`).join('')}${q.et === 0 ? '' : `<rect x="${m - 17}" y="${y - 19}" width="34" height="12" rx="3" fill="#fff" opacity=".9"/>${tw(m, y - 9.5, '330 Ω', 10, INK)}`}`; };
   const cizPu = (q) => { const [x, y1] = yer(q.a), [, y2] = yer(q.b), m = (y1 + y2) / 2; return `${yeni(q) ? `<path d="M${x} ${y1}V${y2}" ${koyu('#ffd54a', 16)} opacity=".75"/>` : ''}<path d="M${x} ${y1}V${y2}" stroke="#8d969b" stroke-width="2"/><rect x="${x - 4.5}" y="${m - 11}" width="9" height="22" rx="3.5" fill="#e3c48f" stroke="#8a6d3b" stroke-width=".8"/>${['#ef6c00', '#ef6c00', '#6d3b1d', '#c9a227'].map((c, i) => `<rect x="${x - 4.5}" y="${m - 8 + i * 4.4}" width="9" height="2.2" fill="${c}"/>`).join('')}`; };
   const cizL = (q) => {
     const [xa, y] = yer(q.an), [xk] = yer(q.ka), m = (xa + xk) / 2, cy = q.cy || 143, r = p < 14 ? 10 : 11, yon = xa < xk ? 1 : -1, yan = o.v && (q.g ? R.g[q.g] : R.led), uc = cy > y ? cy - 6 : cy + 6;
-    return `${yeni(q) ? `<circle cx="${m}" cy="${cy}" r="${r + 4}" fill="#ffd54a" opacity=".85"/>` : ''}${yan ? `<circle cx="${m}" cy="${cy}" r="21" fill="${YL}" opacity=".5"/>` : ''}<path d="M${xa} ${y}V${uc}M${xk} ${y}V${uc}" stroke="#8d969b" stroke-width="2"/><circle cx="${m}" cy="${cy}" r="${r}" fill="${yan ? '#ff5a4d' : '#c98983'}" stroke="#7a2d27" stroke-width="1.5"/><path d="M${m + yon * 8.6} ${cy - 7}V${cy + 7}" stroke="#7a2d27" stroke-width="2.6"/>${tw(m - yon * 3, cy + 4, '+', 12, '#fff')}${q.g ? tw(m + 19, cy + 5, q.g, 13, RENK[q.g]) : ''}`;
+    return `${yeni(q) ? `<circle cx="${m}" cy="${cy}" r="${r + 4}" fill="#ffd54a" opacity=".85"/>` : ''}${yan ? `<circle cx="${m}" cy="${cy}" r="21" fill="${YL}" opacity=".5"/>` : ''}<path d="M${xa} ${y}V${uc}M${xk} ${y}V${uc}" stroke="#8d969b" stroke-width="2"/><circle cx="${m}" cy="${cy}" r="${r}" fill="${yan ? '#ff5a4d' : '#c98983'}" stroke="#7a2d27" stroke-width="1.5"/><path d="M${m + yon * 8.6} ${cy - 7}V${cy + 7}" stroke="#7a2d27" stroke-width="2.6"/>${tw(m - yon * 3, cy + 4, '+', 12, '#fff')}${q.deg ? `<rect x="${m - 9}" y="106" width="18" height="21" rx="4" fill="#fff" stroke="#cfc8b8"/>${tw(m, 123, q.g, 18, BL)}` : q.yaz ? `<rect x="${m - 57}" y="${cy - 8}" width="43" height="15" rx="3" fill="#fff" opacity=".9"/>${tw(m - 35.5, cy + 4, q.yaz, 11, INK)}` : q.g ? tw(m + 19, cy + 5, q.g, 13, RENK[q.g]) : ''}`;
   };
   if (par.some((q) => q.t === 'kay')) {
     const yk = par.find((q) => q.t === 'kay'), e = n, hat = (a, b, x, c) => { const d = `M${X(e - (e % 6 ? 0 : 1))} ${SY_[a]}H${x}V${SY_[b]}H${X(e - (e % 6 ? 0 : 1))}`; return `${yeni(yk) ? `<path d="${d}" ${koyu('#ffd54a', 8)} opacity=".75"/>` : ''}<path d="${d}" ${koyu(c, 3)}/>`; };
@@ -160,9 +188,9 @@ export function tahta(P, o = {}) {
 
 /* ===================== Şema ===================== */
 // i: bu adıma kadar bağlanan teller renkli; v: değerler
-export function sema(o, P, i = 99, v) {
+export function sema(o, P, i = 99, v, i0 = i) {
   const iki = o.ic.length > 1, g1 = IC[o.ic[0]], k1 = g1[0], tek = KP[k1].bir, y1 = tek ? 34 : 46, x1 = iki ? 78 : 118, sc = 0.8, u1 = x1 + ucu(k1) * sc, z = 11;
-  const w = (id, d) => { const q = P.find((x) => x.id === id), ok = q.s <= i, ye = q.s === i; return `${ye ? `<path d="${d}" ${koyu('#ffd54a', 10)} opacity=".75"/>` : ''}${line(d, ok ? q.c : '#c3cace', ok ? 4 : 2.5)}`; };
+  const w = (id, d) => { const q = P.find((x) => x.id === id), ok = q.s <= i, ye = q.s >= i0 && q.s <= i; return `${ye ? `<path d="${d}" ${koyu('#ffd54a', 10)} opacity=".75"/>` : ''}${line(d, ok ? q.c : '#c3cace', ok ? 4 : 2.5)}`; };
   const gir = (h, y) => `<rect x="4" y="${y - 13}" width="${v ? 40 : 24}" height="26" rx="6" fill="${v?.[h] ? ON : '#fff'}" stroke="${v?.[h] ? OR : INK}" stroke-width="2"/>${tw(16, y + 5, h, 15, RENK[h])}${v ? tw(33, y + 5, v[h], 15, INK) : ''}`, xb = v ? 45 : 29;
   const bn = (x, y, t, a = 'end') => tw(x, y, t, z, GR, a);
   const kp = (no, x, y) => `<g transform="translate(${x} ${y}) scale(${sc})">${govde(IC[no][0], 3)}</g>${tw(x + 16, y + 31, no, 12, INK)}`;
