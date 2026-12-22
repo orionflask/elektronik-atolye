@@ -35,6 +35,7 @@ import { hFig, l298, bobFig, stPin, svFig, svPin } from './topics-mot.js';
 import { nodFig, webFig, SAY, harFig, drvFig } from './topics-wifi.js';
 import { chipFig, sevFig, aktFig, kapiFig, semFig, devreFig } from './topics-lojik.js';
 import { harita, terim, topla, tabloFig } from './topics-karno.js';
+import { gosFig, S47 } from './topics-yedi.js';
 import { DB, parcalar, sema, tahta, ARIZA } from './topics-lojikbb.js';
 import { bitFig as ikiFig, grupFig, acFig, islFig, bolFig as bol2Fig } from './topics-sayi.js';
 import { nrfPin, verFig, turFig as radFig, mpuPin, egFig, qtrFig, qtrPin, yansiFig } from './topics-kabl.js';
@@ -691,6 +692,14 @@ export const QF = [
   { t: 'lojik-devre', q: 'A = 1, B = 0, C = 1. Çıkış kaçtır?', f: () => devreFig(['or', ['and', 'A', 'B'], 'C']), a: ['1', '0', 'Belirsiz', '2'], e: '1 · 0 = 0, 0 + 1 = 1.' },
   { t: 'lojik-devre', q: 'A = 1, B = 1, C = 0. Çıkış kaçtır?', f: () => devreFig(['and', ['or', 'A', 'B'], 'C']), a: ['0', '1', 'Belirsiz', '2'], e: '1 + 1 = 1, 1 · 0 = 0.' },
   { t: 'lojik-devre', q: 'A · B + C ifadesi kaç kapıyla kurulur?', a: ['2', '1', '3', '4'], e: 'Bir VE, bir VEYA kapısı yeter.' },
+  { t: 'yedi-parca', q: 'Göstergede hangi parça yanıyor?', f: () => gosFig('f'), a: ['f', 'b', 'e', 'a'], e: 'a üstte başlar, saat yönünde döner. f sol üsttedir.' },
+  { t: 'yedi-parca', q: 'Göstergede 3 yazması için hangi parçalar yanar?', a: ['a, b, c, d, g', 'a, b, d, e, g', 'a, c, d, f, g', 'b, c, f, g'], e: 'e ve f sönük kalır.' },
+  { t: 'yedi-parca', q: 'Ortak anotlu göstergede bir parça nasıl yanar?', a: ['Ucuna 0 verilince', 'Ucuna 1 verilince', 'Ucu boş bırakılınca', 'Ortak uç GND’ye bağlanınca'], e: 'Ortak uç +5 V’tadır, parçanın ucu 0 olunca akım geçer.' },
+  { t: 'yedi-parca', q: 'Göstergede ortak uca tek direnç takılırsa ne olur?', a: ['Rakama göre parlaklık değişir', 'Bütün rakamlar aynı parlak olur', 'Yalnız 8 yazılır', 'Gösterge ters çalışır'], e: 'Akım yanan parçalara bölünür. 8 sönük, 1 parlak görünür.' },
+  { t: 'kod-cozucu', q: '7447’nin D C B A girişlerine 0101 verildi. Göstergede ne yazar?', a: ['5', '3', '6', '9'], e: '0101 = 4 + 1 = 5.' },
+  { t: 'kod-cozucu', q: '7447 hangi tür göstergeyle kullanılır?', a: ['Ortak anotlu', 'Ortak katotlu', 'İkisiyle de', 'LCD'], e: 'Çıkışları low aktiftir, parçayı 0 ile yakar.' },
+  { t: 'kod-cozucu', q: '7447’ye bağlı göstergede bu şekil görünüyor. Hangi sayı verilmiştir?', f: () => gosFig(S47[6]), a: ['0110', '0101', '1000', '1001'], e: '7447, 6’yı üst çizgisiz yazar. 6 = 0110.' },
+  { t: 'kod-cozucu', q: '7447’nin LT bacağı GND’ye bağlanırsa ne olur?', a: ['Bütün parçalar yanar', 'Gösterge söner', '0 yazılmaz', 'Entegre bozulur'], e: 'Buna lamba testi denir.' },
   { t: 'sadelestirme', q: `${terim({ m: 3, v: 3 }, 2)} + ${terim({ m: 3, v: 2 }, 2)} neye eşittir?`, a: ['A', 'B', 'A · B', '1'], e: 'Değişen harf B, atılır.' },
   { t: 'sadelestirme', q: 'Bu tablodan yazılan ifade kaç terimli olur?', f: () => tabloFig(3, [1, 3, 5, 6, 7]), a: ['5', '3', '8', '2'], e: 'Çıkışı 1 olan her satır bir terim olur.' },
   { t: 'sadelestirme', q: 'A = 1, B = 0, C = 1 satırının çıkışı 1. Terimi hangisidir?', a: [5, 7, 2, 4].map((v) => terim({ m: 7, v }, 3)), e: '1 olan harf düz, 0 olan harf üstü çizgili yazılır.' },

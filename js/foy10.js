@@ -5,6 +5,7 @@ import { tw } from './topics-sim.js';
 import { KP, IC, chipFig, govde, ucu } from './topics-lojik.js';
 import { foyTahta, bbCiz, sayiParca, toplaParca, parcalar, sema, DB } from './topics-lojikbb.js';
 import { harita, tabloFig } from './topics-karno.js';
+import { tahta13, blok, gosBacFig } from './topics-yedi.js';
 
 const BL = '#1f62a8', RED = '#c0392b', OR = '#e07b1f', YL = '#ffc928', GR = '#1c8a4c';
 const w = (d, on) => line(d, on ? OR : INK, 3);
@@ -188,4 +189,33 @@ const FOY12 = {
   after: 'Panik butonu yalnız sistem kuruluyken çalışsın. Yeni tabloyu ve haritayı çiz. Hangi ifade çıkıyor? İpucu: aynı iki entegre yeter.',
   end: FOY11.end,
 };
-Object.assign(UYG10, { 9: FOY9, 10: FOY10, 11: FOY11, 12: FOY12 });
+
+/* ===================== 13. Rakam göstergesi ===================== */
+const T13 = (i, yan, x = {}) => () => tahta13(i, { yan, ...x });
+const FOY13 = {
+  title: 'Rakam Göstergesi', short: '7447 ile 0’dan 9’a rakam yazma',
+  amac: 'Dört anahtarla verilen ikilik sayıyı 7447 kod çözücüyle göstergede rakam olarak yazdırmak.',
+  malzeme: ['7447 entegresi', 'Ortak anotlu 7 parçalı gösterge', '5 V güç kaynağı', 'Breadboard', '4 tane üç bacaklı sürgülü anahtar', '7 tane 330 Ω direnç', 'Multimetre', 'Bağlantı kabloları'],
+  warn: 'Devreyi <b class="in">enerji yokken</b> kur. Kaynağı önce <b class="in">5 V’a</b> ayarla, sonra bağla. 7447’nin besleme bacakları <b class="in">16 ve 8</b>’dir, 14 bacaklı entegrelerle karıştırma. Göstergenin bacak sırası farklı olabilir, kataloğuna bak.',
+  start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Gösterge LED’inin gerilimi renge ve modele göre 1,8 – 2,2 V arasında değişir. 7447’nin çıkışında da küçük bir gerilim kalır.',
+  rows: () => [
+    see('Göstergeyi tanı', 'Tür', 'Multimetreyi <b>diyot</b> kademesine al. <b>Kırmızı</b> probu ortadaki uca (3 ya da 8), <b>siyah</b> probu 7. bacağa (a) değdir. Parça yanıyor mu?', () => gosBacFig(), ['Soluk yanar', 'Yanmaz'], 'Probların yerini değiştirince yanıyorsa gösterge ortak katotludur. 7447 ile çalışmaz, ortak anotlusunu al.'),
+    list('Parçaları tak', 'Yerleşim', '7447’yi oluğun üstüne, <b>çentik solda</b> tak. Göstergeyi sağına, <b>noktası sağ altta</b> kalacak biçimde tak.', T13(0, 'sag'), ['Kaynak kapalı', 'Çentik solda', 'Göstergenin noktası sağ altta', 'Göstergenin iki bacak sırası oluğun iki yanında']),
+    list('Beslemeyi bağla', 'Besleme', '7447’nin <b>16.</b> bacağı +5 V’a, <b>8.</b> bacağı GND’ye gider. Göstergenin <b>ortak ucu</b> da +5 V’a bağlanır.', T13(1, 'sag'), ['16. bacak +5 V hattında', '8. bacak GND hattında', 'Ortak uç +5 V hattında', 'Üst ve alt hatlar birleşik']),
+    list('Kontrol bacakları', 'LT ve RBI', '<b>3.</b> bacağı (LT) ve <b>5.</b> bacağı (RBI) +5 V’a bağla. <b>4.</b> bacak boş kalır.', T13(2, 'sag'), ['3. bacak +5 V’ta', '5. bacak +5 V’ta', '4. bacak boş']),
+    list('a, b, f, g parçaları', 'Üst dirençler', 'Bu dört çıkış göstergenin <b>üst</b> bacaklarına gider. Her yola bir <b>330 Ω</b> direnç tak. Renkleri şekildeki gibi izle.', T13(3, 'sag'), ['a: 13 → gösterge 7', 'b: 12 → gösterge 6', 'f: 15 → gösterge 9', 'g: 14 → gösterge 10']),
+    list('c, d, e parçaları', 'Alt dirençler', 'Bu üç çıkış göstergenin <b>alt</b> bacaklarına gider. Dirençler oluğun üstünden geçer.', T13(4, 'sag'), ['c: 11 → gösterge 4', 'd: 10 → gösterge 2', 'e: 9 → gösterge 1', 'Çıplak direnç bacakları birbirine değmiyor']),
+    list('Anahtarları tak', 'Anahtarlar', 'Dört anahtarı sola yan yana tak. Kenar uçların <b>solunu +5 V</b>’a, <b>sağını GND</b>’ye bağla.', T13(5, 'sol'), ['Dört anahtarın sol ucu +5 V’ta', 'Dört anahtarın sağ ucu GND’de']),
+    list('Girişleri bağla', 'Girişler', 'Anahtarların orta uçları 7447’nin girişlerine gider. <b>Sıra karışıktır</b>, bacak numarasına bak.', T13(6, 'sol'), ['8 anahtarı 6. bacakta', '4 anahtarı 2. bacakta', '2 anahtarı 1. bacakta', '1 anahtarı 7. bacakta', OK2]),
+    karma(see('Lamba testi', 'LT = 0', 'LT kablosunun ucunu +5 V’tan <b>GND</b>’ye al, kaynağı aç. Göstergede ne görüyorsun?', T13(9, 'sag', { lt: 1, i0: 99 }), ['8 (bütün parçalar)', 'Bazı parçalar eksik', 'Hiçbir şey yanmıyor'], 'Eksik parça varsa onun direncini ve kablosunu kontrol et. Hiçbiri yanmıyorsa ortak uca ve beslemeye bak.'), 0),
+    list('0’dan 9’a yaz', 'Rakamlar', 'Kaynağı kapat, LT’yi yeniden <b>+5 V</b>’a al, kaynağı aç. Anahtarlarla sayıları sırayla ver. Doğru görünen rakamı işaretle.', () => blok({ no: 1 }), Array.from({ length: 10 }, (_, n) => `${n.toString(2).padStart(4, '0')} → ${n}`)),
+    karma(see('6’ya dikkat', '6’nın biçimi', '<b>0110</b> ver. 6 rakamının hangi parçası sönük?', () => blok({ no: 1 }), ['a (üst çizgi)', 'd (alt çizgi)', 'g (orta çizgi)'], '7447, 6’yı üst çizgisiz yazar. Başka parça sönükse bağlantısını kontrol et.'), 1),
+    karma(see('9’dan büyük sayı', '1100', '<b>1100</b> (12) ver. Göstergede ne görüyorsun?', () => blok({ no: 1 }), ['Anlamsız bir şekil', '12', '2'], 'Tek gösterge en çok 9 yazar. 8 ve 4 anahtarının 1 olduğundan emin ol.'), 2),
+    ['Direnç gerilimi', 'V', 2.8, '8 yazarken', 'Göstergede <b>8</b> yazsın. a parçasının direncinin <b>iki ucunu</b> ölç. Kademe: <b>DCV, 20 V</b>.', () => blok({ no: 1 }), '', { range: [2.2, 3.4], far: 'Probların aynı direncin iki ucunda olduğunu kontrol et.' }],
+  ],
+  extra: (m) => (m[12] > 0 ? `<span>Bir parçanın akımı: ${String(Math.round(m[12] * 100) / 100).replace('.', ',')} V / 330 Ω ≈ <b>${Math.round((m[12] / 330) * 1000)} mA</b>. 8 yazarken 7 parça yanar, toplam ≈ <b>${Math.round((m[12] / 330) * 7000)} mA</b>.</span>` : ''),
+  learn: 'Yalnız <b>4 bit</b> verdin, yedi parçayı 7447 seçti. Çıkışları low aktif olduğu için parçalar 0 ile yandı, ortak uç +5 V’a bağlandı.',
+  after: 'RBI bacağını (5) GND’ye al, sonra 0000 ver. Ne oldu? Bu özellik 05 yerine 5 yazdırmak için kullanılır.',
+  end: 'Kaynağı kapat, devreyi sök. Entegreyi iki ucundan <b class="in">eşit</b> kaldırarak çıkar.',
+};
+Object.assign(UYG10, { 9: FOY9, 10: FOY10, 11: FOY11, 12: FOY12, 13: FOY13 });

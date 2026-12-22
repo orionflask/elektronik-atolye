@@ -41,7 +41,7 @@ export const coz = (on, dc, n) => {
   ara([...on], [], 0);
   return en.sort((x, y) => bitS(x.m) - bitS(y.m) || y.m - x.m || y.v - x.v);
 };
-export const terim = (g, n) => (g.m ? nw(aralik(n).filter((i) => bit(g.m, n, i)).map((i) => (bit(g.v, n, i) ? HF[i] : ov(HF[i]))).join(' · ')) : '1');
+export const terim = (g, n, HF = 'ABCD') => (g.m ? nw(aralik(n).filter((i) => bit(g.m, n, i)).map((i) => (bit(g.v, n, i) ? HF[i] : ov(HF[i]))).join(' · ')) : '1');
 const sirala = (gs) => [...gs].sort((x, y) => y.m - x.m || y.v - x.v);
 export const topla = (gs, n) => (gs.length ? sirala(gs).map((g) => terim(g, n)).join(' + ') : '0');
 const Y = (gs, n) => `Y = ${topla(gs, n)}`;
@@ -53,7 +53,7 @@ const GRAY = [0, 1, 3, 2], SB = { 2: [1, 1], 3: [1, 2], 4: [2, 2] };
 const sira = (k, duz) => (k === 1 ? [0, 1] : duz ? [0, 1, 2, 3] : GRAY);
 // o: on, dc, g: gruplar (ya da { r, c } sıra listesi), cap: çapraz çift, sec: seçili kutular, tap, bos, duz: yanlış başlık sırası
 export function harita(n, o = {}) {
-  const [rb, cb] = SB[n], R = sira(rb, o.duz), C = sira(cb, o.duz), cw = n === 2 ? 76 : 60, ch = n === 4 ? 48 : 54, X = (320 - C.length * cw) / 2 + (n === 2 ? 14 : 22), T = 46, W = C.length * cw, H = R.length * ch;
+  const HF = o.hf || 'ABCD', [rb, cb] = SB[n], R = sira(rb, o.duz), C = sira(cb, o.duz), cw = n === 2 ? 76 : 60, ch = n === 4 ? 48 : 54, X = (320 - C.length * cw) / 2 + (n === 2 ? 14 : 22), T = 46, W = C.length * cw, H = R.length * ch;
   let s = `<rect x="${X}" y="${T}" width="${W}" height="${H}" fill="#fff"/>`, us = '', gr = '';
   R.forEach((rv, r) => C.forEach((cv, c) => {
     const m = (rv << cb) | cv, x = X + c * cw, y = T + r * ch, v = o.dc?.includes(m) ? 'X' : o.on?.includes(m) ? 1 : 0, se = o.sec?.includes(m);
