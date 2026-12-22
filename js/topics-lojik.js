@@ -224,12 +224,28 @@ const G1 = [
 const satirT = () => { const n = pick([1, 2, 3, 4]); return [`${n} girişli bir kapının doğruluk tablosu kaç satırdır?`, String(2 ** n), [...new Set([n, 2 * n, 2 ** n + 1, 2 ** (n + 1), 10])].filter((x) => x !== 2 ** n).slice(0, 3).map(String), `2 üzeri ${n} = ${2 ** n}.`]; };
 const k1Next = deckOf(() => [...kSoru(K1), ...G1.slice(0, 4).map(([q, k, e]) => () => [`${q} Hangi kapı kullanılır?`, kA(k), K1.filter((x) => x !== k).map((x) => kA(x)), e]), satirT, satirT,
   () => ['Kullanılmayan giriş boş bırakılırsa ne olur?', 'Çıkış belirsiz olur', ['Çıkış hep 0 olur', 'Entegre kapanır', 'Hiçbir şey olmaz'], 'Boş girişler +5 V’a ya da GND’ye bağlanır.']]);
+// Kullan: A/B [ne olduğu, 0 hâli, 1 hâli, tablo başlığı], Y [adı, 0 hâli, 1 hâli], d: durum açıklamaları (00, 01, 10, 11)
+const KUL = {
+  alarm: { ad: 'Alarm', k: 'and', is: 'Evden çıkarken alarmı kuruyorsun. Sonra biri kapıyı açarsa alarm çalmalı. Sen evdeyken alarm kurulu değildir, kapı açılınca çalmamalı.', A: ['kapıdaki sensör', 'Kapalı', 'Açık', 'Kapı'], B: ['alarm kurma anahtarı', 'Kurulu değil', 'Kurulu', 'Sistem'], Y: ['Alarm', 'Çalmaz', 'Çalar'],
+    d: ['Kapı kapalı, alarm da kurulu değil. Çalması için bir neden yok.', 'Alarm kurulu ama kapı kapalı. Eve giren yok, alarm bekler.', 'Kapı açık ama alarm kurulu değil. Ev sahibi evdedir, alarm susar.', 'Alarm kurulu ve kapı açıldı. Eve biri girdi, alarm çalar.'], n: 'Alarmın çalması için iki şart da gerekir: kapı açık <b class="in">ve</b> sistem kurulu. Biri eksikse çıkış 0 kalır.' },
+  araba: { ad: 'Araba lambası', k: 'or', is: 'Arabanın kapısı açılınca tavan lambası yanar. Hangi kapının açıldığı önemli değildir. Sürücü kapısı da yolcu kapısı da lambayı yakar.', A: ['sürücü kapısının anahtarı', 'Kapalı', 'Açık', 'Sürücü kapısı'], B: ['yolcu kapısının anahtarı', 'Kapalı', 'Açık', 'Yolcu kapısı'], Y: ['Lamba', 'Yanmaz', 'Yanar'],
+    d: ['İki kapı da kapalı. Lamba yanmaz.', 'Yolcu kapısı açıldı. Bir kapı yeter, lamba yanar.', 'Sürücü kapısı açıldı. Bir kapı yeter, lamba yanar.', 'İki kapı da açık. Lamba yine yanar.'], n: 'Lambanın yanması için bir şart yeter: sürücü kapısı <b class="in">ya da</b> yolcu kapısı açık. Lamba yalnız ikisi de kapalıyken söner.' },
+  gece: { ad: 'Gece lambası', k: 'not', is: 'Hava kararınca lamba kendiliğinden yansın istiyoruz. Ama ışık sensörü ters çalışıyor: hava <b>aydınlıkken 1</b>, <b>karanlıkken 0</b> veriyor.', A: ['ışık sensörü', 'Karanlık', 'Aydınlık', 'Hava'], Y: ['Lamba', 'Yanmaz', 'Yanar'],
+    d: ['Hava karanlık, sensör 0 verdi. DEĞİL KAPISI bunu 1 yaptı, lamba yanar.', 'Hava aydınlık, sensör 1 verdi. DEĞİL KAPISI bunu 0 yaptı, lamba yanmaz.'], n: 'Sensörü lambaya doğrudan bağlasaydık lamba gündüz yanar, gece sönerdi. DEĞİL KAPISI sinyali <b class="in">tersine çevirir</b>.' },
+};
 export const KAPI_TOPIC = {
   id: 'lojik', title: 'Lojik Kapılar', short: 'DEĞİL, VE, VEYA, TAMPON ve doğruluk tabloları',
   html: tabs([['den', 'Dene'], ['kul', 'Kullan'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'lk'),
   mount: (el) => {
     kapiDene($('#lkden', el), K1, '<p><b>Lojik kapı</b>, girişindeki 0 ve 1’lere bakıp çıkışını 0 ya da 1 yapan devredir.</p>');
-    choose($('#lkkul', el), [['i', G1.slice(0, 3).map((_, i) => [String(i), ['Alarm', 'Araba lambası', 'Gece lambası'][i]])], ['a', [['0', 'A = 0'], ['1', 'A = 1']]], ['b', [['0', 'B = 0'], ['1', 'B = 1']]]], ([i, a, b], g) => { const [q, k, e] = G1[+i], y = KP[k].f(+a, +b), N = [['Kapı açık (A)', 'Sistem kurulu (B)', 'Alarm'], ['Sürücü kapısı (A)', 'Yolcu kapısı (B)', 'Tavan lambası'], ['Aydınlık (A)', '', 'Gece lambası']][+i], EH = (x) => (+x ? 'Evet, 1' : 'Hayır, 0'); return `<p>${q}</p>${g(0)}${fig(kapiFig(k, +a, +b))}${g(1)}${KP[k].bir ? '' : g(2)}${rows([[N[0], EH(a)], ...(KP[k].bir ? [] : [[N[1], EH(b)]]), [N[2], y ? ['Çalar', 'Yanar', 'Yanar'][+i] : ['Çalmaz', 'Yanmaz', 'Yanmaz'][+i], 1]])}<p>${e}</p>`; });
+    const U = $('#lkkul', el), u = { i: 'alarm', a: 1, b: 0 };
+    const kullan = (f) => {
+      const o = KUL[u.i], bir = KP[o.k].bir, y = KP[o.k].f(u.a, u.b), D = bir ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]], no = bir ? u.a : u.a * 2 + u.b;
+      U.innerHTML = `${chips('i', Object.entries(KUL).map(([k, v]) => [k, v.ad]), u.i)}<p>${o.is}</p><p class="small muted" style="margin:10px 0 4px"><b>A girişi:</b> ${o.A[0]}</p>${chips('a', [[0, `${o.A[1]} (0)`], [1, `${o.A[2]} (1)`]], u.a)}${bir ? '' : `<p class="small muted" style="margin:10px 0 4px"><b>B girişi:</b> ${o.B[0]}</p>${chips('b', [[0, `${o.B[1]} (0)`], [1, `${o.B[2]} (1)`]], u.b)}`}${fig(kapiFig(o.k, u.a, u.b))}${rows([[o.Y[0], `${o.Y[1 + y]} (${y})`, 1]])}<p aria-live="polite">${o.d[no]}</p><h3>Bütün durumlar</h3><table class="tbl"><tr><th>${o.A[3]}</th>${bir ? '' : `<th>${o.B[3]}</th>`}<th>${o.Y[0]}</th></tr>${D.map((x, n) => `<tr class="${n === no ? 'hl' : ''}"><td>${o.A[1 + x[0]]} (${x[0]})</td>${bir ? '' : `<td>${o.B[1 + x[1]]} (${x[1]})</td>`}<td><b>${o.Y[1 + KP[o.k].f(...x)]} (${KP[o.k].f(...x)})</b></td></tr>`).join('')}</table><div class="tip"><b>Neden ${kA(o.k)}?</b>${o.n}</div>`;
+      for (const g of ['i', 'a', 'b']) $$(`[data-${g}]`, U).forEach((x) => x.addEventListener('click', () => { u[g] = g === 'i' ? x.dataset.i : +x.dataset[g]; kullan(`[data-${g}="${u[g]}"]`); }));
+      if (f) $(f, U).focus({ preventScroll: true });
+    };
+    kullan();
     $('#lkkul', el).insertAdjacentHTML('afterend', `<h3>Doğruluk tablosu</h3><p>Girişlerin <b>bütün</b> durumlarını ve çıkışı gösterir.</p>${rows([['1 giriş', '2 satır'], ['2 giriş', '4 satır'], ['3 giriş', '8 satır'], ['n giriş', '2ⁿ satır', 1]])}${more('Tampon ne işe yarar?', '<p>Çıkışı girişiyle aynıdır ama daha çok akım verebilir. Mikrodenetleyici ile röle ya da LED dizisi arasına konur.</p>')}`);
     gunluk($('#lkorn', el), G1, kapiMk(K1), ['and']);
     mountMcq($('#lksoru', el), k1Next); mountTabs(el);
