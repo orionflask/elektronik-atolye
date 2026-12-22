@@ -107,7 +107,7 @@ export const chipFig = (no, o = {}) => {
   return pic(320, 262, `<rect x="14" y="${T}" width="292" height="${B - T}" rx="6" fill="#eef0ee" stroke="${INK}" stroke-width="3"/><path d="M14 ${128 - 13}A13 13 0 0 1 14 ${128 + 13}" fill="#c9d0d4" stroke="${INK}" stroke-width="2.5"/><circle cx="22" cy="${B - 9}" r="3.5" fill="${INK}"/>${o.bos || !k ? '' : G.map(kapi).join('')}${tw(160, 133, o.ad ?? no, 15, INK)}${Array.from({ length: 14 }, (_, i) => bac(i + 1)).join('')}`, `${o.ad ?? no} entegresi, üstten görünüş`, 0, -6);
 };
 const BES = { 14: ['+5 V', RED], 7: ['GND', INK] };
-const gAd = (no) => KP[IC[no][0]].ad;
+const gAd = (no) => `${KP[IC[no][0]].ad} KAPISI`;
 
 /* ===================== 5. Lojik entegreler ===================== */
 const AILE = {
@@ -121,7 +121,7 @@ const KOD = {
 const kodFig = (k) => { const P = Object.entries(KOD), W = [52, 52, 52, 52, 32]; let x = 40; return pic(320, 124, `<rect x="24" y="30" width="272" height="64" rx="6" fill="#33393d"/><path d="M24 50A12 12 0 0 1 24 74" fill="#6b747a"/>${Array.from({ length: 7 }, (_, i) => `<rect x="${42 + i * 36}" y="16" width="16" height="14" fill="#c9d0d4" stroke="${INK}"/><rect x="${42 + i * 36}" y="94" width="16" height="14" fill="#c9d0d4" stroke="${INK}"/>`).join('')}${P.map(([a, v], i) => { const c = x + W[i] / 2, s = `<rect x="${x + 1}" y="42" width="${W[i] - 2}" height="40" rx="5" fill="${a === k ? OR : 'none'}"/>${tw(c, 71, v[0], 25, '#fff')}`; x += W[i]; return s; }).join('')}`, 'SN74LS08N yazılı entegre'); };
 const icAd = ['7404', '7408', '7432', '7407', '7400', '7402', '7486', '4077'];
 const eNext = deckOf(() => [
-  ...Array(4).fill(0).map(() => () => { const n = pick(icAd); return [`<b>${n}</b> entegresinde hangi kapılar vardır?`, gAd(n), kar(icAd.filter((x) => x !== n)).slice(0, 3).map(gAd), `${n}: ${IC[n][1].length} tane ${gAd(n)} kapısı.`]; }),
+  ...Array(4).fill(0).map(() => () => { const n = pick(icAd); return [`<b>${n}</b> entegresinde hangi kapılar vardır?`, gAd(n), kar(icAd.filter((x) => x !== n)).slice(0, 3).map(gAd), `${n}: ${IC[n][1].length} tane ${gAd(n)} vardır.`]; }),
   ...Array(3).fill(0).map(() => () => { const n = pick(icAd), g = rnd(0, IC[n][1].length - 1), [gi, c] = IC[n][1][g]; return ['Boyalı kapının çıkışı kaç numaralı bacaktır?', String(c), kar([...gi, c + 1, c - 1, c + 2, c - 2].filter((x, i, a) => x !== c && x > 0 && x < 15 && a.indexOf(x) === i)).slice(0, 3).map(String), 'Çıkış, kapının sivri ucundan çıkan bacaktır.', chipFig(n, { g })]; }),
   () => ['14 bacaklı lojik entegrede +5 V hangi bacağa bağlanır?', '14', ['7', '1', '8'], '14 besleme, 7 GND’dir.', chipFig('', { bos: 1, ad: '' })],
   () => { const p = pick([8, 9, 13, 6, 10]); return ['Soru işaretli bacağın numarası kaçtır?', String(p), kar([...new Set([15 - p, p + 1, p - 1, p + 2])].filter((x) => x !== p && x < 15)).slice(0, 3).map(String), 'Çentik solda iken 1 numara sol alttadır. Saat yönünün tersine sayılır.', chipFig('', { bos: 1, ad: '', q: p, l: { [p]: ['', OR] } })]; },

@@ -660,7 +660,7 @@ export const QF = [
   { t: 'onaltilik', q: 'Arduino programında 0x1A sayısının değeri kaçtır?', a: ['26', '110', '16', '10'], e: '0x onaltılık olduğunu gösterir. 1 × 16 + 10 = 26.' },
   // 11. sınıf 1. birim: lojik
   { t: 'lojik-entegre', q: 'Bu entegrede 1 numaralı bacak nerededir?', f: () => chipFig('', { bos: 1, ad: '', q: 0 }).replace(/>(\d+)<\/text>/g, '></text>'), a: ['Sol altta', 'Sol üstte', 'Sağ altta', 'Sağ üstte'], e: 'Çentik solda iken 1 numara sol alttadır. Saat yönünün tersine sayılır.' },
-  { t: 'lojik-entegre', q: 'Bu entegrenin içinde hangi kapılar vardır?', f: () => chipFig('7408'), a: ['VE', 'VEYA', 'DEĞİL', 'VE DEĞİL'], e: '7408 dört tane 2 girişli VE kapısı içerir.' },
+  { t: 'lojik-entegre', q: 'Bu entegrenin içinde hangi kapılar vardır?', f: () => chipFig('7408'), a: ['VE KAPISI', 'VEYA KAPISI', 'DEĞİL KAPISI', 'VE DEĞİL KAPISI'], e: '7408 dört tane 2 girişli VE kapısı içerir.' },
   { t: 'lojik-entegre', q: '7404 entegresinde kaç tane DEĞİL kapısı vardır?', f: () => chipFig('7404'), a: ['6', '4', '7', '12'], e: 'Her kapıya 2 bacak düşer: 6 × 2 = 12, iki bacak da beslemedir.' },
   { t: 'lojik-entegre', q: '74LS serisi entegre kaç voltla beslenir?', a: ['5 V', '9 V', '12 V', '3 V'], e: 'TTL entegreler 5 V ister, 5,25 V geçilmez.' },
   { t: 'lojik-entegre', q: '14 bacaklı lojik entegrede 7. bacak nereye bağlanır?', f: () => chipFig('', { bos: 1, ad: '', l: { 7: ['', '#e07b1f'] } }), a: ['GND', '+5 V', 'Çıkışa', 'Boş kalır'], e: '7. bacak GND, 14. bacak +5 V’tur.' },
