@@ -6,7 +6,8 @@ import { mgr, padFig, padWire, lcdFig, lcdPin, L2, S_KEY, S_KEYX, S_SIFRE, S_LCD
 import { lmFig, dhtFig, pirPin, hcPin, isiFig, ldrFig, pirFig, mesFig, S_LM, S_LML, S_LMU, S_DHT, S_LAM, S_PIR, S_MES, S_PARK } from './topics-algi.js';
 import { l298, dcFig, hFig, bobFig, stPin, milFig, svFig, svPin, S_DC, S_TAM, S_HIZ, S_BOB, S_TUR, S_CEY, S_UC, S_SPOT, S_BAR } from './topics-mot.js';
 import { btPin, bolFig, telFig, irPin, irFig, rfPin, rfFig, S_BAB, S_BPW, S_IRK, S_IRL, S_RFK, S_RFG, S_RFS } from './topics-hab.js';
-import { webFig, SAY, nodFig, ndhFig, kartFig, robFig, harFig, drvFig, gozFig, S_WLED, S_WDHT, S_DNE, S_KAC, S_BAR2 } from './topics-wifi.js';
+import { webFig, SAY, nodFig, ndhFig, kartFig, robFig, harFig, drvFig, gozFig, S_WLED, S_WDHT, S_DNE, S_KAC, S_BAR2, S_WROB, SAYR, wrobPin } from './topics-wifi.js';
+import { nrfPin, joyPin, turFig, verFig, mpuPin, egFig, eldFig, qtrFig, qtrPin, yansiFig, izFig, S_VER, S_ALI, S_IVM, S_ELD, S_QTR, S_CIZ } from './topics-kabl.js';
 
 const lcd = (a, b, o) => () => lcdFig(L2(a, b), o);
 
@@ -303,5 +304,86 @@ export const UYG12 = {
     ],
     learn: 'Telefondan gelen her <b>harf</b> bir harekete karşılık gelir. Araç yeni harf gelene kadar son komutu uygular.',
     after: '<b>k</b> harfi korna çalsın, <b>f</b> harfi farları yaksın.',
+  },
+  17: {
+    title: 'Uzaktan Kumandalı Araç', short: 'nRF24 ve joystickle robot sürme',
+    amac: 'Joystickli bir verici yapmak, robotu kablosuz modülle sürmek.',
+    malzeme: ['15. uygulamadaki robot', 'Arduino Nano (verici)', 'İki adet nRF24L01', 'Joystick modülü', 'Breadboard ve kablolar', 'Verici için pil ya da taşınabilir şarj', 'Multimetre', 'Metre'],
+    warn: 'nRF24L01’e <b class="in">5 V verme</b>, modül bozulur. Devreleri güç kapalıyken kur.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Uzaklık duvarlara, antenin duruşuna ve pilin gücüne göre çok değişir.',
+    rows: () => [
+      ['3.3V pinini ölç', 'V', 3.3, '3.3V', 'Modülü takmadan Nano’nun <b>3V3</b> ile <b>GND</b> pinleri arasını ölç. Kademe: <b>DCV 20</b>.', () => nrfPin('bes'), '', { range: [3.1, 3.5], far: 'Probların 3V3 ve GND pinlerinde olduğuna bak.' }],
+      list('Vericiye modülü bağla', 'Modül', 'USB’yi çıkar. VCC <b>3V3</b>’e, GND <b>GND</b>’ye. CE <b>6</b>, CSN <b>10</b>, SCK <b>13</b>, MOSI <b>11</b>, MISO <b>12</b>.', () => nrfPin('spi'), [USB, 'VCC 3V3 pininde', 'CE 6’da, CSN 10’da', 'SCK, MOSI ve MISO yerinde', OKAY]),
+      list('Joystick’i bağla', 'Joystick', 'VRy <b>A0</b>’a, VRx <b>A1</b>’e.', joyPin, ['Besleme 5 V’ta', 'VRy A0’da', 'VRx A1’de']),
+      list('Verici programını yükle', 'Verici', 'Kütüphane Yöneticisi’nden <b>RF24</b> kur. <b>1234</b> yerine grubunun sayısını yaz, yükle.', () => mgr('RF24', 'RF24', 'TMRh20', 2), ['RF24 kuruldu', 'Kendi sayımızı yazdık', 'Kart: Arduino Nano', 'Hata çıkmadı'], S_VER),
+      see('Alıcı yokken', 'Alıcısız', 'Seri ekranı aç. Robot henüz <b>kapalı</b>.', () => verFig(0, 0, [0, 0], 0), ['Hep 0 yazıyor', 'Hep 1 yazıyor', 'Hiçbir şey yazmıyor'], '1 yazıyorsa başka grup aynı sayıyı kullanıyor olabilir.'),
+      list('Robota modülü bağla', 'Robot', 'Anahtarı kapat. HC-SR04 ile HC-05’i <b>sök</b>. İkinci modülü <b>aynı pinlere</b> bağla.', () => nrfPin('kon'), ['Anahtar kapalı', '11, 12 ve 13’te başka kablo yok', 'VCC 3.3V pininde', OKAY]),
+      list('Alıcı programını yükle', 'Alıcı', 'Vericideki <b>aynı sayıyı</b> yaz. Kart: <b>Arduino Uno</b>.', () => ide('yuk', { m: ['Yükleme tamamlandı.'] }), ['İki programda sayı aynı', 'Kart: Arduino Uno', 'Hata çıkmadı'], S_ALI),
+      see('Havada dene', 'İleri', 'Robotu <b>havada tut</b>, anahtarı aç. Joystick’i ileri it.', () => harFig(255, 255), ['İki tekerlek ileri döner', 'İkisi de geri döner', 'Hiç dönmez'], 'Geri dönüyorsa vericideki veri[0] satırında −255 ile 255’in yerini değiştir.'),
+      see('Çapraz it', 'Çapraz', 'Robotu yere koy. Joystick’i <b>sağ ileri</b> köşeye it.', () => harFig(255, 0), ['Sağa kıvrılarak gider', 'Olduğu yerde döner', 'Düz gider'], 'Olduğu yerde dönüyorsa joystick köşeye tam gitmemiştir.'),
+      see('Vericiyi kapat', 'Kopma', 'Robot giderken vericinin <b>gücünü kes</b>.', () => verFig(1, 0, null, 0), ['Yarım saniyede durur', 'Gitmeye devam eder'], 'Programın son satırını kontrol et.'),
+      ['Ne kadar uzaktan?', 'U', 25, 'Uzaklık', 'Bir arkadaşın robotu tutsun. Uzaklaş, komutun çalıştığı <b>en uzak yeri</b> ölç.', () => turFig('nrf'), '', { range: [5, 200], far: 'Çok kısaysa VCC ile GND arasına 10 µF kondansatör bağla.', ph: 'Metre' }],
+    ],
+    learn: 'Verici her seferinde <b>iki sayı</b> gönderir: ileri geri ve sağ sol. Robot bu iki sayıdan <b>sol ve sağ motorun</b> gücünü bulur.',
+    after: 'Joystick’in düğmesine basınca robottaki buzzer ötsün.',
+  },
+  18: {
+    title: 'Elle Kontrollü Araç', short: 'İvme sensörlü eldivenle robot sürme',
+    amac: 'İvme sensörünü okumak, robotu eli eğerek sürmek.',
+    malzeme: ['17. uygulamadaki robot ve verici', 'MPU6050 modülü', 'Eldiven', 'Çift taraflı bant', 'Bağlantı kabloları'],
+    warn: SAFE, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Her sensörün sıfır noktası biraz farklıdır. Masa da tam düz olmayabilir.',
+    rows: () => [
+      list('Sensörü bağla', 'MPU6050', 'Joystick’i sök. SDA <b>A4</b>’e, SCL <b>A5</b>’e.', mpuPin, [USB, 'VCC 5 V’ta', 'SDA A4’te', 'SCL A5’te', OKAY]),
+      list('Kütüphaneyi kur', 'Kütüphane', 'Kütüphane Yöneticisi’nde <b>MPU6050</b> ara.', () => mgr('MPU6050', 'MPU6050', 'Electronic Cats', 2), ['Electronic Cats yazanı kurdum']),
+      list('Okuma programını yükle', 'Yükleme', 'Programı yükle, seri ekranı aç. Sayılar sırayla <b>x, y, z</b>.', () => ide('yuk', { m: ['Yükleme tamamlandı.'] }), ['Kart: Arduino Nano', 'Hata çıkmadı', 'Üç sayı geliyor'], S_IVM),
+      ['Düz dururken z', 'I', 16384, 'z', 'Sensörü masaya <b>düz</b> koy. Üçüncü sayıyı yaz.', () => egFig(0, 0, 1), '', { range: [14000, 19000], far: 'Sensör düz mü, üst yüzü yukarıda mı?', lbl: 'Okuduğun', ph: 'Sayıyı yaz' }],
+      ['X oku yukarıda', 'I', 16384, 'x', 'Sensörü dik tut, <b>X oku yukarı</b> baksın. Birinci sayıyı yaz.', () => egFig(90, undefined, 1), '', { range: [14000, 19000], far: 'Kartın üstündeki X okunu bul, tam yukarı çevir.', lbl: 'Okuduğun', ph: 'Sayıyı yaz' }],
+      see('X oku aşağıda', 'Aşağı', 'Şimdi X okunu <b>aşağı</b> çevir.', () => egFig(-90, undefined, 1), ['Eksi bir sayı yazar', 'Artı bir sayı yazar', '0 yazar'], 'Birinci sayıya bakıyorsun, değil mi?'),
+      list('Eldivene tak', 'Eldiven', 'Sensörü elin üstüne yapıştır. X oku <b>parmaklara</b> baksın. Eldiven programını yükle.', () => egFig(0, 0), ['Sensör elin üstünde düz', 'X oku parmaklara bakıyor', 'Adres sayımızı yazdık'], S_ELD),
+      see('Havada dene', 'Öne eğ', 'Robotu havada tut. Elini <b>öne</b> eğ.', () => eldFig(-45, 0), ['İki tekerlek ileri döner', 'İkisi de geri döner', 'Hiç dönmez'], 'Geri dönüyorsa veri[0] satırında 255 ile −255’in yerini değiştir.'),
+      see('Düz tut', 'Dur', 'Robotu yere koy. Elini <b>düz</b> tut.', () => eldFig(0, 0), ['Robot durur', 'Yavaşça gider'], 'Sensör eldivende eğik duruyor olabilir.'),
+      see('Yol çiz', 'Yol', 'Yere iki kitap koy. Robotu elinle kitapların çevresinden geçir.', () => robFig({}, { yazi: 0 }), ['Kitaplara değmeden geçti', 'Kitaba değdi'], 'Elini daha az eğ, robot yavaşlar.'),
+    ],
+    learn: 'Duran bir ivme sensörü <b>yerçekimini</b> görür. Sensör eğilince x ve y değişir, robot bu sayılarla sürülür.',
+    after: 'El sallanınca robottaki buzzer ötsün.',
+  },
+  19: {
+    title: 'Çizgi İzleyen Robot', short: 'QTR-8A ile çizgide gitme, KP ve KD ayarı',
+    amac: 'Çizgi sensörünü bağlayıp denemek, robotun çizgide sallanmadan gitmesini sağlamak.',
+    malzeme: ['15. uygulamadaki robot', 'Arduino Nano', 'QTR-8A çizgi sensörü', 'Siyah karton ya da siyah branda', '2 cm beyaz bant', 'Cetvel', 'Saat'],
+    warn: 'Pil uçlarını <b class="in">birbirine değdirme</b>. Robotu masada değil, <b class="in">yerde</b> çalıştır.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Işık, zemin ve pilin doluluğu robotun hızını ve ayarını değiştirir.',
+    rows: () => [
+      list('Yolu hazırla', 'Yol', 'Siyah zemine beyaz banttan <b>kapalı bir yol</b> yap. Dönüşler geniş olsun.', () => izFig({}, { yazi: 0 }), ['Yol kapalı, ucu yok', 'Keskin köşe yok', 'Bant düz yapıştı']),
+      list('Nano’yu tak', 'Nano', 'Uno’yu sök, yerine Nano’yu bağla. Motor pinlerinin <b>numaraları aynıdır</b>. HC-SR04, HC-05 ve nRF24’ü sök.', () => drvFig('sol'), ['Anahtar kapalı', 'ENA 9, IN1 8, IN2 7', 'IN3 5, IN4 4, ENB 3', 'Pilin artısı Vin’de']),
+      list('Sensörü bağla', 'Sensör', 'Robotun <b>solundaki</b> göz A0’a, sırayla devam et, sağdaki göz A7’ye.', qtrPin, ['VCC 5 V’ta', 'Soldaki göz A0’da', 'Sağdaki göz A7’de', OKAY]),
+      ['Yüksekliği ölç', 'Z', 3, 'Yükseklik', 'Sensör ile zeminin arasını <b>cetvelle</b> ölç.', () => yansiFig(), '', { range: [2, 6], far: 'Sensörü pulla ya da vidayla 3 mm’ye ayarla.', ph: 'Milimetre' }],
+      list('Kütüphaneyi kur', 'Kütüphane', 'Kütüphane Yöneticisi’nde <b>QTRSensors</b> ara. Deneme programını yükle.', () => mgr('QTRSensors', 'QTRSensors', 'Pololu', 2), ['Pololu yazanı kurdum', 'Kart: Arduino Nano', 'Sekiz sayı geliyor'], S_QTR),
+      see('Gözleri dene', 'Gözler', 'Beyaz bandı gözlerin altından yavaşça geçir. Seri ekrana bak.', () => qtrFig(2, { gizli: 1 }), ['Bandın üstündeki göz küçülür', 'Bandın üstündeki göz büyür', 'Hiç değişmez'], 'Hiç değişmiyorsa sensör zemine uzaktır.'),
+      list('Robot programını yükle', 'Program', 'Yükle, USB’yi çıkar.', () => ide('yuk', { m: ['Yükleme tamamlandı.'] }), ['Kart: Arduino Nano', 'Hata çıkmadı'], S_CIZ),
+      list('Kalibrasyon yap', 'Kalibrasyon', 'Anahtarı aç. <b>L</b> LED’i yanarken sensörü çizginin <b>iki yanına</b> gezdir. LED sönünce robotu çizgiye koy.', () => qtrFig(3.5, { gizli: 1 }), ['Bütün gözler beyazı gördü', 'Bütün gözler siyahı gördü']),
+      see('Bir tur at', 'Tur', 'Robotu izle.', () => izFig({}, { yazi: 0 }), ['Çizgide kaldı', 'Zikzak yaptı', 'Çizgiden çıktı'], 'Zikzakta KP’yi küçült. Çıkıyorsa KP’yi büyüt ya da HIZ’ı azalt.'),
+      see('KP’yi büyüt', 'KP', 'KP’yi <b>0.3</b>, KD’yi <b>0</b> yap, yükle, yine dene.', () => izFig({}, { yazi: 0 }), ['Daha çok sallandı', 'Daha düz gitti', 'Hiç dönmedi'], 'Doğru satırı değiştirdiğine bak: const float KP.'),
+      ['En iyi turun', 'T', 20, 'Süre', 'KP ve KD’yi kendin ayarla. Çizgiden çıkmadan attığın <b>en kısa turu</b> ölç.', () => izFig({}, { yazi: 0 }), '', { du: 's', range: [3, 120], far: 'Süreyi saniye olarak yaz.', ph: 'Saniye' }],
+    ],
+    learn: 'Robot çizginin <b>konumunu</b> okur, ortadan ne kadar uzaksa o kadar döner. <b>KP</b> dönüşün sertliğini, <b>KD</b> sallanmanın azalmasını belirler.',
+    after: 'Robotun önüne engel çıkınca dursun, engel kalkınca devam etsin.',
+  },
+  20: {
+    title: 'Wi-Fi ile Araç', short: 'NodeMCU, aracı telefondaki sayfadan sürme',
+    amac: 'Robot aracı telefonda açılan sayfadan sürmek.',
+    malzeme: ['15. uygulamadaki robot', 'NodeMCU kartı', 'Veri taşıyan mikro USB kablo', 'Bağlantı kabloları', 'Multimetre', 'Telefon', 'Metre'],
+    warn: 'Pil uçlarını <b class="in">birbirine değdirme</b>. Pilin artısını NodeMCU’nun <b class="in">3V3 pinine bağlama</b>. Araç son komutla gitmeye devam eder, yerde sür.', start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Wi-Fi uzaklığı duvarlara ve kartın duruşuna göre çok değişir.',
+    rows: () => [
+      list('Kontrol uçlarını bağla', 'Kontrol', 'Uno’yu sök. IN1 <b>D1</b>, IN2 <b>D2</b>, IN3 <b>D5</b>, IN4 <b>D6</b>.', () => wrobPin('kon'), ['Anahtar kapalı', 'ENA ve ENB jumper’ları takılı', 'Dört tel yerinde']),
+      list('Gücü bağla', 'Güç', 'Pilin artısı anahtardan geçip <b>12V</b> vidasına. Pilin eksisi ve NodeMCU <b>GND</b>’si, L298N’nin <b>GND</b> vidasına.', () => wrobPin('olc'), ['Anahtar kapalı', 'GND’ler ortak', 'NodeMCU’nun Vin pini henüz boş', OKAY]),
+      ['L298N’nin 5V ucu', 'V', 5, '5V', 'Anahtarı aç. L298N’nin <b>5V</b> ile <b>GND</b> uçları arasını ölç.', () => wrobPin('olc'), '', { range: [4.5, 5.3], far: 'Pil zayıf olabilir ya da L298N’nin 5V jumper’ı çıkmıştır.' }],
+      list('Programı yükle', 'Yükleme', 'Anahtarı kapat. <b>Robot-1</b> adını grubuna göre değiştir, yükle. USB’yi çıkar, L298N’nin <b>5V</b> ucunu <b>Vin</b>’e bağla.', () => ide('yuk', { m: ['Yükleme tamamlandı.'] }), ['Kart: NodeMCU 1.0', 'Ağın adı başka gruplarda yok', 'Hata çıkmadı', 'USB çıktı, Vin bağlandı'], S_WROB),
+      list('Telefonu bağla', 'Telefon', 'Robotu <b>havada tut</b>, anahtarı aç. Mobil veriyi kapat, kendi ağına bağlan, <b>192.168.4.1</b> yaz.', () => webFig(SAYR), ['Kendi ağıma bağlandım', 'Sayfa açıldı']),
+      see('ILERI’ye dokun', 'İleri', 'Araç havadayken <b>ILERI</b>, sonra <b>DUR</b>.', () => harFig(180, 180), ['İki tekerlek ileri döner, durur', 'Biri geri döner', 'Hiç dönmez'], 'Ters dönen motorun OUT uçlarındaki iki teli değiştir.'),
+      see('SOL’a dokun', 'Sol', 'Aracı yere koy. <b>SOL</b>, sonra <b>DUR</b>.', () => harFig(-130, 130), ['Olduğu yerde sola döner', 'Olduğu yerde sağa döner', 'İleri gider'], 'Sağa dönüyorsa sol ve sağ motor yer değişmiştir.'),
+      see('Yol çiz', 'Yol', 'İki kitabı yere koy, aracı çevresinden geçir.', () => robFig({}, { yazi: 0 }), ['Kitaplara değmeden geçti', 'Kitaba değdi'], 'Hızlıysa programdaki 180 ve 130’u azalt.'),
+      ['Ne kadar uzaktan?', 'U', 20, 'Uzaklık', 'Bir arkadaşın aracı tutsun. Komutun çalıştığı <b>en uzak yeri</b> ölç.', () => webFig(SAYR), '', { range: [2, 100], far: 'Telefon ağdan düştü mü, kontrol et.', ph: 'Metre' }],
+    ],
+    learn: 'NodeMCU hem <b>sayfayı</b> gönderir hem <b>motorları</b> sürer. Sayfadaki her bağlantı bir hareketi başlatır.',
+    after: 'Sayfaya aracı yavaşlatan bir bağlantı ekle.',
   },
 };

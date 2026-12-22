@@ -33,6 +33,7 @@ import { lmFig, ldrFig, pirFig, mesFig } from './topics-algi.js';
 import { nokFig } from './topics-nokia.js';
 import { hFig, l298, bobFig, stPin, svFig, svPin } from './topics-mot.js';
 import { nodFig, webFig, SAY, harFig, drvFig } from './topics-wifi.js';
+import { nrfPin, verFig, turFig as radFig, mpuPin, egFig, qtrFig, qtrPin, yansiFig } from './topics-kabl.js';
 import { turFig, sigFig as uartFig, bolFig, irFig, rfFig, rfPin } from './topics-hab.js';
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
@@ -614,4 +615,20 @@ export const QF = [
   { t: 'robot-arac', q: 'Engelden kaçan robot engeli hangi parçayla algılar?', a: ['HC-SR04', 'HC-05', 'L298N', 'DHT11'], e: 'Ses dalgasının gidip gelme süresini ölçer.' },
   { t: 'robot-arac', q: 'Robot ileri yerine olduğu yerde dönüyorsa ne yapılır?', a: ['Bir motorun telleri değiştirilir', 'Pil çıkarılır', 'Sensör sökülür', 'Hız artırılır'], e: 'Motorlardan biri ters dönüyordur.' },
   { t: 'robot-arac', q: 'L298N, pil ve Uno’nun hangi uçları ortak olmalıdır?', f: () => drvFig('guc'), a: ['GND', '5 V', 'ENA', 'Pin 13'], e: 'Ortak GND olmazsa sinyal anlaşılmaz.' },
+  { t: 'kablosuz', q: 'nRF24L01’in VCC ucu Uno’nun hangi pinine bağlanır?', f: () => nrfPin('bes'), a: ['3.3V', '5V', 'Vin', 'A0'], e: 'Modül 3,3 V ile çalışır.' },
+  { t: 'kablosuz', q: 'nRF24L01 hangi haberleşme yolunu kullanır?', f: () => nrfPin('spi'), a: ['SPI', 'I²C', 'UART', 'PWM'], e: 'SCK 13, MOSI 11, MISO 12 numaralı pindedir.' },
+  { t: 'kablosuz', q: 'Bu modülün işi nedir?', f: () => radFig('nrf'), a: ['İki Arduino’yu kablosuz haberleştirmek', 'Arduino’yu internete bağlamak', 'Motor sürmek', 'Mesafe ölçmek'], e: 'İki tarafa da birer modül takılır.' },
+  { t: 'kablosuz', q: 'Joystick tam ileri itildi. Program kaç gönderir?', f: () => verFig(1, 0), a: ['255', '1023', '0', '−255'], e: 'map, 0 – 1023 arasını −255 ile 255 arasına çevirir.' },
+  { t: 'kablosuz', q: 'Verici ile alıcı programında hangisi aynı olmalıdır?', a: ['Adres sayısı', 'Motor pinleri', 'Program adı', 'Bekleme süresi'], e: 'Adresler farklıysa alıcı veriyi görmez.' },
+  { t: 'kablosuz', q: 'Alıcıyı dinlemeye başlatan satır hangisidir?', a: ['radio.startListening();', 'radio.stopListening();', 'Serial.begin(9600);', 'Wire.begin();'], e: 'Verici tarafında stopListening yazılır.' },
+  { t: 'ivme', q: 'MPU6050 neyi ölçer?', a: ['İvmeyi ve dönme hızını', 'Sıcaklığı ve nemi', 'Uzaklığı', 'Işığı'], e: 'İçinde ivmeölçer ve jiroskop vardır.' },
+  { t: 'ivme', q: 'MPU6050’nin SDA ucu hangi pine bağlanır?', f: () => mpuPin(), a: ['A4', 'A5', '13', '3.3V'], e: 'SCL de A5’e bağlanır.' },
+  { t: 'ivme', q: 'X oku tam yukarı bakıyor. x yaklaşık kaçtır?', f: () => egFig(90, undefined, 1), a: ['16384', '0', '−16384', '255'], e: '1 g’nin karşılığı 16384’tür.' },
+  { t: 'ivme', q: 'x değeri eksi okunuyor. X oku nasıldır?', a: ['Aşağı eğik', 'Yukarı eğik', 'Yatay', 'Tam yukarı'], e: 'Yukarı eğilince değer artı olur.' },
+  { t: 'ivme', q: 'MPU6050’nin I²C adresi nedir?', a: ['0x68', '0x27', '192.168.4.1', '1234'], e: 'AD0 ucu 5 V’a bağlanırsa 0x69 olur.' },
+  { t: 'cizgi-izleyen', q: 'Siyah zeminin üstündeki göz ne verir?', f: () => yansiFig().replace(/<text[^>]*>(Beyaz|Siyah): [^<]*<\/text>/g, ''), a: ['5 V’a yakın gerilim', '0 V’a yakın gerilim', '12 V', 'Eksi gerilim'], e: 'Siyah, kızılötesi ışığı yansıtmaz.' },
+  { t: 'cizgi-izleyen', q: 'Robot bu durumda ne yapmalıdır?', f: () => qtrFig(5.5, { gizli: 1 }), a: ['Sağa kıvrılmalı', 'Sola kıvrılmalı', 'Düz gitmeli', 'Geri gitmeli'], e: 'Çizgi sağda kalmış.' },
+  { t: 'cizgi-izleyen', q: 'Konum 3500 okundu. Hata kaçtır?', f: () => qtrFig(3.5), a: ['0', '3500', '7000', '−3500'], e: 'Çizgi tam ortadadır.' },
+  { t: 'cizgi-izleyen', q: 'KP çok büyükse robot ne yapar?', a: ['Zikzak çizer', 'Hiç dönmez', 'Durur', 'Geri gider'], e: 'Küçük hataya bile sert döner.' },
+  { t: 'cizgi-izleyen', q: 'Bu programda neden Uno yerine Nano kullanılır?', f: () => qtrPin(), a: ['Sekiz analog pini vardır', 'Wi-Fi’si vardır', '3,3 V ile çalışır', 'Motor sürücüsü vardır'], e: 'Uno’da altı analog pin vardır.' },
 ];

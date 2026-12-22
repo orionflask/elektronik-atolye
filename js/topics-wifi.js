@@ -22,7 +22,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
 const satir = (h) => [...h.matchAll(/<h1>(.*?)<\/h1>/g)].map((m) => { const a = /<a [^>]*>(.*?)<\/a>/.exec(m[1]); return a ? [a[1], 1] : [m[1], 0]; });
 export const SAY = "<h1>LED</h1><h1><a href='/ac'>YAK</a></h1><h1><a href='/kapat'>SONDUR</a></h1>";
 // html: telefonda görünen sayfa, on: karttaki LED (undefined: yazılmaz)
-export const webFig = (html, on) => { const L = satir(html || ''); return pic(320, 200, `<rect x="8" y="6" width="158" height="188" rx="14" fill="${BLK}"/><rect x="16" y="18" width="142" height="164" rx="4" fill="#fff"/><rect x="22" y="24" width="130" height="24" rx="12" fill="#e4e8ea"/>${t(87, 41, '192.168.4.1', 'middle', 14)}${L.length ? L.map(([s, a], i) => `<text x="28" y="${80 + i * 36}" font-size="20" font-weight="700" fill="${a ? '#1a4fc4' : INK}"${a ? ' text-decoration="underline"' : ''}>${esc(s)}</text>`).join('') : t(87, 106, 'Sayfa açılmadı', 'middle', 15)}
+export const webFig = (html, on) => { const L = satir(html || ''); return pic(320, 200, `<rect x="8" y="6" width="158" height="188" rx="14" fill="${BLK}"/><rect x="16" y="18" width="142" height="164" rx="4" fill="#fff"/><rect x="22" y="24" width="130" height="24" rx="12" fill="#e4e8ea"/>${t(87, 41, '192.168.4.1', 'middle', 14)}${L.length ? L.map(([s, a], i) => `<text x="28" y="${(L.length > 3 ? 72 : 80) + i * (L.length > 3 ? 25 : 36)}" font-size="${L.length > 3 ? 18 : 20}" font-weight="700" fill="${a ? '#1a4fc4' : INK}"${a ? ' text-decoration="underline"' : ''}>${esc(s)}</text>`).join('') : t(87, 106, 'Sayfa açılmadı', 'middle', 15)}
   ${[0, 1, 2].map((i) => line(`M${173 + i * 8} ${80 - i * 6}Q${180 + i * 10} 94 ${173 + i * 8} ${108 + i * 6}`, BL, 4)).join('')}<rect x="206" y="24" width="106" height="148" rx="6" fill="#23282b" stroke="#000" stroke-width="2"/><rect x="230" y="32" width="56" height="50" rx="3" fill="#c9ced1" stroke="${INK}"/>${t(258, 62, 'Wi-Fi', 'middle', 15)}${tw(258, 104, 'NodeMCU', 14, '#fff')}${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="209" y="${32 + i * 19}" width="7" height="10" fill="#d9b24a"/><rect x="302" y="${32 + i * 19}" width="7" height="10" fill="#d9b24a"/>`).join('')}${on ? '<circle cx="258" cy="126" r="17" fill="#4aa3ff" opacity=".5"/>' : ''}<rect x="251" y="121" width="14" height="10" rx="2" fill="${on ? '#9fd0ff' : '#5d666b'}" stroke="#fff"/>${on == null ? '' : tw(258, 156, on ? 'LED yanık' : 'LED sönük', 13, '#fff')}`, `Telefonda 192.168.4.1 adresi${L.length ? `: ${L.map(([s]) => s).join(', ')}` : ', sayfa açılmadı'}${on == null ? '' : on ? '. Karttaki LED yanıyor' : '. Karttaki LED sönük'}`); };
 const kut = (x, y, w, h, s, c, z = 16) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}" stroke="${INK}" stroke-width="2"/>${tw(x + w / 2, y + h / 2 + 6, s, z, '#fff')}`;
 const dal = (x, y, r = 1) => [0, 1, 2].map((i) => line(`M${x + r * i * 9} ${y - 9 - i * 6}Q${x + r * (7 + i * 11)} ${y} ${x + r * i * 9} ${y + 9 + i * 6}`, BL, 3.5)).join('');
@@ -49,21 +49,21 @@ export const olc = (r) => {
   const bak = (d) => { const e = ((r.a + d) * Math.PI) / 180, c = Math.cos(e), s = Math.sin(e), h = (r.a * Math.PI) / 180, x = r.x + 20 * Math.cos(h), y = r.y + 20 * Math.sin(h); let m = Math.min(c > 0 ? (EN - 8 - x) / c : c < 0 ? (8 - x) / c : 1e4, s > 0 ? (BOY - 8 - y) / s : s < 0 ? (8 - y) / s : 1e4); for (const [a, b, q] of ENG) { const u = (a - x) * c + (b - y) * s, p = Math.abs((a - x) * s - (b - y) * c); if (u > 0 && p < q) m = Math.min(m, u - Math.sqrt(q * q - p * p)); } return m; };
   return Math.max(2, Math.round(Math.min(...[-24, -12, 0, 12, 24].map(bak)) / 1.4));
 };
-const bot = (o = {}) => `<g opacity="${o.s || 1}">${[[-18, 'L'], [18, 'R']].map(([y]) => `<rect x="-12" y="${y - 5}" width="24" height="10" rx="3" fill="${BLK}"/>`).join('')}<rect x="-20" y="-14" width="38" height="28" rx="5" fill="#0b7f86" stroke="#075a60" stroke-width="2"/><circle cx="17" cy="-6" r="4.500" fill="#c9ced1" stroke="${INK}"/><circle cx="17" cy="6" r="4.500" fill="#c9ced1" stroke="${INK}"/><path d="M-12 0H4M-2 -5L4 0L-2 5" fill="none" stroke="#fff" stroke-width="3"/></g>`;
+export const bot = (o = {}) => `<g opacity="${o.s || 1}">${[[-18, 'L'], [18, 'R']].map(([y]) => `<rect x="-12" y="${y - 5}" width="24" height="10" rx="3" fill="${BLK}"/>`).join('')}<rect x="-20" y="-14" width="38" height="28" rx="5" fill="#0b7f86" stroke="#075a60" stroke-width="2"/><circle cx="17" cy="-6" r="4.500" fill="#c9ced1" stroke="${INK}"/><circle cx="17" cy="6" r="4.500" fill="#c9ced1" stroke="${INK}"/><path d="M-12 0H4M-2 -5L4 0L-2 5" fill="none" stroke="#fff" stroke-width="3"/></g>`;
 // Programın motor pinlerinden robotun gücü
-const guc = (c) => { const p = (n) => c.pins?.[n] || 0, e = (n) => c.pwm?.[n] ?? p(n) * 255; return [(p(8) - p(7)) * e(9), (p(5) - p(4)) * e(3)]; };
+export const guc = (c, esp) => { if (esp) { const w = (n) => c.pwm?.[n] || 0; return [w(5) - w(4), w(14) - w(12)]; } const p = (n) => c.pins?.[n] || 0, e = (n) => c.pwm?.[n] ?? p(n) * 255; return [(p(8) - p(7)) * e(9), (p(5) - p(4)) * e(3)]; };
 export const robFig = (c, o = {}) => {
   const r = (c.rob ??= { x: 60, y: 190, a: -40, L: 0, R: 0, ms: 0 }); c.mes ??= () => olc(r);
   const E = { x: r.x, y: r.y, a: r.a }, dt = Math.min(Math.max((c.ms || 0) - r.ms, 0), 4000), w = Math.min(c.wait || 0, dt); r.ms = c.ms || 0;
-  git(r, dt - w); [r.L, r.R] = guc(c); git(r, w);
+  git(r, dt - w); [r.L, r.R] = guc(c, o.esp); git(r, w);
   const oyn = !still() && dt > 0, d = `dur="${dt}ms" fill="freeze"`, cm = olc(r), n = (v) => (v < 0 ? `−${-v}` : v);
   return pic(EN, BOY + (o.yazi === 0 ? 0 : 30), `<rect x="4" y="4" width="${EN - 8}" height="${BOY - 8}" rx="6" fill="#fff" stroke="${INK}" stroke-width="5"/>${ENG.map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" fill="#a9825a" stroke="#5f4526" stroke-width="3"/>`).join('')}
     <g transform="translate(${r1(r.x)} ${r1(r.y)})">${oyn ? `<animateTransform attributeName="transform" type="translate" from="${r1(E.x)} ${r1(E.y)}" to="${r1(r.x)} ${r1(r.y)}" ${d}/>` : ''}<g transform="rotate(${r1(r.a)})">${oyn && E.a !== r.a ? `<animateTransform attributeName="transform" type="rotate" from="${r1(E.a)}" to="${r1(r.a)}" ${d}/>` : ''}${o.son ? `<path d="M20 0L64 -20A48 48 0 0 1 64 20Z" fill="${cm < 25 ? RED : BL}" opacity=".22"/>` : ''}${bot()}</g></g>
     ${o.yazi === 0 ? '' : `${o.son ? t(8, BOY + 22, `Önü ${cm} cm`, 'start', 18) : ''}${t(312, BOY + 22, `Sol ${n(r.L)}  Sağ ${n(r.R)}`, 'end', 17)}`}`, `Robot ${Math.round(r.x)}, ${Math.round(r.y)} noktasında. ${o.son ? `Önündeki engel ${cm} cm. ` : ''}Sol ${n(r.L)}, sağ ${n(r.R)}`);
 };
 // Verilen güçlerle robotun gideceği yer: soluk olan başlangıç
-export const harFig = (L, R) => { const b = { x: 160, y: 112, a: -90, L, R }, N = L * R < 0 ? 420 : L === R ? 1500 : 950, P = []; const e = { ...b }; for (let i = 0; i < 30; i++) { git(e, N / 30, 1); P.push(`${r1(e.x)} ${r1(e.y)}`); } const g = (r, s) => `<g transform="translate(${r1(r.x)} ${r1(r.y)}) rotate(${r1(r.a)}) scale(1.35)">${bot({ s })}</g>`, ok = (x, v, ad) => `${t(x, 208, ad, 'middle', 15)}${t(x, 230, v < 0 ? `−${-v}` : v, 'middle', 19)}${v ? line(v > 0 ? `M${x} 160V${84}M${x - 9} 96L${x} 84L${x + 9} 96` : `M${x} 84V160M${x - 9} 148L${x} 160L${x + 9} 148`, OR, 5) : line(`M${x - 10} 122H${x + 10}`, GY, 5)}`; return pic(320, 238, `${L || R ? g(b, 0.3) : ''}${L || R ? `<path d="M160 112L${P.join('L')}" fill="none" stroke="${RED}" stroke-width="3" stroke-dasharray="6 5"/>` : ''}${g(L || R ? e : b)}${ok(40, L, 'Sol')}${ok(280, R, 'Sağ')}`, `Sol ${L}, sağ ${R}: ${har(L, R)}`); };
-const har = (l, r) => (!l && !r ? 'durur' : l === r ? (l > 0 ? 'düz ileri gider' : 'düz geri gider') : l * r < 0 ? (l > r ? 'olduğu yerde sağa döner' : 'olduğu yerde sola döner') : Math.abs(l) > Math.abs(r) ? (l > 0 ? 'sağa kıvrılır' : 'geri giderken sağ arkaya kıvrılır') : r > 0 ? 'sola kıvrılır' : 'geri giderken sol arkaya kıvrılır');
+export const harFig = (L, R) => { const b = { x: 160, y: 112, a: -90, L, R }, N = L * R < 0 ? 420 : L === R ? 1500 * Math.min(1, 180 / Math.abs(L || 1)) : 950, P = []; const e = { ...b }; for (let i = 0; i < 30; i++) { git(e, N / 30, 1); P.push(`${r1(e.x)} ${r1(e.y)}`); } const g = (r, s) => `<g transform="translate(${r1(r.x)} ${r1(r.y)}) rotate(${r1(r.a)}) scale(1.35)">${bot({ s })}</g>`, ok = (x, v, ad) => `${t(x, 208, ad, 'middle', 15)}${t(x, 230, v < 0 ? `−${-v}` : v, 'middle', 19)}${v ? line(v > 0 ? `M${x} 160V${84}M${x - 9} 96L${x} 84L${x + 9} 96` : `M${x} 84V160M${x - 9} 148L${x} 160L${x + 9} 148`, OR, 5) : line(`M${x - 10} 122H${x + 10}`, GY, 5)}`; return pic(320, 238, `${L || R ? g(b, 0.3) : ''}${L || R ? `<path d="M160 112L${P.join('L')}" fill="none" stroke="${RED}" stroke-width="3" stroke-dasharray="6 5"/>` : ''}${g(L || R ? e : b)}${ok(40, L, 'Sol')}${ok(280, R, 'Sağ')}`, `Sol ${L}, sağ ${R}: ${har(L, R)}`); };
+export const har = (l, r) => (!l && !r ? 'durur' : l === r ? (l > 0 ? 'düz ileri gider' : 'düz geri gider') : l * r < 0 ? (l > r ? 'olduğu yerde sağa döner' : 'olduğu yerde sola döner') : Math.abs(l) > Math.abs(r) ? (l > 0 ? 'sağa kıvrılır' : 'geri giderken sağ arkaya kıvrılır') : r > 0 ? 'sola kıvrılır' : 'geri giderken sol arkaya kıvrılır');
 
 /* ---------- Robot bağlantıları ---------- */
 const DR = {
@@ -131,8 +131,8 @@ void setup() {
 void loop() {
   server.handleClient();
 }`;
-const PIN = 'const int ENA = 9, IN1 = 8, IN2 = 7;\nconst int IN3 = 5, IN4 = 4, ENB = 3;\n';
-const SUR = `void sur(int sol, int sag) {
+export const PIN = 'const int ENA = 9, IN1 = 8, IN2 = 7;\nconst int IN3 = 5, IN4 = 4, ENB = 3;\n';
+export const SUR = `void sur(int sol, int sag) {
   digitalWrite(IN1, sol > 0);
   digitalWrite(IN2, sol < 0);
   digitalWrite(IN3, sag > 0);
@@ -140,7 +140,8 @@ const SUR = `void sur(int sol, int sag) {
   analogWrite(ENA, abs(sol));
   analogWrite(ENB, abs(sag));
 }
-`, MOD = '  for (int p = 3; p < 10; p++) pinMode(p, OUTPUT);\n';
+`;
+export const MOD = '  for (int p = 3; p < 10; p++) pinMode(p, OUTPUT);\n';
 export const S_DNE = `${PIN}
 ${SUR}
 void setup() {
@@ -206,6 +207,53 @@ void loop() {
   }
 }`;
 
+// NodeMCU'lu araç: hız IN uçlarından, ENA ve ENB jumperları takılı
+export const S_WROB = `${BAS}
+ESP8266WebServer server(80);
+const int IN1 = D1, IN2 = D2, IN3 = D5, IN4 = D6;
+
+void sur(int sol, int sag) {
+  analogWrite(IN1, max(sol, 0));
+  analogWrite(IN2, max(-sol, 0));
+  analogWrite(IN3, max(sag, 0));
+  analogWrite(IN4, max(-sag, 0));
+}
+
+void sayfa() {
+  String s = "<meta name='viewport' content='width=device-width'>";
+  s += "<h1><a href='/a'>ILERI</a></h1>";
+  s += "<h1><a href='/b'>GERI</a></h1>";
+  s += "<h1><a href='/c'>SOL</a></h1>";
+  s += "<h1><a href='/d'>SAG</a></h1>";
+  s += "<h1><a href='/e'>DUR</a></h1>";
+  server.send(200, "text/html", s);
+}
+
+void ileri() { sur(180, 180); sayfa(); }
+void geri() { sur(-180, -180); sayfa(); }
+void solaDon() { sur(-130, 130); sayfa(); }
+void sagaDon() { sur(130, -130); sayfa(); }
+void dur() { sur(0, 0); sayfa(); }
+
+void setup() {
+  analogWriteRange(255);
+  sur(0, 0);
+  WiFi.softAP("Robot-1", "atolye123");
+  server.on("/a", ileri);
+  server.on("/b", geri);
+  server.on("/c", solaDon);
+  server.on("/d", sagaDon);
+  server.on("/e", dur);
+  server.on("/", sayfa);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}`;
+export const SAYR = ['ILERI', 'GERI', 'SOL', 'SAG', 'DUR'].map((s, i) => `<h1><a href='/${'abcde'[i]}'>${s}</a></h1>`).join('');
+export const wrobPin = (k) => (k === 'guc' || k === 'olc' ? conn(`<rect x="70" y="6" width="180" height="90" rx="6" fill="#b3372c" stroke="#6f1c14" stroke-width="2"/><rect x="104" y="12" width="112" height="46" rx="3" fill="#23282b"/>${tw(160, 42, 'L298N', 17, '#fff')}${tw(160, 80, 'Güç', 16, '#fff')}${[124, 160, 196].map((x) => `<rect x="${x - 6}" y="88" width="12" height="16" fill="#d9b24a" stroke="${INK}" stroke-width="1.5"/>`).join('')}`, [[124, '12V', 'Pil +', RED], [160, 'GND', 'Kart GND', BLK], [196, '5V', k === 'olc' ? 'Boş' : 'Kart Vin', k === 'olc' ? GY : OR]], `L298N 12V pilin artısına, GND pilin eksisine ve NodeMCU GND ucuna, 5V ${k === 'olc' ? 'şimdilik boş' : 'NodeMCU Vin ucuna'}`) : conn(`<rect x="60" y="6" width="200" height="90" rx="6" fill="#b3372c" stroke="#6f1c14" stroke-width="2"/><rect x="104" y="12" width="112" height="46" rx="3" fill="#23282b"/>${tw(160, 42, 'L298N', 17, '#fff')}${tw(160, 80, 'Kontrol', 16, '#fff')}${[106, 142, 178, 214].map((x) => `<rect x="${x - 6}" y="88" width="12" height="16" fill="#d9b24a" stroke="${INK}" stroke-width="1.5"/>`).join('')}`, [[106, 'IN1', 'D1', OR], [142, 'IN2', 'D2', BL], [178, 'IN3', 'D5', OR], [214, 'IN4', 'D6', BL]], 'L298N kontrol uçları: IN1 D1, IN2 D2, IN3 D5, IN4 D6'));
+
 /* ===================== 1. Wi-Fi ===================== */
 const SF = ['12345678', 'atolye', 'robot2024', '1234', 'lise-e11', 'led'], WA = [['Telefon ağa bağlandı, <b>192.168.4.1</b> açılmıyor.', 'Mobil veriyi kapat. Telefon internetsiz ağı bırakıp mobil veriye geçer.'], ['Sınıfta iki tane <b>Atolye-1</b> ağı görünüyor.', 'Her grup programda ağın adını değiştirir: Atolye-2, Atolye-3…'], ['Yükleme “Failed to connect” yazıp duruyor.', 'Port ya da kart yanlış seçilmiş olabilir. Olmazsa <b>FLASH</b> düğmesine basılı tutarak yükle.'], ['Bilgisayar kartı görmüyor, port listesi boş.', 'Kablo yalnız şarj kablosu olabilir. Değilse kartın USB sürücüsünü (CH340 ya da CP2102) kur.']];
 const YOL = [['/', 'sayfa', 'Sayfa açılır, LED değişmez'], ['/ac', 'yak', 'LED yanar'], ['/kapat', 'sondur', 'LED söner'], ['/lamba', null, '“Not found” yazar, LED değişmez']];
@@ -266,10 +314,10 @@ export const ROB_TOPIC = {
     $('#raned', el).insertAdjacentHTML('afterend', `<h3>sur işlevi</h3><p>İlk sayı <b>sol</b>, ikinci sayı <b>sağ</b> motorun gücüdür. Eksi sayı motoru <b>geri</b> döndürür.</p>${codeN(SUR.trim())}`);
     choose($('#rabag', el), [['k', [...Object.entries(DR).map(([k, v]) => [k, v[0]]), ['goz', 'Sensör']]]], ([k], g) => `${g(0)}${fig(k === 'goz' ? gozFig() : drvFig(k))}<p>${k === 'goz' ? 'Sensör önde, yere paralel durur.' : DR[k][2]}</p>`);
     $('#rabag', el).insertAdjacentHTML('afterend', `<div class="warn"><b>Pili dikkatli tak</b>Pil uçları birbirine değerse <b class="in">yanar</b>. Önce anahtarı kapat, artı ile eksiyi iki kez kontrol et.</div>${rows([['Pil', 'İki adet 18650, toplam 7,4 V'], ['ENA, ENB', 'Jumper çıkarılır, pine bağlanır'], ['Bluetooth', 'TXD 10, RXD bölücüyle 11']])}<div class="note"><b>Önce havada dene</b><span>Tekerlekler yere değmeden çalıştır. Ters dönen motorun <b>iki telini</b> değiştir.</span></div>${more('Motoru deneme programı', codeBox(S_DNE))}`);
-    const C = { kac: S_KAC, bt: S_BAR2 };
+    const C = { kac: S_KAC, bt: S_BAR2, wf: S_WROB }, PD = [['İleri', 'Geri', 'Sol', 'Sağ', 'Dur']]; PD.ad = 'Telefondaki bağlantılar'; PD.mavi = 1;
     $('#racal', el).insertAdjacentHTML('beforebegin', '<p><b>Çalıştır</b>’a bas, robotu izle.</p>');
-    mountRun($('#racal', el), { groups: [['k', [['kac', 'Engelden kaçan'], ['bt', 'Telefonla']]]], src: ([k]) => C[k], send: ([k]) => (k === 'bt' ? ['a', 'b', 'c', 'd', 'e'] : []), view: (c, [k]) => robFig(c, { son: k === 'kac' }) });
-    $('#racal', el).insertAdjacentHTML('afterend', `<h3>Telefondaki harfler</h3>${rows([['a', 'İleri'], ['b', 'Geri'], ['c', 'Sola dön'], ['d', 'Sağa dön'], ['e', 'Dur']])}${more('Bağlantı kopunca dursun', `<p>Araç son gelen harfi uygulamayı sürdürür. Yarım saniye harf gelmezse dursun istersen:</p>${codeBox("// en üste\nunsigned long son = 0;\n\n// bt.read() satırından sonra\nson = millis();\n\n// loop'un sonuna\nif (millis() - son > 500) sur(0, 0);")}<p>Bu durumda uygulama, düğmeye basılı tutulurken harfi sürekli göndermelidir.</p>`)}`);
+    mountRun($('#racal', el), { groups: [['k', [['kac', 'Engelden kaçan'], ['bt', 'Bluetooth'], ['wf', 'Wi-Fi']]]], src: ([k]) => C[k], send: ([k]) => (k === 'bt' ? ['a', 'b', 'c', 'd', 'e'] : []), pad: ([k]) => (k === 'wf' ? PD : null), view: (c, [k]) => robFig(c, { son: k === 'kac', esp: k === 'wf' }) });
+    $('#racal', el).insertAdjacentHTML('afterend', `<h3>Bluetooth harfleri</h3>${rows([['a', 'İleri'], ['b', 'Geri'], ['c', 'Sola dön'], ['d', 'Sağa dön'], ['e', 'Dur']])}${more('Bağlantı kopunca dursun', `<p>Araç son gelen harfi uygulamayı sürdürür. Yarım saniye harf gelmezse dursun istersen:</p>${codeBox("// en üste\nunsigned long son = 0;\n\n// bt.read() satırından sonra\nson = millis();\n\n// loop'un sonuna\nif (millis() - son > 500) sur(0, 0);")}<p>Bu durumda uygulama, düğmeye basılı tutulurken harfi sürekli göndermelidir.</p>`)}${more('Wi-Fi’lı aracın bağlantısı', `<p>Uno’nun yerine <b>NodeMCU</b> takılır. ENA ve ENB <b>jumper’ları yerinde kalır</b>, hız IN uçlarından verilir.</p>${fig(wrobPin('kon'))}${fig(wrobPin('guc'))}`)}`);
     example($('#raorn', el), { k: 'h', g: [150, -150] }, mkR, (r, o) => {
       if (r.k === 'h') { const [a, b] = r.g, s = har(a, b); return `<p>Program <code>sur(${a}, ${b});</code> satırını çalıştırdı. Robot ne yapar?</p>${o ? `${fig(harFig(a, b))}${rows([['Sol motor', a ? (a > 0 ? 'İleri' : 'Geri') : 'Durur'], ['Sağ motor', b ? (b > 0 ? 'İleri' : 'Geri') : 'Durur'], ['Robot', s[0].toUpperCase() + s.slice(1), 1]])}` : ''}`; }
       if (r.k === 'k') { const y = r.cm > 0 && r.cm < 25; return `<p>Sensör <b>${r.cm} cm</b> ölçtü. Robot ne yapar?</p>${codeN('if (cm > 0 && cm < 25) {\n  // geri git, sağa dön\n} else {\n  sur(150, 150);\n}')}${o ? rows([['cm > 0', r.cm > 0 ? 'doğru' : 'yanlış'], ['cm < 25', r.cm < 25 ? 'doğru' : 'yanlış'], ['Robot', y ? 'Geri gider, sağa döner' : 'İleri gider', 1]]) + (r.cm ? '' : '<p>0, yankının dönmediğini gösterir. Önü boştur.</p>') : ''}`; }

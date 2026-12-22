@@ -141,7 +141,7 @@ export function renderQuiz(el, params) {
   if (hw) sel = params.k;
   if (!hw && birimById(params.birim)) { sel = 'birim:' + params.birim; course = 'hepsi'; }
   const isBirim = () => sel.startsWith('birim:');
-  const count = () => (isBirim() ? 15 : COUNT);
+  const count = () => (isBirim() ? Math.max(15, birimTopics(birimById(sel.slice(6)) || { bolumler: [] }).length) : COUNT);
 
   const matches = (q) => {
     if (sel === 'hepsi') return true;

@@ -195,7 +195,7 @@ export const KITAP11 = {
         'Tuş takımı ve LCD ekran bağlamak',
         'Sensörlerle sıcaklık, ışık, hareket ve mesafe ölçmek',
         'DC, step ve servo motor sürmek',
-        'Bluetooth, kızılötesi, RFID ve Wi-Fi ile haberleşmek',
+        'Bluetooth, kızılötesi, RFID, Wi-Fi ve nRF24 ile haberleşmek',
         'Robot araç yapmak ve programlamak',
       ],
       bolumler: [
@@ -204,9 +204,9 @@ export const KITAP11 = {
         { no: '3.3', title: 'LCD Ekran Uygulamaları', konular: ['lcd', 'nokia-5110'] },
         { no: '3.4', title: 'Sensör Uygulamaları', konular: ['sicaklik-nem', 'isik-hareket', 'mesafe'] },
         { no: '3.5', title: 'Elektrik Motor Uygulamaları', konular: ['dc-motor', 'step-motor', 'servo-motor'] },
-        { no: '3.6', title: 'Haberleşme Uygulamaları', konular: ['haberlesme', 'bluetooth', 'kizilotesi', 'rfid', 'wifi', 'robot-arac'], bekle: ['Kablosuz Modül', 'İvme Sensörü', 'Çizgi İzleyen Robot'] },
+        { no: '3.6', title: 'Haberleşme Uygulamaları', konular: ['haberlesme', 'bluetooth', 'kizilotesi', 'rfid', 'wifi', 'robot-arac', 'kablosuz', 'ivme', 'cizgi-izleyen'] },
       ],
-      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], testYok: true, // birim testi son adımda açılacak
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
     },
   ],
 };

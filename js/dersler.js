@@ -77,7 +77,7 @@ export function renderBirim(el, id) {
     </div>` : ''}
     ${b.uygulamalar.length && !b.testYok ? `<h2 class="unit-title"><span>Sınav</span>Birim testi</h2>
     <div class="card">
-      <p style="margin-top:0">Her konudan en az bir soru, toplam <b>15 soru</b>. Sonunda hangi konuya dönmen gerektiğini görürsün.</p>
+      <p style="margin-top:0">Her konudan en az bir soru, toplam <b>${Math.max(15, birimTopics(b).length)} soru</b>. Sonunda hangi konuya dönmen gerektiğini görürsün.</p>
       <a class="btn block" href="#/test?birim=${b.id}">Birim testini çöz</a>
     </div>` : ''}`;
 }
