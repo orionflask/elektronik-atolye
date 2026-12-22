@@ -287,108 +287,58 @@ const ALL = [
   },
 ];
 
-// ---- Dersler ve üniteler ----
-export const COURSES = [
-  {
-    id: 'temel-atolye', title: 'Temel Elektrik Elektronik Atölyesi', short: 'Temel Atölye',
-    desc: 'Devre temelleri, ölçme, devre elemanları ve entegreler',
-    units: [
-      { title: 'İş güvenliği', ids: ['atolye-kurallari', 'elektrik-carpmasi', 'elektrik-kazasi', 'yangin-acil', 'koruyucu-donanim'] },
-      { title: 'Fiziksel ölçme', ids: ['metre', 'kumpas', 'mikrometre', 'luksmetre', 'takometre', 'desibelmetre', 'termometre'] },
-      { title: 'Mekanik işler', ids: ['olcme-kesme', 'delme', 'vidalama', 'egeleme', 'zimpara-taslama', 'bukme'] },
-      { title: 'Temel kavramlar', ids: ['temel', 'elektrik-devresi', 'direnc-turleri', 'renk-kodu', 'ohm', 'seri-paralel', 'kirchhoff'] },
-      { title: 'Ölçme ve devre kurma', ids: ['devre-cizimi', 'breadboard', 'olcu-aletleri', 'voltmetre', 'ampermetre', 'frekansmetre', 'wattmetre', 'elektrik-sayaci', 'multimetre', 'lcr', 'devre-olcme'] },
-      { title: 'Elektrik tesisatı', ids: ['kablolar', 'ek-baglanti', 'zil-tesisati', 'kapi-otomatigi', 'koruma', 'tesisat-semasi', 'anahtarli-lamba', 'priz-tesisati', 'sayactan-prize'] },
-      { title: 'Kondansatör, bobin ve alternatif akım', ids: ['kondansator', 'bobin', 'ac', 'osiloskop', 'trafo', 'dogrultma'] },
-      { title: 'Yarı iletkenler', ids: ['diyot', 'regulator', 'transistor'] },
-      { title: 'Entegre devreler ve dijital', ids: ['opamp', '555', 'lojik'] },
-      { title: 'Lehimleme ve baskı devre', ids: ['lehimleme', 'patern', 'plaket', 'montaj'] },
-    ],
-  },
-  {
-    // Konu listesi ders kitabından gelir, sayfası #/ders/mk11
-    id: 'mikro', title: '11. Sınıf Mikrodenetleyici ve Kodlama', short: 'Mikrodenetleyici', kitap: 'mk11',
-    units: kitapById('mk11').birimler.filter((b) => b.id).map((b) => ({ title: b.title, ids: birimTopics(b) })),
-  },
-];
-COURSES.forEach((c) => { c.ids = c.units.flatMap((u) => u.ids); });
+// ---- Dersler ----
+// Konu listeleri ders kitabından (kitap.js) gelir, sayfaları #/ders/<kitap>. id'ler eski ödevlerde geçtiği için değişmez
+export const COURSES = [['temel-atolye', 'tee9'], ['mikro', 'mk11']].map(([id, kitap]) => {
+  const k = kitapById(kitap);
+  return { id, kitap, title: `${k.sinif} ${k.title}`, short: k.sinif, ids: k.birimler.filter((b) => b.id).flatMap(birimTopics) };
+});
 
 const byId = Object.fromEntries(ALL.map((t) => [t.id, t]));
-// Ders sırasına göre dizilmiş konular
-export const TOPICS = COURSES.flatMap((c) => c.ids.map((id) => byId[id]));
+// Ders sırasına göre dizilmiş konular (bir konu iki derste de olabilir)
+export const TOPICS = [...new Set(COURSES.flatMap((c) => c.ids))].map((id) => byId[id]);
 export const courseOf = (id) => COURSES.find((c) => c.ids.includes(id));
-const unitOf = (c, id) => c.units.find((u) => u.ids.includes(id));
 
-function currentCourse(params) {
-  const c = COURSES.find((x) => x.id === params?.ders) || COURSES.find((x) => x.id === store.get('course', '') && !x.kitap) || COURSES[0];
-  store.set('course', c.id);
-  return c;
-}
-
+// Konular sayfası: dersler ve öğrenme birimleri
 export function renderTopicList(el, params = {}) {
   const kt = COURSES.find((x) => x.id === params.ders)?.kitap;
-  if (kt) { location.replace(`#/ders/${kt}`); return; } // bu dersin konuları kitap sayfasında
+  if (kt) { location.replace(`#/ders/${kt}`); return; } // eski bağlantılar
   const read = store.get('readTopics', []);
-  const c = currentCourse(params);
-  const done = c.ids.filter((id) => read.includes(id)).length;
-  let n = 0;
   el.innerHTML = `
     <h1 class="page-title">Konular</h1>
-    <p class="page-sub">Dersini seç; konular ünitelere göre sıralı.</p>
-    <div class="seg" id="cs">${COURSES.map((x) => `<button data-c="${x.id}" class="${x.id === c.id ? 'on' : ''}">${x.short}</button>`).join('')}</div>
-    <div class="card course-head">
-      <b>${c.title}</b>
-      <div class="small muted">${c.desc}</div>
-      <div class="progress" style="margin:10px 0 4px"><i style="width:${(done / c.ids.length) * 100}%"></i></div>
-      <div class="small muted">${done} / ${c.ids.length} konu okundu</div>
-    </div>
-    ${c.units.map((u, ui) => `
-      <h2 class="unit-title"><span>${ui + 1}. Ünite</span>${u.title}</h2>
+    <p class="page-sub">Dersini bul, öğrenme birimini seç.</p>
+    ${COURSES.map((c) => `
+      <h2 class="unit-title"><span>${c.short}</span>${kitapById(c.kitap).title}</h2>
       <div class="list">
-        ${u.ids.map((id) => {
-          const t = byId[id];
-          n++;
-          return `<a class="row-link" href="#/konu/${t.id}">
-            <span class="num">${n}</span>
-            <div><b>${t.title}</b><small>${t.short}</small></div>
-            ${read.includes(t.id) ? '<span class="badge">Okundu</span>' : '<span class="chev">›</span>'}
-          </a>`;
+        ${kitapById(c.kitap).birimler.filter((b) => b.id).map((b) => {
+          const ids = birimTopics(b), done = ids.filter((id) => read.includes(id)).length;
+          return `<a class="row-link" href="#/birim/${b.id}"><span class="num">${b.no}</span>
+            <div><b>${b.title}</b><small>${ids.length} konu · ${done} okundu</small></div><span class="chev">›</span></a>`;
         }).join('')}
-      </div>`).join('')}
-    <p style="margin-top:16px"><a class="btn ghost block" href="#/test?ders=${c.id}">${c.short}: tüm dersten test çöz</a></p>`;
-  $$('#cs button', el).forEach((b) => b.addEventListener('click', () => {
-    const kt = COURSES.find((x) => x.id === b.dataset.c).kitap;
-    if (kt) { location.hash = `#/ders/${kt}`; return; }
-    store.set('course', b.dataset.c);
-    renderTopicList(el, { ders: b.dataset.c });
-  }));
+      </div>`).join('')}`;
 }
 
 export function renderTopic(el, id, params = {}) {
   const t = byId[id];
   if (id === 'arduino') { location.replace('#/birim/mk11-2'); return; } // kaldırılan eski sayfa
   if (!t) { renderTopicList(el); return; }
-  const c = courseOf(id);
-  const u = unitOf(c, id);
-  const b = birimById(params.birim) || (c.kitap && kitapById(c.kitap).birimler.find((x) => x.id && birimTopics(x).includes(id)));
-  const seq = b && birimTopics(b).includes(id) ? birimTopics(b) : null;
-  const k = (seq || c.ids).indexOf(id);
-  const q = seq ? `?birim=${b.id}` : '';
-  const secOf = (x) => seq && b.bolumler.find((s) => s.konular.includes(x)), sec = secOf(id);
-  let next = byId[(seq || c.ids)[k + 1]];
-  if (next && !sec?.ek && secOf(next.id)?.ek) next = null; // kitap konuları bitince uygulamalara geçilir
-  if (!seq) store.set('course', c.id);
+  // Birim verilmemişse konunun geçtiği ilk birim
+  const has = (x) => x?.id && birimTopics(x).includes(id), p = birimById(params.birim);
+  const b = has(p) ? p : kitapById(courseOf(id).kitap).birimler.find(has);
+  const seq = birimTopics(b), secOf = (x) => b.bolumler.find((s) => s.konular.includes(x)), sec = secOf(id);
+  let next = byId[seq[seq.indexOf(id) + 1]];
+  if (next && !sec.ek && secOf(next.id).ek) next = null; // kitap konuları bitince uygulamalara geçilir
   el.innerHTML = `
-    ${seq ? `<a class="back" href="#/birim/${b.id}">← ${b.no}. Öğrenme Birimi</a>` : `<a class="back" href="#/konular?ders=${c.id}">← ${c.short}</a>`}
+    <a class="back" href="#/birim/${b.id}">← ${b.no}. Öğrenme Birimi</a>
     <article class="card fade-in">
-      <div class="eyebrow">${seq ? `${b.no}. Öğrenme Birimi · ${sec.ek ? '' : `${sec.no} `}${sec.title}` : `${c.short} · ${c.units.indexOf(u) + 1}. Ünite · Konu ${k + 1} / ${c.ids.length}`}</div>
+      <div class="eyebrow">${b.no}. Öğrenme Birimi · ${sec.ek ? '' : `${sec.no} `}${sec.title}</div>
       <h1>${t.title}</h1>
       ${t.html}
     </article>
     <div class="btn-row">
       <a class="btn" href="#/test?konu=${t.id}">Bu konudan test çöz</a>
-      ${next ? `<a class="btn ghost" href="#/konu/${next.id}${q}">Sonraki: ${next.title} ›</a>`
-        : seq ? `<a class="btn ghost" href="#/birim/${b.id}">${b.uygulamalar.length ? (b.testYok ? 'Uygulamalar' : 'Uygulamalar ve birim testi') : 'Birime dön'} ›</a>` : `<a class="btn ghost" href="#/test?ders=${c.id}">Dersin tamamından test ›</a>`}
+      ${next ? `<a class="btn ghost" href="#/konu/${next.id}?birim=${b.id}">Sonraki: ${next.title} ›</a>`
+        : `<a class="btn ghost" href="#/birim/${b.id}">${b.uygulamalar.length ? (b.testYok ? 'Uygulamalar' : 'Uygulamalar ve birim testi') : 'Birime dön'} ›</a>`}
     </div>`;
   if (t.mount) t.mount(el);
   const read = store.get('readTopics', []);

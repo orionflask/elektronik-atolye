@@ -77,6 +77,7 @@ export const KITAP = {
         { no: '4.5', title: 'Frekansmetreyle Frekans Ölçümü', konular: ['frekansmetre'] },
         { no: '4.6', title: 'Wattmetre ve Kosinüsfimetreyle Güç Ölçümleri', konular: ['wattmetre'] },
         { no: '4.7', title: 'Elektrik Sayacıyla Enerji Ölçümleri', konular: ['elektrik-sayaci'] },
+        { no: 'Genel', title: 'Ek Konular', konular: ['temel'], ek: true }, // kitapta yok, birim testine girmez
       ],
       uygulamalar: [1, 2, 3, 4, 5, 6],
     },
@@ -135,6 +136,7 @@ export const KITAP = {
         { no: '7.6', title: 'Röleli Devreler', konular: ['role'] },
         { no: '7.7', title: 'Osiloskop ile Sinyal Ölçümleri', konular: ['osiloskop'] },
         { no: '7.8', title: 'Doğrultma, Filtre ve Regüle Devreleri', konular: ['dogrultma', 'regulator'], araclar: ['regulator'] },
+        { no: 'Genel', title: 'Ek Konular', konular: ['ac', 'trafo', 'opamp', '555', 'lojik'], araclar: ['opamp', '555'], ek: true },
       ],
       uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9],
     },

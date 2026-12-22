@@ -7,7 +7,6 @@ import { renderClass, homeRow } from './sinif.js';
 import { renderTeacher } from './ogretmen.js';
 import { ready } from './supa.js';
 import { renderDers, renderBirim, renderUygulama } from './dersler.js';
-import { KITAPLAR } from './kitap.js';
 
 const view = $('#view');
 
@@ -51,14 +50,10 @@ function renderHome(el) {
 
     <h2>Dersler</h2>
     <div class="list">
-      ${KITAPLAR.map((k) => `<a class="row-link course-link" href="#/ders/${k.id}">
-        <span class="ico copper">${icon(k.id === 'mk11' ? 'chip' : 'book')}</span>
-        <div><b>${k.sinif} ${k.title}</b><small>Ders kitabının öğrenme birimleri, kitaptaki sırayla</small></div>
-        <span class="chev">›</span></a>`).join('')}
-      ${COURSES.filter((c) => !c.kitap).map((c) => {
+      ${COURSES.map((c) => {
         const done = c.ids.filter((id) => read.includes(id)).length;
-        return `<a class="row-link course-link" href="#/konular?ders=${c.id}">
-          <span class="ico">${icon(c.id === 'mikro' ? 'chip' : 'book')}</span>
+        return `<a class="row-link course-link" href="#/ders/${c.kitap}">
+          <span class="ico copper">${icon(c.kitap === 'mk11' ? 'chip' : 'book')}</span>
           <div><b>${c.title}</b><small>${c.ids.length} konu · ${done} okundu</small>
             <span class="mini-bar"><i style="width:${(done / c.ids.length) * 100}%"></i></span></div>
           <span class="chev">›</span></a>`;

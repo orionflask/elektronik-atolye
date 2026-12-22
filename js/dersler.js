@@ -1,6 +1,6 @@
 // Ders kitabı bölümü: ders sayfası, öğrenme birimi sayfası, uygulama föyleri
 import { store } from './util.js';
-import { TOPICS } from './topics.js';
+import { TOPICS, COURSES } from './topics.js';
 import { CALCS } from './calc.js';
 import { kitapById, kitapOf, birimById, birimTopics, testTopics } from './kitap.js';
 import { uygOf, foyKey, mountFoy } from './foy.js';
@@ -27,7 +27,8 @@ export function renderDers(el, kid) {
           <div><b>${b.title}</b><small>${ids.length} konu · ${b.uygulamalar.length ? `${b.uygulamalar.length} uygulama · ` : ''}${done} okundu</small>
           <span class="mini-bar"><i style="width:${(done / ids.length) * 100}%"></i></span></div><span class="chev">›</span></a>`;
       }).join('')}
-    </div>`;
+    </div>
+    <p style="margin-top:16px"><a class="btn ghost block" href="#/test?ders=${COURSES.find((c) => c.kitap === KITAP.id).id}">Dersin tamamından test çöz</a></p>`;
 }
 
 /* ===================== Öğrenme birimi sayfası ===================== */

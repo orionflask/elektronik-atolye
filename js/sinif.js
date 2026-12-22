@@ -19,7 +19,7 @@ function deviceKey() {
   return k;
 }
 
-// 'motor' → 'Motor Türleri ve Sürücüler', 'ders:mikro' → '11. Sınıf … (tamamı)', 'hepsi' → 'Tüm konular'
+// 'motor' → 'Motor Türleri ve Sürücüler', 'ders:mikro' → '11. Sınıf Mikrodenetleyici ve Kodlama (tamamı)', 'hepsi' → 'Tüm konular'
 export function topicName(k) {
   if (k === 'hepsi') return 'Tüm konular';
   if (k?.startsWith('birim:')) { const b = birimById(k.slice(6)); return b ? `${kitapOf(b).sinif} ${b.no}. Öğrenme Birimi testi` : k; }

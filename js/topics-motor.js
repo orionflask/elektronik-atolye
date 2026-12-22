@@ -56,5 +56,5 @@ export const MOTOR_TOPIC = {
     <p>NEMA 17’nin adım açısı çoğunlukla 1,8°’dir: 360 / 1,8 = <b>200 adım</b>.</p>
     <h2>AC motorlar</h2>
     <p>Fan, pompa, matkap gibi şebekeyle çalışan motorlar <b>röle</b>, <b>kontaktör</b> ya da <b>SSR</b> ile açılıp kapatılır. Endüstride üç fazlı asenkron motorların hızı <b>frekans çevirici</b> (inverter) ile ayarlanır.</p>
-    <p><a class="btn ghost block" href="#/konu/role">Röle konusuna git</a></p>`,
+    <p><a class="btn ghost block" href="#/konu/role?birim=mk11-3">Röle konusuna git</a></p>`,
 };
