@@ -283,20 +283,21 @@ const derin = (d) => (typeof d === 'string' ? 0 : 1 + Math.max(...d.slice(1).map
 const kapilar = (d) => (typeof d === 'string' ? [] : [...d.slice(1).flatMap(kapilar), d]);
 // v: giriş değerleri (yoksa yazılmaz), son: kaç kapı çizilsin, on: vurgulu kapı, tap
 export const devreFig = (d, o = {}) => {
-  const G = kapilar(d), n = o.son ?? G.length, D = derin(d), dx = Math.min(84, 196 / D), x1 = 62, P = new Map();
+  const G = kapilar(d), n = o.son ?? G.length, D = derin(d), dx = Math.min(84, 196 / D), x1 = 62, P = new Map(), kt = o.kut, ar = kt ? 90 : 46, y0 = kt ? 56 : 30;
   let sat = 0;
-  const yer = (x) => { if (typeof x === 'string') { sat += 1; return { y: 30 + (sat - 1) * 46, x: x1 - 8, h: x }; } const g = x.slice(1).map(yer), q = { y: g.reduce((s, a) => s + a.y, 0) / g.length, x: x1 + (derin(x) - 1) * dx + 26, g, d: x, i: G.indexOf(x) }; P.set(x, q); return q; };
-  const kok = yer(d), H = 30 + (sat - 1) * 46 + 32, val = (x) => (o.v && (typeof x === 'string' || P.get(x).i < n) ? degH(x, o.v) : undefined);
+  const yer = (x) => { if (typeof x === 'string') { sat += 1; return { y: y0 + (sat - 1) * ar, x: x1 - 8, h: x }; } const g = x.slice(1).map(yer), q = { y: g.reduce((s, a) => s + a.y, 0) / g.length, x: kt ? 148 + (derin(x) - 1) * 58 : x1 + (derin(x) - 1) * dx + 26, g, d: x, i: G.indexOf(x) }; P.set(x, q); return q; };
+  const kok = yer(d), H = y0 + (sat - 1) * ar + 32, val = (x) => (o.v && (typeof x === 'string' || P.get(x).i < n) ? degH(x, o.v) : undefined);
   let tel = '', gov = '';
   const ciz = (q) => {
+    if (q.h && kt) { const c = kt[q.h], v = o.v[q.h]; return `${tw(6, q.y - 37, `${q.h} · ${c[3]}`, 14, BL, 'start')}<g class="hsw" data-in="${q.h}" role="button" tabindex="0" aria-pressed="${!!v}" aria-label="${c[3]}: ${c[1 + v]}, ${v}" style="cursor:pointer"><rect x="4" y="${q.y - 30}" width="122" height="60" rx="10" fill="${v ? ON : '#fff'}" stroke="${v ? OR : INK}" stroke-width="2.5"/>${tw(13, q.y + 6, c[1 + v], 15, INK, 'start')}${tw(114, q.y + 7, v, 19, v ? OR : INK)}</g>`; }
     if (q.h) return `<g ${o.tap ? `class="hsw" data-in="${q.h}" style="cursor:pointer"` : ''}><rect x="4" y="${q.y - 16}" width="${o.v ? 46 : 28}" height="32" rx="7" fill="${o.v?.[q.h] ? ON : '#fff'}" stroke="${o.v?.[q.h] ? OR : INK}" stroke-width="2.2"/>${tw(18, q.y + 6, q.h, 17, BL)}${o.v ? tw(37, q.y + 6, o.v[q.h], 17, INK) : ''}</g>`;
     const k = q.d[0], sc = 0.8, m = q.g.length > 1, var1 = q.i < n;
-    q.g.forEach((c, i) => { const hd = m ? q.y + (i ? 9 : -9) : q.y, xs = c.h ? (o.v ? 50 : 32) : c.x + ucu(c.d[0]) * sc, xm = q.x - 16; if (var1) tel += line(Math.abs(hd - c.y) < 1 ? `M${xs} ${c.y}H${q.x + 3}` : `M${xs} ${c.y}H${xm}V${hd}H${q.x + 3}`, RK(val(c.h || c.d)), 3); });
+    q.g.forEach((c, i) => { const hd = m ? q.y + (i ? 9 : -9) : q.y, xs = c.h ? (kt ? 127 : o.v ? 50 : 32) : c.x + ucu(c.d[0]) * sc, xm = q.x - 16; if (var1) tel += line(Math.abs(hd - c.y) < 1 ? `M${xs} ${c.y}H${q.x + 3}` : `M${xs} ${c.y}H${xm}V${hd}H${q.x + 3}`, RK(val(c.h || c.d)), 3); });
     if (var1) gov += `<g transform="translate(${q.x} ${q.y}) scale(${sc})">${govde(k, 3, o.on === q.i ? ON : '#fff')}</g>${o.no ? tw(q.x + (KP[k].bir ? 9 : 14), q.y + 5, q.i + 1, 14, BL) : ''}`;
     return q.g.map(ciz).join('');
   };
   const gir = ciz(kok), xe = kok.x + ucu(d[0]) * 0.8;
-  const cik = n >= G.length ? `${line(`M${xe} ${kok.y}H280`, RK(val(d)), 3)}${o.v ? LED(294, kok.y, o.giz ? undefined : val(d), '') : tw(294, kok.y + 6, 'Y', 18, BL)}` : '';
+  const cik = n >= G.length ? kt ? `${line(`M${xe} ${kok.y}H268`, RK(val(d)), 3)}${LED(284, kok.y, val(d), o.cik[0])}${tw(282, kok.y + 38, o.cik[1 + val(d)], 15, INK)}` : `${line(`M${xe} ${kok.y}H280`, RK(val(d)), 3)}${o.v ? LED(294, kok.y, o.giz ? undefined : val(d), '') : tw(294, kok.y + 6, 'Y', 18, BL)}` : '';
   return pic(320, H, tel + gov + gir + cik, o.ad || `${G.length} kapılı lojik devre`);
 };
 const tabloD = (d, v) => { const hs = harf(d); return `<table class="tbl"><tr>${hs.map((h) => `<th>${h}</th>`).join('')}<th>Y</th></tr>${satirlar(hs).map((r) => `<tr class="${v && hs.every((h) => r[h] === v[h]) ? 'hl' : ''}">${hs.map((h) => `<td>${r[h]}</td>`).join('')}<td>${degH(d, r)}</td></tr>`).join('')}</table>`; };
@@ -399,10 +400,49 @@ function devAdim(box, giris, l, ters) {
   const s = { d: 0, i: ters ? 0 : 0 };
   const go = (f) => {
     const d = DV[l[s.d]], G = kapilar(d), n = G.length, son = s.i >= n;
-    box.innerHTML = `${giris}${chips('d', l.map((k, j) => [String(j), ters ? `${j + 1}. devre` : ifade(DV[k])]), String(s.d))}${ters ? '' : `<p class="center" style="font-size:1.25rem;font-weight:800">${Y(d)}</p>`}${fig(ters ? devreFig(d, { on: s.i - 1, no: 1 }) : s.i ? devreFig(d, { son: s.i, on: s.i - 1, no: 1 }) : devreFig(d, { son: 0 }))}<button class="btn block" data-n style="margin:10px 0">${son ? 'Baştan başla' : 'Sonraki adım'}</button><div aria-live="polite" data-r>${s.i ? `${rows(G.slice(0, s.i).map((g, j) => [`${j + 1}. kapı`, kapAdi(g), j === s.i - 1 ? 1 : 0]))}${son ? `<div class="note"><b>${ters ? 'İfade' : 'Devre'} tamam</b>${ters ? Y(d) : 'Son kapının çıkışı Y’dir.'}</div>` : ''}` : `<p>${ters ? 'Girişlerden başla. Her kapının çıkışına ifadesini yaz.' : 'Önce girişleri çiz. Sonra <b>içten dışa</b> git: değil, parantez, çarpma, toplama.'}</p>`}</div>`;
+    box.innerHTML = `${giris}${chips('d', l.map((k, j) => [String(j), ters ? `${j + 1}. devre` : ifade(DV[k])]), String(s.d))}${ters ? '' : `<p class="center" style="font-size:1.25rem;font-weight:800">${Y(d)}</p>`}${fig(ters ? devreFig(d, { on: s.i - 1, no: 1 }) : s.i ? devreFig(d, { son: s.i, on: s.i - 1, no: 1 }) : devreFig(d, { son: 0 }))}<button class="btn block" data-n style="margin:10px 0">${son ? 'Baştan başla' : 'Sonraki adım'}</button><div aria-live="polite" data-r>${s.i ? `<p><b>${s.i}. adım:</b> ${ters ? yazNe(G[s.i - 1]) : cizNe(G[s.i - 1], s.i - 1, G)}</p>${rows(G.slice(0, s.i).map((g, j) => [`${j + 1}. kapı`, kapAdi(g), j === s.i - 1 ? 1 : 0]))}${son ? `<div class="note"><b>${ters ? 'İfade' : 'Devre'} tamam</b>${ters ? Y(d) : 'Son kapının çıkışı Y’dir.'}</div>` : ''}` : `<p>${ters ? 'Kapılar soldan sağa numaralı. 1. kapıdan başla, her kapının çıkışına ifadesini yaz. Bir sonraki kapı bu ifadeyi giriş olarak kullanır.' : 'Önce girişler sola çizilir. “Sonraki adım”a bas, kapıları sırayla ekle.'}</p>`}</div>`;
     $$('[data-d]', box).forEach((b) => b.addEventListener('click', () => { s.d = +b.dataset.d; s.i = 0; go(`[data-d="${s.d}"]`); }));
     $('[data-n]', box).addEventListener('click', () => { s.i = son ? 0 : s.i + 1; go('[data-n]'); });
     if (f) $(f, box).focus({ preventScroll: true });
+  };
+  go();
+}
+// Kapının neden çizildiğini / ifadesinin nasıl yazıldığını anlatan cümleler
+const ISR = { and: '·', nand: '·', or: '+', nor: '+', xor: '⊕', xnor: '⊕' };
+const cizNe = (g, j, G) => {
+  const [k, a, b] = g;
+  if (k === 'not') return `${ifade(a)} harfinin üstünde <b>çizgi</b> var. Çizgi “değil” demektir. ${ifade(a)} girişine DEĞİL KAPISI bağla.`;
+  const once = j === G.length - 1 ? 'En son bu işlem kaldı. ' : k === 'or' ? 'Parantezin içi önce yapılır. ' : k === 'and' && G.some((x) => x[0] === 'or') ? 'Çarpma (·), toplamadan (+) önce yapılır. ' : '';
+  return `${once}${ifade(a)} ile ${ifade(b)} arasında <b>${ISR[k]}</b> işareti var. ${kA(k)} çiz.`;
+};
+const yazNe = (g) => {
+  const [k, a, b] = g;
+  if (k === 'not') return `DEĞİL KAPISI girişini tersler. ${ifade(a)} harfinin üstüne <b>çizgi</b> çek.`;
+  const par = !KP[k].yuv && k === 'and' && [a, b].some((x) => x[0] === 'or') ? ' Toplama, çarpmaya girdiği için <b>parantez</b> içine alınır.' : '';
+  return `Bu bir ${kA(k)}. Girişlerinde ${ifade(a)} ile ${ifade(b)} var, aralarına <b>${ISR[k]}</b> koy.${par}${KP[k].yuv ? ' Ucunda yuvarlak var, bütün ifadenin üstüne <b>çizgi</b> çek.' : ''}`;
+};
+// Seçilen girişlerle kapı kapı hesap
+const hesap = (d, v) => { const G = kapilar(d); return rows(G.map((g, j) => [`${j + 1}. kapı: ${KP[g[0]].ad}`, `<span style="white-space:nowrap">${g.slice(1).map((x) => degH(x, v)).join(' ve ')} → ${degH(g, v)}</span>`, j === G.length - 1 ? 1 : 0])); };
+// Kullan: A, B, C [ne olduğu, 0 hâli, 1 hâli, kısa adı], Y [adı, 0 hâli, 1 hâli], c: cümleden ifadeye, n: durum açıklaması
+const KULD = {
+  alarm: { ad: 'Panik butonlu alarm', d: ['or', ['and', 'A', 'B'], 'C'], is: 'Alarm kuruluyken kapı açılırsa alarm çalmalı. Ayrıca bir panik butonu var. Ona basılınca alarm her durumda çalmalı.', G: { A: ['kapıdaki sensör', 'Kapalı', 'Açık', 'Kapı'], B: ['alarm kurma anahtarı', 'Kurulu değil', 'Kurulu', 'Sistem'], C: ['panik butonu', 'Boşta', 'Basılı', 'Buton'] }, Y: ['Alarm', 'Çalmaz', 'Çalar'],
+    c: [['Kapı açık <b>ve</b> sistem kurulu', 'A · B'], ['<b>ya da</b> panik butonu basılı', '+ C']],
+    n: (v) => (v.C ? `Panik butonuna basıldı. ${v.A && v.B ? 'Zaten kurulu sistemde kapı da açık.' : 'Kapıya ve sisteme bakılmaz.'} Alarm çalar.` : v.A && v.B ? 'Sistem kurulu ve kapı açıldı. Alarm çalar.' : v.A ? 'Kapı açık ama sistem kurulu değil, butona da basılmadı. Alarm çalmaz.' : v.B ? 'Sistem kurulu ama kapı kapalı, butona da basılmadı. Alarm çalmaz.' : 'Kapı kapalı, sistem kurulu değil, butona da basılmadı. Alarm çalmaz.') },
+  kapi: { ad: 'Otomatik kapı', d: ['and', ['or', 'A', 'B'], 'C'], is: 'Mağazanın kapısı, içeriden ya da dışarıdan biri yaklaşınca açılmalı. Ama mağaza kapalıyken kimseye açılmamalı.', G: { A: ['içerideki hareket sensörü', 'Kimse yok', 'Biri var', 'İçerisi'], B: ['dışarıdaki hareket sensörü', 'Kimse yok', 'Biri var', 'Dışarısı'], C: ['mağaza anahtarı', 'Kapalı', 'Açık', 'Mağaza'] }, Y: ['Kapı', 'Açılmaz', 'Açılır'],
+    c: [['İçeride <b>ya da</b> dışarıda biri var', '(A + B)'], ['<b>ve</b> mağaza açık', '· C']],
+    n: (v) => (v.A || v.B ? `${v.A && v.B ? 'İçeride de dışarıda da biri var' : v.A ? 'İçeride biri var' : 'Dışarıda biri var'}${v.C ? ', mağaza da açık. Kapı açılır.' : ' ama mağaza kapalı. Kapı açılmaz.'}` : `Yaklaşan yok${v.C ? '. Mağaza açık olsa da kapı açılmaz.' : ', mağaza da kapalı. Kapı açılmaz.'}`) },
+  pompa: { ad: 'Su pompası', d: ['and', ['not', 'A'], 'B'], is: 'Pompa, çatıdaki depoya su basıyor. Anahtar açıkken çalışmalı ama depo dolunca kendiliğinden durmalı. Yoksa su taşar.', G: { A: ['depodaki su sensörü', 'Dolu değil', 'Dolu', 'Depo'], B: ['pompanın anahtarı', 'Kapalı', 'Açık', 'Anahtar'] }, Y: ['Pompa', 'Durur', 'Çalışır'],
+    c: [['Depo dolu <b>değil</b>', ov('A')], ['<b>ve</b> anahtar açık', '· B']],
+    n: (v) => (v.B ? (v.A ? 'Anahtar açık ama depo dolu. Pompa durur, su taşmaz.' : 'Depo dolu değil, anahtar da açık. Pompa çalışır.') : `Anahtar kapalı. Depo ${v.A ? 'dolu olsa da' : 'dolu olmasa da'} pompa durur.`) },
+};
+function devreKul(U) {
+  const s = { i: 'alarm', A: 1, B: 0, C: 0 };
+  const go = (f) => {
+    const o = KULD[s.i], hs = harf(o.d), y = degH(o.d, s);
+    U.innerHTML = `${chips('i', Object.entries(KULD).map(([k, v]) => [k, v.ad]), s.i)}<p>${o.is}</p><h3>1. Cümleyi ifadeye çevir</h3>${rows(o.c.map(([a, b]) => [a, `<span style="padding-left:10px;white-space:nowrap">${b}</span>`]))}<p class="center" style="font-size:1.25rem;font-weight:800">${Y(o.d)}</p><h3>2. Devresini dene</h3><p class="small muted">${hs.map((h) => `<b>${h}:</b> ${o.G[h][0]}`).join(', ')}</p>${fig(devreFig(o.d, { v: s, kut: o.G, cik: o.Y, ad: `${o.ad} devresi. ${o.Y[0]}: ${o.Y[1 + y]}` }))}<p class="small muted center" style="margin:6px 0">Kutulara dokun, durumu değiştir.</p><p aria-live="polite">${o.n(s)}</p>${hesap(o.d, s)}<h3>3. Bütün durumlar</h3><table class="tbl"><tr>${hs.map((h) => `<th>${o.G[h][3]}</th>`).join('')}<th>${o.Y[0]}</th></tr>${satirlar(hs).map((r) => `<tr class="${hs.every((h) => r[h] === s[h]) ? 'hl' : ''}">${hs.map((h) => `<td>${r[h]}</td>`).join('')}<td><b>${o.Y[1 + degH(o.d, r)]} (${degH(o.d, r)})</b></td></tr>`).join('')}</table>`;
+    $$('[data-i]', U).forEach((x) => x.addEventListener('click', () => { s.i = x.dataset.i; go(`[data-i="${s.i}"]`); }));
+    $$('[data-in]', U).forEach((x) => { const h = x.dataset.in, cevir = (tus) => { s[h] ^= 1; go(tus && `[data-in="${h}"]`); }; x.addEventListener('click', () => cevir()); x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cevir(1); } }); });
+    if (f) $(f, U).focus({ preventScroll: true });
   };
   go();
 }
@@ -410,18 +450,21 @@ const dNext = deckOf(() => [
   ...kar(DV).slice(0, 5).map((d) => () => ['Bu devrenin ifadesi hangisidir?', Y(d), yanlis(d, HAV).map(Y), kapilar(d).map((g, i) => `${i + 1}. ${kapAdi(g)}`).join('<br>'), devreFig(d)]),
   ...kar(DV).slice(0, 4).map((d) => () => { const v = Object.fromEntries(harf(d).map((h) => [h, rnd(0, 1)])), y = degH(d, v); return ['Çıkış kaçtır?', String(y), [String(1 - y), 'Belirsiz'], kapilar(d).map((g, i) => `${i + 1}. ${KP[g[0]].ad} çıkışı ${degH(g, v)}`).join('<br>'), devreFig(d, { v, son: say(d), giz: 1 }).replace(new RegExp(`stroke="${OR}"|stroke="${GY}"`, 'g'), `stroke="${INK}"`)]; }),
   ...kar(DV).slice(0, 2).map((d) => () => [`<b>${Y(d)}</b> için kaç kapı gerekir?`, String(say(d)), [1, 2, 3, 4, 5, 6].filter((x) => x !== say(d)).slice(0, 3).map(String), kapilar(d).map(kapAdi).join('<br>')]),
+  ...Object.values(KULD).map((o) => () => [`${o.is} Hangi ifade doğrudur?<br><span class="small muted">${harf(o.d).map((h) => `${h}: ${o.G[h][3]} ${o.G[h][2].toLocaleLowerCase('tr')}`).join(', ')}</span>`, Y(o.d), yanlis(o.d, HAV).map(Y), o.c.map(([a, b]) => `${a}: ${b}`).join('<br>')]),
   () => ['İfadede + işareti hangi kapıdır?', 'VEYA', ['VE', 'DEĞİL', 'ÖZEL VEYA'], '· VE, + VEYA, üst çizgi DEĞİL demektir.'],
   () => ['A + B · C ifadesinde önce hangi işlem yapılır?', 'B · C', ['A + B', 'A + C', 'Fark etmez'], 'Parantez yoksa önce çarpma (VE) yapılır.'],
 ]);
 export const DEVRE_TOPIC = {
-  id: 'lojik-devre', title: 'Lojik İfade ve Devre', short: 'İfadeden devre, devreden ifade',
-  html: tabs([['ifd', 'Devreye'], ['dvi', 'İfadeye'], ['tab', 'Tablo'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'ld'),
+  id: 'lojik-devre', title: 'Lojik İfade ve Devre', short: 'İfadeden devre, devreden ifade, günlük örnekler',
+  html: tabs([['ifd', 'Çiz'], ['dvi', 'Yaz'], ['tab', 'Tablo'], ['kul', 'Kullan'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'ld'),
   mount: (el) => {
-    devAdim($('#ldifd', el), '<p>Lojik ifadeden devre çizilir. Her işaret bir <b>kapıdır</b>.</p>', [2, 0, 1, 3]);
-    $('#ldifd', el).insertAdjacentHTML('afterend', `${rows([['Nokta  ·', 'VE'], ['Artı  +', 'VEYA'], [`Üst çizgi  ${ov('A')}`, 'DEĞİL'], ['⊕', 'ÖZEL VEYA']])}<div class="tip"><b>Aynı harf aynı uçtur</b>Çizimde A iki yerde görünse de tek giriştir. Gerçek devrede tel ikiye ayrılır.</div>`);
-    devAdim($('#lddvi', el), '<p>Devreden ifade yazılır. <b>Girişten çıkışa</b> doğru ilerlenir.</p>', [6, 7, 8, 10], 1);
+    devAdim($('#ldifd', el), '<p><b>Lojik ifade</b>, bir devrenin ne yaptığını harf ve işaretlerle anlatır. Harfler <b>girişleri</b>, işaretler <b>kapıları</b> gösterir. Y ise çıkıştır.</p><p>İfadedeki her işaret için bir kapı çizilir. Bir örnek seç, devreyi adım adım kur.</p>', [2, 0, 1, 3]);
+    $('#ldifd', el).insertAdjacentHTML('afterend', `<h3>İşaretler</h3>${rows([['Nokta  ·', 'VE KAPISI'], ['Artı  +', 'VEYA KAPISI'], [`Üst çizgi  ${ov('A')}`, 'DEĞİL KAPISI'], ['⊕', 'ÖZEL VEYA KAPISI']])}<h3>İşlem sırası</h3><p>Matematikteki sıranın aynısıdır:</p><ol><li>Tek harfin üstündeki <b>çizgi</b> (değil)</li><li><b>Parantez</b> içi</li><li><b>Çarpma</b> · (VE)</li><li><b>Toplama</b> + (VEYA)</li></ol><div class="note"><b>Uzun çizgi</b>Çizgi bütün ifadenin üstündeyse önce altındaki işlem yapılır, sonuç en son terslenir. ${ov('A · B')} bir VE DEĞİL KAPISI’dır.</div><div class="warn"><b>Parantez sonucu değiştirir</b>A + B · C ile (A + B) · C aynı devre değildir. Birincide önce B ile C çarpılır, ikincide önce A ile B toplanır.</div><div class="tip"><b>Aynı harf aynı uçtur</b>Çizimde A iki yerde görünse de tek giriştir. Gerçek devrede tel ikiye ayrılır.</div>`);
+    devAdim($('#lddvi', el), '<p>Elinde bir devre varsa ne yaptığını anlamak için ifadesini yazarsın. <b>Girişten çıkışa</b>, yani soldan sağa ilerlenir.</p>', [6, 7, 8, 10], 1);
+    $('#lddvi', el).insertAdjacentHTML('afterend', '<div class="tip"><b>Kapıyı tanı</b>Arkası düz olan VE, arkası içe kavisli olan VEYA, üçgen olan DEĞİL KAPISI’dır. VE ya da VEYA’nın ucunda <b class="in">yuvarlak</b> varsa adına “değil” eklenir.</div><div class="note"><b>Doğru mu yazdın?</b>Bir giriş durumu seç. Çıkışı hem devreden hem ifadeden bul. İkisi aynı çıkmalı.</div>');
+    devreKul($('#ldkul', el));
     const B = $('#ldtab', el), s = { A: 0, B: 0, C: 0, d: 0 }, L = [0, 1, 3, 9];
-    const go = (f) => { const d = DV[L[s.d]]; B.innerHTML = `<p>Tablo için girişlerin bütün durumları tek tek denenir.</p>${chips('d', L.map((k, j) => [String(j), ifade(DV[k])]), String(s.d))}${fig(devreFig(d, { v: s, tap: 1 }))}<p class="small muted center" style="margin:6px 0">Girişe dokun. Turuncu tel 1, gri tel 0’dır.</p>${tabloD(d, s)}`; $$('[data-d]', B).forEach((b) => b.addEventListener('click', () => { s.d = +b.dataset.d; go(`[data-d="${s.d}"]`); })); dokun(B, s, go); if (typeof f === 'string') $(f, B).focus({ preventScroll: true }); };
+    const go = (f) => { const d = DV[L[s.d]]; B.innerHTML = `<p><b>Doğruluk tablosu</b>, girişlerin bütün durumlarında çıkışın kaç olduğunu gösterir. Her satır için kapılar sırayla hesaplanır.</p>${chips('d', L.map((k, j) => [String(j), ifade(DV[k])]), String(s.d))}${fig(devreFig(d, { v: s, tap: 1 }))}<p class="small muted center" style="margin:6px 0">Girişe dokun. Turuncu tel 1, gri tel 0’dır.</p>${hesap(d, s)}<p>Çıkış <b>${degH(d, s)}</b>. Tabloda boyalı satır, şu anki durumdur.</p>${tabloD(d, s)}<div class="tip"><b>Satırları atlama</b>${harf(d).length} giriş varsa ${2 ** harf(d).length} satır olur. Satırları ikilik sayar gibi sırayla yaz: ${satirlar(harf(d)).slice(0, 4).map((r) => Object.values(r).join('')).join(', ')}${harf(d).length > 2 ? '…' : ''}</div>`; $$('[data-d]', B).forEach((b) => b.addEventListener('click', () => { s.d = +b.dataset.d; go(`[data-d="${s.d}"]`); })); dokun(B, s, go); if (typeof f === 'string') $(f, B).focus({ preventScroll: true }); };
     go();
     example($('#ldorn', el), { k: 'd', i: 0 }, () => ({ k: pick(['d', 'i', 't']), i: rnd(0, DV.length - 1) }), (r, o) => { const d = DV[r.i], G = kapilar(d), ad = rows(G.map((g, j) => [`${j + 1}. kapı`, kapAdi(g), j === G.length - 1 ? 1 : 0]));
       if (r.k === 'd') return `<p>Bu ifadenin devresini defterine çiz.</p><p class="center" style="font-size:1.25rem;font-weight:800">${Y(d)}</p>${o ? `${fig(devreFig(d, { no: 1 }))}${ad}` : ''}`;
