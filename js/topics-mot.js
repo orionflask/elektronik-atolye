@@ -1,5 +1,5 @@
 // 11. sınıf 3.5 Motorlar: DC motor (L298N), step motor (28BYJ-48), servo motor
-import { $, num } from './util.js';
+import { $, $$, num } from './util.js';
 import { mountTabs, mountMcq } from './topics-b6.js';
 import { rows } from './topics-diode.js';
 import { pic, t, line, INK } from './topics-solder.js';
@@ -20,12 +20,35 @@ const turn = (g, cx, cy, a, b, ms, son) => (still() || a === b || !(ms > 0) ? `<
 
 /* ===================== DC motor çizimleri ===================== */
 const HB = { il: ['İleri', [1, 4], 'Akım motordan <b>soldan sağa</b> geçer.'], ge: ['Geri', [2, 3], 'Akım motordan <b>sağdan sola</b> geçer, motor ters döner.'], du: ['Boşta', [], 'Akım yok. Motor kendi kendine yavaşlayıp durur.'], fr: ['Fren', [3, 4], 'Motorun iki ucu birleşir, motor <b>hemen</b> durur.'] };
+// Kapalı anahtarlara göre köprünün durumu
+const hSt = (on) => { const v = (...a) => a.every((x) => on.includes(x)); return v(1, 3) || v(2, 4) ? 'ks' : v(1, 4) ? 'il' : v(2, 3) ? 'ge' : v(3, 4) || v(1, 2) ? 'fr' : 'du'; };
+const H_KS = ['Kısa devre', '', 'Aynı koldaki iki anahtar birlikte kapandı. Artı doğrudan GND’ye bağlandı, gerçek devrede transistörler <b>yanar</b>. Hazır sürücüler buna izin vermez.'];
+// k: HB anahtarı ya da kapalı anahtarların listesi
 export const hFig = (k) => {
-  const on = HB[k][1], sw = (n, x, y) => { const q = on.includes(n); return `<circle cx="${x}" cy="${y}" r="5" fill="${INK}"/><circle cx="${x}" cy="${y + 40}" r="5" fill="${INK}"/>${line(q ? `M${x} ${y}V${y + 40}` : `M${x} ${y + 40}L${x + 22} ${y + 6}`, q ? OR : INK, 5)}${t(x < 160 ? x - 14 : x + 32, y + 27, `S${n}`, x < 160 ? 'end' : 'start', 16)}`; };
-  const P = { il: 'M160 18H80V128H240V238H160', ge: 'M160 18H240V128H80V238H160', fr: 'M134 128H80V238H240V128H186', du: '' }[k];
-  return pic(320, 262, `${line('M80 18H240M80 18V44M240 18V44M80 84V172M240 84V172M80 212V238M240 212V238M80 238H240M80 128H240', INK, 3)}${P ? line(P, OR, 5) : ''}${sw(1, 80, 44)}${sw(2, 240, 44)}${sw(3, 80, 172)}${sw(4, 240, 172)}
-    <circle cx="160" cy="128" r="28" fill="#fff" stroke="${INK}" stroke-width="3"/>${t(160, 136, 'M', 'middle', 24)}${k === 'il' || k === 'ge' ? line(k === 'il' ? 'M128 84H192M181 76L192 84L181 92' : 'M192 84H128M139 76L128 84L139 92', RED, 4) : ''}${t(160, 44, '+', 'middle', 24)}${t(160, 228, 'GND', 'middle', 15)}`, `H köprüsü, ${HB[k][0]}${on.length ? `: S${on.join(' ve S')} kapalı` : ': anahtarlar açık'}`);
+  const on = Array.isArray(k) ? [...k].sort() : HB[k][1], d = hSt(on), ks = d === 'ks', v = (a, b) => on.includes(a) && on.includes(b);
+  const sw = (n, x, y) => { const q = on.includes(n), r = ks && (n % 2 ? v(1, 3) : v(2, 4)); return `<g class="hsw" data-s="${n}"><rect x="${x < 160 ? x - 48 : x - 26}" y="${y - 10}" width="74" height="60" fill="transparent"/><circle cx="${x}" cy="${y}" r="5" fill="${INK}"/><circle cx="${x}" cy="${y + 40}" r="5" fill="${INK}"/>${line(q ? `M${x} ${y}V${y + 40}` : `M${x} ${y + 40}L${x + 22} ${y + 6}`, q ? (r ? RED : OR) : INK, 5)}${t(x < 160 ? x - 14 : x + 32, y + 27, `S${n}`, x < 160 ? 'end' : 'start', 16)}</g>`; };
+  const P = { il: 'M160 18H80V128H240V238H160', ge: 'M160 18H240V128H80V238H160', fr: v(3, 4) ? 'M134 128H80V238H240V128H186' : 'M134 128H80V18H240V128H186', du: '', ks: `${v(1, 3) ? 'M160 18H80V238H160' : ''}${v(2, 4) ? 'M160 18H240V238H160' : ''}` }[d];
+  return pic(320, 262, `${line('M80 18H240M80 18V44M240 18V44M80 84V172M240 84V172M80 212V238M240 212V238M80 238H240M80 128H240', INK, 3)}${P ? line(P, ks ? RED : OR, ks ? 7 : 5) : ''}${sw(1, 80, 44)}${sw(2, 240, 44)}${sw(3, 80, 172)}${sw(4, 240, 172)}
+    <circle cx="160" cy="128" r="28" fill="#fff" stroke="${INK}" stroke-width="3"/>${t(160, 136, 'M', 'middle', 24)}${d === 'il' || d === 'ge' ? line(d === 'il' ? 'M128 84H192M181 76L192 84L181 92' : 'M192 84H128M139 76L128 84L139 92', RED, 4) : ''}${t(160, 44, '+', 'middle', 24)}${t(160, 228, 'GND', 'middle', 15)}`, `H köprüsü, ${ks ? H_KS[0] : HB[d][0]}${on.length ? `: S${on.join(' ve S')} kapalı` : ': anahtarlar açık'}`);
 };
+// Dokununca açılıp kapanan anahtarlar
+function mountKopru(box) {
+  let on = [1, 4];
+  const draw = () => {
+    const d = hSt(on), h = d === 'ks' ? H_KS : HB[d];
+    box.innerHTML = `<p>DC motorun uçları yer değişirse motor <b>ters döner</b>. Bunu dört anahtarlı <b>H köprüsü</b> yapar. Anahtarlara dokun.</p><div class="seg">${Object.entries(HB).map(([k, x]) => `<button data-k="${k}" class="${hSt(on) === k && x[1].join() === on.join() ? 'on' : ''}">${x[0]}</button>`).join('')}</div>${fig(hFig(on))}<p data-r aria-live="polite"><b>${h[0]}:</b> ${h[2]}</p>`;
+    $$('.hsw', box).forEach((g) => { g.style.cursor = 'pointer'; g.addEventListener('click', () => { const n = +g.dataset.s; on = on.includes(n) ? on.filter((x) => x !== n) : [...on, n].sort(); draw(); }); });
+    $$('[data-k]', box).forEach((b) => b.addEventListener('click', () => { on = [...HB[b.dataset.k][1]]; draw(); }));
+  };
+  draw();
+}
+// Açı kaydırıcısı: kol, darbe ve program satırı birlikte değişir
+function mountAci(box) {
+  box.innerHTML = `<p>Servo motorun kolu istenen <b>açıya</b> gider ve orada durur. Açıyı, gönderilen <b>darbenin süresi</b> belirler.</p><div data-f></div><label class="field"><span class="lbl">Açı: <b data-a></b> <code data-w style="float:right"></code></span><input type="range" min="0" max="180" value="90"></label><div data-s></div>`;
+  const inp = $('input', box);
+  const draw = () => { const a = +inp.value; $('[data-a]', box).textContent = `${a}°`; $('[data-w]', box).textContent = `kol.write(${a});`; $('[data-f]', box).innerHTML = fig(svFig(a)); $('[data-s]', box).innerHTML = `${fig(sinFig(a))}${rows([['Darbe', `${num(Math.round(darbe(a) * 100) / 100)} ms`], ['Tekrar', '20 ms’de bir']])}`; };
+  inp.addEventListener('input', draw); draw();
+}
 const LN = {
   kon: ['Kontrol', [['ENA', 'Pin 9', GR], ['IN1', 'Pin 8', OR], ['IN2', 'Pin 7', BL]], '<b>IN1</b> ile <b>IN2</b> yönü, <b>ENA</b> hızı belirler. Hız ayarı için ENA’daki <b>jumper çıkarılır</b>.'],
   guc: ['Güç', [['12V', 'Pil +', RED], ['GND', 'Pil −', BLK], ['GND', 'Uno GND', BLK]], 'Motor <b>ayrı kaynaktan</b> beslenir. Kaynağın eksisi ile Uno’nun GND’si aynı vidada birleşir.'],
@@ -238,7 +261,7 @@ export const DC_TOPIC = {
   id: 'dc-motor', title: 'DC Motor', short: 'H köprüsü, L298N, yön ve hız',
   html: tabs([['ned', 'Nedir?'], ['bag', 'Bağla'], ['cal', 'Çalıştır'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'dm'),
   mount: (el) => {
-    choose($('#dmned', el), [['k', Object.entries(HB).map(([k, v]) => [k, v[0]])]], ([k], g) => `<p>DC motorun uçları yer değişirse motor <b>ters döner</b>. Bunu dört anahtarlı <b>H köprüsü</b> yapar.</p>${g(0)}${fig(hFig(k))}<p>${HB[k][2]}</p>`);
+    mountKopru($('#dmned', el));
     $('#dmned', el).insertAdjacentHTML('afterend', `<div class="warn"><b>Doğrudan bağlama</b>Uno pini en çok <b class="in">40 mA</b> verir. Motor yüzlerce mA çeker, araya <b class="in">sürücü</b> konur.</div><h3>Hız</h3><p>Hız <b>PWM</b> ile ayarlanır. Sayı büyüdükçe motor hızlanır.</p>${rows([['0', 'Durur'], ['80 civarı', 'Dönmeye başlar'], ['255', 'Tam hız']])}`);
     choose($('#dmbag', el), [['k', Object.entries(LN).map(([k, v]) => [k, v[0]])]], ([k], g) => `<p><b>L298N</b> modülünde iki H köprüsü vardır, iki motor sürer.</p>${g(0)}${fig(l298(k))}<p>${LN[k][2]}</p>`);
     $('#dmbag', el).insertAdjacentHTML('afterend', `<div class="note"><b>GND ortak</b><span>Uno ile pilin eksisi birleşmezse motor dönmez ya da rastgele döner.</span></div>${rows([['IN1, IN2', 'Motor'], ['1, 0', 'İleri'], ['0, 1', 'Geri'], ['0, 0', 'Durur'], ['1, 1', 'Fren']])}${more('Motora giden gerilim', '<p>L298N’nin üzerinde yaklaşık <b>2 V</b> kaybolur. 9 V verirsen motora 7 V kadar ulaşır. TB6612FNG sürücüsünde kayıp çok daha azdır.</p>')}${more('İkinci motor', '<p>İkinci motor <b>OUT3</b> ile <b>OUT4</b>’e bağlanır. Yönünü <b>IN3, IN4</b>, hızını <b>ENB</b> belirler.</p>')}${more('5V ucu', '<p>Modülün 5 V jumperı takılıyken <b>5V</b> ucu çıkıştır, modül kendi 5 V’unu üretir. Kaynak 12 V’tan büyükse bu jumper çıkarılır ve 5V ucuna dışarıdan 5 V verilir.</p>')}`);
@@ -306,7 +329,7 @@ export const SERVO_TOPIC = {
   id: 'servo-motor', title: 'Servo Motor', short: 'Açı verme, potla kontrol, bariyer',
   html: tabs([['ned', 'Nedir?'], ['bag', 'Bağla'], ['cal', 'Çalıştır'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'sv'),
   mount: (el) => {
-    choose($('#svned', el), [['a', [['0', '0°'], ['45', '45°'], ['90', '90°'], ['180', '180°']]]], ([a], g) => `<p>Servo motorun kolu istenen <b>açıya</b> gider ve orada durur. Açıyı, gönderilen <b>darbenin süresi</b> belirler.</p>${g(0)}${fig(svFig(+a))}${fig(sinFig(+a))}${rows([['Darbe', `${num(Math.round(darbe(+a) * 100) / 100)} ms`], ['Tekrar', '20 ms’de bir']])}`);
+    mountAci($('#svned', el));
     $('#svned', el).insertAdjacentHTML('afterend', `<h3>İçinde ne var?</h3><p>DC motor, dişliler, küçük bir <b>potansiyometre</b> ve kontrol devresi. Potansiyometre kolun yerini bildirir, devre açı tutana kadar motoru döndürür.</p>${more('Darbe sınırları', '<p>Her servonun sınırı biraz farklıdır. <b>Servo</b> kütüphanesi 0° için yaklaşık 0,54 ms, 180° için 2,4 ms gönderir. Kol uçlarda zorlanıp vınlıyorsa 10 – 170 arası kullan.</p>')}`);
     $('#svbag', el).innerHTML = `${fig(svPin())}<p>Bazı servolarda renkler siyah, kırmızı, beyazdır: siyah GND, beyaz sinyaldir.</p><div class="warn"><b>Elle çevirme</b>Enerjiliyken kolu <b class="in">elinle zorlama</b>, dişlileri kırılır.</div><div class="note"><b>Besleme</b><span>Bir küçük servo Uno’nun 5 V’uyla denenebilir. Birden çok ya da büyük servo için ayrı 5 V kaynak kullan, GND’leri birleştir.</span></div><h3>Üç satır yeter</h3>${codeN('Servo kol;\nkol.attach(9);\nkol.write(90);')}<p><b>attach</b> pini tanıtır, <b>write</b> açıyı verir. <b>Servo</b> kütüphanesi Arduino ile birlikte gelir.</p>${more('9 ve 10 numaralı pinler', '<p>Servo kütüphanesi kullanılırken 9 ve 10 numaralı pinlerde <b>analogWrite</b> çalışmaz. LED parlaklığı için 3, 5, 6 ya da 11’i kullan.</p>')}`;
     const C = { uc: S_UC, sup: S_SUP, pot: S_SPOT, bar: S_BAR };
