@@ -225,8 +225,8 @@ const xNext = deckOf(() => [
   () => { const n = rnd(10, 15); return [`${T(hex(n), 16)} ikilik sistemde nasıl yazılır?`, bin(n), wr(n, [10, 11, 12, 13, 14, 15].sort(() => Math.random() - 0.5), (x) => bin(x)), `${hex(n)} = ${n}.`]; },
 ]);
 export const ONALTI_TOPIC = {
-  id: 'onaltilik', title: 'Onaltılık Çevirme', short: 'Dörtlü gruplama, iki yönlü çevirme',
-  html: tabs([['tab', 'Tablo'], ['gru', 'Grupla'], ['aci', 'Aç'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'ox'),
+  id: 'onaltilik', title: 'İkilik – Onaltılık Çevirme', short: 'Dörtlü gruplama, iki yönlü çevirme',
+  html: tabs([['tab', 'Tablo'], ['gru', '2 → 16'], ['aci', '16 → 2'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'ox'),
   mount: (el) => {
     $('#oxtab', el).innerHTML = `<p>Onaltılık bir basamak tam <b>4 bit</b> eder. Bu yüzden iki sistem arasında çevirme kolaydır.</p><div class="tbl-wrap"><table class="tbl"><tr><th>Onaltılık</th><th>İkilik</th><th>Onluk</th></tr>${Array.from({ length: 16 }, (_, i) => `<tr class="${i > 9 ? 'hl' : ''}"><td><b>${hex(i)}</b></td><td>${bin(i, 4)}</td><td>${i}</td></tr>`).join('')}</table></div><div class="tip"><b>Ezberleme</b>Yalnız ağırlıkları bil: 8, 4, 2, 1. Örnek: 1100 = 8 + 4 = 12, yani C.</div>`;
     choose($('#oxgru', el), [['k', HX.map(([, a], i) => [String(i), a])]], ([k], g) => { const s = HX[+k][0], e = (4 - (s.length % 4)) % 4; return `<p>İkilikten onaltılığa: <b>sağdan</b> başla, dörderli grupla.</p>${g(0)}${fig(grupFig(s))}<p>${e ? `En soldaki grup eksik kaldı. Soluna <b>${e}</b> tane 0 eklendi (kırmızı).` : 'Bütün gruplar tam dört bit, 0 eklemek gerekmez.'}</p>${rows([['İkilik', grp(s)], ['Onaltılık', T(hex(parseInt(s, 2)), 16), 1]])}`; });
