@@ -24,6 +24,7 @@ const ilk = [5, 13];
 const bacD = (col, p) => (p <= 7 ? `d${col + p - 1}` : `u${col + 14 - p}`);   // bacağın bağlandığı sütun yarısı
 const ucY = (o) => ilk[o.ic.length - 1] + 8;                                  // çıkış direncinin ilk sütunu
 
+const rayOnce = (c) => ((c - 1) % 6 ? c - 1 : c - 2);                         // soldaki ilk ray deliği
 // Parça listesi. s: hangi adımda takıldığı
 export function parcalar(o) {
   const P = [], iki = o.ic.length > 1, c1 = ilk[0], c2 = ilk[1], son = iki ? c2 : c1, y = ucY(o);
@@ -42,10 +43,44 @@ export function parcalar(o) {
   s += 1;
   w('Y', `g${son + 2}`, `e${y}`, RENK.Y, [[y - 1.3, 'g'], [y - 1.3, 'e']]);
   P.push({ t: 'r', a: `c${y}`, b: `c${y + 3}`, s }, { t: 'led', an: `e${y + 3}`, ka: `e${y + 4}`, s });
-  w('L', `a${y + 4}`, `ust-${y + 4}`, SY);
+  w('L', `a${y + 4}`, `ust-${rayOnce(y + 4)}`, SY);
   P.n = y + 4; P.son = s;
   return P;
 }
+
+/* ---------- Föy devresi ---------- */
+// Tek kapı, her anahtarın yanında giriş LED'i. o.g: kaçıncı kapı, o.bir: girişler birleşik, o.cift: iki DEĞİL arka arkaya, o.pu: pull-up
+// s: 1 entegre ve besleme, 2 anahtarlar, 3 giriş LED'leri, 4 çıkış LED'i, 9 sonradan değişen yer
+export function foyParca(no, o = {}) {
+  const P = [], [k, G] = IC[no], K = KP[k], [gi, c] = G[o.g || 0], ck = 13, col = (p) => ck + p - 1, tek = K.bir || o.bir, son = o.cift ? 4 : c, yer = o.g ? 9 : 0;
+  let s = 1;
+  const w = (id, a, b, r, via, z = s) => P.push({ t: 'w', id, a, b, c: r, via, s: z });
+  P.push({ t: 'ic', no, col: ck, s: 0, goster: [...new Set([...gi, son, 7, 14, ...(o.cift ? [2, 3] : [])])] }, { t: 'kay', s });
+  w('v', `a${ck}`, `ust+${ck}`, RED); w('g', `j${ck + 6}`, `alt-${ck + 6}`, SY);
+  if (no === '4077') {
+    // kullanılmayan girişler GND'de
+    w('n8', 'a19', 'ust-19', SY); w('n9', 'b18', 'b19', SY); w('n12', 'a15', 'ust-15', SY); w('n13', 'b14', 'b15', SY);
+    if (o.g) { w('n2', 'j14', 'alt-14', SY, 0, 9); w('n1', 'i13', 'i14', SY, 0, 9); } else { w('n6', 'g18', 'g19', SY); w('n5', 'h17', 'h18', SY); }
+  }
+  [['A', 1, col(gi[0])], ...(tek ? [] : [['B', 0, col(gi[1])]])].forEach(([h, ust, x]) => {
+    const [d, r, e, f, n] = ust ? ['a', 'd', 'e', 'g', 'ust'] : ['j', 'g', 'f', 'h', 'alt'], [vx, vy] = ust ? [12.2, 132] : [11.5, 149];
+    s = 2; P.push({ t: 'sw', h, col: 1, ust, s });
+    w(`${h}+`, `${d}1`, `${n}+1`, RED); w(`${h}-`, `${d}3`, `${n}-3`, SY); w(`${h}n`, `${e}2`, `${e}5`, RENK[h]);
+    w(h, `${r}5`, `${f}${x}`, RENK[h], [[6.1, r], [6.1, vy], [vx, vy], [vx, f]], yer || s);
+    s = 3; P.push({ t: 'r', a: `${d}5`, b: `${d}8`, et: 0, s }, { t: 'led', g: h, an: `${e}8`, ka: `${e}9`, cy: ust ? 93 : 187, s });
+    w(`${h}L`, `${d}9`, `${n}-9`, SY);
+  });
+  if (o.bir) w('bir', `j${col(gi[0])}`, `j${col(gi[1])}`, RENK.M, 0, 9);
+  if (o.cift) w('cift', 'h14', 'h15', RENK.M, 0, 9);
+  s = 4;
+  w('Y', `i${col(son)}`, 'e21', RENK.Y, [[20.2, 'i'], [20.2, 'e']], o.cift ? 9 : yer || s);
+  P.push({ t: 'r', a: 'c21', b: 'c24', s }, { t: 'led', an: 'e24', ka: 'e25', s });
+  w('L', 'a25', 'ust-23', SY);
+  if (o.pu) P.push({ t: 'pu', a: 'a21', b: 'ust+21', s: o.g ? 4 : 9 });
+  P.n = 25; P.son = 9; P.kay = [16, 17];
+  return P;
+}
+export const foyTahta = (no, o = {}) => tahta(foyParca(no, o), { i: o.i ?? 9, ad: `${no} deneyi, breadboard` }).replace('<svg ', '<svg class="fy-bb" ');
 
 /* ===================== Elektriksel çözüm ===================== */
 const dugum = (h) => (/^(ust|alt)/.test(h) ? h.replace(/\d+$/, '') : `${'abcde'.includes(h[0]) ? 'u' : 'd'}${h.slice(1)}`);
@@ -66,10 +101,10 @@ export function coz(P, v) {
     const b = (n) => bul(bacD(p.col, p.ters ? ((n + 6) % 14) + 1 : n));
     if (b(14) === eks && b(7) === art) ters = true;
     if (b(14) !== art || b(7) !== eks) return;
-    IC[p.no][1].forEach(([g, c]) => { const n = b(c); if (n !== art && n !== eks) N[n] = KP[IC[p.no][0]].f(...g.map((x) => N[b(x)] ?? 1)); });
+    IC[p.no][1].forEach(([g, c]) => { const n = b(c); if (n === art || n === eks) return; const y = KP[IC[p.no][0]].f(...g.map((x) => N[b(x)] ?? 1)); if (y && String(p.no) === '7407' && !P.some((q) => q.t === 'pu' && bul(dugum(q.a)) === n && bul(dugum(q.b)) === art)) delete N[n]; else N[n] = y; });
   });
-  const L = P.find((p) => p.t === 'led');
-  return { led: !!L && !kisa && N[bul(dugum(L.an))] === 1 && N[bul(dugum(L.ka))] === 0 ? 1 : 0, ters, kisa };
+  const yan = (L) => (!!L && !kisa && N[bul(dugum(L.an))] === 1 && N[bul(dugum(L.ka))] === 0 ? 1 : 0);
+  return { led: yan(P.find((p) => p.t === 'led' && !p.g)), g: Object.fromEntries(P.filter((p) => p.g).map((p) => [p.g, yan(p)])), ters, kisa };
 }
 
 /* ===================== Tahta çizimi ===================== */
@@ -85,7 +120,7 @@ export function tahta(P, o = {}) {
   for (let c = 1; c <= n; c++) for (const r in SY_) if (r.length < 2 || c % 6) s += `<rect x="${X(c) - 2.3}" y="${SY_[r] - 2.3}" width="4.6" height="4.6" rx="1" fill="#77736a"/>`;
   s += 'abcdefghij'.split('').map((r) => tw(12, SY_[r] + 3.5, r, 10, '#6b665b')).join('');
   const kablo = (q) => {
-    const [x1, y1] = yer(q.a), [x2, y2] = yer(q.b), ara = (q.via || []).map(([c, r]) => [X(c), SY_[r]]), N = [[x1, y1], ...ara, [x2, y2]];
+    const [x1, y1] = yer(q.a), [x2, y2] = yer(q.b), ara = (q.via || []).map(([c, r]) => [X(c), SY_[r] ?? r]), N = [[x1, y1], ...ara, [x2, y2]];
     const d = N.map(([x, y], i) => {
       if (!i) return `M${x} ${y}`; if (i === N.length - 1) return `L${x} ${y}`;
       const [a, b] = N[i - 1], [e, f] = N[i + 1], k = (px, py) => { const L = Math.hypot(px - x, py - y) || 1, t = Math.min(5, L / 2); return `${x + ((px - x) / L) * t} ${y + ((py - y) / L) * t}`; };
@@ -96,7 +131,7 @@ export function tahta(P, o = {}) {
   const cizIc = (q) => {
     const x0 = X(q.col) - p * 0.48, x1 = X(q.col + 6) + p * 0.48, t = o.yanlis ? SY_.b + 6 : SY_.e + 7, b = o.yanlis ? SY_.e - 6 : SY_.f - 7, ub = t - (o.yanlis ? 6 : 7), dar = p < 14, z = 11, ort = (t + b) / 2;
     const bac = Array.from({ length: 7 }, (_, i) => `<rect x="${X(q.col + i) - 2.6}" y="${ub - 2}" width="5.2" height="10" fill="#b8c0c5" stroke="#6f7a80" stroke-width=".7"/><rect x="${X(q.col + i) - 2.6}" y="${b - 1}" width="5.2" height="10" fill="#b8c0c5" stroke="#6f7a80" stroke-width=".7"/>`).join('');
-    const no = o.yanlis ? '' : Array.from({ length: 7 }, (_, i) => [q.ters ? 7 - i : 14 - i, q.ters ? 8 + i : i + 1].map((m, a) => (dar && ![1, 2, 3, 7, 14].includes(m) ? '' : tw(X(q.col + i), a ? b - 2.5 : t + z - 1.5, m, z, '#fff'))).join('')).join('');
+    const no = o.yanlis ? '' : Array.from({ length: 7 }, (_, i) => [q.ters ? 7 - i : 14 - i, q.ters ? 8 + i : i + 1].map((m, a) => (dar && !(q.goster || [1, 2, 3, 7, 14]).includes(m) ? '' : tw(X(q.col + i), a ? b - 2.5 : t + z - 1.5, m, z, '#fff'))).join('')).join('');
     const cen = q.ters ? `M${x1} ${ort - 5}A5 5 0 0 0 ${x1} ${ort + 5}` : `M${x0} ${ort - 5}A5 5 0 0 1 ${x0} ${ort + 5}`;
     return `${yeni(q) ? `<rect x="${x0 - 3}" y="${t - 3}" width="${x1 - x0 + 6}" height="${b - t + 6}" rx="5" fill="#ffd54a" opacity=".8"/>` : ''}${bac}<rect x="${x0}" y="${t}" width="${x1 - x0}" height="${b - t}" rx="2.5" fill="#2b3035"/><path d="${cen}Z" fill="#8f999f"/>${o.yanlis ? '' : tw((x0 + x1) / 2, ort + 3.5, q.no, 10, '#ffd98a')}${no}`;
   };
@@ -105,18 +140,20 @@ export function tahta(P, o = {}) {
     const g = `<rect x="${x0 - 9}" y="${q.ust ? 54 : 156}" width="${w + 18}" height="70" fill="transparent"/>${yeni(q) ? `<rect x="${x0 - 3}" y="${y - 17}" width="${w + 6}" height="34" rx="6" fill="#ffd54a" opacity=".8"/>` : ''}<rect x="${x0}" y="${y - 14}" width="${w}" height="28" rx="4" fill="#3d464c" stroke="#20262a"/><rect x="${x0 + (a ? 2 : yr)}" y="${y - 12}" width="${yr - 2}" height="24" rx="3" fill="#fff"/>${tw(x0 + (a ? yr / 2 + 1 : yr * 1.5 - 1), y + 5, q.h, 14, RENK[q.h])}${o.v ? tw(x0 + (a ? yr * 1.5 : yr / 2), y + 5, a, 14, a ? '#ffb74d' : '#fff') : ''}`;
     return o.tap ? `<g class="hsw" data-in="${q.h}" role="button" tabindex="0" aria-pressed="${!!a}" aria-label="${q.h} anahtarı, ${a}" style="cursor:pointer">${g}</g>` : g;
   };
-  const cizR = (q) => { const [x1, y] = yer(q.a), [x2] = yer(q.b), m = (x1 + x2) / 2, h = Math.min(13, (x2 - x1) * 0.36); return `<path d="M${x1} ${y}H${x2}" stroke="#8d969b" stroke-width="2"/><rect x="${m - h}" y="${y - 5}" width="${2 * h}" height="10" rx="4" fill="#e3c48f" stroke="#8a6d3b" stroke-width=".8"/>${['#ef6c00', '#ef6c00', '#6d3b1d', '#c9a227'].map((c, i) => `<rect x="${m - h + 3 + i * (h * 0.42) + (i > 2 ? 1.5 : 0)}" y="${y - 5}" width="2.4" height="10" fill="${c}"/>`).join('')}<rect x="${m - 17}" y="${y - 19}" width="34" height="12" rx="3" fill="#fff" opacity=".9"/>${tw(m, y - 9.5, '330 Ω', 10, INK)}`; };
+  const cizR = (q) => { const [x1, y] = yer(q.a), [x2] = yer(q.b), m = (x1 + x2) / 2, h = Math.min(13, (x2 - x1) * 0.36); return `${yeni(q) ? `<path d="M${x1} ${y}H${x2}" ${koyu('#ffd54a', 15)} opacity=".75"/>` : ''}<path d="M${x1} ${y}H${x2}" stroke="#8d969b" stroke-width="2"/><rect x="${m - h}" y="${y - 5}" width="${2 * h}" height="10" rx="4" fill="#e3c48f" stroke="#8a6d3b" stroke-width=".8"/>${['#ef6c00', '#ef6c00', '#6d3b1d', '#c9a227'].map((c, i) => `<rect x="${m - h + 3 + i * (h * 0.42) + (i > 2 ? 1.5 : 0)}" y="${y - 5}" width="2.4" height="10" fill="${c}"/>`).join('')}${q.et === 0 ? '' : `<rect x="${m - 17}" y="${y - 19}" width="34" height="12" rx="3" fill="#fff" opacity=".9"/>${tw(m, y - 9.5, '330 Ω', 10, INK)}`}`; };
+  const cizPu = (q) => { const [x, y1] = yer(q.a), [, y2] = yer(q.b), m = (y1 + y2) / 2; return `${yeni(q) ? `<path d="M${x} ${y1}V${y2}" ${koyu('#ffd54a', 16)} opacity=".75"/>` : ''}<path d="M${x} ${y1}V${y2}" stroke="#8d969b" stroke-width="2"/><rect x="${x - 4.5}" y="${m - 11}" width="9" height="22" rx="3.5" fill="#e3c48f" stroke="#8a6d3b" stroke-width=".8"/>${['#ef6c00', '#ef6c00', '#6d3b1d', '#c9a227'].map((c, i) => `<rect x="${x - 4.5}" y="${m - 8 + i * 4.4}" width="9" height="2.2" fill="${c}"/>`).join('')}`; };
   const cizL = (q) => {
-    const [xa, y] = yer(q.an), [xk] = yer(q.ka), m = (xa + xk) / 2, cy = 143, r = p < 14 ? 10 : 11, yon = xa < xk ? 1 : -1;
-    return `${o.v && R.led ? `<circle cx="${m}" cy="${cy}" r="21" fill="${YL}" opacity=".5"/>` : ''}<path d="M${xa} ${y}V${cy - 6}M${xk} ${y}V${cy - 6}" stroke="#8d969b" stroke-width="2"/><circle cx="${m}" cy="${cy}" r="${r}" fill="${o.v && R.led ? '#ff5a4d' : '#c98983'}" stroke="#7a2d27" stroke-width="1.5"/><path d="M${m + yon * 8.6} ${cy - 7}V${cy + 7}" stroke="#7a2d27" stroke-width="2.6"/>${tw(m - yon * 3, cy + 4, '+', 12, '#fff')}`;
+    const [xa, y] = yer(q.an), [xk] = yer(q.ka), m = (xa + xk) / 2, cy = q.cy || 143, r = p < 14 ? 10 : 11, yon = xa < xk ? 1 : -1, yan = o.v && (q.g ? R.g[q.g] : R.led), uc = cy > y ? cy - 6 : cy + 6;
+    return `${yeni(q) ? `<circle cx="${m}" cy="${cy}" r="${r + 4}" fill="#ffd54a" opacity=".85"/>` : ''}${yan ? `<circle cx="${m}" cy="${cy}" r="21" fill="${YL}" opacity=".5"/>` : ''}<path d="M${xa} ${y}V${uc}M${xk} ${y}V${uc}" stroke="#8d969b" stroke-width="2"/><circle cx="${m}" cy="${cy}" r="${r}" fill="${yan ? '#ff5a4d' : '#c98983'}" stroke="#7a2d27" stroke-width="1.5"/><path d="M${m + yon * 8.6} ${cy - 7}V${cy + 7}" stroke="#7a2d27" stroke-width="2.6"/>${tw(m - yon * 3, cy + 4, '+', 12, '#fff')}${q.g ? tw(m + 19, cy + 5, q.g, 13, RENK[q.g]) : ''}`;
   };
   if (par.some((q) => q.t === 'kay')) {
     const yk = par.find((q) => q.t === 'kay'), e = n, hat = (a, b, x, c) => { const d = `M${X(e - (e % 6 ? 0 : 1))} ${SY_[a]}H${x}V${SY_[b]}H${X(e - (e % 6 ? 0 : 1))}`; return `${yeni(yk) ? `<path d="${d}" ${koyu('#ffd54a', 8)} opacity=".75"/>` : ''}<path d="${d}" ${koyu(c, 3)}/>`; };
     s += `${hat('ust+', 'alt+', 309, RED)}${hat('ust-', 'alt-', 314, SY)}`;
-    s += [[8, 'ust+', RED], [9, 'ust-', SY]].map(([c, r, k]) => `<path d="M${X(c)} 8V${SY_[r]}" ${koyu(k, 3.4)}/><circle cx="${X(c)}" cy="${SY_[r]}" r="2.8" fill="${k}"/>`).join('') + tw(X(8) - 8, 12, '+5 V', 12, RED, 'end') + tw(X(9) + 8, 12, 'GND', 12, SY, 'start');
+    const [k1, k2] = P.kay || [8, 9];
+    s += [[k1, 'ust+', RED], [k2, 'ust-', SY]].map(([c, r, k]) => `<path d="M${X(c)} 8V${SY_[r]}" ${koyu(k, 3.4)}/><circle cx="${X(c)}" cy="${SY_[r]}" r="2.8" fill="${k}"/>`).join('') + tw(X(k1) - 8, 12, '+5 V', 12, RED, 'end') + tw(X(k2) + 8, 12, 'GND', 12, SY, 'start');
   }
-  const ciz = { ic: cizIc, sw: cizSw, r: cizR, led: cizL };
-  s += par.filter((q) => q.t === 'ic').map(cizIc).join('') + par.filter((q) => q.t === 'sw').map(cizSw).join('') + par.filter((q) => q.t === 'w').map(kablo).join('') + par.filter((q) => q.t === 'r' || q.t === 'led').map((q) => ciz[q.t](q)).join('');
+  const ciz = { r: cizR, led: cizL, pu: cizPu };
+  s += par.filter((q) => q.t === 'ic').map(cizIc).join('') + par.filter((q) => q.t === 'sw').map(cizSw).join('') + par.filter((q) => q.t === 'w').map(kablo).join('') + par.filter((q) => ciz[q.t]).map((q) => ciz[q.t](q)).join('');
   if (o.isaret) s += o.isaret.map(([c, y, rx, ry]) => `<ellipse cx="${X(c)}" cy="${SY_[y] ?? y}" rx="${rx}" ry="${ry || rx}" fill="none" stroke="#fff" stroke-width="5"/><ellipse cx="${X(c)}" cy="${SY_[y] ?? y}" rx="${rx}" ry="${ry || rx}" fill="none" stroke="${RED}" stroke-width="3"/>`).join('');
   return `<svg viewBox="0 0 320 264" role="img" aria-label="${o.ad || 'Breadboard üzerinde lojik devre'}">${s}</svg>`;
 }
