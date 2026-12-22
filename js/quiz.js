@@ -4,7 +4,7 @@ import { TOPICS, COURSES, courseOf } from './topics.js';
 import { sendResult, student, topicName } from './sinif.js';
 import { Q6 } from './topics-b6.js';
 import { QF } from './quiz-fig.js';
-import { birimById, birimTopics } from './kitap.js';
+import { birimById, testTopics } from './kitap.js';
 
 const Q = [
   // temel
@@ -141,13 +141,13 @@ export function renderQuiz(el, params) {
   if (hw) sel = params.k;
   if (!hw && birimById(params.birim)) { sel = 'birim:' + params.birim; course = 'hepsi'; }
   const isBirim = () => sel.startsWith('birim:');
-  const count = () => (isBirim() ? Math.max(15, birimTopics(birimById(sel.slice(6)) || { bolumler: [] }).length) : COUNT);
+  const count = () => (isBirim() ? Math.max(15, testTopics(birimById(sel.slice(6)) || { bolumler: [] }).length) : COUNT);
 
   const matches = (q) => {
     if (sel === 'hepsi') return true;
     if (sel.startsWith('ders:')) return COURSES.find((c) => 'ders:' + c.id === sel).ids.includes(q.t);
-    if (isBirim()) return birimTopics(birimById(sel.slice(6)) || { bolumler: [] }).includes(q.t);
-    if (sel === 'arduino') return birimTopics(birimById('mk11-2')).includes(q.t); // kaldırılan konuya verilmiş eski ödevler
+    if (isBirim()) return testTopics(birimById(sel.slice(6)) || { bolumler: [] }).includes(q.t);
+    if (sel === 'arduino') return testTopics(birimById('mk11-2')).includes(q.t); // kaldırılan konuya verilmiş eski ödevler
     return q.t === sel;
   };
 
@@ -192,7 +192,7 @@ export function renderQuiz(el, params) {
         <div class="chips" id="tp">
           <button class="chip ${sel === 'ders:' + c.id ? 'on' : ''}" data-t="ders:${c.id}">Dersin tamamı</button>
           ${c.ids.map((id) => TOPICS.find((t) => t.id === id)).map((t) => `<button class="chip ${t.id === sel ? 'on' : ''}" data-t="${t.id}">${t.title}</button>`).join('')}
-        </div>` : '<p class="small muted" style="margin-top:0">İki dersin tüm konularından karışık sorular gelir.</p>'}
+        </div>` : '<p class="small muted" style="margin-top:0">Bütün derslerin konularından karışık sorular gelir.</p>'}
         <p class="small muted" id="info"></p>
         <button class="btn block" id="go">Teste başla</button>
       </div>`;
@@ -268,7 +268,7 @@ export function renderQuiz(el, params) {
           <div class="btn-row">${hw ? '<a class="btn" href="#/sinif">Ödevlerime dön</a><button class="btn ghost" id="again">Tekrar çöz</button>'
             : '<button class="btn" id="again">Yeni test</button><button class="btn ghost" id="menu">Konu değiştir</button>'}</div>
         </div>
-        ${isBirim() ? `<h2>Konu konu durumun</h2><div class="list">${birimTopics(birimById(sel.slice(6))).map((id) => {
+        ${isBirim() ? `<h2>Konu konu durumun</h2><div class="list">${testTopics(birimById(sel.slice(6))).map((id) => {
           const n = qs.filter((q) => q.t === id).length, ok = n - wrong.filter((q) => q.t === id).length;
           return n ? `<a class="row-link" href="#/konu/${id}?birim=${sel.slice(6)}"><div><b>${TOPICS.find((t) => t.id === id).title}</b><small>${n} sorudan ${ok} doğru</small></div>
             <span class="badge ${ok === n ? '' : 'bad'}">${ok === n ? 'Tamam' : 'Tekrar et'}</span></a>` : '';

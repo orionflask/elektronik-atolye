@@ -205,6 +205,7 @@ export const KITAP11 = {
         { no: '3.4', title: 'Sensör Uygulamaları', konular: ['sicaklik-nem', 'isik-hareket', 'mesafe'] },
         { no: '3.5', title: 'Elektrik Motor Uygulamaları', konular: ['dc-motor', 'step-motor', 'servo-motor'] },
         { no: '3.6', title: 'Haberleşme Uygulamaları', konular: ['haberlesme', 'bluetooth', 'kizilotesi', 'rfid', 'wifi', 'robot-arac', 'kablosuz', 'ivme', 'cizgi-izleyen'] },
+        { no: 'Genel', title: 'Ek Konular', konular: ['sensorler', 'role', 'motor'], ek: true }, // kitapta yok, birim testine girmez
       ],
       uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
     },
@@ -218,4 +219,6 @@ const BIRIMLER = KITAPLAR.flatMap((k) => k.birimler);
 // Hazır olmayan birimlerin id'si yok; id verilmeden arama hiçbir birimle eşleşmemeli
 export const birimById = (id) => (id ? BIRIMLER.find((b) => b.id === id) : undefined);
 export const birimTopics = (b) => b.bolumler.flatMap((x) => x.konular);
+// Birim testine giren konular: ek konular dışındakiler
+export const testTopics = (b) => b.bolumler.filter((x) => !x.ek).flatMap((x) => x.konular);
 export const birimName = (b) => `${b.no}. Öğrenme Birimi: ${b.title}`;

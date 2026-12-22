@@ -55,7 +55,7 @@ function renderHome(el) {
         <span class="ico copper">${icon(k.id === 'mk11' ? 'chip' : 'book')}</span>
         <div><b>${k.sinif} ${k.title}</b><small>Ders kitabının öğrenme birimleri, kitaptaki sırayla</small></div>
         <span class="chev">›</span></a>`).join('')}
-      ${COURSES.map((c) => {
+      ${COURSES.filter((c) => !c.kitap).map((c) => {
         const done = c.ids.filter((id) => read.includes(id)).length;
         return `<a class="row-link course-link" href="#/konular?ders=${c.id}">
           <span class="ico">${icon(c.id === 'mikro' ? 'chip' : 'book')}</span>

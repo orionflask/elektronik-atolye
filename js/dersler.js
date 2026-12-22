@@ -2,7 +2,7 @@
 import { store } from './util.js';
 import { TOPICS } from './topics.js';
 import { CALCS } from './calc.js';
-import { kitapById, kitapOf, birimById, birimTopics } from './kitap.js';
+import { kitapById, kitapOf, birimById, birimTopics, testTopics } from './kitap.js';
 import { uygOf, foyKey, mountFoy } from './foy.js';
 
 const topic = (id) => TOPICS.find((t) => t.id === id);
@@ -53,7 +53,7 @@ export function renderBirim(el, id) {
       <div class="list">
         ${s.konular.map((tid) => {
           const t = topic(tid);
-          return `<a class="row-link" href="#/konu/${t.id}?birim=${b.id}"><span class="num">${s.no.replace(/\d+\./g, '')}</span>
+          return `<a class="row-link" href="#/konu/${t.id}?birim=${b.id}"><span class="num">${s.ek ? '+' : s.no.replace(/\d+\./g, '')}</span>
             <div><b>${t.title}</b><small>${t.short}</small></div>
             ${read.includes(t.id) ? '<span class="badge">Okundu</span>' : '<span class="chev">›</span>'}</a>`;
         }).join('')}
@@ -77,7 +77,7 @@ export function renderBirim(el, id) {
     </div>` : ''}
     ${b.uygulamalar.length && !b.testYok ? `<h2 class="unit-title"><span>Sınav</span>Birim testi</h2>
     <div class="card">
-      <p style="margin-top:0">Her konudan en az bir soru, toplam <b>${Math.max(15, birimTopics(b).length)} soru</b>. Sonunda hangi konuya dönmen gerektiğini görürsün.</p>
+      <p style="margin-top:0">Her konudan en az bir soru, toplam <b>${Math.max(15, testTopics(b).length)} soru</b>. Sonunda hangi konuya dönmen gerektiğini görürsün.</p>
       <a class="btn block" href="#/test?birim=${b.id}">Birim testini çöz</a>
     </div>` : ''}`;
 }

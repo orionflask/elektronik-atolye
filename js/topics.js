@@ -61,7 +61,7 @@ import { CAP_TOPIC } from './topics-cap.js';
 import { COIL_TOPIC } from './topics-coil.js';
 import { DIODE_TOPIC } from './topics-diode.js';
 import { BJT_TOPIC } from './topics-bjt.js';
-import { birimById, birimTopics } from './kitap.js';
+import { birimById, birimTopics, kitapById } from './kitap.js';
 
 // ---- Küçük devre çizimleri ----
 const zigH = (x, y) => `M${x} ${y} l5 -8 l10 16 l10 -16 l10 16 l10 -16 l10 16 l5 -8`;
@@ -306,12 +306,9 @@ export const COURSES = [
     ],
   },
   {
-    id: 'mikro', title: 'Mikrodenetleyiciler', short: 'Mikrodenetleyiciler',
-    desc: 'Arduino ile programlama, tuş takımı, LCD, sensörler, röle ve motorlar',
-    units: [
-      { title: 'Arduino ile programlama', ids: ['arduino-uno', 'program-yukleme', 'algoritma', 'program-yapisi', 'donguler', 'kosullar', 'dizi-fonksiyon', 'dijital-cikis', 'dijital-giris', 'zaman-ses', 'seri-port', 'analog-giris', 'pwm-cikis', 'dis-kesme', 'eeprom'] },
-      { title: 'Giriş ve çıkış birimleri', ids: ['kutuphane', 'tus-takimi', 'lcd', 'nokia-5110', 'sensorler', 'sicaklik-nem', 'isik-hareket', 'mesafe', 'role', 'motor', 'dc-motor', 'step-motor', 'servo-motor', 'haberlesme', 'bluetooth', 'kizilotesi', 'rfid', 'wifi', 'robot-arac', 'kablosuz', 'ivme', 'cizgi-izleyen'] },
-    ],
+    // Konu listesi ders kitabından gelir, sayfası #/ders/mk11
+    id: 'mikro', title: '11. Sınıf Mikrodenetleyici ve Kodlama', short: 'Mikrodenetleyici', kitap: 'mk11',
+    units: kitapById('mk11').birimler.filter((b) => b.id).map((b) => ({ title: b.title, ids: birimTopics(b) })),
   },
 ];
 COURSES.forEach((c) => { c.ids = c.units.flatMap((u) => u.ids); });
@@ -323,12 +320,14 @@ export const courseOf = (id) => COURSES.find((c) => c.ids.includes(id));
 const unitOf = (c, id) => c.units.find((u) => u.ids.includes(id));
 
 function currentCourse(params) {
-  const c = COURSES.find((x) => x.id === params?.ders) || COURSES.find((x) => x.id === store.get('course', '')) || COURSES[0];
+  const c = COURSES.find((x) => x.id === params?.ders) || COURSES.find((x) => x.id === store.get('course', '') && !x.kitap) || COURSES[0];
   store.set('course', c.id);
   return c;
 }
 
 export function renderTopicList(el, params = {}) {
+  const kt = COURSES.find((x) => x.id === params.ders)?.kitap;
+  if (kt) { location.replace(`#/ders/${kt}`); return; } // bu dersin konuları kitap sayfasında
   const read = store.get('readTopics', []);
   const c = currentCourse(params);
   const done = c.ids.filter((id) => read.includes(id)).length;
@@ -358,6 +357,8 @@ export function renderTopicList(el, params = {}) {
       </div>`).join('')}
     <p style="margin-top:16px"><a class="btn ghost block" href="#/test?ders=${c.id}">${c.short}: tüm dersten test çöz</a></p>`;
   $$('#cs button', el).forEach((b) => b.addEventListener('click', () => {
+    const kt = COURSES.find((x) => x.id === b.dataset.c).kitap;
+    if (kt) { location.hash = `#/ders/${kt}`; return; }
     store.set('course', b.dataset.c);
     renderTopicList(el, { ders: b.dataset.c });
   }));
@@ -369,17 +370,18 @@ export function renderTopic(el, id, params = {}) {
   if (!t) { renderTopicList(el); return; }
   const c = courseOf(id);
   const u = unitOf(c, id);
-  const b = birimById(params.birim);
+  const b = birimById(params.birim) || (c.kitap && kitapById(c.kitap).birimler.find((x) => x.id && birimTopics(x).includes(id)));
   const seq = b && birimTopics(b).includes(id) ? birimTopics(b) : null;
   const k = (seq || c.ids).indexOf(id);
-  const next = byId[(seq || c.ids)[k + 1]];
   const q = seq ? `?birim=${b.id}` : '';
-  const sec = seq && b.bolumler.find((s) => s.konular.includes(id));
+  const secOf = (x) => seq && b.bolumler.find((s) => s.konular.includes(x)), sec = secOf(id);
+  let next = byId[(seq || c.ids)[k + 1]];
+  if (next && !sec?.ek && secOf(next.id)?.ek) next = null; // kitap konuları bitince uygulamalara geçilir
   if (!seq) store.set('course', c.id);
   el.innerHTML = `
     ${seq ? `<a class="back" href="#/birim/${b.id}">← ${b.no}. Öğrenme Birimi</a>` : `<a class="back" href="#/konular?ders=${c.id}">← ${c.short}</a>`}
     <article class="card fade-in">
-      <div class="eyebrow">${seq ? `${b.no}. Öğrenme Birimi · ${sec.no} ${sec.title}` : `${c.short} · ${c.units.indexOf(u) + 1}. Ünite · Konu ${k + 1} / ${c.ids.length}`}</div>
+      <div class="eyebrow">${seq ? `${b.no}. Öğrenme Birimi · ${sec.ek ? '' : `${sec.no} `}${sec.title}` : `${c.short} · ${c.units.indexOf(u) + 1}. Ünite · Konu ${k + 1} / ${c.ids.length}`}</div>
       <h1>${t.title}</h1>
       ${t.html}
     </article>
