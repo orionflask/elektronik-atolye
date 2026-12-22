@@ -237,23 +237,27 @@ const KUL = {
 const kulFig = (o, a, b) => {
   const K = KP[o.k], y = K.f(a, b), m = K.bir ? 60 : 96, u = ucu(o.k);
   const kutu = (g, d, v, c) => `${tw(8, c - 36, `${g.toUpperCase()} · ${d[3]}`, 14, BL, 'start')}<g class="hsw" data-in="${g}" role="button" tabindex="0" aria-pressed="${!!v}" aria-label="${d[3]}: ${d[1 + v]}, ${v}" style="cursor:pointer"><rect x="6" y="${c - 29}" width="138" height="58" rx="10" fill="${v ? ON : '#fff'}" stroke="${v ? OR : INK}" stroke-width="2.5"/>${tw(18, c + 6, d[1 + v], 16, INK, 'start')}${tw(128, c + 7, v, 20, v ? OR : INK)}</g>`;
-  const tel = K.bir ? line(`M145 ${m}H180`, RK(a), 4) : line(`M145 52H162V${m - 11}H182`, RK(a), 4) + line(`M145 142H162V${m + 11}H182`, RK(b), 4);
+  const tel = K.bir ? line(`M145 ${m}H180`, RK(a), 4) : line(`M145 52H157V${m - 11}H182`, RK(a), 4) + line(`M145 142H157V${m + 11}H182`, RK(b), 4);
   return pic(320, K.bir ? 108 : 178, `${tel}${line(`M${176 + u} ${m}H264`, RK(y), 4)}<g transform="translate(178 ${m})">${govde(o.k)}</g>${K.bir ? kutu('a', o.A, a, m) : kutu('a', o.A, a, 52) + kutu('b', o.B, b, 142)}${LED(280, m, y, o.Y[0])}${tw(280, m + 38, o.Y[1 + y], 16, INK)}`, `${K.ad} kapısı. ${o.A[3]}: ${o.A[1 + a]}. ${K.bir ? '' : `${o.B[3]}: ${o.B[1 + b]}. `}${o.Y[0]}: ${o.Y[1 + y]}`);
 };
+// Günlük hayattan örnekler: T tablosundan düğmeli çizim, açıklama ve sözlü doğruluk tablosu kurar
+function kulKur(U, T) {
+  const u = { i: Object.keys(T)[0], a: 1, b: 0 };
+  const kullan = (f) => {
+    const o = T[u.i], bir = KP[o.k].bir, y = KP[o.k].f(u.a, u.b), D = bir ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]], no = bir ? u.a : u.a * 2 + u.b;
+    U.innerHTML = `${chips('i', Object.entries(T).map(([k, v]) => [k, v.ad]), u.i)}<p>${o.is}</p><p class="small muted"><b>A:</b> ${o.A[0]}${bir ? '' : `, <b>B:</b> ${o.B[0]}`}</p>${fig(kulFig(o, u.a, u.b))}<p class="small muted center" style="margin:6px 0">Kutulara dokun, durumu değiştir.</p><p aria-live="polite">${o.d[no]}</p><h3>Bütün durumlar</h3><table class="tbl"><tr><th>${o.A[3]}</th>${bir ? '' : `<th>${o.B[3]}</th>`}<th>${o.Y[0]}</th></tr>${D.map((x, n) => `<tr class="${n === no ? 'hl' : ''}"><td>${o.A[1 + x[0]]} (${x[0]})</td>${bir ? '' : `<td>${o.B[1 + x[1]]} (${x[1]})</td>`}<td><b>${o.Y[1 + KP[o.k].f(...x)]} (${KP[o.k].f(...x)})</b></td></tr>`).join('')}</table><div class="tip"><b>Neden ${kA(o.k)}?</b>${o.n}</div>`;
+    $$('[data-i]', U).forEach((x) => x.addEventListener('click', () => { u.i = x.dataset.i; kullan(`[data-i="${u.i}"]`); }));
+    $$('[data-in]', U).forEach((x) => { const g = x.dataset.in, cevir = (tus) => { u[g] ^= 1; kullan(tus && `[data-in="${g}"]`); }; x.addEventListener('click', () => cevir()); x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cevir(1); } }); });
+    if (f) $(f, U).focus({ preventScroll: true });
+  };
+  kullan();
+}
 export const KAPI_TOPIC = {
   id: 'lojik', title: 'Lojik Kapılar', short: 'DEĞİL, VE, VEYA, TAMPON ve doğruluk tabloları',
   html: tabs([['den', 'Dene'], ['kul', 'Kullan'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'lk'),
   mount: (el) => {
     kapiDene($('#lkden', el), K1, '<p><b>Lojik kapı</b>, girişindeki 0 ve 1’lere bakıp çıkışını 0 ya da 1 yapan devredir.</p>');
-    const U = $('#lkkul', el), u = { i: 'alarm', a: 1, b: 0 };
-    const kullan = (f) => {
-      const o = KUL[u.i], bir = KP[o.k].bir, y = KP[o.k].f(u.a, u.b), D = bir ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]], no = bir ? u.a : u.a * 2 + u.b;
-      U.innerHTML = `${chips('i', Object.entries(KUL).map(([k, v]) => [k, v.ad]), u.i)}<p>${o.is}</p><p class="small muted"><b>A:</b> ${o.A[0]}${bir ? '' : `, <b>B:</b> ${o.B[0]}`}</p>${fig(kulFig(o, u.a, u.b))}<p class="small muted center" style="margin:6px 0">Kutulara dokun, durumu değiştir.</p><p aria-live="polite">${o.d[no]}</p><h3>Bütün durumlar</h3><table class="tbl"><tr><th>${o.A[3]}</th>${bir ? '' : `<th>${o.B[3]}</th>`}<th>${o.Y[0]}</th></tr>${D.map((x, n) => `<tr class="${n === no ? 'hl' : ''}"><td>${o.A[1 + x[0]]} (${x[0]})</td>${bir ? '' : `<td>${o.B[1 + x[1]]} (${x[1]})</td>`}<td><b>${o.Y[1 + KP[o.k].f(...x)]} (${KP[o.k].f(...x)})</b></td></tr>`).join('')}</table><div class="tip"><b>Neden ${kA(o.k)}?</b>${o.n}</div>`;
-      $$('[data-i]', U).forEach((x) => x.addEventListener('click', () => { u.i = x.dataset.i; kullan(`[data-i="${u.i}"]`); }));
-      $$('[data-in]', U).forEach((x) => { const g = x.dataset.in, cevir = (tus) => { u[g] ^= 1; kullan(tus && `[data-in="${g}"]`); }; x.addEventListener('click', () => cevir()); x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cevir(1); } }); });
-      if (f) $(f, U).focus({ preventScroll: true });
-    };
-    kullan();
+    kulKur($('#lkkul', el), KUL);
     $('#lkkul', el).insertAdjacentHTML('afterend', `<h3>Doğruluk tablosu</h3><p>Girişlerin <b>bütün</b> durumlarını ve çıkışı gösterir.</p>${rows([['1 giriş', '2 satır'], ['2 giriş', '4 satır'], ['3 giriş', '8 satır'], ['n giriş', '2ⁿ satır', 1]])}${more('Tampon ne işe yarar?', '<p>Çıkışı girişiyle aynıdır ama daha çok akım verebilir. Mikrodenetleyici ile röle ya da LED dizisi arasına konur.</p>')}`);
     gunluk($('#lkorn', el), G1, kapiMk(K1), ['and']);
     mountMcq($('#lksoru', el), k1Next); mountTabs(el);
@@ -344,16 +348,26 @@ const k3Next = deckOf(() => [...kSoru(K3), ...G3.map(([q, k, e]) => () => [`${q}
   () => ['ÖZEL VEYA’nın bir girişi hep 1 yapılırsa ne olur?', 'Öbür girişi tersler', ['Çıkış hep 1 olur', 'Çıkış hep 0 olur', 'Öbür girişi aynen verir'], '0 ⊕ 1 = 1, 1 ⊕ 1 = 0. DEĞİL kapısı gibi çalışır.'],
   () => ['Hangisi ÖZEL VEYA kapısının işaretidir?', '⊕', ['·', '+', '×'], '· VE, + VEYA işaretidir.'],
   () => { const a = rnd(0, 1), b = rnd(0, 1); return [`Yarım toplayıcıya A = ${a}, B = ${b} verildi. Toplam ve elde kaçtır?`, `Toplam ${a ^ b}, elde ${a & b}`, [[0, 0], [1, 0], [0, 1], [1, 1]].filter(([x, y]) => x !== (a ^ b) || y !== (a & b)).map(([x, y]) => `Toplam ${x}, elde ${y}`), 'Toplam ÖZEL VEYA’dan, elde VE’den çıkar.']; }]);
+const KUL3 = {
+  merdiven: { ad: 'Merdiven lambası', k: 'xor', is: 'Merdivenin altında ve üstünde birer anahtar var. Lambayı alttan yakıp üstten söndürebilmelisin. Hangi anahtarın yeri değişirse değişsin, lamba da durum değiştirmeli.', A: ['alt kattaki anahtar', 'Solda', 'Sağda', 'Alt kat'], B: ['üst kattaki anahtar', 'Solda', 'Sağda', 'Üst kat'], Y: ['Lamba', 'Yanmaz', 'Yanar'],
+    d: ['İki anahtar da solda. Konumları aynı, lamba yanmaz.', 'Üst kattaki anahtar sağda, alttaki solda. Konumları farklı, lamba yanar.', 'Alt kattaki anahtar sağda, üstteki solda. Konumları farklı, lamba yanar.', 'İki anahtar da sağda. Konumları aynı, lamba yanmaz.'], n: 'Lamba, anahtarların konumu <b class="in">farklıyken</b> yanar. VEYA KAPISI kullansaydık iki anahtar da sağdayken lamba yanık kalırdı, tek anahtarla söndüremezdin.' },
+  kilit: { ad: 'Dijital kilit', k: 'xnor', is: 'Dijital kilit, şifreyi 0 ve 1’lerle saklar. Tuşlara basınca girilen bit, kayıtlı bitle karşılaştırılır. İkisi aynıysa kilit açılır.', A: ['hafızadaki şifre biti', 'Sıfır', 'Bir', 'Kayıtlı bit'], B: ['tuşlardan gelen bit', 'Sıfır', 'Bir', 'Girilen bit'], Y: ['Kilit', 'Açılmaz', 'Açılır'],
+    d: ['Kayıtlı bit 0, girilen bit de 0. Aynılar, kilit açılır.', 'Kayıtlı bit 0 ama 1 girildi. Şifre yanlış, kilit açılmaz.', 'Kayıtlı bit 1 ama 0 girildi. Şifre yanlış, kilit açılmaz.', 'Kayıtlı bit 1, girilen bit de 1. Aynılar, kilit açılır.'], n: 'Bu kapı girişler <b class="in">aynıyken</b> 1 verir. VE KAPISI olmazdı, çünkü o 0 – 0 eşitliğinde 1 vermez. Gerçek kilitte her bit için bir kapı bulunur.' },
+  hata: { ad: 'Hata bulma', k: 'xor', is: 'Bir bit uzun bir kabloyla karşıya gönderiliyor. Yolda gürültü karışırsa 0, 1’e ya da 1, 0’a dönebilir. Gönderilen bit ile alınan bit karşılaştırılıp hata bulunur.', A: ['yola çıkan bit', 'Sıfır', 'Bir', 'Gönderilen'], B: ['karşıya ulaşan bit', 'Sıfır', 'Bir', 'Alınan'], Y: ['Hata', 'Yok', 'Var'],
+    d: ['0 gönderildi, 0 alındı. Bit bozulmamış, hata yok.', '0 gönderildi ama 1 alındı. Bit yolda bozulmuş, hata var.', '1 gönderildi ama 0 alındı. Bit yolda bozulmuş, hata var.', '1 gönderildi, 1 alındı. Bit bozulmamış, hata yok.'], n: 'Aradığımız şey <b class="in">farktır</b>. ÖZEL VEYA KAPISI yalnız girişler birbirinden farklıyken 1 verir, hatayı hemen gösterir.' },
+};
 export const XOR_TOPIC = {
   id: 'ozel-veya', title: 'ÖZEL VEYA Kapıları', short: 'Aynı mı, farklı mı? XOR ve XNOR',
   html: tabs([['den', 'Dene'], ['kul', 'Kullan'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'xr'),
   mount: (el) => {
     kapiDene($('#xrden', el), K3, '<p>Bu iki kapı girişlerin <b>aynı mı, farklı mı</b> olduğuna bakar.</p>');
     $('#xrden', el).insertAdjacentHTML('afterend', '<div class="tip"><b>Tanıdık geldi mi?</b>Anahtarlı devre, merdivendeki <b class="in">vavien</b> tesisatıdır. İki anahtardan biri değişince lamba da değişir.</div>');
-    const B = $('#xrkul', el), s = { A: 1, B: 1 };
-    const go = () => { const t0 = s.A ^ s.B, c = s.A & s.B; B.innerHTML = `<p>İki biti toplayan devreye <b>yarım toplayıcı</b> denir. ÖZEL VEYA <b>toplamı</b>, VE <b>eldeyi</b> verir.</p>${fig(toplFig(s.A, s.B, 1))}<p class="small muted center" style="margin:6px 0">Girişe dokun.</p>${rows([['İşlem', `${s.A} + ${s.B}`], ['Elde ve toplam', `${c}${t0}`, 1], ['Onlukta', s.A + s.B]])}`; dokun(B, s, go); };
+    $('#xrkul', el).innerHTML = '<div></div><h3>Yarım toplayıcı</h3><div></div>';
+    kulKur($('#xrkul > div', el), KUL3);
+    const B = $('#xrkul > div:last-child', el), s = { A: 1, B: 1 };
+    const go = () => { const t0 = s.A ^ s.B, c = s.A & s.B; B.innerHTML = `<p>İki biti toplayan devreye <b>yarım toplayıcı</b> denir. ÖZEL VEYA KAPISI <b>toplamı</b>, VE KAPISI <b>eldeyi</b> verir.</p>${fig(toplFig(s.A, s.B, 1))}<p class="small muted center" style="margin:6px 0">Girişe dokun.</p>${rows([['İşlem', `${s.A} + ${s.B}`], ['Elde ve toplam', `${c}${t0}`, 1], ['Onlukta', s.A + s.B]])}`; dokun(B, s, go); };
     go();
-    B.insertAdjacentHTML('afterend', `${rows([['ÖZEL VEYA', 'Farkı bulur: hata, vavien, toplama'], ['ÖZEL VEYA DEĞİL', 'Eşitliği bulur: karşılaştırma']])}${more('4077 yerine 74266', '<p>74266 entegresinde de dört ÖZEL VEYA DEĞİL kapısı vardır ve bacakları aynıdır. Ama çıkışı tek başına 1 veremez. Çıkışla +5 V arasına <b>pull-up</b> direnci bağlanır.</p>')}`);
+    B.insertAdjacentHTML('afterend', `${rows([['ÖZEL VEYA KAPISI', 'Farkı bulur: hata, vavien, toplama'], ['ÖZEL VEYA DEĞİL KAPISI', 'Eşitliği bulur: karşılaştırma']])}${more('4077 yerine 74266', '<p>74266 entegresinde de dört ÖZEL VEYA DEĞİL kapısı vardır ve bacakları aynıdır. Ama çıkışı tek başına 1 veremez. Çıkışla +5 V arasına <b>pull-up</b> direnci bağlanır.</p>')}`);
     gunluk($('#xrorn', el), G3, kapiMk(K3), ['xor']);
     mountMcq($('#xrsoru', el), k3Next); mountTabs(el);
   },
