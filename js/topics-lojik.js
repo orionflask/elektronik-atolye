@@ -69,7 +69,7 @@ const anahCiz = (k, a, b, Y) => {
   const tek = (x, on, ad) => `${dg(x, T)}${dg(x, B)}${w(`M${x} ${T}V${Y - 14}M${x} ${Y + 18}V${B}`)}${dik(x, Y - 14, on, ad)}`;
   return `${ust}${gnd.replace('H270', 'H250')}${tek(x2 ? 140 : 160, a, 'A')}${x2 ? tek(x2, b, 'B') : ''}${lam}`;
 };
-const kA = (k) => `${KP[k].ad} KAPISI`;
+export const kA = (k) => `${KP[k].ad} KAPISI`;
 const ANAC = {
   and: 'İki anahtar <b>seri</b>. Lamba, ikisi de kapanınca yanar.', or: 'İki anahtar <b>paralel</b>. Biri kapanınca lamba yanar.', buf: 'Anahtar kapanınca lamba yanar, açılınca söner.',
   not: 'Anahtar kapanınca akım lambadan değil <b>anahtardan</b> geçer, lamba söner.', nand: 'İki anahtar da kapanınca lambanın iki ucu birleşir, lamba söner.', nor: 'Anahtarlardan biri kapanınca lambanın iki ucu birleşir, lamba söner.',
@@ -267,7 +267,7 @@ export const KAPI_TOPIC = {
 /* ===================== İfade ağacı ===================== */
 // Düğüm: 'A' ya da [kapı, giriş...]
 export const degH = (d, v) => (typeof d === 'string' ? v[d] : KP[d[0]].f(...d.slice(1).map((x) => degH(x, v))));
-const harf = (d) => (typeof d === 'string' ? [d] : [...new Set(d.slice(1).flatMap(harf))].sort());
+export const harf = (d) => (typeof d === 'string' ? [d] : [...new Set(d.slice(1).flatMap(harf))].sort());
 export const ifade = (d, ust) => {
   if (typeof d === 'string') return d;
   const [k, ...g] = d, i = { and: ' · ', nand: ' · ', or: ' + ', nor: ' + ', xor: ' ⊕ ', xnor: ' ⊕ ' }[k];
@@ -276,7 +276,7 @@ export const ifade = (d, ust) => {
   const s = g.map((x) => ifade(x, i)).join(i);
   return KP[k].yuv ? ov(s) : ust && !(ust === ' + ' && k === 'and') ? `(${s})` : s;
 };
-const satirlar = (hs) => Array.from({ length: 2 ** hs.length }, (_, n) => Object.fromEntries(hs.map((h, i) => [h, (n >> (hs.length - 1 - i)) & 1])));
+export const satirlar = (hs) => Array.from({ length: 2 ** hs.length }, (_, n) => Object.fromEntries(hs.map((h, i) => [h, (n >> (hs.length - 1 - i)) & 1])));
 const imza = (d, hs) => satirlar(hs).map((v) => degH(d, v)).join('');
 const derin = (d) => (typeof d === 'string' ? 0 : 1 + Math.max(...d.slice(1).map(derin)));
 // Kapıları işlem sırasıyla listeler (içten dışa)
@@ -424,7 +424,7 @@ const yazNe = (g) => {
 // Seçilen girişlerle kapı kapı hesap
 const hesap = (d, v) => { const G = kapilar(d); return rows(G.map((g, j) => [`${j + 1}. kapı: ${KP[g[0]].ad}`, `<span style="white-space:nowrap">${g.slice(1).map((x) => degH(x, v)).join(' ve ')} → ${degH(g, v)}</span>`, j === G.length - 1 ? 1 : 0])); };
 // Kullan: A, B, C [ne olduğu, 0 hâli, 1 hâli, kısa adı], Y [adı, 0 hâli, 1 hâli], c: cümleden ifadeye, n: durum açıklaması
-const KULD = {
+export const KULD = {
   alarm: { ad: 'Panik butonlu alarm', d: ['or', ['and', 'A', 'B'], 'C'], is: 'Alarm kuruluyken kapı açılırsa alarm çalmalı. Ayrıca bir panik butonu var. Ona basılınca alarm her durumda çalmalı.', G: { A: ['kapıdaki sensör', 'Kapalı', 'Açık', 'Kapı'], B: ['alarm kurma anahtarı', 'Kurulu değil', 'Kurulu', 'Sistem'], C: ['panik butonu', 'Boşta', 'Basılı', 'Buton'] }, Y: ['Alarm', 'Çalmaz', 'Çalar'],
     c: [['Kapı açık <b>ve</b> sistem kurulu', 'A · B'], ['<b>ya da</b> panik butonu basılı', '+ C']],
     n: (v) => (v.C ? `Panik butonuna basıldı. ${v.A && v.B ? 'Zaten kurulu sistemde kapı da açık.' : 'Kapıya ve sisteme bakılmaz.'} Alarm çalar.` : v.A && v.B ? 'Sistem kurulu ve kapı açıldı. Alarm çalar.' : v.A ? 'Kapı açık ama sistem kurulu değil, butona da basılmadı. Alarm çalmaz.' : v.B ? 'Sistem kurulu ama kapı kapalı, butona da basılmadı. Alarm çalmaz.' : 'Kapı kapalı, sistem kurulu değil, butona da basılmadı. Alarm çalmaz.') },

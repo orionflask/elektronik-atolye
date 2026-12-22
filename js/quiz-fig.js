@@ -34,6 +34,7 @@ import { nokFig } from './topics-nokia.js';
 import { hFig, l298, bobFig, stPin, svFig, svPin } from './topics-mot.js';
 import { nodFig, webFig, SAY, harFig, drvFig } from './topics-wifi.js';
 import { chipFig, sevFig, aktFig, kapiFig, semFig, devreFig } from './topics-lojik.js';
+import { DB, parcalar, sema, tahta, ARIZA } from './topics-lojikbb.js';
 import { bitFig as ikiFig, grupFig, acFig, islFig, bolFig as bol2Fig } from './topics-sayi.js';
 import { nrfPin, verFig, turFig as radFig, mpuPin, egFig, qtrFig, qtrPin, yansiFig } from './topics-kabl.js';
 import { turFig, sigFig as uartFig, bolFig, irFig, rfFig, rfPin } from './topics-hab.js';
@@ -689,5 +690,10 @@ export const QF = [
   { t: 'lojik-devre', q: 'A = 1, B = 0, C = 1. Çıkış kaçtır?', f: () => devreFig(['or', ['and', 'A', 'B'], 'C']), a: ['1', '0', 'Belirsiz', '2'], e: '1 · 0 = 0, 0 + 1 = 1.' },
   { t: 'lojik-devre', q: 'A = 1, B = 1, C = 0. Çıkış kaçtır?', f: () => devreFig(['and', ['or', 'A', 'B'], 'C']), a: ['0', '1', 'Belirsiz', '2'], e: '1 + 1 = 1, 1 · 0 = 0.' },
   { t: 'lojik-devre', q: 'A · B + C ifadesi kaç kapıyla kurulur?', a: ['2', '1', '3', '4'], e: 'Bir VE, bir VEYA kapısı yeter.' },
+  { t: 'lojik-bb', q: 'Lojik entegre breadboardda nereye takılır?', a: ['Orta oluğun üstüne', 'Besleme hattına', 'Yalnız üst yarıya', 'Yalnız alt yarıya'], e: 'Oluk sayesinde karşılıklı bacaklar birbirine bağlanmaz.' },
+  { t: 'lojik-bb', q: 'Sarı parlayan tel hangi bacağa gider?', f: () => { const P = parcalar(DB.alarm); return sema(DB.alarm, P, P.find((x) => x.id === 'M').s); }, a: ['7432, 1. bacak', '7432, 3. bacak', '7408, 1. bacak', '7432, 14. bacak'], e: '7408’in çıkışı (3), 7432’nin girişine (1) bağlanır.' },
+  { t: 'lojik-bb', q: 'A = 1, B = 1. LED yanmıyor. Hata nedir?', f: () => tahta(ARIZA[0].P(), { v: { A: 1, B: 1 }, ad: 'Arızalı devre' }), a: ['14. bacağın kablosu yok', 'LED ters takılmış', 'B’nin kablosu yok', 'Entegre ters takılmış'], e: '14. bacak +5 V hattına bağlanmamış.' },
+  { t: 'lojik-bb', q: '74LS08 ile kurulan VE devresinde B anahtarı hiçbir şeyi değiştirmiyor. En olası neden nedir?', a: ['B girişi boşta kalmış', 'LED ters takılmış', 'Besleme bağlanmamış', 'Direnç çok büyük'], e: '74LS serisinde boş giriş 1 gibi davranır, çıkış yalnız A’yı izler.' },
+  { t: 'lojik-bb', q: 'LED yanmayan bir lojik devrede önce ne kontrol edilir?', a: ['14. ve 7. bacaktaki besleme', 'LED’in rengi', 'Kabloların uzunluğu', 'Boş kapıların çıkışları'], e: 'Beslemesi olmayan entegre hiçbir şey yapmaz.' },
   { t: 'lojik-devre', q: 'Lojik ifadede harfin üstündeki çizgi ne demektir?', a: ['DEĞİL', 'VE', 'VEYA', 'ÖZEL VEYA'], e: 'O girişin tersi alınır.' },
 ];
