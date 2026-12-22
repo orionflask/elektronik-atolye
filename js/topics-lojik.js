@@ -233,6 +233,13 @@ const KUL = {
   gece: { ad: 'Gece lambası', k: 'not', is: 'Hava kararınca lamba kendiliğinden yansın istiyoruz. Ama ışık sensörü ters çalışıyor: hava <b>aydınlıkken 1</b>, <b>karanlıkken 0</b> veriyor.', A: ['ışık sensörü', 'Karanlık', 'Aydınlık', 'Hava'], Y: ['Lamba', 'Yanmaz', 'Yanar'],
     d: ['Hava karanlık, sensör 0 verdi. DEĞİL KAPISI bunu 1 yaptı, lamba yanar.', 'Hava aydınlık, sensör 1 verdi. DEĞİL KAPISI bunu 0 yaptı, lamba yanmaz.'], n: 'Sensörü lambaya doğrudan bağlasaydık lamba gündüz yanar, gece sönerdi. DEĞİL KAPISI sinyali <b class="in">tersine çevirir</b>.' },
 };
+// Girişleri düğme olan çizim: kutuda durum adı ve 0/1 yazar
+const kulFig = (o, a, b) => {
+  const K = KP[o.k], y = K.f(a, b), m = K.bir ? 60 : 96, u = ucu(o.k);
+  const kutu = (g, d, v, c) => `${tw(8, c - 36, `${g.toUpperCase()} · ${d[3]}`, 14, BL, 'start')}<g class="hsw" data-in="${g}" role="button" tabindex="0" aria-pressed="${!!v}" aria-label="${d[3]}: ${d[1 + v]}, ${v}" style="cursor:pointer"><rect x="6" y="${c - 29}" width="138" height="58" rx="10" fill="${v ? ON : '#fff'}" stroke="${v ? OR : INK}" stroke-width="2.5"/>${tw(18, c + 6, d[1 + v], 16, INK, 'start')}${tw(128, c + 7, v, 20, v ? OR : INK)}</g>`;
+  const tel = K.bir ? line(`M145 ${m}H180`, RK(a), 4) : line(`M145 52H162V${m - 11}H182`, RK(a), 4) + line(`M145 142H162V${m + 11}H182`, RK(b), 4);
+  return pic(320, K.bir ? 108 : 178, `${tel}${line(`M${176 + u} ${m}H264`, RK(y), 4)}<g transform="translate(178 ${m})">${govde(o.k)}</g>${K.bir ? kutu('a', o.A, a, m) : kutu('a', o.A, a, 52) + kutu('b', o.B, b, 142)}${LED(280, m, y, o.Y[0])}${tw(280, m + 38, o.Y[1 + y], 16, INK)}`, `${K.ad} kapısı. ${o.A[3]}: ${o.A[1 + a]}. ${K.bir ? '' : `${o.B[3]}: ${o.B[1 + b]}. `}${o.Y[0]}: ${o.Y[1 + y]}`);
+};
 export const KAPI_TOPIC = {
   id: 'lojik', title: 'Lojik Kapılar', short: 'DEĞİL, VE, VEYA, TAMPON ve doğruluk tabloları',
   html: tabs([['den', 'Dene'], ['kul', 'Kullan'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'lk'),
@@ -241,8 +248,9 @@ export const KAPI_TOPIC = {
     const U = $('#lkkul', el), u = { i: 'alarm', a: 1, b: 0 };
     const kullan = (f) => {
       const o = KUL[u.i], bir = KP[o.k].bir, y = KP[o.k].f(u.a, u.b), D = bir ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]], no = bir ? u.a : u.a * 2 + u.b;
-      U.innerHTML = `${chips('i', Object.entries(KUL).map(([k, v]) => [k, v.ad]), u.i)}<p>${o.is}</p><p class="small muted" style="margin:10px 0 4px"><b>A girişi:</b> ${o.A[0]}</p>${chips('a', [[0, `${o.A[1]} (0)`], [1, `${o.A[2]} (1)`]], u.a)}${bir ? '' : `<p class="small muted" style="margin:10px 0 4px"><b>B girişi:</b> ${o.B[0]}</p>${chips('b', [[0, `${o.B[1]} (0)`], [1, `${o.B[2]} (1)`]], u.b)}`}${fig(kapiFig(o.k, u.a, u.b))}${rows([[o.Y[0], `${o.Y[1 + y]} (${y})`, 1]])}<p aria-live="polite">${o.d[no]}</p><h3>Bütün durumlar</h3><table class="tbl"><tr><th>${o.A[3]}</th>${bir ? '' : `<th>${o.B[3]}</th>`}<th>${o.Y[0]}</th></tr>${D.map((x, n) => `<tr class="${n === no ? 'hl' : ''}"><td>${o.A[1 + x[0]]} (${x[0]})</td>${bir ? '' : `<td>${o.B[1 + x[1]]} (${x[1]})</td>`}<td><b>${o.Y[1 + KP[o.k].f(...x)]} (${KP[o.k].f(...x)})</b></td></tr>`).join('')}</table><div class="tip"><b>Neden ${kA(o.k)}?</b>${o.n}</div>`;
-      for (const g of ['i', 'a', 'b']) $$(`[data-${g}]`, U).forEach((x) => x.addEventListener('click', () => { u[g] = g === 'i' ? x.dataset.i : +x.dataset[g]; kullan(`[data-${g}="${u[g]}"]`); }));
+      U.innerHTML = `${chips('i', Object.entries(KUL).map(([k, v]) => [k, v.ad]), u.i)}<p>${o.is}</p><p class="small muted"><b>A:</b> ${o.A[0]}${bir ? '' : `, <b>B:</b> ${o.B[0]}`}</p>${fig(kulFig(o, u.a, u.b))}<p class="small muted center" style="margin:6px 0">Kutulara dokun, durumu değiştir.</p><p aria-live="polite">${o.d[no]}</p><h3>Bütün durumlar</h3><table class="tbl"><tr><th>${o.A[3]}</th>${bir ? '' : `<th>${o.B[3]}</th>`}<th>${o.Y[0]}</th></tr>${D.map((x, n) => `<tr class="${n === no ? 'hl' : ''}"><td>${o.A[1 + x[0]]} (${x[0]})</td>${bir ? '' : `<td>${o.B[1 + x[1]]} (${x[1]})</td>`}<td><b>${o.Y[1 + KP[o.k].f(...x)]} (${KP[o.k].f(...x)})</b></td></tr>`).join('')}</table><div class="tip"><b>Neden ${kA(o.k)}?</b>${o.n}</div>`;
+      $$('[data-i]', U).forEach((x) => x.addEventListener('click', () => { u.i = x.dataset.i; kullan(`[data-i="${u.i}"]`); }));
+      $$('[data-in]', U).forEach((x) => { const g = x.dataset.in, cevir = (tus) => { u[g] ^= 1; kullan(tus && `[data-in="${g}"]`); }; x.addEventListener('click', () => cevir()); x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cevir(1); } }); });
       if (f) $(f, U).focus({ preventScroll: true });
     };
     kullan();
