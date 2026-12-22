@@ -5,6 +5,7 @@ import { chips, rows, nb } from './topics-diode.js';
 import { pic, t, line, joint, INK, CU } from './topics-solder.js';
 import { BOARD, at, card } from './topics-pcb.js';
 import { face, PADS, mountSteps, white } from './topics-etch.js';
+import { mountKart } from './topics-kart.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const SILVER = '#b9c1c5';
@@ -118,16 +119,17 @@ function nextQ() {
 }
 
 export const ASM_TOPIC = {
-  id: 'montaj', title: 'Montaj ve Test', short: 'Delme, eleman takma, enerji verme, arıza bulma',
+  id: 'montaj', title: 'Montaj ve Test', short: 'Delme, eleman takma, arıza bulma, kendi kartını yapma',
   html: `
-    <div class="seg bb-tabs dy-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tak">Tak</button><button role="tab" data-t="test">Test</button><button role="tab" data-t="ariza">Arıza</button><button role="tab" data-t="soru">Alıştırma</button>
+    <div class="seg bb-tabs dy-tabs rc-tabs" role="tablist" aria-label="Sayfa bölümleri">
+      <button role="tab" data-t="tak">Tak</button><button role="tab" data-t="test">Test</button><button role="tab" data-t="ariza">Arıza</button><button role="tab" data-t="yap">Yap</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tak">${TAK}</section>
     <section data-p="test"><div id="asB"></div></section>
     <section data-p="ariza"><div id="asC"></div></section>
+    <section data-p="yap"><div id="asK"></div></section>
     <section data-p="soru"><div id="asQ"></div></section>`,
-  mount: (el) => { mountSteps($('#asA', el), PUT); mountSteps($('#asB', el), TEST); mountFault($('#asC', el)); mountMcq($('#asQ', el), nextQ); mountTabs(el); },
+  mount: (el) => { mountSteps($('#asA', el), PUT); mountSteps($('#asB', el), TEST); mountFault($('#asC', el)); mountKart($('#asK', el)); mountMcq($('#asQ', el), nextQ); mountTabs(el); },
 };
 
 // Test soruları da kullanır
