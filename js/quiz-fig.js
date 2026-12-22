@@ -36,6 +36,8 @@ import { nodFig, webFig, SAY, harFig, drvFig } from './topics-wifi.js';
 import { chipFig, sevFig, aktFig, kapiFig, semFig, devreFig } from './topics-lojik.js';
 import { harita, terim, topla, tabloFig } from './topics-karno.js';
 import { gosFig, S47 } from './topics-yedi.js';
+import { tutSema, bolSema } from './topics-flip.js';
+import { zincir90 } from './topics-sayici.js';
 import { DB, parcalar, sema, tahta, ARIZA } from './topics-lojikbb.js';
 import { bitFig as ikiFig, grupFig, acFig, islFig, bolFig as bol2Fig } from './topics-sayi.js';
 import { nrfPin, verFig, turFig as radFig, mpuPin, egFig, qtrFig, qtrPin, yansiFig } from './topics-kabl.js';
@@ -692,6 +694,22 @@ export const QF = [
   { t: 'lojik-devre', q: 'A = 1, B = 0, C = 1. Çıkış kaçtır?', f: () => devreFig(['or', ['and', 'A', 'B'], 'C']), a: ['1', '0', 'Belirsiz', '2'], e: '1 · 0 = 0, 0 + 1 = 1.' },
   { t: 'lojik-devre', q: 'A = 1, B = 1, C = 0. Çıkış kaçtır?', f: () => devreFig(['and', ['or', 'A', 'B'], 'C']), a: ['0', '1', 'Belirsiz', '2'], e: '1 + 1 = 1, 1 · 0 = 0.' },
   { t: 'lojik-devre', q: 'A · B + C ifadesi kaç kapıyla kurulur?', a: ['2', '1', '3', '4'], e: 'Bir VE, bir VEYA kapısı yeter.' },
+  { t: 'sr-tutucu', q: 'S’ye basılıp bırakıldı, sonra R’ye basılıp bırakıldı. Çıkışlar ne olur?', f: () => tutSema(), a: ['Q = 0, tersi 1', 'Q = 1, tersi 0', 'İkisi de 1', 'İkisi de 0'], e: 'Tutucu son komutu saklar. Son komut sıfırlamadır.' },
+  { t: 'sr-tutucu', q: 'Flip-flop’un kapılardan farkı nedir?', a: ['Bilgiyi saklar', 'Besleme istemez', 'Yalnız 1 verir', 'Akımı yükseltir'], e: 'Bir flip-flop 1 bit saklar.' },
+  { t: 'sr-tutucu', q: 'VE DEĞİL kapılı tutucuda S ve R butonlarına birden basılırsa ne olur?', a: ['İki çıkış da 1 olur', 'İki çıkış da 0 olur', 'Q değişmez', 'Entegre bozulur'], e: 'Buna yasak durum denir, kullanılmaz.' },
+  { t: 'sr-tutucu', q: 'Q = 1 iken Q’nun tersi kaçtır?', a: ['0', '1', '2', 'Bilinemez'], e: 'İki çıkış birbirinin tersidir.' },
+  { t: 'd-jk-t', q: 'D flip-flop’ta D = 1 iken saat darbesi geldi. Q kaç olur?', a: ['1', '0', 'Değişmez', 'Bilinemez'], e: 'Q, D’nin değerini alır.' },
+  { t: 'd-jk-t', q: 'JK flip-flop’ta J = 1, K = 1 iken saat darbesi gelirse ne olur?', a: ['Q ters döner', 'Q = 1 olur', 'Q = 0 olur', 'Q değişmez'], e: 'JK’nın yasak durumu yoktur, ters döner.' },
+  { t: 'd-jk-t', q: 'Bu bağlantıya 10 Hz saat verilirse Q’nun frekansı kaç olur?', f: () => bolSema(), a: ['5 Hz', '10 Hz', '20 Hz', '2,5 Hz'], e: 'Bu bağlantı frekansı ikiye böler.' },
+  { t: 'd-jk-t', q: 'Buton, saat girişine neden tutucu üzerinden bağlanır?', a: ['Buton sıçramasını önlemek için', 'Akımı artırmak için', 'LED’i korumak için', 'Gerilimi düşürmek için'], e: 'Buton tek basışta birkaç darbe üretebilir.' },
+  { t: 'sayici', q: 'Üç flip-floplu ikilik sayıcı en çok kaça kadar sayar?', a: ['7', '8', '6', '3'], e: '8 durum vardır, ilki 0, sonuncusu 7’dir.' },
+  { t: 'sayici', q: '0 – 9 sayan sayıcı 0’dan başladı. 13 darbe sonra kaçı gösterir?', a: ['3', '13', '4', '0'], e: '10 darbede başa döner, 3 darbe kalır.' },
+  { t: 'sayici', q: '0 – 9 sayan sayıcıda sıfırlama için hangi basamaklar kullanılır?', a: ['8 ve 2', '8 ve 1', '4 ve 2', '4 ve 1'], e: '10 = 1010. 8 ve 2 basamakları 1 olunca sıfırlanır.' },
+  { t: 'sayici', q: 'Mod 6 sayıcı hangi sayıları gösterir?', a: ['0’dan 5’e', '1’den 6’ya', '0’dan 6’ya', '0’dan 7’ye'], e: '6 durumu vardır.' },
+  { t: 'onluk-sayici', q: '7490’ın +5 V bacağı hangisidir?', a: ['5', '14', '10', '16'], e: '+5 V 5. bacağa, GND 10. bacağa bağlanır.' },
+  { t: 'onluk-sayici', q: '7490’ın 0’dan 9’a sayması için hangi iki bacak birleştirilir?', a: ['12 ile 1', '14 ile 1', '2 ile 3', '5 ile 10'], e: 'QA çıkışı CKB girişine bağlanır.' },
+  { t: 'onluk-sayici', q: 'Bu devrede 7447’nin görevi nedir?', f: () => zincir90(), a: ['Sayıyı rakama çevirmek', 'Darbe üretmek', 'Darbeleri saymak', 'Akımı ölçmek'], e: '555 darbe üretir, 7490 sayar, 7447 rakama çevirir.' },
+  { t: 'onluk-sayici', q: '00 – 99 sayıcı için kaç tane 7490 gerekir?', a: ['2', '1', '4', '10'], e: 'Her basamak için bir 7490 kullanılır.' },
   { t: 'yedi-parca', q: 'Göstergede hangi parça yanıyor?', f: () => gosFig('f'), a: ['f', 'b', 'e', 'a'], e: 'a üstte başlar, saat yönünde döner. f sol üsttedir.' },
   { t: 'yedi-parca', q: 'Göstergede 3 yazması için hangi parçalar yanar?', a: ['a, b, c, d, g', 'a, b, d, e, g', 'a, c, d, f, g', 'b, c, f, g'], e: 'e ve f sönük kalır.' },
   { t: 'yedi-parca', q: 'Ortak anotlu göstergede bir parça nasıl yanar?', a: ['Ucuna 0 verilince', 'Ucuna 1 verilince', 'Ucu boş bırakılınca', 'Ortak uç GND’ye bağlanınca'], e: 'Ortak uç +5 V’tadır, parçanın ucu 0 olunca akım geçer.' },

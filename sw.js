@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: önce ağdan dene (güncel içerik), ağ yoksa önbellekten ver.
 // Dosya eklenince ya da çıkarılınca VERSION'ı artır.
-const VERSION = 'ea-v217';
+const VERSION = 'ea-v218';
 const FILES = [
   './',
   './index.html',
@@ -58,6 +58,11 @@ const FILES = [
   './js/topics-lojikbb.js',
   './js/topics-karno.js',
   './js/topics-yedi.js',
+  './js/topics-flip.js',
+  './js/topics-sayici.js',
+  './js/bb-parca.js',
+  './js/bb-genis.js',
+  './js/foy14.js',
   './js/topics-rect.js',
   './js/topics-regu.js',
   './js/topics-solder.js',

@@ -9,12 +9,12 @@ import { fig, tw } from './topics-sim.js';
 import { harita, terim, coz } from './topics-karno.js';
 
 const BL = '#1f62a8', RED = '#d32f2f', SY = '#263238', GR = '#1c8a4c', GY = '#8b949a', OR = '#e07b1f', ON = '#fbd3a6';
-const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const kar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = rnd(0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+export const kar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = rnd(0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const iki = (x) => x.toString(2).padStart(4, '0');
 const nw = (x) => `<span style="white-space:nowrap">${x}</span>`;
-const odak = (box, f) => f && $(f, box)?.focus({ preventScroll: true });
-const dokun = (box, q, c) => $$(q, box).forEach((b) => { b.addEventListener('click', () => c(b)); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c(b, 1); } }); });
+export const odak = (box, f) => f && $(f, box)?.focus({ preventScroll: true });
+export const dokun = (box, q, c) => $$(q, box).forEach((b) => { b.addEventListener('click', () => c(b)); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c(b, 1); } }); });
 
 /* ===================== Rakamlar ===================== */
 export const PR = [...'abcdefg'];
@@ -25,7 +25,7 @@ export const RK = S47.slice(0, 10).map((s, i) => (i === 6 ? 'acdefg' : i === 9 ?
 const YERI = { a: 'üstteki', b: 'sağ üstteki', c: 'sağ alttaki', d: 'alttaki', e: 'sol alttaki', f: 'sol üstteki', g: 'ortadaki' };
 const BIC = { a: [0, 0, 1], b: [50, 0, 0], c: [50, 50, 0], d: [0, 100, 1], e: [0, 50, 0], f: [0, 0, 0], g: [0, 50, 1] };
 // Gösterge: rakam alanı 50 x 100; o.ad harfler, o.tap, o.sec vurgulu parça, o.op parlaklık, o.govde: 0 ise gövdesiz
-const gos = (x, y, k, yan, o = {}) => `<g transform="translate(${x} ${y}) scale(${k})">${o.govde === 0 ? '' : '<rect x="-20" y="-20" width="98" height="140" rx="8" fill="#22292e" stroke="#11161a" stroke-width="2"/>'}${PR.map((h) => {
+export const gos = (x, y, k, yan, o = {}) => `<g transform="translate(${x} ${y}) scale(${k})">${o.govde === 0 ? '' : '<rect x="-20" y="-20" width="98" height="140" rx="8" fill="#22292e" stroke="#11161a" stroke-width="2"/>'}${PR.map((h) => {
   const [a, b, yat] = BIC[h], t = 6.5, u = 48.5, on = yan.includes(h), d = yat ? `M${a + 1.5} ${b}l${t} ${-t}H${a + u - t}l${t} ${t}l${-t} ${t}H${a + 1.5 + t}Z` : `M${a} ${b + 1.5}l${t} ${t}V${b + u - t}l${-t} ${t}l${-t} ${-t}V${b + 1.5 + t}Z`, mx = yat ? a + 25 : a, my = yat ? b : b + 25;
   const s = `${o.tap ? `<rect x="${mx - (yat ? 20 : 12)}" y="${my - (yat ? 12 : 20)}" width="${yat ? 40 : 24}" height="${yat ? 24 : 40}" fill="transparent"/>` : ''}<path d="${d}" fill="${on ? '#ff4a3d' : '#48423f'}" ${on && o.op ? `fill-opacity="${o.op}"` : ''} ${o.sec === h ? 'stroke="#ffc928" stroke-width="3"' : ''}/>${o.ad ? tw(mx, my + 4.2, h, 12, '#fff') : ''}`;
   return o.tap ? `<g class="hsw" data-p7="${h}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${h} parçası" style="cursor:pointer">${s}</g>` : s;

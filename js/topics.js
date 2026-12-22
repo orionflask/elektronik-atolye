@@ -23,6 +23,8 @@ import { HAB_TOPIC, BT_TOPIC, IR_TOPIC, RF_TOPIC } from './topics-hab.js';
 import { WIFI_TOPIC, ROB_TOPIC } from './topics-wifi.js';
 import { ENTEGRE_TOPIC, SEVIYE_TOPIC, KAPI_TOPIC, NAND_TOPIC, XOR_TOPIC, DEVRE_TOPIC } from './topics-lojik.js';
 import { LOJIKBB_TOPIC } from './topics-lojikbb.js';
+import { SR_TOPIC, FF_TOPIC } from './topics-flip.js';
+import { SAYICI_TOPIC, ONLUK_TOPIC } from './topics-sayici.js';
 import { YEDI_TOPIC, KOD_TOPIC } from './topics-yedi.js';
 import { SADE_TOPIC, KARNO_TOPIC, KARNO4_TOPIC } from './topics-karno.js';
 import { SAYI_TOPIC, ISLEM_TOPIC, CEVIR_TOPIC, ONALTI_TOPIC } from './topics-sayi.js';
@@ -220,7 +222,7 @@ const ALL = [
   NAND_TOPIC,
   XOR_TOPIC,
   DEVRE_TOPIC,
-  LOJIKBB_TOPIC, SADE_TOPIC, KARNO_TOPIC, KARNO4_TOPIC, YEDI_TOPIC, KOD_TOPIC,
+  LOJIKBB_TOPIC, SADE_TOPIC, KARNO_TOPIC, KARNO4_TOPIC, YEDI_TOPIC, KOD_TOPIC, SR_TOPIC, FF_TOPIC, SAYICI_TOPIC, ONLUK_TOPIC,
   KABL_TOPIC,
   IVME_TOPIC,
   CIZGI_TOPIC,

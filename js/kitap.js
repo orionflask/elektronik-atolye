@@ -178,6 +178,8 @@ export const KITAP11 = {
         'Kapıları entegreyle kurup denemek',
         'Lojik ifadeyi Karnaugh haritasıyla sadeleştirmek',
         'Kod çözücü entegreyle göstergede rakam yazmak',
+        'Flip-flop ile bilgi saklamak',
+        'Sayıcı entegreyle darbe saymak',
       ],
       bolumler: [
         { no: '1.1', title: 'Sayı Sistemleri', konular: ['sayi-sistemleri', 'ikilik-islem'] },
@@ -187,8 +189,10 @@ export const KITAP11 = {
         { no: '1.5', title: 'Lojik Devreler', konular: ['lojik-devre', 'lojik-bb'] },
         { no: '1.6', title: 'Karnaugh Haritaları', konular: ['sadelestirme', 'karno', 'karno-4'] },
         { no: '1.7', title: '7 Parçalı Gösterge', konular: ['yedi-parca', 'kod-cozucu'] },
+        { no: '1.8', title: 'Flip-Floplar', konular: ['sr-tutucu', 'd-jk-t'] },
+        { no: '1.9', title: 'Sayıcılar', konular: ['sayici', 'onluk-sayici'] },
       ],
-      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
     },
     {
       no: 2, id: 'mk11-2', title: 'Mikrodenetleyici ve Programlama',

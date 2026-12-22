@@ -5,6 +5,7 @@ import { tw } from './topics-sim.js';
 import { KP, IC, chipFig, govde, ucu } from './topics-lojik.js';
 import { foyTahta, bbCiz, sayiParca, toplaParca, parcalar, sema, DB } from './topics-lojikbb.js';
 import { harita, tabloFig } from './topics-karno.js';
+import { FOY14, FOY15, FOY16 } from './foy14.js';
 import { tahta13, blok, gosBacFig } from './topics-yedi.js';
 
 const BL = '#1f62a8', RED = '#c0392b', OR = '#e07b1f', YL = '#ffc928', GR = '#1c8a4c';
@@ -218,4 +219,4 @@ const FOY13 = {
   after: 'RBI bacağını (5) GND’ye al, sonra 0000 ver. Ne oldu? Bu özellik 05 yerine 5 yazdırmak için kullanılır.',
   end: 'Kaynağı kapat, devreyi sök. Entegreyi iki ucundan <b class="in">eşit</b> kaldırarak çıkar.',
 };
-Object.assign(UYG10, { 9: FOY9, 10: FOY10, 11: FOY11, 12: FOY12, 13: FOY13 });
+Object.assign(UYG10, { 9: FOY9, 10: FOY10, 11: FOY11, 12: FOY12, 13: FOY13, 14: FOY14, 15: FOY15, 16: FOY16 });
