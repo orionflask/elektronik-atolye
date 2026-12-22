@@ -202,7 +202,7 @@ export const UYG8 = {
       }),
       ['Kısa devre ölçümü', 'G', 1, 'Kısa devre', 'Enerji <b>yokken</b> buzzer kademesinde artı ve eksi girişe dokun. Ne oldu?', flipSch, ['Ötmedi', 'Sürekli öttü'], { bad: 'Kısa devre var. Enerji verme, lehim köprüsü ya da bakır artığı ara.' }],
       ['LED\'ler', 'G', 1, 'LED\'ler', 'Öğretmeninle <b>12 V</b> ver. LED\'ler ne yapıyor?', flipSch, ['Sırayla yanıp sönüyor', 'Biri hep yanıyor', 'İkisi de hep yanıyor', 'Hiçbiri yanmıyor'], { bad: 'Sırayla yanmalıydı. Enerjiyi kes. Kondansatörlerin yönüne, transistörlerin bacaklarına ve R2 ile R3\'ün lehimlerine bak.' }],
-      ['10 yanma süresi', 'T', 28, '10 yanma', 'Bir LED\'in <b>10 kez</b> yanmasını say. Yandığı an 0 diyerek başla, 10 deyince durdur.', flipSch, '', { range: [14, 42], du: 's', far: 'Aynı LED\'i mi saydın? C1, C2, R2 ve R3\'ün değerlerini kontrol et.' }],
+      ['10 yanma süresi', 'T', 28, '10 yanma', 'Bir LED\'in <b>10 kez</b> yanmasını say. Yandığı an 0 diyerek başla, 10 deyince durdur.', flipSch, '', { range: [14, 42], du: 's', ph: '', far: 'Aynı LED\'i mi saydın? C1, C2, R2 ve R3\'ün değerlerini kontrol et.' }],
     ],
     extra: (m) => (m[9] > 0 ? `<span>Bir tur = süre / 10</span><span class="oh-f">${si(m[9], 's')} / 10 = <b>${si(m[9] / 10, 's')}</b></span><span>Hesap: 0,69 × (R2 × C1 + R3 × C2) ≈ <b>3 s</b></span>` : ''),
     why: 'Elektrolitik kondansatörün değeri yazandan <b>%20</b> farklı olabilir. 12 V beslemede kondansatör tam dolup boşalmadan devre değişebilir, bu yüzden süre hesaptan <b>kısa</b> çıkabilir.',
