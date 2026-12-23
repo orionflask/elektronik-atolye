@@ -945,6 +945,7 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
   .yz-sekil .fy-bn { font-size: 8.5pt; color: #444; }
   .yz-resim { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
   .yz-cizgi { height: 6.5mm; }
+  .yz-imza { min-height: 0; margin-bottom: 0 !important; }
   .yz-kagit pre.code { font-size: 8pt; padding: 5px 7px; }
   .yz-resim section { break-inside: avoid; }
   .yz-resim .yz-sekil svg { max-height: 75mm; }

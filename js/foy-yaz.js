@@ -1,6 +1,6 @@
 // Yazdırılabilir föy: uygulama föyünün A4 kâğıda uygun, boş doldurulan hâli
 import { $, $$, store, esc, num, parseNum, UNITS } from './util.js';
-import { birimById } from './kitap.js';
+import { birimById, kitapOf } from './kitap.js';
 import { uygOf, foyKayit, DEF_UNIT, SYM, fmt } from './foy.js';
 import { codeBox } from './topics-sim.js';
 
@@ -56,7 +56,7 @@ export function mountYazdir(el, bid, n) {
     const okul = store.get('foy_okul', ''), hesap = rows.some(([, k, , , , , , o]) => !'KG'.includes(k) && !o?.free && !o?.range);
     const guv = u.note || u.warn || 'Devreyi kurarken ve değiştirirken <b>enerjiyi kes</b>. Enerjiyi öğretmenin kontrol ettikten sonra ver.';
     $('.yz-kagit', el).innerHTML = `
-      <header>${okul ? `<p class="yz-okul">${esc(okul)}</p>` : ''}<p class="yz-ust">${b.no}. Öğrenme Birimi · Uygulama ${n}${ops.anahtar ? ' · <b>CEVAP ANAHTARI</b>' : ''}</p><h1>${u.title}</h1></header>
+      <header>${okul ? `<p class="yz-okul">${esc(okul)}</p>` : ''}<p class="yz-ust">${kitapOf(b).sinif} · ${b.no}. Öğrenme Birimi · Uygulama ${n}${ops.anahtar ? ' · <b>CEVAP ANAHTARI</b>' : ''}</p><h1>${u.title}</h1></header>
       ${ops.anahtar ? '' : `<table class="yz-kim"><tr><td>Adı Soyadı:</td><td>Sınıfı ve No:</td><td>Tarih:</td></tr></table>`}
       <p><b>Amaç:</b> ${u.amac}</p>
       <p><b>Malzemeler:</b> ${u.malzeme.join(' · ')}</p>
