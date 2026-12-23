@@ -60,7 +60,7 @@ const PARTS = [
   ['Alıcı: motor', 'Elektriği harekete çevirir.', `<rect x="26" y="24" width="76" height="46" rx="8" fill="#b9c1c5" stroke="#59646b" stroke-width="2"/><rect x="102" y="34" width="10" height="26" fill="#8b9499" stroke="#59646b" stroke-width="1.500"/><rect x="112" y="43" width="28" height="8" rx="2" fill="#dfe5e8" stroke="#59646b" stroke-width="1.500"/>${line('M40 24V70M52 24V70', '#8b9499', 2)}${t(78, 54, 'M', 'middle', 20)}${line('M26 38H10', '#c0392b', 4)}${line('M26 56H10', '#23282b', 4)}`],
   ['İletken', 'Elemanları birleştirir, akımı taşır.', `${line('M10 30H26M124 30H140M10 62H26M124 62H140', CU, 5)}${line('M28 30H122', '#c0392b', 14).replace('/>', ' stroke-linecap="butt"/>')}${line('M28 62H122', '#2f5f8f', 14).replace('/>', ' stroke-linecap="butt"/>')}`],
 ];
-const TANI = `<p>Akımın kaynaktan çıkıp alıcıdan geçerek <b>kaynağa döndüğü yola</b> elektrik devresi denir.</p>
+const TANI = `<p>Akımın kaynaktan çıkıp alıcıdan geçerek <b>kaynağa geri döndüğü yola</b> elektrik devresi denir.</p>
   <div class="figure ld-fig">${CIRC}</div>
   <p>Kırmızı oklar akımın yönüdür: <b>artıdan eksiye</b>.</p>
   <h3>Beş temel eleman</h3>
