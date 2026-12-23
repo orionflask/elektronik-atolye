@@ -350,7 +350,7 @@ export const QF = [
   { t: 'koruyucu-donanim', q: 'Bu çalışan hangi iki donanımı takmış?', f: () => who(['goz', 'kulak'], 'İki donanım takmış çalışan', 1), a: ['Gözlük ve kulaklık', 'Baret ve maske', 'Maske ve kulaklık', 'Baret ve gözlük'], e: 'Gürültülü yerde, parça sıçrayan işte böyle çalışılır.' },
   { t: 'koruyucu-donanim', q: 'Toz maskesi hangisini tutmaz?', a: ['Asit buharını', 'Duvar tozunu', 'Zımpara tozunu', 'Tahta tozunu'], e: 'Buhar için gaz maskesi gerekir.' },
   { t: 'koruyucu-donanim', q: 'Yalıtkan eldiven takmadan önce nasıl denenir?', a: ['Şişirilir, hava kaçırıyor mu bakılır', 'Suya sokulur', 'Prize değdirilir', 'Ateşe tutulur'], e: 'Küçük bir delik bile akımı geçirir.' },
-  { t: 'koruyucu-donanim', q: 'Kablo bacağı keserken gözlük neden takılır?', a: ['Kesilen parça fırlar', 'Işık gözü alır', 'Koku yakar', 'Kablo ısınır'], e: 'Küçük tel parçası göze gelebilir.' },
+  { t: 'koruyucu-donanim', q: 'Eleman bacağı keserken gözlük neden takılır?', a: ['Kesilen parça fırlar', 'Işık gözü alır', 'Koku yakar', 'Eleman ısınır'], e: 'Küçük tel parçası göze gelebilir.' },
   // 2.1 Metre, 2.2 Kumpas
   { t: 'metre', q: 'Parçanın boyu kaç mm’dir?', f: () => ruler(43), a: ['43 mm', '40 mm', '34 mm', '53 mm'], e: '4 cm ve 3 küçük çizgi: 43 mm.' },
   { t: 'metre', q: 'Parçanın gerçek boyu kaç mm’dir?', f: () => ruler(25, 10), a: ['25 mm', '35 mm', '45 mm', '10 mm'], e: 'Parça sıfırdan değil 10 mm’den başlıyor: 35 − 10 = 25.' },

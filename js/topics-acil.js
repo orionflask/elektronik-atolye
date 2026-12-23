@@ -24,8 +24,8 @@ const kneel = `${head(196, 88, HELP)}${line('M194 112L192 134', HELP, 19)}${line
 const DO = [
   ['Dokunma', 'Elektrik kesilmeden ona <b>çıplak elle dokunma</b>. Bağır, öğretmenini çağır.', 'Akım sana da geçer. İkinci kazazede sen olursun.'],
   ['Enerjiyi kes', '<b>Ana şalteri indir</b> ya da fişi çek.', 'Şalterin yerini önceden bil. Kaza anında aramaya vakit kalmaz.'],
-  ['Kesemiyorsan uzaklaştır', 'Teli <b>kuru tahta sopayla</b> it.', 'Metal ya da ıslak bir şey kullanma. Sopa yoksa enerjinin kesilmesini bekle.'],
-  ['112’yi ara', 'Sen ya da yanındaki <b>hemen</b> arasın.', 'Yaralı iyi görünse de ara. Elektrik vücudun içine de zarar verir.'],
+  ['Kesemiyorsan uzaklaştır', '<b>Kuru bir yere</b> bas, teli <b>kuru tahta sopayla</b> it.', 'Metal ya da ıslak bir şey kullanma. Sopa yoksa enerjinin kesilmesini bekle. Bu yol yalnız 230 / 400 V içindir. Yüksek gerilimde <b>yaklaşma</b>.'],
+  ['112’yi ara', 'Sen ya da yanındaki <b>hemen</b> arasın. Okulda <b>OED</b> varsa biri getirsin.', 'Yaralı iyi görünse de ara. Elektrik vücudun içine de zarar verir.'],
   ['Durumuna bak', 'Enerji kesildi. Şimdi seslen: “İyi misin?” <b>Nefes alıyor mu</b>, bak.', 'Cevap vermiyorsa 112’ye söyle, dediklerini yap. Kalp masajını <b>eğitimi olan</b> yapar.'],
   ['Yanında kal', 'Onu <b>kıpırdatma</b>. Yanığın üzerini temiz bezle ört.', 'Su dökme, bir şey içirme. Ekip gelene kadar yalnız bırakma.'],
 ];
@@ -62,7 +62,7 @@ const kNext = deckOf(() => [
   ...OLAY.map((_, i) => olayQ(i)),
   () => ['Elektrik kazasında ilk yapılacak nedir?', 'Dokunmadan enerjiyi kesmek', ['Yaralıyı çekmek', 'Su vermek', 'Kalp masajı yapmak'], 'Önce kendi güvenliğin.', aid(0)],
   () => ['Teli uzaklaştırmak için hangisi kullanılır?', 'Kuru tahta sopa', ['Metal boru', 'Islak havlu', 'Çıplak el'], 'Kuru tahta yalıtkandır.'],
-  () => ['Elektrik yanığına ne yapılmaz?', 'Su dökülmez', ['Üzeri örtülmez', '112 aranmaz'], 'Üzeri temiz bezle örtülür, 112 aranır.'],
+  () => ['Elektrik yanığında hangisi doğrudur?', 'Üzeri temiz bezle örtülür', ['Üzerine su dökülür', 'Üzerine krem sürülür', 'Küçükse 112 aranmaz'], 'Su dökülmez, krem sürülmez. 112 her zaman aranır.'],
   () => ['Havya yanığında ilk ne yapılır?', 'Akan suda en az 20 dakika tutulur', ['Diş macunu sürülür', 'Kabarcık patlatılır', 'Buz bastırılır'], 'Su derideki ısıyı alır.'],
   () => ['112 ile konuşurken telefonu ne zaman kapatırsın?', 'Görevli “kapat” deyince', ['Adresi söyleyince', 'Ambulansı görünce', 'Bir dakika dolunca'], 'Görevlinin sorusu ya da sana söyleyeceği bir şey olabilir.', aid(3)],
   () => ['112’ye ilk söylenecek en önemli bilgi hangisidir?', 'Nerede olduğun', ['Okul numaran', 'Kazanın suçlusu', 'Hava durumu'], 'Hat kesilse bile ekip yola çıkabilir.'],
@@ -75,7 +75,7 @@ export const ACCIDENT_TOPIC = {
   mount: (el) => {
     steps($('#ek1adim', el), DO, aid);
     $('#ek1adim', el).insertAdjacentHTML('afterend', '<p class="small muted" style="margin-top:12px">Bu sayfa ilk yardım eğitiminin yerine geçmez.</p>');
-    $('#ek1ara', el).innerHTML = `<p>Sakin ol, kısa konuş. Sırayla söyle:</p>${rows([['Nerede', 'Okul adı, adres, atölye'], ['Ne oldu', 'Elektrik çarptı'], ['Kaç kişi', '1 yaralı'], ['Durumu', 'Cevap veriyor mu, nefes alıyor mu?'], ['Ne yapıldı', 'Enerji kesildi'], ['Sen kimsin', 'Adın, telefon numaran']])}<div class="warn"><b>Telefonu sen kapatma</b>Görevli “kapat” diyene kadar hatta kal.</div><div class="note"><b>Tek numara</b>Ambulans, itfaiye ve polis için de <b class="in">112</b> aranır.</div>`;
+    $('#ek1ara', el).innerHTML = `<p>Sakin ol, kısa konuş. Sırayla söyle:</p>${rows([['Nerede', 'Okul adı, adres, atölye'], ['Ne oldu', 'Elektrik çarptı'], ['Kaç kişi', '1 yaralı'], ['Durumu', 'Cevap veriyor mu, nefes alıyor mu?'], ['Ne yapıldı', 'Enerji kesildi'], ['Sen kimsin', 'Adın, telefon numaran']])}<div class="warn"><b>Telefonu sen kapatma</b>Görevli “kapat” diyene kadar hatta kal.</div><div class="note"><b>Tek numara</b>Ambulans, itfaiye ve polis için de <b class="in">112</b> aranır.</div><div class="note"><b>OED nedir?</b>Otomatik şok cihazıdır. Kalbin ritmini ölçer, gerekiyorsa şok verir ve ne yapılacağını <b class="in">sesli</b> söyler. Okulunda varsa yerini önceden öğren.</div>`;
     choose($('#ek1yan', el), [['k', Object.entries(BURN).map(([k, v]) => [k, v[0]])]], ([k], c) => `<p>İki yanıkta yapılacaklar <b>aynı değildir</b>.</p>${c(0)}${rows(BURN[k][1])}<p>${BURN[k][2]}</p>`);
     example($('#ek1orn', el), OLAY[0], () => pick(OLAY), ([o, y, n], s) => `<p class="q-text">${o}</p><p>Ne yaparsın?</p>${s ? `<div class="note"><b>${y}</b>${n}</div>` : ''}`);
     mountMcq($('#ek1soru', el), kNext); mountTabs(el);
@@ -98,11 +98,11 @@ const TUP = [
 ];
 function fire(i) {
   const man = (arm) => stand(206, arm);
-  const hose = line('M172 96Q156 96 150 110L140 116', DARK, 5);
+  const hose = `${line('M172 96Q156 96 150 110L142 114', DARK, 5)}<path d="M146 109L149 117L133 126L127 113Z" fill="${DARK}"/>`;
   const b = [
     () => `${FLOOR}${bench}${flame(56, 102, 0.8)}${stand(190, 'M182 92L166 82L156 64')}${say(174, 14, 80, 'Yangın!', 196)}${door}`,
     () => `${FLOOR}${bench}${flame(56, 102, 0.8)}${door}${man('M198 92L188 106L176 102')}${ext(172, 106)}${line('M236 190H290M281 182L291 190L281 198', GR, 5)}${t(228, 195, 'Çıkış arkanda', 'end')}`,
-    () => `<rect x="92" y="92" width="74" height="112" rx="22" fill="${RD}"/><rect x="104" y="124" width="50" height="40" rx="3" fill="#fff"/>${t(129, 149, 'CO₂', 'middle', 17)}<rect x="117" y="70" width="24" height="26" fill="${DARK}"/>${line('M106 62H182M118 46H180', DARK, 9)}${line('M112 66Q66 70 66 116V150', DARK, 8)}<circle cx="218" cy="54" r="15" stroke="#8d979c" stroke-width="5"/>${line('M203 54H146', '#8d979c', 5)}${line('M240 54H290M280 45L291 54L280 63', GR, 6)}${t(218, 92, 'Pim', 'middle', 16)}${t(164, 32, 'Tetik', 'middle', 16)}`,
+    () => `<g transform="translate(24 0)"><rect x="92" y="92" width="74" height="112" rx="22" fill="${RD}"/><rect x="104" y="124" width="50" height="40" rx="3" fill="#fff"/>${t(129, 149, 'CO₂', 'middle', 17)}<rect x="117" y="70" width="24" height="26" fill="${DARK}"/>${line('M106 62H182M118 46H180', DARK, 9)}${line('M112 66Q66 70 66 116V130', DARK, 8)}<path d="M58 144H74L86 190H46Z" fill="${DARK}"/><rect x="56" y="122" width="20" height="24" rx="5" fill="#e07b1f" stroke="${DARK}" stroke-width="2"/>${t(50, 139, 'Tutamak', 'end', 14)}${t(42, 176, 'Lüle', 'end', 14)}<circle cx="218" cy="54" r="15" stroke="#8d979c" stroke-width="5"/>${line('M203 54H146', '#8d979c', 5)}${line('M240 54H290M280 45L291 54L280 63', GR, 6)}${t(218, 92, 'Pim', 'middle', 16)}${t(164, 32, 'Tetik', 'middle', 16)}</g>`,
     () => `${FLOOR}${bench}${flame(56, 102, 0.8)}${man('M198 92L188 106L176 102')}${ext(172, 106)}${hose}${line('M134 115L76 106', GR, 4).replace('/>', ' stroke-dasharray="8 7"/>')}${line('M136 106L76 56', HOT, 4).replace('/>', ' stroke-dasharray="8 7"/>')}${no(102, 60, 8)}${ok(98, 92)}${t(250, 60, 'Dibine!', 'middle', 16)}`,
     () => `${FLOOR}${bench}${flame(56, 102, 0.5)}<path d="M140 114L44 88V122Z" fill="#dfe8ec" opacity=".9"/>${man('M198 92L188 106L176 102')}${ext(172, 106)}${hose}${line('M36 28H112M46 20L35 28L46 36M102 20L113 28L102 36', GR, 5)}${t(74, 58, 'Sağa sola')}`,
     () => `${FLOOR}${bench}${smoke(46, 94)}${stand(226, 'M218 92L208 106L196 102')}${ext(192, 106)}${door}${line('M150 190H200M191 182L201 190L191 198', GR, 5)}${t(142, 195, 'Geri çekil', 'end')}`,
@@ -112,7 +112,7 @@ function fire(i) {
 const NE = {
   elk: ['Elektrik', [['Önce', 'Enerjiyi kes'], ['Su', 'Sıkma, çarpar', 1], ['CO₂ tüpü', 'En uygunu'], ['Kuru toz', 'Söndürür, cihazı kirletir']], 'Musluk suyu <b>elektriği iletir</b>. Akım sudan sana ulaşabilir.'],
   kati: ['Kâğıt, tahta', [['Su', 'Olur', 1], ['Kuru toz', 'Olur'], ['CO₂ tüpü', 'Zayıf kalır']], 'Su yanan şeyi <b>soğutur</b>. Yakında elektrik varsa önce enerjiyi kes.'],
-  sivi: ['Tiner, yağ', [['Su', 'Dökme', 1], ['Kuru toz', 'Olur'], ['CO₂ tüpü', 'Olur']], 'Yanan sıvı <b>suyun üstüne çıkar</b>, yangın yayılır.'],
+  sivi: ['Tiner, benzin', [['Su', 'Dökme', 1], ['Kuru toz', 'Olur'], ['CO₂ tüpü', 'Olur']], 'Yanan sıvı <b>suyun üstüne çıkar</b>, yangın yayılır.'],
 };
 const water = (k, q) => pic(320, 150, `<rect y="122" width="320" height="28" fill="#cdbb95"/>${line('M0 122H320', '#9a8861', 3)}${k === 'elk' ? `<rect x="60" y="72" width="62" height="46" rx="4" fill="#4c5a61"/><rect x="68" y="80" width="30" height="18" fill="#cfe6c8"/>${line('M60 106H22V22', DARK, 5)}${flame(94, 76, 0.75)}` : k === 'kati' ? `${line('M58 116L122 104M60 104L124 116', '#8a5a3a', 11)}${flame(92, 106, 0.95)}` : `<path d="M46 104H140L132 121H54Z" fill="#7d8589" stroke="${EDGE}" stroke-width="2"/>${flame(94, 106, 0.95)}`}
   <g transform="translate(208 34)"><path d="M14 0Q34 28 34 42A20 20 0 0 1 -6 42Q-6 28 14 0Z" fill="#4d9fd6"/>${t(14, 82, 'Su')}</g>${q ? t(264, 78, '?', 'middle', 30) : k === 'kati' ? ok(252, 72) : no(264, 68, 13)}`, q ? `${NE[k][0]} yangını` : `${NE[k][0]} yangınında su ${k === 'kati' ? 'kullanılır' : 'kullanılmaz'}`);
@@ -134,6 +134,8 @@ const fNext = deckOf(() => [
   () => ['Yanan güç kaynağına neden su dökülmez?', 'Su elektriği iletir, çarpar', ['Su çok soğuktur', 'Su alevi renklendirir', 'Su tozu dağıtır'], 'Önce enerji kesilir, CO₂ tüpü kullanılır.', water('elk', 1)],
   () => ['Elektronik cihaz yangınında en uygun tüp hangisidir?', 'CO₂ tüpü', ['Sulu tüp', 'Kova ile su'], 'İletmez ve kalıntı bırakmaz.'],
   () => ['Tiner tutuştu. Hangisi yanlıştır?', 'Su dökmek', ['Kuru toz kullanmak', 'CO₂ kullanmak'], 'Yanan sıvı suyun üstüne çıkar, yayılır.', water('sivi', 1)],
+  () => ['Tiner yangını hangi sınıftadır?', 'B sınıfı', ['A sınıfı', 'C sınıfı', 'D sınıfı'], 'A katı, B sıvı, C gaz, D metal yangınıdır.'],
+  () => ['Kuru tozlu tüpte göstergenin ibresi nerede olmalı?', 'Yeşilde', ['Kırmızıda', 'Sıfırda'], 'Yeşil, basıncın yeterli olduğunu gösterir.'],
   () => ['Yangında neden asansöre binilmez?', 'Elektrik kesilince içinde kalırsın', ['Çok yavaştır', 'Ağırlık sınırı vardır'], 'Duman da asansör boşluğuna dolar.'],
   () => ['Dumanlı koridorda nasıl ilerlenir?', 'Eğilerek', ['Koşarak', 'Parmak ucunda', 'Geri geri'], 'Duman yukarıda toplanır, temiz hava aşağıdadır.'],
   () => ['Giysisi tutuşan kişi ne yapar?', 'Durur, yatar, yuvarlanır', ['Koşar', 'Giysisini sallar', 'Pencereyi açar'], 'Koşarsa alev büyür.'],
@@ -147,8 +149,9 @@ export const FIRE_TOPIC = {
   html: tabs([['tup', 'Tüp'], ['ne', 'Ne ile?'], ['kac', 'Kaçış'], ['dep', 'Deprem'], ['soru', 'Alıştırma']], 'ya'),
   mount: (el) => {
     steps($('#yatup', el), TUP, fire);
-    $('#yatup', el).insertAdjacentHTML('afterend', '<div class="warn"><b>CO₂ tüpünde</b>Metal borusunu tutma, elini <b class="in">dondurur</b>. Tutamağından tut. Küçük odada kullandıktan sonra hemen çık, havayı azaltır.</div>');
+    $('#yatup', el).insertAdjacentHTML('afterend', '<div class="warn"><b>CO₂ tüpünde</b>Lüleyi ve metal boruyu tutma, elini <b class="in">dondurur</b>. Tutamağından tut. Küçük odada kullandıktan sonra hemen çık, havayı azaltır.</div><div class="note"><b>Tüp dolu mu?</b>Kuru tozlu tüpte göstergenin ibresi <b class="in">yeşilde</b> olmalı. CO₂ tüpünde gösterge yoktur, yetkili servis tartarak kontrol eder.</div>');
     choose($('#yane', el), [['k', Object.entries(NE).map(([k, v]) => [k, v[0]])]], ([k], c) => `<p>Ne yanıyor?</p>${c(0)}${fig(water(k))}${rows(NE[k][1])}<p>${NE[k][2]}</p>`);
+    $('#yane', el).insertAdjacentHTML('afterend', `<h3>Yangın sınıfları</h3>${rows([['A', 'Katı: kâğıt, tahta, kumaş'], ['B', 'Sıvı: tiner, benzin'], ['C', 'Gaz: doğal gaz, tüp gaz'], ['D', 'Metal: magnezyum, alüminyum tozu'], ['F', 'Yemeklik yağ']])}<p>Tüpün hangi sınıflara uygun olduğu <b>üzerinde yazar</b>. Elektrik yangını ayrıca ele alınır: önce enerji kesilir, elektriğe uygun tüp kullanılır.</p><p>Yanan yemeklik yağa <b>su dökülmez</b>. Ocak kapatılır, üzeri yangın battaniyesiyle örtülür.</p>`);
     choose($('#yakac', el), [['k', Object.entries(KAC).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}${fig(kacFig(k))}<ul>${KAC[k][1].map((x) => `<li>${x}</li>`).join('')}</ul>`);
     $('#yadep', el).innerHTML = `${fig(quake)}<h3>Sarsıntı sürerken</h3><ul><li>Havyayı bırak, masadan çekil.</li><li><b>Raf, dolap ve pencereden</b> uzaklaş.</li><li>Sağlam bir masanın altında ya da yanında <b>çök, kapan, tutun</b>.</li><li>Merdivene ve kapıya koşma.</li></ul><h3>Sarsıntı bitince</h3><ul><li>Öğretmen <b>ana şalteri</b> indirir.</li><li>Başını koruyarak merdivenden çık, asansöre binme.</li><li>Toplanma alanında bekle. Kopuk kabloya yaklaşma.</li></ul>`;
     mountMcq($('#yasoru', el), fNext); mountTabs(el);
