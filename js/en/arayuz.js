@@ -432,4 +432,5 @@ export default {
   "Puan": "Points",
   "Öğretmenin adı ve imzası:": "Teacher's name and signature:",
   "#. Sınıf · #. Öğrenme Birimi · Uygulama # · <0>CEVAP ANAHTARI</0>": "Grade # · Learning Unit # · Practice # · <0>ANSWER KEY</0>",
+  "Kullanılacak değerler:": "Values to use:",
 };

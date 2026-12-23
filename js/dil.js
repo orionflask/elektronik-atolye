@@ -3,11 +3,17 @@
 import { store } from './util.js';
 
 export const EN = store.get('dil', 'tr') === 'en';
-const D = new Map(), DUZ = new Map(), cikti = new Set();
+const G = new Map(), B = new Map(), DUZ = new Map(), cikti = new Set();
+let aktif = null; // açık birimin sözlüğü: aynı söz birimden birime farklı çevrilebilir ("Anahtar": switch / chuck key)
+const D = { get: (k) => aktif?.get(k) ?? G.get(k), has: (k) => !!aktif?.has(k) || G.has(k), * [Symbol.iterator]() { if (aktif) yield* aktif; yield* G; } };
+export function birimSec(id) { aktif = B.get(id) || null; }
 const soy = (s) => s.replace(/<\/?\d+\/?>/g, '');
 export const eksik = new Set(); // sözlükte bulunmayanlar (araç kullanır)
 
-export function sozlukEkle(o) { for (const k in o) { D.set(k, o[k]); cikti.add(o[k]); if (k.includes('</') && !/<\d+\/>/.test(k)) DUZ.set(soy(k), soy(o[k])); } }
+export function sozlukEkle(o, birim) {
+  if (birim) B.set(birim, new Map(Object.entries(o)));
+  for (const k in o) { if (!birim || !G.has(k)) G.set(k, o[k]); cikti.add(o[k]); if (k.includes('</') && !/<\d+\/>/.test(k)) DUZ.set(soy(k), soy(o[k])); }
+}
 export async function dilYukle() { for (const m of await Promise.all([import('./en/arayuz.js'), import('./en/liste.js'), import('./en/ortak.js')])) sozlukEkle(m.default); }
 export function dilDegis() { store.set('dil', EN ? 'tr' : 'en'); location.reload(); }
 
@@ -26,17 +32,29 @@ function bul(key) {
 }
 // "<0>Malzemeler:</0> X · Y" gibi başlıklı satırlar: başlık ve parçalar ayrı ayrı sözlükten
 const kaydir = (s, n) => s.replace(/<(\/?)(\d+)(\/?)>/g, (_, a, i, z) => `<${a}${+i + n}${z}>`);
+const ara = (x) => { const v = D.get(x) ?? DUZ.get(x); if (v == null && /\p{L}{3}/u.test(x.replace(/<[^>]*>/g, ''))) eksik.add(x); return v ?? x; };
 function parcali(key) {
+  if (D.has(key)) return null;
+  // Föydeki değer satırları: "Beklenen: <0>X</0> · <1>Y</1>", "Hesaplanan: <0><1>#</1></0> <2>Y</2>"
+  let b = key.match(/^(Beklenen|Hesaplanan|Etiket): <0>((?:<1>)?)(.*?)((?:<\/1>)?)<\/0>(?:( · | )<(\d)>(.*)<\/\6>)?$/);
+  if (b) return `${D.get(b[1] + ':')} <0>${b[2]}${ara(b[3])}${b[4]}</0>${b[6] ? `${b[5]}<${b[6]}>${ara(b[7])}</${b[6]}>` : ''}`;
+  if (key.startsWith('<0>Kullanılacak değerler:</0> ')) return key.replace(/^<0>.*?<\/0>/, `<0>${D.get('Kullanılacak değerler:')}</0>`).replace(/>([^<>]+) = </g, (_, x) => `>${ara(x)} = <`).replace(/>(#[^<>]*\p{L}{2}[^<>]*)</gu, (_, x) => `>${ara(x)}<`);
   const m = !D.has(key) && key.match(/^<0>([^<]+[:?])<\/0> (.+)$/);
   if (!m || !D.has(m[1])) return null;
   const uz = D.get(`<0>${m[1].slice(0, -1)}</0>${m[2]}`); // ekrandaki kutuda "Güvenlik", kâğıtta "Güvenlik:"
   if (uz) return `<0>${D.get(m[1])}</0> ${uz.replace(/^<0>.*?<\/0>/, '')}`;
+  // "Güvenlik: <genel uyarı> <adımdaki tehlike>"
+  if (m[1] === 'Güvenlik:') for (const [k, y] of D) if (k.startsWith('<0>Güvenlik</0>') && m[2].startsWith(k.slice(15) + ' ')) {
+    const q = m[2].slice(k.length - 14), n = Math.min(...[...q.matchAll(/<(\d+)>/g)].map((x) => +x[1]), 99), z = D.get(n < 99 ? kaydir(q, -n) : q);
+    if (z != null) return `<0>${D.get(m[1])}</0> ${y.replace(/^<0>.*?<\/0>/, '')} ${n < 99 ? kaydir(z, n) : z}`;
+  }
   const r = kaydir(m[2], -1), v = D.get(r) ?? (r.includes(' · ') || !r.includes('<') ? r.split(' · ').map((x) => { if (!D.has(x) && /\p{L}{3}/u.test(x)) eksik.add(x); return D.get(x) ?? x; }).join(' · ') : null);
   return v == null ? null : `<0>${D.get(m[1])}</0> ${kaydir(v, 1)}`;
 }
 function doldur(v, nums) {
   let i = 0;
-  return v.replace(/#(?:\{(\d)\})?/g, (_, n) => sayi(nums[n ? n - 1 : i++] ?? ''));
+  return v.replace(/#(?:\{(\d)\})?/g, (_, n) => sayi(nums[n ? n - 1 : i++] ?? ''))
+    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|second|turn|millimetre|layer|volt|step|pulse|coil|hole)s\b/g, '$11 $2');
 }
 // Yazısız değerler ("4,7 kΩ") sözlük istemez, yalnız virgülü değişir
 const birimMi = (s) => !/[a-zçğıöşü]{4}/i.test(s) && !/[çğışö]/i.test(s);
@@ -102,7 +120,7 @@ function sigdir(t) {
 }
 
 const OZN = ['aria-label', 'placeholder', 'title', 'alt'];
-function ogeCevir(el) {
+export function ogeCevir(el) {
   if (ATLA.has(el.localName) || el.hasAttribute('data-tr')) return;
   for (const a of OZN) if (el.hasAttribute(a)) { const s = el.getAttribute(a), y = cevir(s, true); if (y !== s) el.setAttribute(a, y); }
   if (el.localName === 'input' && el.inputMode === 'decimal' && /^\d+,\d+$/.test(el.value)) el.value = el.value.replace(',', '.');
@@ -126,17 +144,17 @@ function ogeCevir(el) {
 }
 
 // Çevirisi biten öğrenme birimleri; sözlükleri js/en/<birim>.js, ilk gerektiğinde yüklenir
-export const BIRIM_EN = ['tee9-1', 'tee9-2'];
-const yuklu = new Set();
+export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4'];
+const yuklu = new Set(), inen = new Map(); // inen: indirmesi süren sözlükler
 export function birimYukle(ids) {
   const g = ids.filter((x) => BIRIM_EN.includes(x) && !yuklu.has(x));
   if (!EN || !g.length) return null;
-  g.forEach((x) => yuklu.add(x));
-  return Promise.all(g.map((x) => import(`./en/${x}.js`).then((m) => sozlukEkle(m.default), () => yuklu.delete(x))));
+  for (const x of g) if (!inen.has(x)) inen.set(x, import(`./en/${x}.js`).then((m) => sozlukEkle(m.default, x), () => {}).then(() => { yuklu.add(x); inen.delete(x); }));
+  return Promise.all(g.map((x) => inen.get(x)));
 }
 
 // Henüz çevrilmemiş içerik: Türkçe kalır, üstte not görünür
-export const HAZIR = new Set();
+export const HAZIR = new Map(); // çevrilmiş konu -> birimi
 export function turkceKalir(el, not = true) {
   if (!EN) return;
   el?.setAttribute('data-tr', '');

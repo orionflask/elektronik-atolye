@@ -1,7 +1,7 @@
 // Uygulama kabuğu: yönlendirme (#/...), ana sayfa, tema
 import { $, $$, store, icon } from './util.js';
 import { birimById, birimTopics } from './kitap.js';
-import { EN, HAZIR, dilYukle, dilBaslat, dilDegis, dilTemizle, turkceKalir, BIRIM_EN, birimYukle } from './dil.js';
+import { EN, HAZIR, dilYukle, dilBaslat, dilDegis, dilTemizle, turkceKalir, BIRIM_EN, birimYukle, birimSec } from './dil.js';
 import { CALCS, renderCalcList, renderCalc } from './calc.js';
 import { TOPICS, COURSES, renderTopicList, renderTopic } from './topics.js';
 import { renderQuiz } from './quiz.js';
@@ -129,7 +129,7 @@ function parseHash() {
   return { parts, params };
 }
 
-BIRIM_EN.forEach((x) => birimTopics(birimById(x)).forEach((t) => HAZIR.add(t)));
+BIRIM_EN.forEach((x) => birimTopics(birimById(x)).forEach((t) => HAZIR.set(t, x)));
 let wasPrint = false;
 const pageTheme = () => { const t = store.get('theme', null); return t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; };
 function route() {
@@ -137,8 +137,10 @@ function route() {
   const [a, b] = parts;
   let tab = 'home';
   // İngilizce: açılan içeriğin çevirisi önce yüklenir
-  const yuk = EN && birimYukle(a === 'konu' ? BIRIM_EN.filter((x) => birimTopics(birimById(x)).includes(b)) : a === 'uygulama' || a === 'yazdir' ? [b] : a === 'test' ? BIRIM_EN : []);
+  const kb = a === 'konu' ? BIRIM_EN.filter((x) => birimTopics(birimById(x)).includes(b)) : [];
+  const yuk = EN && birimYukle(a === 'konu' ? kb : a === 'uygulama' || a === 'yazdir' ? [b] : a === 'test' ? BIRIM_EN : []);
   if (yuk) { yuk.then(route); return; }
+  birimSec(a === 'konu' ? (kb.includes(params.birim) ? params.birim : kb[0]) : a === 'uygulama' || a === 'yazdir' ? b : null);
   view.innerHTML = '';
   dilTemizle(view);
   // Kâğıt koyu temada da açık renk çizilsin

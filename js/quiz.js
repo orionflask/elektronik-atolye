@@ -1,6 +1,6 @@
 // Mini test. Her sorunun ilk şıkkı doğru cevaptır; şıklar gösterilirken karıştırılır.
 import { $, $$, store, shuffle } from './util.js';
-import { HAZIR, dilTemizle, turkceKalir } from './dil.js';
+import { EN, birimSec, ogeCevir, HAZIR, dilTemizle, turkceKalir } from './dil.js';
 import { TOPICS, COURSES, courseOf } from './topics.js';
 import { sendResult, student, topicName } from './sinif.js';
 import { Q6 } from './topics-b6.js';
@@ -228,6 +228,7 @@ export function renderQuiz(el, params) {
     function show() {
       const q = qs[i];
       const topic = TOPICS.find((t) => t.id === q.t);
+      birimSec(HAZIR.get(q.t));
       el.innerHTML = `
         <div class="q-meta"><span>Soru ${i + 1} / ${qs.length}</span><span>${topic.title}</span></div>
         <div class="progress"><i style="width:${(i / qs.length) * 100}%"></i></div>
@@ -284,7 +285,8 @@ export function renderQuiz(el, params) {
         }).join('')}</div>` : ''}
         ${wrong.length ? `<h2>Yanlış yaptıkların</h2>${wrong.map((q) => `<div class="card q-son"><b>${q.q}</b>${q.f ? `<div class="figure q-fig">${q.f()}</div>` : ''}<p style="margin:.4em 0 0">Doğru cevap: <b style="color:var(--good)">${q.a[0]}</b></p><p class="small muted" style="margin:.3em 0 0">${q.e}</p></div>`).join('')}` : ''}`;
       dilTemizle(el);
-      $$('.q-son', el).forEach((x, k) => { if (!HAZIR.has(wrong[k].t)) turkceKalir(x); });
+      $$('.q-son', el).forEach((x, k) => { if (!HAZIR.has(wrong[k].t)) turkceKalir(x); else if (EN) { birimSec(HAZIR.get(wrong[k].t)); ogeCevir(x); } });
+      birimSec(null);
       $('#again', el).addEventListener('click', start);
       $('#menu', el)?.addEventListener('click', menu);
       if (sending) {
