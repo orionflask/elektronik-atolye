@@ -1,6 +1,7 @@
 // Uygulama kabuğu: yönlendirme (#/...), ana sayfa, tema
 import { $, $$, store, icon } from './util.js';
-import { EN, HAZIR, dilYukle, dilBaslat, dilDegis, dilTemizle, turkceKalir } from './dil.js';
+import { birimById, birimTopics } from './kitap.js';
+import { EN, HAZIR, dilYukle, dilBaslat, dilDegis, dilTemizle, turkceKalir, BIRIM_EN, birimYukle } from './dil.js';
 import { CALCS, renderCalcList, renderCalc } from './calc.js';
 import { TOPICS, COURSES, renderTopicList, renderTopic } from './topics.js';
 import { renderQuiz } from './quiz.js';
@@ -128,12 +129,16 @@ function parseHash() {
   return { parts, params };
 }
 
+BIRIM_EN.forEach((x) => birimTopics(birimById(x)).forEach((t) => HAZIR.add(t)));
 let wasPrint = false;
 const pageTheme = () => { const t = store.get('theme', null); return t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; };
 function route() {
   const { parts, params } = parseHash();
   const [a, b] = parts;
   let tab = 'home';
+  // İngilizce: açılan içeriğin çevirisi önce yüklenir
+  const yuk = EN && birimYukle(a === 'konu' ? BIRIM_EN.filter((x) => birimTopics(birimById(x)).includes(b)) : a === 'uygulama' || a === 'yazdir' ? [b] : a === 'test' ? BIRIM_EN : []);
+  if (yuk) { yuk.then(route); return; }
   view.innerHTML = '';
   dilTemizle(view);
   // Kâğıt koyu temada da açık renk çizilsin
@@ -160,7 +165,7 @@ function route() {
   else renderHome(view);
 
   if (EN && a === 'konu' && !HAZIR.has(b)) turkceKalir($('article', view));
-  if (EN && ['uygulama', 'proje', 'ariza', 'sozluk', 'yazdir', 'ogretmen'].includes(a)) turkceKalir(view, a !== 'yazdir');
+  if (EN && (['proje', 'ariza', 'sozluk', 'ogretmen'].includes(a) || (['uygulama', 'yazdir'].includes(a) && !BIRIM_EN.includes(b)))) turkceKalir(view, a !== 'yazdir');
   $$('.tabbar a').forEach((t) => t.classList.toggle('on', t.dataset.tab === tab));
   window.scrollTo(0, 0);
 }

@@ -20,8 +20,16 @@ const sayi1 = (s) => /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) ? s.replace(/[.,]/g, (
 let sessiz = 0;
 function bul(key) {
   const v = D.get(key);
-  if (v == null && !sessiz && /[a-zçğıöşü]{2}/i.test(key.replace(/<\/?\d+\/?>/g, '')) && !cikti.has(key)) eksik.add(key);
+  if (v == null && !sessiz && /\p{L}{2}/u.test(key.replace(/<\/?\d+\/?>/g, '')) && !cikti.has(key)) eksik.add(key);
   return v;
+}
+// "<0>Malzemeler:</0> X · Y" gibi başlıklı satırlar: başlık ve parçalar ayrı ayrı sözlükten
+const kaydir = (s, n) => s.replace(/<(\/?)(\d+)(\/?)>/g, (_, a, i, z) => `<${a}${+i + n}${z}>`);
+function parcali(key) {
+  const m = !D.has(key) && key.match(/^<0>([^<]+:)<\/0> (.+)$/);
+  if (!m || !D.has(m[1])) return null;
+  const r = kaydir(m[2], -1), v = D.get(r) ?? (r.includes(' · ') || !r.includes('<') ? r.split(' · ').map((x) => { if (!D.has(x) && /\p{L}{3}/u.test(x)) eksik.add(x); return D.get(x) ?? x; }).join(' · ') : null);
+  return v == null ? null : `<0>${D.get(m[1])}</0> ${kaydir(v, 1)}`;
 }
 function doldur(v, nums) {
   let i = 0;
@@ -35,6 +43,8 @@ export function cevir(s) {
   if (!EN || !s) return s;
   const k = sade(s);
   if (!k) return s;
+  if (k.startsWith('Doğrusu: ')) return 'Correct answer: ' + cevir(k.slice(9));
+  { const b = k.match(/^(\d+)\. Öğrenme Birimi · ([\d.]+ )?(.+)$/); if (b && !b[3].startsWith('Uygulama ')) return `Learning Unit ${b[1]} · ${b[2] || ''}${cevir(b[3])}`; }
   if (k.endsWith(' birimi')) return cevir(k.slice(0, -7)) + ' unit';
   let m;
   if ((m = k.match(/^(Sonraki|Son gün|Proje|Hesapla|Ödev): (.+?)( ›)?$/)) && !D.has(k.replace(SAYI, '#'))) return `${{ Sonraki: 'Next', 'Son gün': 'Due', Proje: 'Project', Hesapla: 'Calculate', 'Ödev': 'Homework' }[m[1]]}: ${cevir(m[2])}${m[3] || ''}`;
@@ -74,6 +84,17 @@ function yerlestir(el, v, kids) {
   el.replaceChildren(...yigin[0][1]);
 }
 
+// Çevirisi şekle sığmayan yazı küçülür
+function sigdir(t) {
+  const svg = t.ownerSVGElement, r = svg?.getBoundingClientRect();
+  if (!r?.width) return;
+  t.style.fontSize = '';
+  const b = t.getBoundingClientRect(), tas = Math.max(r.left - b.left, b.right - r.right);
+  if (tas <= 0 || !b.width) return;
+  const cs = getComputedStyle(t), k = 1 - ((cs.textAnchor === 'middle' ? 2 : 1) * tas + 3) / b.width;
+  t.style.fontSize = `${parseFloat(cs.fontSize) * Math.max(0.65, k)}px`;
+}
+
 const OZN = ['aria-label', 'placeholder', 'title', 'alt'];
 function ogeCevir(el) {
   if (ATLA.has(el.localName) || el.hasAttribute('data-tr')) return;
@@ -86,16 +107,26 @@ function ogeCevir(el) {
     const kids = [], k = sade(anahtar(el, kids));
     // Etiket numaraları sayı sayılmasın
     const nums = [], key = k.replace(ETIKET, (m) => (m[0] === '<' ? m : (nums.push(m), '#')));
-    const v = bul(key);
-    if (v != null) { yerlestir(el, doldur(v, nums), kids); for (const e of kids) if (!saydam(e)) ogeCevir(e); return; }
+    const v = parcali(key) ?? bul(key);
+    if (v != null) { yerlestir(el, doldur(v, nums), kids); if (el.localName === 'text') sigdir(el); for (const e of kids) if (!saydam(e)) ogeCevir(e); return; }
     yok = 1;
   }
   sessiz += yok;
   for (const n of [...el.childNodes]) {
     if (n.nodeType === 1) ogeCevir(n);
-    else if (n.nodeType === 3 && n.data.trim()) { const y = cevir(n.data); if (y !== n.data) n.data = y; }
+    else if (n.nodeType === 3 && n.data.trim()) { const y = cevir(n.data); if (y !== n.data) { n.data = y; const t = el.closest('text'); if (t) sigdir(t); } }
   }
   sessiz -= yok;
+}
+
+// Çevirisi biten öğrenme birimleri; sözlükleri js/en/<birim>.js, ilk gerektiğinde yüklenir
+export const BIRIM_EN = ['tee9-1'];
+const yuklu = new Set();
+export function birimYukle(ids) {
+  const g = ids.filter((x) => BIRIM_EN.includes(x) && !yuklu.has(x));
+  if (!EN || !g.length) return null;
+  g.forEach((x) => yuklu.add(x));
+  return Promise.all(g.map((x) => import(`./en/${x}.js`).then((m) => sozlukEkle(m.default), () => yuklu.delete(x))));
 }
 
 // Henüz çevrilmemiş içerik: Türkçe kalır, üstte not görünür

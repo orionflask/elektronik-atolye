@@ -1,13 +1,13 @@
 // Mini test. Her sorunun ilk şıkkı doğru cevaptır; şıklar gösterilirken karıştırılır.
 import { $, $$, store, shuffle } from './util.js';
-import { dilTemizle, turkceKalir } from './dil.js';
+import { HAZIR, dilTemizle, turkceKalir } from './dil.js';
 import { TOPICS, COURSES, courseOf } from './topics.js';
 import { sendResult, student, topicName } from './sinif.js';
 import { Q6 } from './topics-b6.js';
 import { QF } from './quiz-fig.js';
 import { birimById, testTopics } from './kitap.js';
 
-const Q = [
+export const Q = [
   // temel
   { t: 'temel', q: 'Akımın birimi nedir?', a: ['Amper (A)', 'Volt (V)', 'Ohm (Ω)', 'Watt (W)'], e: 'Akım amper ile ölçülür; volt gerilimin, ohm direncin, watt gücün birimidir.' },
   { t: 'temel', q: 'Voltmetre devreye nasıl bağlanır?', a: ['Ölçülecek elemana paralel', 'Devreye seri', 'Kaynağa seri', 'Fark etmez'], e: 'Voltmetre iki nokta arasındaki farkı ölçtüğü için elemana paralel bağlanır.' },
@@ -236,7 +236,8 @@ export function renderQuiz(el, params) {
           <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${o}</span></button>`).join('')}</div>
           <div id="exp"></div>
         </div>`;
-      $$('.q-text, .q-fig, .opts', el).forEach((x) => turkceKalir(x));
+      dilTemizle(el);
+      if (!HAZIR.has(q.t)) $$('.q-text, .q-fig, .opts', el).forEach((x) => turkceKalir(x));
       $$('.opt', el).forEach((b) => b.addEventListener('click', () => answer(+b.dataset.k)));
     }
     function answer(k) {
@@ -250,7 +251,7 @@ export function renderQuiz(el, params) {
       });
       if (navigator.vibrate && !right) navigator.vibrate(60);
       $('#exp', el).innerHTML = `
-        <div class="explain ${right ? 'note' : 'warn'}"><b>${right ? 'Doğru!' : 'Yanlış'}</b><span data-tr>${q.e}</span></div>
+        <div class="explain ${right ? 'note' : 'warn'}"><b>${right ? 'Doğru!' : 'Yanlış'}</b><span${HAZIR.has(q.t) ? '' : ' data-tr'}>${q.e}</span></div>
         <button class="btn block" id="nx">${i + 1 < qs.length ? 'Sonraki soru' : 'Sonucu gör'}</button>`;
       $('#nx', el).addEventListener('click', () => { i++; i < qs.length ? show() : finish(); });
       $('#nx', el).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -282,7 +283,8 @@ export function renderQuiz(el, params) {
             <span class="badge ${ok === n ? '' : 'bad'}">${ok === n ? 'Tamam' : 'Tekrar et'}</span></a>` : '';
         }).join('')}</div>` : ''}
         ${wrong.length ? `<h2>Yanlış yaptıkların</h2>${wrong.map((q) => `<div class="card q-son"><b>${q.q}</b>${q.f ? `<div class="figure q-fig">${q.f()}</div>` : ''}<p style="margin:.4em 0 0">Doğru cevap: <b style="color:var(--good)">${q.a[0]}</b></p><p class="small muted" style="margin:.3em 0 0">${q.e}</p></div>`).join('')}` : ''}`;
-      $$('.q-son', el).forEach((x) => turkceKalir(x));
+      dilTemizle(el);
+      $$('.q-son', el).forEach((x, k) => { if (!HAZIR.has(wrong[k].t)) turkceKalir(x); });
       $('#again', el).addEventListener('click', start);
       $('#menu', el)?.addEventListener('click', menu);
       if (sending) {
