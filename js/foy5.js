@@ -23,7 +23,7 @@ const probe = (a, b, v = '•)))') => () => {
     ${face(260, 62)}${t(260, 14, 'Priz', 'middle', 15)}${a[0] === 'p' ? '' : line('M94 62H214', EDGE, 8)}<rect x="122" y="132" width="76" height="66" rx="8" fill="#f2b632" stroke="${DARK}" stroke-width="2.500"/><rect x="132" y="141" width="56" height="28" rx="3" fill="#dfe8d8" stroke="${DARK}" stroke-width="1.500"/>${t(160, 161, v, 'middle', 16)}<circle cx="142" cy="184" r="5" fill="${HOT}"/><circle cx="178" cy="184" r="5" fill="${DARK}"/>${p(a, HOT, 148)}${p(b, DARK, 172)}`, 'Multimetre probları fiş ve priz uçlarında');
 };
 const lampFig = () => pic(320, 180, `<rect x="106" y="66" width="108" height="104" rx="10" fill="#fff" stroke="${EDGE}" stroke-width="2.500"/><circle cx="160" cy="120" r="38" fill="#e3e8ea" stroke="${EDGE}" stroke-width="2"/><rect x="146" y="76" width="28" height="40" rx="5" fill="${DARK}"/><circle cx="160" cy="44" r="32" fill="#f1f4f5" stroke="${EDGE}" stroke-width="2.500"/>${t(226, 48, 'Fişli duy', 'start', 15)}`, 'Prize takılı fişli duy ve lamba');
-const KAPI = { n: 'Kapı otomatiği devresi', g: [{ b: [['B1', 190]], l: [['KO', 'ko', 190]] }] };
+const KAPI = { n: 'Kapı otomatiği devresi', g: [{ b: [['B1']], l: [['KO', 'ko']] }] };
 const z = (k) => () => bell(k ? ZIL[k] : KAPI, '');
 const zilBad = 'Beklenen bu değil. Enerjiyi kes; buton, zil ve trafo çıkışındaki bağlantılara bak.';
 

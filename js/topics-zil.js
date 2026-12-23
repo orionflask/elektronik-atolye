@@ -12,36 +12,54 @@ const GREEN = 'var(--good)', DARK = '#2c3033', STEEL = '#c9d0d4', EDGE = '#59646
 
 /* ---------- Devre çizimi ---------- */
 // g: gruplar. Gruptaki butonlar birbirine paralel, alıcılar da birbirine paralel
-// b: [ad, x], l: [ad, tür, x]
+// b: [ad], l: [ad, tür]. Yerleri bell() hesaplar
 const ZIL = {
-  bir: { n: '1 buton, 1 zil', g: [{ b: [['B1', 190]], l: [['Z1', 'zil', 190]] }], x: 'En basit zil devresi. Buton ile zil <b>seri</b> bağlıdır.' },
-  ikizil: { n: '1 buton, 2 zil', g: [{ b: [['B1', 190]], l: [['Z1', 'zil', 150], ['Z2', 'zil', 240]] }], x: 'Ziller birbirine <b>paralel</b> bağlıdır. Biri mutfakta, biri salonda olabilir.' },
-  ikibut: { n: '2 buton, 1 zil', g: [{ b: [['B1', 150], ['B2', 240]], l: [['Z1', 'zil', 190]] }], x: 'Butonlar birbirine <b>paralel</b> bağlıdır. Biri bina girişinde, biri daire kapısında olabilir.' },
+  bir: { n: '1 buton, 1 zil', g: [{ b: [['B1']], l: [['Z1', 'zil']] }], x: 'En basit zil devresi. Buton ile zil <b>seri</b> bağlıdır.' },
+  ikizil: { n: '1 buton, 2 zil', g: [{ b: [['B1']], l: [['Z1', 'zil'], ['Z2', 'zil']] }], x: 'Ziller birbirine <b>paralel</b> bağlıdır. Biri mutfakta, biri salonda olabilir.' },
+  ikibut: { n: '2 buton, 1 zil', g: [{ b: [['B1'], ['B2']], l: [['Z1', 'zil']] }], x: 'Butonlar birbirine <b>paralel</b> bağlıdır. Biri bina girişinde, biri daire kapısında olabilir.' },
 };
 const BINA = {
-  zil: { n: 'İki daire zili', g: [{ b: [['B1', 104], ['K1', 162]], l: [['Z1', 'zil', 133]] }, { b: [['B2', 220], ['K2', 278]], l: [['Z2', 'zil', 249]] }], x: 'B butonları bina girişinde, K butonları daire kapısındadır. Her dairenin <b>kendi zili</b> çalar.' },
-  kapi: { n: 'Kapı otomatiği', g: [{ b: [['A1', 150], ['A2', 240]], l: [['KO', 'ko', 195]] }], x: 'A1 birinci, A2 ikinci dairededir. İki buton <b>aynı kilidi</b> açar.' },
-  hep: { n: 'Zil ve kapı', g: [{ b: [['B1', 104]], l: [['Z1', 'zil', 104]] }, { b: [['B2', 162]], l: [['Z2', 'zil', 162]] }, { b: [['A1', 220], ['A2', 278]], l: [['KO', 'ko', 249]] }], x: 'Ziller ve kapı otomatiği aynı trafodan beslenir. Her butonun <b>görevi ayrıdır</b>.' },
+  zil: { n: 'İki daire zili', g: [{ b: [['B1'], ['K1']], l: [['Z1', 'zil']] }, { b: [['B2'], ['K2']], l: [['Z2', 'zil']] }], x: 'B butonları bina girişinde, K butonları daire kapısındadır. Her dairenin <b>kendi zili</b> çalar.' },
+  kapi: { n: 'Kapı otomatiği', g: [{ b: [['A1'], ['A2']], l: [['KO', 'ko']] }], x: 'A1 birinci, A2 ikinci dairededir. İki buton <b>aynı kilidi</b> açar.' },
+  hep: { n: 'Zil ve kapı', g: [{ b: [['B1']], l: [['Z1', 'zil']] }, { b: [['B2']], l: [['Z2', 'zil']] }, { b: [['A1'], ['A2']], l: [['KO', 'ko']] }], x: 'Ziller ve kapı otomatiği aynı trafodan beslenir. Her butonun <b>görevi ayrıdır</b>.' },
 };
-const TOP = 36, BOT = 196, NODE = 112;
 const btn = (x, n, on) => { const b = on ? 1 : 9, c = on ? RED : 'currentColor'; return `<rect x="${x - 4}" y="64" width="8" height="24" fill="${BGC}" stroke="none"/><g stroke="${c}"><path d="M${x - b} 60V92M${x - b} 76H${x - b - 8}M${x - b - 8} 69V83" stroke-width="3"/></g><circle cx="${x}" cy="63" r="3.500" fill="${BGC}"/><circle cx="${x}" cy="89" r="3.500" fill="${BGC}"/>${L(x + 8, 82, n, 'start', on ? RED : '')}`; };
-const load = (x, n, k, on) => (k === 'zil'
-  ? `<path d="M${x - 15} 164a15 15 0 0 1 30 0Z" fill="${on ? '#ffc928' : BGC}"/>${on ? `<path d="M${x - 21} 146q-6 9 0 18M${x + 21} 146q6 9 0 18" stroke="${RED}"/>` : ''}${L(x + 8, 184, n, 'start')}`
-  : `<rect x="${x - 20}" y="138" width="40" height="28" rx="2" fill="${on ? '#ffc928' : BGC}"/><text x="${x}" y="158" font-size="16" font-weight="700" text-anchor="middle" fill="${on ? '#3a2c00' : 'currentColor'}" stroke="none">${n}</text>`);
+// Tesisat şeması: soldan Mp ve R uçları, sigorta, zil trafosu; butonlar ve ziller hatlardan aşağı iner
+const pushB = (x, y, n, on) => { const c = on ? RED : 'currentColor', m = y + (on ? 5 : 11); return `<circle cx="${x - 8}" cy="${y}" r="3.500" fill="${BGC}"/><circle cx="${x + 8}" cy="${y}" r="3.500" fill="${BGC}"/><g stroke="${c}"><path d="M${x - 13} ${m}H${x + 13}" stroke-width="4"/><path d="M${x - 5} ${m + 2}V${m + 9}M${x + 5} ${m + 2}V${m + 9}"/><rect x="${x - 9}" y="${m + 9}" width="18" height="5" fill="${BGC}"/></g>${L(x, y + 45, n, 'middle', on ? RED : '')}`; };
+const load = (x, y, n, k, on) => (k === 'zil'
+  ? `<path d="M${x - 17} ${y}H${x + 17}a17 17 0 0 1 -34 0Z" fill="${on ? '#ffc928' : BGC}"/>${on ? `<path d="M${x - 21} ${y + 4}q0 10 7 16M${x + 21} ${y + 4}q0 10 -7 16" stroke="${RED}"/>` : ''}${L(x, y + 45, n)}`
+  : `<rect x="${x - 19}" y="${y - 2}" width="38" height="26" rx="2" fill="${on ? '#ffc928' : BGC}"/><text x="${x}" y="${y + 17}" font-size="16" font-weight="700" text-anchor="middle" fill="${on ? '#3a2c00' : 'currentColor'}" stroke="none">${n}</text>`);
 function bell(C, p) {
-  let base = `M54 84V${TOP}H${Math.max(...C.g.flatMap((g) => g.b.map((b) => b[1])))}M54 144V${BOT}H${Math.max(...C.g.flatMap((g) => g.l.map((l) => l[2])))}`, hot = '', sy = '';
-  C.g.forEach((g) => {
-    const xs = [...g.b.map((b) => b[1]), ...g.l.map((l) => l[2])], on = g.b.find((b) => b[0] === p);
-    if (g.b.length + g.l.length > 2) base += `M${Math.min(...xs)} ${NODE}H${Math.max(...xs)}`;
-    g.b.forEach(([n, x]) => { base += `M${x} ${TOP}V${NODE}`; sy += btn(x, n, n === p); });
-    g.l.forEach(([n, k, x]) => { base += `M${x} ${NODE}V${BOT}`; sy += load(x, n, k, !!on); });
-    if (on) g.l.forEach(([, , x]) => { hot += `M54 84V${TOP}H${on[1]}V${NODE}H${x}V${BOT}H54V144`; });
+  const tek = C.g.length === 1, U = 30, F = 58, X = 129, Y = tek ? 128 : 160, n = C.g.reduce((a, g) => a + g.b.length + g.l.length, 0);
+  // Tek grupta her şey trafonun sağında, çok grupta alt sırada
+  let i = 0; const yer = () => (tek ? 168 + (i++ * 124) / (n - 1) : 26 + (i++ * 268) / (n - 1));
+  const G = C.g.map((g) => ({ b: g.b.map(([a]) => [a, yer()]), l: g.l.map(([a, k]) => [a, k, yer()]) }));
+  const FB = tek ? F : 98, UB = tek ? U : 112, O = tek ? F : 128, JX = 147, KX = 160;
+  let base = '', dots = '', hot = '', sy = '';
+  // Hat: uçlar arasında düz çizgi, ara bağlantılara nokta
+  const hat = (y, xs) => { const s = [...new Set(xs)].sort((a, b) => a - b); base += `M${s[0]} ${y}H${s.at(-1)}`; dots += s.slice(1, -1).map((x) => dotAt(x, y)).join(''); };
+  const sol = G.flatMap((g) => g.b.map((b) => b[1] - 8)), sag = G.flatMap((g) => g.l.map((l) => l[2] + 7));
+  if (tek) {
+    hat(F, [X, sol[0]]); hat(U, [X, ...sag]);
+    if (sol[1]) { base += `M${sol[0]} ${F}L${sol[0] + 9} ${F + 14}H${sol[1]}`; dots += dotAt(sol[0], F); }
+  } else {
+    base += `M${X} ${F}H${JX}V${FB}M${X} ${U}H${KX}V${UB}`; hat(FB, [JX, ...sol]); hat(UB, [KX, ...sag]);
+  }
+  G.forEach((g) => {
+    const on = g.b.find((b) => b[0] === p);
+    hat(O, [...g.b.map((b) => b[1] + 8), ...g.l.map((l) => l[2] - 7)]);
+    g.b.forEach(([a, x], k) => { base += `M${x - 8} ${tek && k ? F + 14 : FB}V${Y}M${x + 8} ${O}V${Y}`; sy += pushB(x, Y, a, a === p); });
+    g.l.forEach(([a, k, x]) => { base += `M${x - 7} ${O}V${Y}M${x + 7} ${UB}V${Y}`; sy += load(x, Y, a, k, !!on); });
+    if (on) {
+      const x = on[1], gir = !tek ? `H${JX}V${FB}H${x - 8}` : g.b[0] === on ? `H${x - 8}` : `H${sol[0]}L${sol[0] + 9} ${F + 14}H${x - 8}`;
+      g.l.forEach(([, , z]) => { hot += `M${X} ${F}${gir}V${Y}M${x + 8} ${Y}V${O}H${z - 7}V${Y}M${z + 7} ${Y}V${UB}${tek ? '' : `H${KX}V${U}`}H${X}`; });
+    }
   });
-  // Köşelerde birleşme yok, nokta da olmaz
-  const bx = C.g.flatMap((g) => g.b.map((b) => b[1])), lx = C.g.flatMap((g) => g.l.map((l) => l[2]));
-  const dots = [...bx.filter((x) => x < Math.max(...bx)).map((x) => dotAt(x, TOP)), ...lx.filter((x) => x < Math.max(...lx)).map((x) => dotAt(x, BOT)), ...C.g.filter((g) => g.b.length + g.l.length > 2).flatMap((g) => (g.b.length > 1 ? g.l.map((l) => l[2]) : g.b.map((b) => b[1])).map((x) => dotAt(x, NODE)))].join('');
-  const coil = (x, s) => `M${x} 84${'a7.5 7.5 0 0 ' + s + ' 0 15'}${(' a7.5 7.5 0 0 ' + s + ' 0 15').repeat(3)}`;
-  return svg('0 0 320 226', `<path d="${base}"/>${hot ? `<path d="${hot}" stroke="${RED}" stroke-width="4.500"/>` : ''}<path d="${coil(24, 1)}M24 84V30M24 144V200${coil(54, 0)}M36 82V146M42 82V146"/><rect x="18" y="42" width="12" height="26" rx="2" fill="${BGC}"/><path d="M24 42V68"/>${dots}${sy}${L(24, 22, '230 V')}${L(68, 28, '12 V', 'start')}${L(4, 220, 'Zil trafosu', 'start')}`, ` role="img" aria-label="${C.n}${p ? `, ${p} basılı` : ''}"`);
+  const uc = (y, a) => `<path d="M32 ${y}H${a}"/><circle cx="29" cy="${y}" r="3.500" fill="${BGC}"/>`;
+  return svg(`0 0 320 ${Y + 54}`, `${uc(U, 85)}${uc(F, 85)}<path d="${base}"/>${hot ? `<path d="${hot}" stroke="${RED}" stroke-width="4.500"/>` : ''}
+    <rect x="42" y="${F - 8}" width="32" height="16" fill="${BGC}"/><path d="M42 ${F - 8}L74 ${F + 8}"/><circle cx="58" cy="${F}" r="6"/>
+    <circle cx="96" cy="44" r="18"/><circle cx="118" cy="44" r="18"/>${dots}${sy}
+    ${L(1, U + 5, 'Mp', 'start').replace(/font-size="[^"]*"/, 'font-size="13"')}${L(9, F + 5, 'R', 'start').replace(/font-size="[^"]*"/, 'font-size="13"')}${L(50, F + 26, '6 A')}${L(105, F + 26, '230/12 V')}`, ` role="img" aria-label="${C.n}${p ? `, ${p} basılı` : ''}"`);
 }
 const works = (C, p) => C.g.find((g) => g.b.some((b) => b[0] === p))?.l || [];
 const does = (l) => (l[0][1] === 'ko' ? 'Kapı açılır' : l.length > 1 ? `${l.map((x) => x[0]).join(' ve ')} çalar` : `${l[0][0]} çalar`);
@@ -52,7 +70,7 @@ function lab(box, S) {
     const C = S[k], bs = C.g.flatMap((g) => g.b.map((b) => b[0]));
     box.innerHTML = `${chips('k', Object.entries(S).map(([a, v]) => [a, v.n]), k)}${fig(bell(C, p))}
       <p style="margin-bottom:6px"><b>${bs.length > 1 ? `${bs.slice(0, -1).join(', ')} ya da ${bs.at(-1)}` : bs[0]} butonuna bas:</b></p>${chips('p', bs.map((b) => [b, b]), p)}
-      ${rows([['Butonlar', p ? `${p} basılı` : 'Hiçbiri basılı değil'], ['Sonuç', p ? does(works(C, p)) : 'Akım geçmez', 1]])}<p>${C.x}</p>`;
+      ${rows([['Butonlar', p ? `${p} basılı` : 'Hiçbiri basılı değil'], ['Sonuç', p ? does(works(C, p)) : 'Akım geçmez', 1]])}<p>${C.x}</p><p class="small muted">R faz, Mp nötr ucudur.</p>`;
     $$('[data-k]', box).forEach((b) => b.addEventListener('click', () => { k = b.dataset.k; p = ''; go(`[data-k=${k}]`); }));
     $$('[data-p]', box).forEach((b) => b.addEventListener('click', () => { const v = b.dataset.p; p = p === v ? '' : v; go(`[data-p=${v}]`); }));
     if (f) $(f, box).focus({ preventScroll: true });
