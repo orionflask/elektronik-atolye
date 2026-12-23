@@ -48,8 +48,8 @@ const vavBad = 'Enerjiyi kes. Ortak uçları ve iki ara teli kontrol et.';
 
 export const UYG5 = {
   1: {
-    title: 'Kablo Soyma ve Ek Yapma', short: 'Düz ek, çift düz ek ve T ek',
-    amac: 'Kabloyu soyup üç çeşit ek yapmak, ekleri multimetreyle denemek ve yalıtmak.',
+    title: 'Kablo Soyma ve Ek Yapma', short: 'Düz, çift düz, T ve çift T ek',
+    amac: 'Kabloyu soyup dört çeşit ek yapmak, ekleri multimetreyle denemek ve yalıtmak.',
     malzeme: ['NYA kablo 1,5 ya da 2,5 mm²', 'İki damarlı kablo 2 × 1,5 mm²', 'Yan keski', 'Kablo soyucu', 'Pense ve kargaburun', 'İzole bant', 'Multimetre'],
     warn: 'Bu uygulamada <b class="in">enerji yoktur</b>. Keski ve soyucuyu elinden uzağa doğru tut, kesilen uç göze sıçrayabilir.',
     start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
@@ -57,7 +57,7 @@ export const UYG5 = {
       list('Kes ve soy', 'Soyma', 'Kabloyu yarımşar metre iki parça kes. Ek için uçları <b>5 cm</b> kadar soy.', () => soyFig(1).replace('>1 cm<', '>5 cm<'), ['Kablo enerjisiz', 'Uçlar 5 cm kadar açık', 'İletken çizilmedi, çentik yok']),
       list('Düz ek', 'Düz ek', 'Uçları çapraz tut. Her ucu öbür iletkenin üstüne, <b>zıt yönlerde</b> sık sık sar.', () => ekFig('duz'), ['Sarımlar sık, arada boşluk yok', 'Uçtaki fazlalığı kestim', 'Çekince açılmıyor']),
       see('Düz ek: süreklilik', 'Düz: ses', 'Multimetreyi <b>sürekliliğe</b> al. Probları kablonun iki ucuna değdir.', () => ekFig('duz'), SES, 'Ek gevşek ya da iletken kopuk. Eki açıp yeniden sar.'),
-      list('Çift düz ek', 'Çift düz', 'İki damarlı kablonun dış kılıfını 10 cm soy. Damarların birini <b>2 cm uzun</b> bırak.', () => ekFig('cift'), ['Aynı renkler birbirine eklendi', 'Ekler yan yana gelmiyor', 'Sarımlar sık']),
+      list('Çift düz ek', 'Çift düz', 'İki parça iki damarlı kablonun dış kılıfını 10 cm soy. Birinde <b>kahverengiyi</b>, öbüründe <b>maviyi</b> birkaç santim kısa kes. Böylece ekler yan yana gelmez.', () => ekFig('cift'), ['Bir kabloda kahverengi, öbüründe mavi kısa', 'Aynı renkler birbirine eklendi', 'Ekler yan yana gelmiyor', 'Sarımlar sık']),
       see('Çift düz ek: damarlar arası', 'Damar arası', 'Bir probu kahverengi, öbürünü mavi damara değdir. Kablonun öbür ucu <b>boşta</b> olsun.', () => ekFig('cift'), SES, 'İki damar birbirine değiyor: bu kısa devredir. Ekleri ayır, yeniden yap.', 2),
       list('T ek', 'T ek', 'Ana kablonun ortasından <b>2 cm</b> yalıtkan çıkar, iletkeni kesme. Kol kablosunu dik tut ve sar.', () => ekFig('te'), ['Ana iletken kesilmedi', 'Sarımlar aynı yönde ve sık', 'Uçtaki fazlalığı kestim']),
       see('T ek: süreklilik', 'T: ses', 'Bir probu kolun ucuna, öbürünü ana hattın ucuna değdir.', () => ekFig('te'), SES, 'Kol ana hatta değmiyor. Sarımı sıkılaştır.'),
@@ -90,7 +90,7 @@ export const UYG5 = {
   3: {
     title: 'Uzatma Kablosu Yapma', short: 'Fiş ve priz bağlama, enerji vermeden kontrol',
     amac: 'Topraklı uzatma kablosu yapmak. Önce enerjisiz, sonra enerjili kontrol etmek.',
-    malzeme: ['3 × 2,5 mm² TTR kablo', 'Topraklı fiş', 'Topraklı dişi fiş ya da üçlü priz', 'Yüksük ve pensesi', 'Yan keski', 'Tornavida', 'Multimetre', 'Fişli duy ve 230 V lamba'],
+    malzeme: ['3 × 2,5 mm² TTR kablo', 'Topraklı fiş', 'Topraklı dişi fiş ya da üçlü priz', 'Yüksük ve pensesi', 'Yan keski', 'Kablo soyucu', 'Tornavida', 'Multimetre', 'Fişli duy ve 230 V lamba'],
     warn: 'Son bölümde <b class="in">230 V</b> vardır. Bütün kontroller tamamlanmadan fişi prize takma. Fişi yalnız öğretmeninin yanında tak.',
     start: 'İşe başla', tab: 'Yap',
     inputs: [], why: 'Şebeke gerilimi 207 ile 253 V arasında değişebilir.',
@@ -101,7 +101,7 @@ export const UYG5 = {
       list('Prizi bağla', 'Priz', 'Öbür uçta da <b>sarı-yeşili ortadaki uca</b> bağla. Kelepçeyi sık, kapağı kapat.', () => front(), ['Sarı-yeşil toprak ucunda', 'Kahverengi ile mavi yan uçlarda', 'Kelepçe ve kapak vidalandı']),
       see('Pim – pim', 'Pim – pim', 'Fiş <b>prizde değil</b>. Multimetreyi sürekliliğe al. Probları iki pime değdir.', probe('f1', 'f2'), SES, 'Kısa devre var! Fişi prize takma. Kapağı aç, birbirine değen telleri bul.', 2),
       see('Pim – toprak', 'Pim – toprak', 'Bir probu toprak yayına koy. Öbürünü <b>sırayla iki pime</b> değdir.', probe('f1', 'ft'), ['İkisinde de ses gelmez', 'Birinde ses gelir'], 'Toprak bir pime değiyor. Fişi prize takma, bağlantıyı düzelt.'),
-      see('Pim – priz deliği', 'Pim – delik', 'Bir probu bir pimde tut. Öbürünü prizin <b>iki deliğine</b> sırayla sok.', probe('f1', 'p1'), ['Yalnız birinde ses gelir', 'İkisinde de ses gelir', 'Hiçbirinde ses gelmez'], 'Yalnız birinde gelmeli. İkisinde gelirse kısa devre, hiçbirinde gelmezse kopukluk var.'),
+      see('Pim – priz deliği', 'Pim – delik', 'Bir probu bir pimde tut. Öbürünü prizin <b>iki deliğine</b> sırayla sok. Sonra <b>öbür pimle</b> yinele.', probe('f1', 'p1'), ['Her pim yalnız bir delikte ses verir', 'Bir pim iki delikte de ses verir', 'Bir pim hiçbir delikte ses vermez'], 'Her pim yalnız bir delikte ses vermeli. İkisinde gelirse kısa devre, hiçbirinde gelmezse kopukluk var.'),
       see('Toprak – toprak', 'Toprak', 'Bir probu fişin, öbürünü prizin <b>toprak yayına</b> değdir.', probe('ft', 'pt'), SES, 'Toprak kopuk. Kablo çalışır ama korumaz. Bağlantıyı düzelt.'),
       list('Enerjiden önce', 'Son kontrol', 'Dört ölçümü de öğretmenine göster.', probe('f1', 'f2'), ['Dört ölçüm de beklenen gibi', 'Kapaklar kapalı', OKAY]),
       ['Faz – nötr', 'V', 230, 'Faz – nötr', `Multimetreyi <b>V~</b> yap. Probları prizin iki deliğine sok.${HV}`, probe('p1', 'p2', 'V~'), '', NET],
