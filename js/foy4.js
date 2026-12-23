@@ -27,15 +27,15 @@ export const UYG4 = {
       ['Seri devre', 'K', 1, 'Seri kur', 'İki lambayı <b>uç uca</b> bağla. Devreyi enerji yokken kur.', net('seri', []), ['Enerji kapalı', 'Sigortayı kaynağın artısına bağladım', 'S1 ve iki lamba uç uca bağlı', 'Öğretmenim kontrol etti']],
       see('Seri: S1 kapalı', 'Seri', 'Enerjiyi ver, S1’i <b>kapat</b>. LED lamba kullanırsan hiç yanmayabilir, akkor lamba kullan.', net('seri', A), ['İki lamba da yanar', 'Yalnız L1 yanar', 'Hiçbiri yanmaz']),
       see('Seri: L2 çıkarıldı', 'L2 yok', 'Enerjiyi kes, <b>L2’yi duyundan çıkar</b>. Enerjiyi yeniden ver. L1 ne yapıyor?', net('seri', A), ['L1 de söner', 'L1 yanmaya devam eder']),
-      ['Paralel devre', 'K', 1, 'Paralel kur', 'Enerjiyi kes. Her lambayı <b>kendi anahtarıyla</b> ayrı kola bağla.', net('par', []), ['Enerji kapalı', 'S1 ana yolda', 'S2 ile L1 bir kolda', 'S3 ile L2 öbür kolda']],
+      ['Paralel devre', 'K', 1, 'Paralel kur', 'Enerjiyi kes. Her lambayı <b>kendi anahtarıyla</b> ayrı kola bağla.', net('par', []), ['Enerji kapalı', 'S1 ana kolda', 'S2 ile L1 bir kolda', 'S3 ile L2 öbür kolda']],
       see('Paralel: S1 ve S2 kapalı', 'S1, S2', 'S1 ile S2’yi kapat, S3 <b>açık</b> kalsın.', net('par', B), ['Yalnız L1 yanar', 'Yalnız L2 yanar', 'İkisi de yanar']),
       see('Paralel: hepsi kapalı', 'Parlaklık', 'Üç anahtarı da kapat. Lambalar seri devreye göre nasıl?', net('par', C), ['Daha parlak', 'Aynı', 'Daha sönük']),
-      ['Karışık devre', 'K', 1, 'Karışık kur', 'Enerjiyi kes. L1’i ana yola, L2 ile L3’ü <b>paralel</b> kollara bağla.', net('kar', []), ['Enerji kapalı', 'S1 ve L1 ana yolda', 'L2 ve L3 ayrı kollarda']],
+      ['Karışık devre', 'K', 1, 'Karışık kur', 'Enerjiyi kes. L1’i ana kola, L2 ile L3’ü <b>paralel</b> kollara bağla.', net('kar', []), ['Enerji kapalı', 'S1 ve L1 ana kolda', 'L2 ve L3 ayrı kollarda']],
       see('Karışık: S3 açık', 'S3 açık', 'S1 ile S2’yi kapat, S3 <b>açık</b> kalsın.', net('kar', B), ['L1 ve L2 yanar', 'Yalnız L2 yanar', 'Hepsi yanar']),
       see('Karışık: S1 açık', 'S1 açık', 'S2 ile S3’ü kapat, S1’i <b>aç</b>.', net('kar', ['S2', 'S3']), ['Hiçbiri yanmaz', 'L2 ve L3 yanar', 'Yalnız L1 yanar']),
     ],
     extra: () => '',
-    learn: 'Seri devrede tek yol vardır, yol kopunca hepsi söner. Paralel devrede her kol ayrı çalışır. Ana yoldaki anahtar <b>bütün devreyi</b> açar, kapatır.',
+    learn: 'Seri devrede tek yol vardır, yol kopunca hepsi söner. Paralel devrede her kol ayrı çalışır. Ana koldaki anahtar <b>bütün devreyi</b> açar, kapatır.',
   },
   2: {
     title: 'Voltmetreyle Gerilim Ölçme', short: 'DC ve AC devrede, anahtar açık ve kapalıyken',
@@ -59,7 +59,7 @@ export const UYG4 = {
     learn: 'Lamba yanmasa da kaynakta gerilim vardır. Anahtar açıkken kaynağın gerilimi <b>anahtarın uçlarında</b> kalır. Lamba sönük diye devreye dokunma.',
   },
   3: {
-    title: 'Ampermetreyle Akım Ölçme', short: 'Ana yol, kol akımı ve pens ampermetre',
+    title: 'Ampermetreyle Akım Ölçme', short: 'Ana kol, kol akımı ve pens ampermetre',
     amac: 'Paralel lambaların akımını ampermetreyle, ısıtıcının akımını pens ampermetreyle ölçmek.',
     malzeme: ['12 V DC güç kaynağı', '2 adet aynı 12 V akkor lamba', 'DC ampermetre', '230 V AC deney seti', 'Isıtıcı', 'Pens ampermetre', '2 adet anahtar', 'Sigorta', 'Tek damarlı kablolar'],
     warn: 'Ampermetre <b class="in">seri</b> bağlanır. Kaynağa paralel bağlarsan kısa devre olur. Isıtıcı bölümünde <b class="in">230 V</b> vardır, enerjiyi yalnız öğretmenin verir.',
@@ -67,9 +67,9 @@ export const UYG4 = {
     rows: (v) => {
       const i = v.P / v.E, o = { du: 'A', tol: [10, 20] };
       return [
-        ['Lambalı devre', 'K', 1, 'DC kur', 'İki lambayı paralel bağla. Ampermetreyi <b>ana yola</b>, seri bağla.', () => aPlace('ana', false, 0), ['Enerji kapalı', 'Ampermetre DC tipi', 'Sınırı iki lambanın akımından büyük', 'Ampermetre ana yolda, seri', OKAY]],
-        ['Ana yol: yalnız L1', 'A', i, 'Ana, L1', 'Enerjiyi ver, S <b>açık</b> kalsın. Yalnız L1 yanar.', () => aPlace('ana', false, 0), 'I = P / E', o],
-        ['Ana yol: L1 ve L2', 'A', 2 * i, 'Ana, L1+L2', 'S’yi <b>kapat</b>, iki lamba da yansın.', () => aPlace('ana', true, 0), 'I = 2 × P / E', o],
+        ['Lambalı devre', 'K', 1, 'DC kur', 'İki lambayı paralel bağla. Ampermetreyi <b>ana kola</b>, seri bağla.', () => aPlace('ana', false, 0), ['Enerji kapalı', 'Ampermetre DC tipi', 'Sınırı iki lambanın akımından büyük', 'Ampermetre ana kolda, seri', OKAY]],
+        ['Ana kol: yalnız L1', 'A', i, 'Ana, L1', 'Enerjiyi ver, S <b>açık</b> kalsın. Yalnız L1 yanar.', () => aPlace('ana', false, 0), 'I = P / E', o],
+        ['Ana kol: L1 ve L2', 'A', 2 * i, 'Ana, L1+L2', 'S’yi <b>kapat</b>, iki lamba da yansın.', () => aPlace('ana', true, 0), 'I = 2 × P / E', o],
         ['L1 kolu: ikisi de yanıyor', 'A', i, 'L1 kolu', 'Enerjiyi kes, ampermetreyi <b>L1’in koluna</b> seri bağla. Enerjiyi ver, S kapalı kalsın.', () => aPlace('kol', true, 0), 'I1 = P / E', o],
         see('L1 kolu: S açılınca', 'S açılınca', 'S’yi <b>aç</b>, L2 sönsün. L1 kolundaki akım ne oldu?', () => aPlace('kol', false, 0), ['Değişmedi', 'Yarıya indi', 'Sıfır oldu']),
         ['Isıtıcı devresi', 'K', 1, 'AC kur', `Isıtıcıyı sigorta ve anahtarla bağla.${HV}`, heatFig, ['Enerji kapalı', 'Faz ve nötr ayrı kablolarda', 'Açıkta metal uç yok', 'Pens ampermetre AC akım kademesinde', OKAY]],
@@ -77,9 +77,9 @@ export const UYG4 = {
         see('Pens: iki kablo', 'Pens, iki', `Faz ve nötrü <b>birlikte</b> çeneye al.${HV}`, () => clampPic('iki', '?'), ['0 A’ya yakın', 'Aynı değer', 'İki katı']),
       ];
     },
-    extra: (m) => (m[2] > 0 && m[3] > 0 ? `<b>Kol akımları</b><span>L1 kolu <b>${num(m[3])} A</b>, ana yol <b>${num(m[2])} A</b>. ${m[2] > m[3] ? `L2’den kalan <b>${num(+(m[2] - m[3]).toFixed(4))} A</b> geçer.` : 'Ana yol daha büyük çıkmalıydı. Bağlantıları kontrol et.'}</span>` : ''),
+    extra: (m) => (m[2] > 0 && m[3] > 0 ? `<b>Kol akımları</b><span>L1 kolu <b>${num(m[3])} A</b>, ana kol <b>${num(m[2])} A</b>. ${m[2] > m[3] ? `L2’den kalan <b>${num(+(m[2] - m[3]).toFixed(4))} A</b> geçer.` : 'Ana kol daha büyük çıkmalıydı. Bağlantıları kontrol et.'}</span>` : ''),
     why: 'Lambanın ve ısıtıcının gerçek gücü etiketten farklı olabilir. Kaynak ve şebeke gerilimi de değişir. %20’ye kadar fark kabul edilir.',
-    learn: 'Ana yoldan <b>bütün kolların</b> akımı geçer. Pens, tek kabloda akımı gösterir. İki kablonun manyetik alanı birbirini götürür.',
+    learn: 'Ana koldan <b>bütün kolların</b> akımı geçer. Pens, tek kabloda akımı gösterir. İki kablonun manyetik alanı birbirini götürür.',
   },
   4: {
     title: 'Frekansmetreyle Frekans Ölçme', short: 'Lamba yanarken ve sönükken',

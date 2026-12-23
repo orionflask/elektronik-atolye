@@ -91,7 +91,7 @@ const DURUM = '<div id="edA"></div>';
 const KIND = {
   seri: ['Lambalar <b>uç uca</b> bağlı. Akımın tek yolu var.', 'Gerilim paylaşılır, lambalar sönük yanar', { L1: 'Tek yol koptu, L2 de söner', L2: 'Tek yol koptu, L1 de söner' }],
   par: ['Lambaların girişleri bir noktada, çıkışları bir noktada <b>birleşir</b>.', 'Her lamba tam gerilimde, parlak yanar', { L1: 'Yalnız L1 söner, L2 yanmaya devam eder', L2: 'Yalnız L2 söner, L1 yanmaya devam eder' }],
-  kar: ['L1 <b>seri</b>, L2 ile L3 birbirine <b>paralel</b>.', 'Bütün akım L1’den geçer, en parlak odur', { L1: 'L1 ana yolda, hepsi söner', L2: 'L2 söner. L1 ile L3 seri kalır, ikisi eşit yanar' }],
+  kar: ['L1 <b>seri</b>, L2 ile L3 birbirine <b>paralel</b>.', 'Bütün akım L1’den geçer, en parlak odur', { L1: 'L1 ana kolda, hepsi söner', L2: 'L2 söner. L1 ile L3 seri kalır, ikisi eşit yanar' }],
 };
 function mountKind(P) {
   let k = 'seri', bad = '';
@@ -121,7 +121,7 @@ function why(k, c, v) {
   const { on, bad } = c, all = Object.keys(v);
   if (!on.includes('S1')) return 'S1 açık. Akımın yolu yok.';
   if (k === 'seri') return bad ? `${bad} bozuk. Tek yol koptu.` : 'Yol kapalı. Aynı akım iki lambadan da geçer.';
-  if (k !== 'par' && bad === 'L1') return 'L1 ana yolda ve bozuk. Akım hiçbir yere geçemez.';
+  if (k !== 'par' && bad === 'L1') return 'L1 ana kolda ve bozuk. Akım hiçbir yere geçemez.';
   if (k === 'kop') return on.includes('S2') ? 'S2 kapalı. Akım kolay yoldan geçer, L2’ye uğramaz.' : bad ? 'L2 bozuk, S2 açık. Yol koptu.' : 'S2 açık. Akım iki lambadan da geçer.';
   const branch = k === 'par' ? { L1: 'S2', L2: 'S3' } : { L2: 'S2', L3: 'S3' };
   const dead = Object.entries(branch).map(([l, s]) => (!on.includes(s) ? `${s} açık` : bad === l ? `${l} bozuk` : '')).filter(Boolean);
@@ -140,11 +140,11 @@ const stateQ = (k) => () => ['Bu hangi devredir?', ST[k][0], Object.keys(ST).fil
 const kindQ = (k) => () => ['Lambalar nasıl bağlı?', NET[k].n, Object.keys(KIND).filter((x) => x !== k).map((x) => NET[x].n), { seri: 'Tek yol var, lambalar uç uca.', par: 'Her lambanın kendi kolu var.', kar: 'L1 seri, L2 ile L3 paralel.' }[k], netFig(k, { on: NET[k].sw }, { hide: 1 })];
 function faultQ() {
   const k = pick(['par', 'kar']), bad = k === 'par' ? pick(['L1', 'L2']) : pick(['L2', 'L3']);
-  return ['Bütün anahtarlar kapalı. Arıza nerede?', `${bad} bozuk`, shuffle(['Sigorta atmış', 'Pil bitmiş', `${bad === 'L2' ? (k === 'par' ? 'L1' : 'L3') : 'L2'} bozuk`]), `${k === 'par' ? 'Öbür lamba' : 'Öbür lambalar'} yandığına göre kaynak ve ana yol sağlam. Sorun ${bad} kolunda.`, netFig(k, { on: NET[k].sw, bad }, { blind: 1, flat: 1 })];
+  return ['Bütün anahtarlar kapalı. Arıza nerede?', `${bad} bozuk`, shuffle(['Sigorta atmış', 'Pil bitmiş', `${bad === 'L2' ? (k === 'par' ? 'L1' : 'L3') : 'L2'} bozuk`]), `${k === 'par' ? 'Öbür lamba' : 'Öbür lambalar'} yandığına göre kaynak ve ana kol sağlam. Sorun ${bad} kolunda.`, netFig(k, { on: NET[k].sw, bad }, { blind: 1, flat: 1 })];
 }
 function needQ() {
   const par = Math.random() < 0.5, i = pick([2, 3]), o = 5 - i;
-  return [par ? `Yalnız L${i - 1} yansın. Hangi anahtarlar kapanmalı?` : `L1 ile L${i} yansın, L${o} yanmasın. Hangi anahtarlar kapanmalı?`, `S1 ve S${i}`, ['Yalnız S1', `S1 ve S${o}`, 'S2 ve S3'], `S1 ana yolu, S${i} o lambanın kolunu kapatır.`, netFig(par ? 'par' : 'kar', { on: [] })];
+  return [par ? `Yalnız L${i - 1} yansın. Hangi anahtarlar kapanmalı?` : `L1 ile L${i} yansın, L${o} yanmasın. Hangi anahtarlar kapanmalı?`, `S1 ve S${i}`, ['Yalnız S1', `S1 ve S${o}`, 'S2 ve S3'], `S1 ana kolu, S${i} o lambanın kolunu kapatır.`, netFig(par ? 'par' : 'kar', { on: [] })];
 }
 let deck = [];
 function nextQ() {

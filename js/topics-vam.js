@@ -92,9 +92,9 @@ const AC = {
 // p: 'ana' | 'kol', two: L2 de açık. i: bir lambanın akımı
 function aPlace(p, two, val = 1, i = 0.5) {
   const s = val ? `${num(p === 'ana' && two ? i * 2 : i)} A` : '?';
-  return draw(`<path d="M34 102V40H264V176H34V114M172 40V176"/>${dotAt(172, 40)}${dotAt(172, 176)}${src()}${p === 'ana' ? M(98, 40, 'A', [s, 98, 78]) : M(172, 78, 'A', [s, 148, 84, 'end'])}${sw(264, 78, 'S', two)}${lamp(172, 134, 'L1', val ? 1 : 0)}${lamp(264, 134, 'L2', two && val ? 1 : 0)}`, `Ampermetre ${p === 'ana' ? 'ana yolda' : 'L1 kolunda'}`);
+  return draw(`<path d="M34 102V40H264V176H34V114M172 40V176"/>${dotAt(172, 40)}${dotAt(172, 176)}${src()}${p === 'ana' ? M(98, 40, 'A', [s, 98, 78]) : M(172, 78, 'A', [s, 148, 84, 'end'])}${sw(264, 78, 'S', two)}${lamp(172, 134, 'L1', val ? 1 : 0)}${lamp(264, 134, 'L2', two && val ? 1 : 0)}`, `Ampermetre ${p === 'ana' ? 'ana kolda' : 'L1 kolunda'}`);
 }
-const AWHY = { ana1: 'Yalnız L1 çalışıyor, ana yoldan onun akımı geçer.', ana2: 'Ana yoldan iki lambanın akımı geçer: 0,5 + 0,5 = 1 A.', kol1: 'Alet L1’in kolunda, yalnız L1’in akımını görür.', kol2: 'L2 de yandı ama alet yalnız L1’in akımını görür. Değer değişmez.' };
+const AWHY = { ana1: 'Yalnız L1 çalışıyor, ana koldan onun akımı geçer.', ana2: 'Ana koldan iki lambanın akımı geçer: 0,5 + 0,5 = 1 A.', kol1: 'Alet L1’in kolunda, yalnız L1’in akımını görür.', kol2: 'L2 de yandı ama alet yalnız L1’in akımını görür. Değer değişmez.' };
 
 /* Pens ampermetre: çenenin sağ yarısı kablonun önünde, sol yarısı arkasında */
 const ringArc = (s) => `M160 22A44 44 0 0 ${s} 160 110`;
@@ -115,12 +115,12 @@ const A_TANI = `<p><b>Ampermetre</b>, devreden geçen akımı ölçer. Birimi <b
   <h3>Nasıl bağlanır?</h3><div class="figure ld-fig">${aConn('seri')}</div>
   <p>Devreye <b>seri</b> bağlanır. İç direnci çok küçüktür, devreyi etkilemez.</p>
   <div class="warn"><b>Paralel bağlama</b>Ampermetreyi pilin, prizin ya da lambanın iki ucuna bağlama. Kısa devre olur.</div>
-  <details class="fold"><summary>Ek bilgi: akımın özellikleri</summary><ul class="ld-ul"><li>Doğru akım, kaynağın <b>artı</b> ucundan çıkar, devreyi dolaşır ve <b>eksi</b> ucuna geri döner.</li><li>Akımın geçmesi için devrenin <b>kapalı</b> olması gerekir. Devre bir yerinden açılırsa akım durur.</li><li>Paralel devrede akım <b>kollara ayrılır</b>. Kollardaki akımların toplamı, ana yoldan geçen akıma eşittir.</li><li>Akım, geçtiği kabloyu <b>ısıtır</b>. Akım büyüdükçe kablo daha çok ısınır. Bu yüzden büyük akımlarda daha kalın kablo kullanılır.</li><li>Akım geçen kablonun çevresinde <b>manyetik alan</b> oluşur. Pens ampermetre, akımı bu alan sayesinde ölçer.</li></ul></details>`;
+  <details class="fold"><summary>Ek bilgi: akımın özellikleri</summary><ul class="ld-ul"><li>Doğru akım, kaynağın <b>artı</b> ucundan çıkar, devreyi dolaşır ve <b>eksi</b> ucuna geri döner.</li><li>Akımın geçmesi için devrenin <b>kapalı</b> olması gerekir. Devre bir yerinden açılırsa akım durur.</li><li>Paralel devrede akım <b>kollara ayrılır</b>. Kollardaki akımların toplamı, ana koldan geçen akıma eşittir.</li><li>Akım, geçtiği kabloyu <b>ısıtır</b>. Akım büyüdükçe kablo daha çok ısınır. Bu yüzden büyük akımlarda daha kalın kablo kullanılır.</li><li>Akım geçen kablonun çevresinde <b>manyetik alan</b> oluşur. Pens ampermetre, akımı bu alan sayesinde ölçer.</li></ul></details>`;
 function aReadQ() {
   const p = pick(['ana', 'kol']), two = Math.random() < 0.6, i = pick([0.2, 0.4, 0.5, 2]), v = p === 'ana' && two ? i * 2 : i;
-  return [`Her lamba ${num(i)} A çekiyor. Ampermetre kaç gösterir?`, un(v, 'A'), [i, i * 2, 0, i / 2].filter((x) => x !== v).slice(0, 3).map((x) => un(x, 'A')), !two ? 'S açık, yalnız L1 çalışıyor.' : p === 'ana' ? `Ana yoldan iki akım birden geçer: ${num(i)} + ${num(i)} = ${num(i * 2)} A.` : 'Alet L1 kolunda, yalnız L1’in akımını görür.', aPlace(p, two, 0, i)];
+  return [`Her lamba ${num(i)} A çekiyor. Ampermetre kaç gösterir?`, un(v, 'A'), [i, i * 2, 0, i / 2].filter((x) => x !== v).slice(0, 3).map((x) => un(x, 'A')), !two ? 'S açık, yalnız L1 çalışıyor.' : p === 'ana' ? `Ana koldan iki akım birden geçer: ${num(i)} + ${num(i)} = ${num(i * 2)} A.` : 'Alet L1 kolunda, yalnız L1’in akımını görür.', aPlace(p, two, 0, i)];
 }
-function splitQ() { const [m, a] = pick([[1.5, 0.5], [3, 1], [2, 0.8], [5, 2]]); return [`Ana yoldan ${num(m)} A, L1’den ${num(a)} A geçiyor. Paralel bağlı L2’den kaç amper geçer?`, un(m - a, 'A'), [un(m, 'A'), un(a, 'A'), un(m + a, 'A')], `${num(m)} − ${num(a)} = ${num(+(m - a).toFixed(2))} A.`]; }
+function splitQ() { const [m, a] = pick([[1.5, 0.5], [3, 1], [2, 0.8], [5, 2]]); return [`Ana koldan ${num(m)} A, L1’den ${num(a)} A geçiyor. Paralel bağlı L2’den kaç amper geçer?`, un(m - a, 'A'), [un(m, 'A'), un(a, 'A'), un(m + a, 'A')], `${num(m)} − ${num(a)} = ${num(+(m - a).toFixed(2))} A.`]; }
 const clampQ = (k) => () => { const v = pick([2.1, 4.3, 6.5, 8.7]); return [`Isıtıcı ${num(v)} A çekiyor. Pens ampermetre kaç gösterir?`, k === 'tek' ? un(v, 'A') : un(0, 'A'), [k === 'tek' ? un(0, 'A') : un(v, 'A'), un(v * 2, 'A'), un(230, 'A')], k === 'tek' ? 'Çenede tek kablo var, akımı doğru ölçer.' : 'Faz ve nötrün alanları birbirini götürür.', clampPic(k, '?')]; };
 const aNext = deckOf(() => [
   ...Array(6).fill(aReadQ), splitQ, splitQ, clampQ('tek'), clampQ('iki'), clampQ('iki'),
@@ -135,7 +135,7 @@ export const AMP_TOPIC = {
   html: tabs([['tani', 'Tanı', A_TANI], ['bagla', 'Bağla'], ['olc', 'Ölç'], ['pens', 'Pens'], ['soru', 'Alıştırma']], 'am'),
   mount: (el) => {
     choose($('#ambagla', el), [['k', Object.entries(AC).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}<div class="figure ld-fig">${aConn(k)}</div>${rows(AC[k][1])}<p>${AC[k][2]}</p>`);
-    choose($('#amolc', el), [['p', [['ana', 'Ana yolda'], ['kol', 'L1 kolunda']]], ['s', [['1', 'Yalnız L1'], ['2', 'L1 ve L2']]]], ([p, s], c) => `<p>Her lamba <b>0,5 A</b> çekiyor. Ampermetre nerede?</p>${c(0)}<div class="figure ld-fig">${aPlace(p, s === '2')}</div>${c(1)}${rows([['Okunan', `${p === 'ana' && s === '2' ? '1' : '0,5'} A`, 1]])}<p>${AWHY[p + s]}</p>`);
+    choose($('#amolc', el), [['p', [['ana', 'Ana kolda'], ['kol', 'L1 kolunda']]], ['s', [['1', 'Yalnız L1'], ['2', 'L1 ve L2']]]], ([p, s], c) => `<p>Her lamba <b>0,5 A</b> çekiyor. Ampermetre nerede?</p>${c(0)}<div class="figure ld-fig">${aPlace(p, s === '2')}</div>${c(1)}${rows([['Okunan', `${p === 'ana' && s === '2' ? '1' : '0,5'} A`, 1]])}<p>${AWHY[p + s]}</p>`);
     choose($('#ampens', el), [['k', Object.entries(PC).map(([k, v]) => [k, v[0]])]], ([k], c) => `<p>Pens ampermetre, akımı <b>devreyi açmadan</b> ölçer. Örnek: 1000 W ısıtıcı.</p>${c(0)}<div class="figure ld-fig">${clampPic(k, k === 'tek' ? '4,3 A' : '0,0 A')}</div>${rows(PC[k][1])}<p>${PC[k][2]}</p><div class="note"><b>Kural</b>Çeneye hep <b class="in">tek kablo</b> al, çeneyi tam kapat. Sıradan pens yalnız AC ölçer. DC için DC ölçebilen pens gerekir.</div>`);
     mountMcq($('#amsoru', el), aNext); mountTabs(el);
   },
