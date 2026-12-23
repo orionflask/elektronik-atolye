@@ -25,41 +25,42 @@ const BINA = {
 };
 const btn = (x, n, on) => { const b = on ? 1 : 9, c = on ? RED : 'currentColor'; return `<rect x="${x - 4}" y="64" width="8" height="24" fill="${BGC}" stroke="none"/><g stroke="${c}"><path d="M${x - b} 60V92M${x - b} 76H${x - b - 8}M${x - b - 8} 69V83" stroke-width="3"/></g><circle cx="${x}" cy="63" r="3.500" fill="${BGC}"/><circle cx="${x}" cy="89" r="3.500" fill="${BGC}"/>${L(x + 8, 82, n, 'start', on ? RED : '')}`; };
 // Tesisat şeması: soldan Mp ve R uçları, sigorta, zil trafosu; butonlar ve ziller hatlardan aşağı iner
-const pushB = (x, y, n, on) => { const c = on ? RED : 'currentColor', m = y + (on ? 5 : 11); return `<circle cx="${x - 8}" cy="${y}" r="3.500" fill="${BGC}"/><circle cx="${x + 8}" cy="${y}" r="3.500" fill="${BGC}"/><g stroke="${c}"><path d="M${x - 13} ${m}H${x + 13}" stroke-width="4"/><path d="M${x - 5} ${m + 2}V${m + 9}M${x + 5} ${m + 2}V${m + 9}"/><rect x="${x - 9}" y="${m + 9}" width="18" height="5" fill="${BGC}"/></g>${L(x, y + 45, n, 'middle', on ? RED : '')}`; };
+const ad = (x, y, s, c) => L(x, y, s, 'middle', c).replace(/font-size="[^"]*"/, 'font-size="18"');
+const pushB = (x, y, n, on) => { const c = on ? RED : 'currentColor', m = y + (on ? 5 : 11); return `<circle cx="${x - 10}" cy="${y}" r="3.500" fill="${BGC}"/><circle cx="${x + 10}" cy="${y}" r="3.500" fill="${BGC}"/><g stroke="${c}"><path d="M${x - 16} ${m}H${x + 16}" stroke-width="4"/><path d="M${x - 5} ${m + 2}V${m + 9}M${x + 5} ${m + 2}V${m + 9}"/><rect x="${x - 9}" y="${m + 9}" width="18" height="5" fill="${BGC}"/></g>${ad(x, y + 47, n, on ? RED : '')}`; };
 const load = (x, y, n, k, on) => (k === 'zil'
-  ? `<path d="M${x - 17} ${y}H${x + 17}a17 17 0 0 1 -34 0Z" fill="${on ? '#ffc928' : BGC}"/>${on ? `<path d="M${x - 21} ${y + 4}q0 10 7 16M${x + 21} ${y + 4}q0 10 -7 16" stroke="${RED}"/>` : ''}${L(x, y + 45, n)}`
+  ? `<path d="M${x - 17} ${y}H${x + 17}a17 17 0 0 1 -34 0Z" fill="${on ? '#ffc928' : BGC}"/>${on ? `<path d="M${x - 21} ${y + 4}q0 10 7 16M${x + 21} ${y + 4}q0 10 -7 16" stroke="${RED}"/>` : ''}${ad(x, y + 47, n)}`
   : `<rect x="${x - 19}" y="${y - 2}" width="38" height="26" rx="2" fill="${on ? '#ffc928' : BGC}"/><text x="${x}" y="${y + 17}" font-size="16" font-weight="700" text-anchor="middle" fill="${on ? '#3a2c00' : 'currentColor'}" stroke="none">${n}</text>`);
 function bell(C, p) {
-  const tek = C.g.length === 1, U = 30, F = 58, X = 129, Y = tek ? 128 : 160, n = C.g.reduce((a, g) => a + g.b.length + g.l.length, 0);
+  const tek = C.g.length === 1, U = 30, F = 60, X = 159, Y = tek ? 136 : 176, n = C.g.reduce((a, g) => a + g.b.length + g.l.length, 0);
   // Tek grupta her şey trafonun sağında, çok grupta alt sırada
-  let i = 0; const yer = () => (tek ? 168 + (i++ * 124) / (n - 1) : 26 + (i++ * 268) / (n - 1));
+  let i = 0; const yer = () => (tek ? 212 + (i++ * 160) / (n - 1) : 28 + (i++ * 344) / (n - 1));
   const G = C.g.map((g) => ({ b: g.b.map(([a]) => [a, yer()]), l: g.l.map(([a, k]) => [a, k, yer()]) }));
-  const FB = tek ? F : 98, UB = tek ? U : 112, O = tek ? F : 128, JX = 147, KX = 160;
+  const FB = tek ? F : 104, UB = tek ? U : 121, O = tek ? F : 140, JX = 186, KX = 209;
   let base = '', dots = '', hot = '', sy = '';
   // Hat: uçlar arasında düz çizgi, ara bağlantılara nokta
   const hat = (y, xs) => { const s = [...new Set(xs)].sort((a, b) => a - b); base += `M${s[0]} ${y}H${s.at(-1)}`; dots += s.slice(1, -1).map((x) => dotAt(x, y)).join(''); };
-  const sol = G.flatMap((g) => g.b.map((b) => b[1] - 8)), sag = G.flatMap((g) => g.l.map((l) => l[2] + 7));
+  const sol = G.flatMap((g) => g.b.map((b) => b[1] - 10)), sag = G.flatMap((g) => g.l.map((l) => l[2] + 9));
   if (tek) {
     hat(F, [X, sol[0]]); hat(U, [X, ...sag]);
-    if (sol[1]) { base += `M${sol[0]} ${F}L${sol[0] + 9} ${F + 14}H${sol[1]}`; dots += dotAt(sol[0], F); }
+    if (sol[1]) { base += `M${sol[0]} ${F}L${sol[0] + 11} ${F + 16}H${sol[1]}`; dots += dotAt(sol[0], F); }
   } else {
     base += `M${X} ${F}H${JX}V${FB}M${X} ${U}H${KX}V${UB}`; hat(FB, [JX, ...sol]); hat(UB, [KX, ...sag]);
   }
   G.forEach((g) => {
     const on = g.b.find((b) => b[0] === p);
-    hat(O, [...g.b.map((b) => b[1] + 8), ...g.l.map((l) => l[2] - 7)]);
-    g.b.forEach(([a, x], k) => { base += `M${x - 8} ${tek && k ? F + 14 : FB}V${Y}M${x + 8} ${O}V${Y}`; sy += pushB(x, Y, a, a === p); });
-    g.l.forEach(([a, k, x]) => { base += `M${x - 7} ${O}V${Y}M${x + 7} ${UB}V${Y}`; sy += load(x, Y, a, k, !!on); });
+    hat(O, [...g.b.map((b) => b[1] + 10), ...g.l.map((l) => l[2] - 9)]);
+    g.b.forEach(([a, x], k) => { base += `M${x - 10} ${tek && k ? F + 16 : FB}V${Y}M${x + 10} ${O}V${Y}`; sy += pushB(x, Y, a, a === p); });
+    g.l.forEach(([a, k, x]) => { base += `M${x - 9} ${O}V${Y}M${x + 9} ${UB}V${Y}`; sy += load(x, Y, a, k, !!on); });
     if (on) {
-      const x = on[1], gir = !tek ? `H${JX}V${FB}H${x - 8}` : g.b[0] === on ? `H${x - 8}` : `H${sol[0]}L${sol[0] + 9} ${F + 14}H${x - 8}`;
-      g.l.forEach(([, , z]) => { hot += `M${X} ${F}${gir}V${Y}M${x + 8} ${Y}V${O}H${z - 7}V${Y}M${z + 7} ${Y}V${UB}${tek ? '' : `H${KX}V${U}`}H${X}`; });
+      const x = on[1], gir = !tek ? `H${JX}V${FB}H${x - 10}` : g.b[0] === on ? `H${x - 10}` : `H${sol[0]}L${sol[0] + 11} ${F + 16}H${x - 10}`;
+      g.l.forEach(([, , z]) => { hot += `M${X} ${F}${gir}V${Y}M${x + 10} ${Y}V${O}H${z - 9}V${Y}M${z + 9} ${Y}V${UB}${tek ? '' : `H${KX}V${U}`}H${X}`; });
     }
   });
-  const uc = (y, a) => `<path d="M32 ${y}H${a}"/><circle cx="29" cy="${y}" r="3.500" fill="${BGC}"/>`;
-  return svg(`0 0 320 ${Y + 54}`, `${uc(U, 85)}${uc(F, 85)}<path d="${base}"/>${hot ? `<path d="${hot}" stroke="${RED}" stroke-width="4.500"/>` : ''}
-    <rect x="42" y="${F - 8}" width="32" height="16" fill="${BGC}"/><path d="M42 ${F - 8}L74 ${F + 8}"/><circle cx="58" cy="${F}" r="6"/>
-    <circle cx="96" cy="44" r="18"/><circle cx="118" cy="44" r="18"/>${dots}${sy}
-    ${L(1, U + 5, 'Mp', 'start').replace(/font-size="[^"]*"/, 'font-size="13"')}${L(9, F + 5, 'R', 'start').replace(/font-size="[^"]*"/, 'font-size="13"')}${L(50, F + 26, '6 A')}${L(105, F + 26, '230/12 V')}`, ` role="img" aria-label="${C.n}${p ? `, ${p} basılı` : ''}"`);
+  const uc = (y, a) => `<path d="M35 ${y}H${a}"/><circle cx="32" cy="${y}" r="3.500" fill="${BGC}"/>`;
+  return svg(`0 0 400 ${Y + 56}`, `${uc(U, 109)}${uc(F, 109)}<path d="${base}"/>${hot ? `<path d="${hot}" stroke="${RED}" stroke-width="4.500"/>` : ''}
+    <rect x="50" y="${F - 9}" width="38" height="18" fill="${BGC}"/><path d="M50 ${F - 9}L88 ${F + 9}"/><circle cx="69" cy="${F}" r="7"/>
+    <circle cx="122" cy="45" r="20"/><circle cx="146" cy="45" r="20"/>${dots}${sy}
+    ${L(1, U + 5, 'Mp', 'start').replace(/font-size="[^"]*"/, 'font-size="15"')}${L(8, F + 5, 'R', 'start').replace(/font-size="[^"]*"/, 'font-size="15"')}${L(66, F + 29, '6 A')}${L(136, F + 29, '230/12 V')}`, ` role="img" aria-label="${C.n}${p ? `, ${p} basılı` : ''}"`);
 }
 const works = (C, p) => C.g.find((g) => g.b.some((b) => b[0] === p))?.l || [];
 const does = (l) => (l[0][1] === 'ko' ? 'Kapı açılır' : l.length > 1 ? `${l.map((x) => x[0]).join(' ve ')} çalar` : `${l[0][0]} çalar`);
