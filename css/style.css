@@ -743,6 +743,8 @@ article:has([data-p="nedir"]:not([hidden]) [data-ndp="a"]:not([hidden])) ~ .bb-n
 .ld-tools svg { display: block; margin: 0 auto 6px; }
 .ld-ul { margin: 6px 0 0; padding-left: 1.2em; }
 .ld-ul b { display: inline !important; }
+.fold .ld-ul { margin-bottom: 12px; }
+.fold .ld-ul li + li { margin-top: 8px; }
 .ld-fig + .btn-row { margin-bottom: 16px; }
 .ld-say { min-height: 8em; }
 #ldB .kr-rows li { grid-template-columns: 5.6em 1fr; }
