@@ -38,7 +38,7 @@ function parcali(key) {
   // Föydeki değer satırları: "Beklenen: <0>X</0> · <1>Y</1>", "Hesaplanan: <0><1>#</1></0> <2>Y</2>"
   let b = key.match(/^(Beklenen|Hesaplanan|Etiket): <0>((?:<1>)?)(.*?)((?:<\/1>)?)<\/0>(?:( · | )<(\d)>(.*)<\/\6>)?$/);
   if (b) return `${D.get(b[1] + ':')} <0>${b[2]}${ara(b[3])}${b[4]}</0>${b[6] ? `${b[5]}<${b[6]}>${ara(b[7])}</${b[6]}>` : ''}`;
-  if (key.startsWith('<0>Kullanılacak değerler:</0> ')) return key.replace(/^<0>.*?<\/0>/, `<0>${D.get('Kullanılacak değerler:')}</0>`).replace(/>([^<>]+) = </g, (_, x) => `>${ara(x)} = <`).replace(/>(#[^<>]*\p{L}{2}[^<>]*)</gu, (_, x) => `>${ara(x)}<`);
+  if (key.startsWith('<0>Kullanılacak değerler:</0> ')) return key.replace(/^<0>.*?<\/0>/, `<0>${D.get('Kullanılacak değerler:')}</0>`).replace(/>([ ·]*)([^<>]+) = </g, (_, b, x) => `>${b}${ara(x)} = <`).replace(/>(#[^<>]*\p{L}{2}[^<>]*)</gu, (_, x) => `>${ara(x)}<`);
   const m = !D.has(key) && key.match(/^<0>([^<]+[:?])<\/0> (.+)$/);
   if (!m || !D.has(m[1])) return null;
   const uz = D.get(`<0>${m[1].slice(0, -1)}</0>${m[2]}`); // ekrandaki kutuda "Güvenlik", kâğıtta "Güvenlik:"
@@ -54,7 +54,7 @@ function parcali(key) {
 function doldur(v, nums) {
   let i = 0;
   return v.replace(/#(?:\{(\d)\})?/g, (_, n) => sayi(nums[n ? n - 1 : i++] ?? ''))
-    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|second|turn|millimetre|layer|volt|step|pulse|coil|hole)s\b/g, '$11 $2');
+    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|second|turn|millimetre|layer|volt|step|pulse|coil|hole|button|bell|fuse|lamp|switch|two-way switch|junction box|outlet|circuit|resistor|LED|diode|capacitor|transistor)(?:e?)s\b/g, '$11 $2');
 }
 // Yazısız değerler ("4,7 kΩ") sözlük istemez, yalnız virgülü değişir
 const birimMi = (s) => !/[a-zçğıöşü]{4}/i.test(s) && !/[çğışö]/i.test(s);
@@ -66,6 +66,11 @@ export function cevir(s, oz) {
   if (!k) return s;
   let m;
   if (k.startsWith('Doğrusu: ')) return 'Correct answer: ' + cevir(k.slice(9));
+  if ((m = k.match(/^(\d+ A)’lik priz hattında (.+\)) birlikte çalışıyor\. Ne olur\?$/))) {
+    const l = m[2].split(', ').map((x) => { const [, ad, w] = x.match(/^(.+) (\(.+\))$/), e = cevir(ad[0].toLocaleUpperCase('tr') + ad.slice(1)); return `${/^[aeiou]/i.test(e) ? 'an' : 'a'} ${e.toLowerCase()} ${w}`; });
+    return `On a ${m[1]} socket circuit, ${l.slice(0, -1).join(', ')} and ${l[l.length - 1]} run together. What happens?`;
+  }
+  if ((m = k.match(/^(.+) =$/)) && D.has(m[1])) return `${D.get(m[1])} = `;
   if ((m = k.match(/^Fark %(\S+) · (.+)$/))) return `Difference ${sayi(m[1])}% · ${cevir(m[2])}`;
   if ((m = k.match(/^(.+): (.+), (\d+)\. adım$/)) && D.has(m[2])) return `${cevir(m[1])}: ${cevir(m[2])}, step ${m[3]}`;
   if ((m = k.match(/^(.+):$/)) && !D.has(k.replace(SAYI, '#')) && D.has(m[1].replace(SAYI, '#'))) return cevir(m[1]) + ':';
@@ -144,7 +149,7 @@ export function ogeCevir(el) {
 }
 
 // Çevirisi biten öğrenme birimleri; sözlükleri js/en/<birim>.js, ilk gerektiğinde yüklenir
-export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4'];
+export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5'];
 const yuklu = new Set(), inen = new Map(); // inen: indirmesi süren sözlükler
 export function birimYukle(ids) {
   const g = ids.filter((x) => BIRIM_EN.includes(x) && !yuklu.has(x));
