@@ -1,4 +1,4 @@
-// Zil sesi hesaplanır. Kapı otomatiği gerçek kayıttır: BigSoundBank "Electric strike #1" (CC0), 1 saniyeye uzatıldı
+// Zil sesi hesaplanır. Kapı otomatiği gerçek kayıttır: BigSoundBank "Industrial doorbell #5" (CC0), sesin ilk 400 ms’si
 const HZ = 22050;
 // Kuş ötüşü: [başlangıç sn, süre sn, ilk, orta, son frekans]. Üç uzun cik, ardından hızlı şakıma, sonra kısa sessizlik
 const KUS = [
@@ -46,7 +46,7 @@ export function zilCal(l) {
       const b = await sesi(tur).catch(() => null);
       if (!b || no !== sira) return;
       const s = ac.createBufferSource(), g = ac.createGain();
-      s.buffer = b; s.playbackRate.value = ad === 'Z2' ? 0.82 : 1; g.gain.value = tur === 'ko' ? 1 : 0.35 / l.length;
+      s.buffer = b; s.playbackRate.value = ad === 'Z2' ? 0.82 : 1; g.gain.value = tur === 'ko' ? 0.6 : 0.35 / l.length;
       s.connect(g).connect(ac.destination); s.start();
       calan.push([s, g]);
     });
