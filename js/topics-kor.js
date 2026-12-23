@@ -26,16 +26,15 @@ const brk = (s = 'B16') => pic(150, 130, `<rect x="46" y="6" width="58" height="
 /* ===================== Kaçak akım ve topraklama sahnesi ===================== */
 // m: norm | kacak | toprakli | topraksiz
 const person = (x, c, arm) => `<circle cx="${x}" cy="88" r="11" fill="${c}"/><path d="M${x} 102V136M${x} 136L${x - 9} 170M${x} 136L${x + 9} 170${arm ? `M${x} 110L264 118` : `M${x} 110L${x - 13} 130`}M${x} 110L${x + 12} 130" stroke="${c}" stroke-width="8"/>`;
-// Çarpılma animasyonu bir kez çalışır. 2 sn sonra resim çarpılma anında durur. Yalnız Topraksız resminde
-const SN = 2, SAR = `repeatDur="${SN}s"`;
+// Çarpılma animasyonu durmadan sürer. Yalnız Topraksız resminde
+const SAR = 'repeatCount="indefinite"';
 const bolt = (x, y, s, on) => `<path d="M${x} ${y}l${6 * s} 9h${-5 * s}l${5 * s} 10" stroke="#e08a00" stroke-width="5"/><path d="M${x} ${y}l${6 * s} 9h${-5 * s}l${5 * s} 10" stroke="#ffd83a" stroke-width="2.5"/>`.replace(/^/, `<g opacity="${on}"><animate attributeName="opacity" values="${on};${1 - on}" calcMode="discrete" dur=".8s" ${SAR}/>`) + '</g>';
 const carp = (f) => `<g>
   <g><animateTransform attributeName="transform" type="translate" values="0 0;2 0;-1.5 1;1.5 -1;0 0" dur=".18s" ${SAR}/>${line('M288 79L282 70M293 76L291 65M299 76L301 65M304 79L310 70', HOT, 3)}${person(296, HOT, 1)}</g>
   ${bolt(272, 90, 1, 1)}${bolt(312, 84, -1, 0)}${bolt(270, 134, 1, 0)}${bolt(314, 142, -1, 1)}
-  ${[0, 0.25, 0.5].map((b) => `<circle r="4" fill="#ffd83a" stroke="#e08a00" stroke-width="1.5"><animateMotion path="M264 118L296 110V136L287 170L284 204" dur=".75s" begin="-${b}s" repeatDur="${SN + b}s" fill="freeze"/></circle>`).join('')}
+  ${[0, 0.25, 0.5].map((b) => `<circle r="4" fill="#ffd83a" stroke="#e08a00" stroke-width="1.5"><animateMotion path="M264 118L296 110V136L287 170L284 204" dur=".75s" begin="-${b}s" ${SAR}/></circle>`).join('')}
   ${line('M284 182V206M277 198L284 207L291 198', HOT, 3.5)}${t(268, 204, f, 'end', 15)}</g>`;
 const oynar = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
-const YINE = (n) => (oynar() ? `<p class="small muted">Yeniden izlemek için <b>${n}</b> düğmesine dokun.</p>` : '');
 function scene(m, a = '5 A', b = '5 A', f = '', can = 0) {
   const leak = m !== 'norm', rcd = m === 'norm' || m === 'kacak', shock = m === 'kacak' || m === 'topraksiz';
   return pic(320, 226, `<rect x="0" y="172" width="320" height="54" fill="#c8ac6a"/>${line('M0 172H320', '#8a744a', 3)}
@@ -79,7 +78,7 @@ export const PROTECT_TOPIC = {
     choose($('#krkac', el), [['k', [['norm', 'Kaçak yok'], ['kacak', 'Kaçak var']]]], ([k], c) => { const l = k === 'kacak'; return `<p><b>Kaçak akım rölesi</b>, giden akımla dönen akımı karşılaştırır. Fark varsa devreyi keser.</p>${c(0)}${fig(scene(k, '5 A', l ? '4,97 A' : '5 A', '30 mA'))}${rows([['Giden', '5 A'], ['Dönen', l ? '4,97 A' : '5 A'], ['Fark', l ? '0,03 A = 30 mA' : '0'], ['Röle', l ? 'Atar' : 'Atmaz', 1]])}<p>${l ? 'Eksik akım <b>insandan toprağa</b> geçiyor. Röle saniyenin çok küçük bir bölümünde devreyi keser.' : 'Giden akımın hepsi nötrden dönüyor.'}</p>`; });
     $('#krkac', el).insertAdjacentHTML('afterend', `${rows([['30 mA', 'İnsanı korur'], ['300 mA', 'Yangına karşı korur']])}<div class="note"><b>T düğmesi</b>Ayda bir bas. Röle atmalıdır. Atmıyorsa bozuktur, değiştirilir.</div><h3>Hesapla</h3><div id="krhes"></div>`);
     example($('#krhes', el), LEAK[2], () => pick(LEAK), (r, o) => `<p>Röle 30 mA. Atar mı?</p>${rows([['Giden', `${r[0]} A`], ['Dönen', `${back(r)} A`], ...(o ? [['Fark', `${num(r[1] / 1000)} A = ${r[1]} mA`], ['Röle', trips(r) ? 'Atar' : 'Atmaz', 1]] : [])])}`);
-    choose($('#krtop', el), [['k', [['toprakli', 'Topraklı'], ['topraksiz', 'Topraksız']]]], ([k], c) => { const g = k === 'toprakli'; return `<p>Makinenin içinde bir kablo soyulmuş, faz <b>metal gövdeye</b> değiyor.</p>${c(0)}${fig(scene(k, '', '', '', !g && oynar()))}${g ? '' : YINE('Topraksız')}${rows([['Gövdede', g ? '0 V’a yakın' : '230 V'], ['Akımın yolu', g ? 'Toprak hattı' : 'Dokunan insan'], ['Sonuç', g ? 'Korur' : 'Çarpar', 1]])}<p>${g ? 'Akım kolay yoldan, <b>toprak hattından</b> geçer. Sigorta ya da kaçak akım rölesi devreyi keser.' : 'Makine çalışmaya devam edebilir. Tehlike <b>dokununca</b> anlaşılır. Kaçak akım rölesi de yoksa akım <b>kesilmez</b>, çarpılma sürer.'}</p>`; });
+    choose($('#krtop', el), [['k', [['toprakli', 'Topraklı'], ['topraksiz', 'Topraksız']]]], ([k], c) => { const g = k === 'toprakli'; return `<p>Makinenin içinde bir kablo soyulmuş, faz <b>metal gövdeye</b> değiyor.</p>${c(0)}${fig(scene(k, '', '', '', !g && oynar()))}${rows([['Gövdede', g ? '0 V’a yakın' : '230 V'], ['Akımın yolu', g ? 'Toprak hattı' : 'Dokunan insan'], ['Sonuç', g ? 'Korur' : 'Çarpar', 1]])}<p>${g ? 'Akım kolay yoldan, <b>toprak hattından</b> geçer. Sigorta ya da kaçak akım rölesi devreyi keser.' : 'Makine çalışmaya devam edebilir. Tehlike <b>dokununca</b> anlaşılır. Kaçak akım rölesi de yoksa akım <b>kesilmez</b>, çarpılma sürer.'}</p>`; });
     $('#krtop', el).insertAdjacentHTML('afterend', `<h3>Topraklama nedir?</h3><p>Aletin metal gövdesi <b>sarı-yeşil</b> kabloyla topraktaki metal çubuğa bağlanır.</p><div class="warn"><b>Toprak ucunu nötre bağlama</b>Nötr koparsa bütün metal gövdelere 230 V gelebilir.</div>`);
     example($('#krhan', el), EV[2], () => pick(EV), ([o, w, x], s) => `<p class="q-text">${o}</p><p>Hangisi korur: sigorta, kaçak akım rölesi, topraklama?</p>${s ? `${rows([['Koruyan', w, 1]])}<p>${x}</p>` : ''}`);
     mountMcq($('#krsoru', el), pNext); mountTabs(el);
