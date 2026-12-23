@@ -46,11 +46,12 @@ const JOB = {
 };
 const join = (l) => l.map((k) => KKD[k][1]).join(', ').toLocaleLowerCase('tr').replace(/^./, (c) => c.toLocaleUpperCase('tr'));
 const GLOVE = {
-  is: ['İş eldiveni', [['İş', 'Kablo çekme, taşıma'], ['Neyden korur', 'Kesik, çizik'], ['Akımdan korur mu?', 'Hayır', 1]], 'Bez ya da deri eldivenle <b>gerilimli tele dokunulmaz</b>.', '#c79a5b'],
-  yal: ['Yalıtkan', [['İş', 'Pano, yalnız yetkili'], ['Sınıf 00', '500 V’a kadar'], ['Sınıf 0', '1000 V’a kadar', 1]], 'Üzerinde <b>çift üçgen</b> işareti ve sınıfı yazar. Takmadan önce şişirilir: hava kaçırıyorsa deliktir, kullanılmaz.', OR],
-  kim: ['Lastik', [['İş', 'Asit, temizlik sıvısı'], ['Neyden korur', 'Kimyasal yanık'], ['Akımdan korur mu?', 'Hayır', 1]], 'Mutfak eldiveni de <b>yalıtkan eldiven değildir</b>. Sınıfı yazmıyorsa akıma güvenme.', '#3f8fc0'],
+  is: ['İş eldiveni', [['Nerede takılır', 'Kablo çekme ve taşıma işlerinde'], ['Neyden korur', 'Kesik, çizik'], ['Akımdan korur mu?', 'Hayır', 1]], 'Bez ya da deri eldivenle <b>gerilimli tele dokunulmaz</b>.', '#c79a5b'],
+  yal: ['Yalıtkan', [['Nerede takılır', 'Elektrik panosunda, yalnız yetkili kişi'], ['Neyden korur', 'Elektrik çarpması'], ['Akımdan korur mu?', 'Evet, sınıfına uygun gerilimde', 1]], 'Üzerinde <b>çift üçgen</b> işareti ve sınıfı yazar. Takmadan önce şişirilir: hava kaçırıyorsa deliktir, kullanılmaz.', OR],
+  kim: ['Lastik', [['Nerede takılır', 'Asit ve temizlik sıvısı işlerinde'], ['Neyden korur', 'Kimyasal yanık'], ['Akımdan korur mu?', 'Hayır', 1]], 'Mutfak eldiveni de <b>yalıtkan eldiven değildir</b>. Sınıfı yazmıyorsa akıma güvenme.', '#3f8fc0'],
   yok: ['Takılmaz', [['Matkap, taşlama', 'Takılmaz'], ['Lehimleme', 'Takılmaz'], ['Neden?', 'Dolanır ya da erir', 1]], 'Dönen makinede eldiven <b>elini de içeri çeker</b>.', '#c79a5b'],
 };
+const SINIF = '<div class="note"><b>Sınıf ne demek?</b><span>Eldivenin en çok kaç voltta kullanılabileceğini gösterir. Eldivenin üzerinde yazar.</span><ul style="margin:8px 0;padding-left:20px"><li><strong>Sınıf 00:</strong> 500 V’a kadar</li><li><strong>Sınıf 0:</strong> 1000 V’a kadar</li></ul><span>Evdeki ve atölyedeki gerilim 230 V ya da 400 V’tur. İkisi için de Sınıf 00 yeterlidir.</span></div>';
 const gloveFig = (k) => pic(320, 180, `<g transform="translate(${k === 'yok' ? 46 : 92} 4) scale(1.200)"><path d="M34 140V84L14 62Q8 50 20 50L36 66V22Q36 14 43 14Q50 14 50 22V12Q50 4 57 4Q64 4 64 12V18Q64 10 71 10Q78 10 78 18V30Q78 23 85 23Q92 23 92 31V88L84 108V140Z" fill="${GLOVE[k][3]}" stroke="${EDGE}" stroke-width="2.500"/><path d="M50 22V56M64 18V56M78 30V58M34 118H84" stroke="${EDGE}" stroke-width="2"/>${k === 'yal' ? '<path d="M51 84L60 68L69 84ZM51 98L60 82L69 98Z" stroke="#fff" stroke-width="2.500"/>' : ''}</g>${k === 'yal' ? t(228, 108, 'Çift üçgen', 'start', 15) + line('M222 103H182', EDGE, 2) + t(228, 152, 'Sınıf 0', 'start', 15) : ''}${k === 'yok' ? `<path d="M214 20H282V74H214Z" fill="#4c5a61"/><rect x="234" y="74" width="28" height="18" fill="#8d979c"/>${line('M248 92V150M242 100L254 108M242 114L254 122M242 128L254 136', '#59646b', 5)}${line('M224 112Q248 126 272 112M264 106L273 111L267 120', HOT, 4)}${line('M60 30L170 150M170 30L60 150', HOT, 9)}` : ''}`, k === 'yok' ? 'Dönen matkapta eldiven takılmaz' : 'Koruyucu eldiven');
 
 // Örnek: [iş, anahtar]
@@ -78,7 +79,7 @@ export const PPE_TOPIC = {
     choose($('#kddon', el), [['k', Object.entries(KKD).map(([k, v]) => [k, v[1]])]], ([k], c) => `${c(0)}${fig(who([k], `${KKD[k][0]} takan çalışan`, HEAD.includes(k)))}${rows(KKD[k][2])}<p>${KKD[k][3]}</p>`);
     $('#kddon', el).insertAdjacentHTML('afterend', '<div class="warn"><b>Donanım son önlemdir</b>Önce tehlikeyi kaldır: <b class="in">enerjiyi kes</b>, havalandırmayı aç. Sonra donanımını tak.</div>');
     choose($('#kdis', el), [['k', Object.entries(JOB).map(([k, v]) => [k, v[0]])]], ([k], c) => `<p>Ne iş yapacaksın?</p>${c(0)}${fig(who(JOB[k][1], `${JOB[k][0]} için donanım takmış çalışan`))}${rows([['Tak', join(JOB[k][1])], ['Takma', JOB[k][2]]])}<p>${JOB[k][3]}</p>`);
-    choose($('#kdeld', el), [['k', Object.entries(GLOVE).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}${fig(gloveFig(k))}${rows(GLOVE[k][1])}<p>${GLOVE[k][2]}</p>`);
+    choose($('#kdeld', el), [['k', Object.entries(GLOVE).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}${fig(gloveFig(k))}${rows(GLOVE[k][1])}${k === 'yal' ? SINIF : ''}<p>${GLOVE[k][2]}</p>`);
     example($('#kdorn', el), EX[0], () => pick(EX), ([o, k], s) => { const [l, no, why] = exOf(k); return `<p class="q-text">${o}</p><p>Ne takarsın, ne takmazsın?</p>${s ? `${fig(who(l))}${rows([['Tak', join(l)], ['Takma', no]])}<p>${why}</p>` : ''}`; });
     mountMcq($('#kdsoru', el), kNext); mountTabs(el);
   },
