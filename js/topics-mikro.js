@@ -58,7 +58,7 @@ const MREAD = [
 ];
 const mreadFig = (i) => scaleM(i ? M0 : { h: 0, k: 0 }, [4, 1, 2, 4, 7][i]);
 const MDO = [
-  ['Temizle', 'Uçları ve teli <b>temiz bezle</b> sil.', 'Küçük bir toz bile 0,01 mm’yi değiştirir.', () => micro(30)],
+  ['Uçları temizle', 'Uçları ve teli <b>temiz bezle</b> sil.', 'Küçük bir toz bile 0,01 mm’yi değiştirir.', () => micro(30)],
   ['Teli yerleştir', 'Teli uçların <b>ortasına, dik</b> koy.', 'Tel eğik durursa çap büyük çıkar.', () => micro(30, '', 0).replace('</svg>', `<circle cx="67" cy="62" r="8" fill="${CU}" stroke="#8a4f17" stroke-width="2"/></svg>`)],
   ['Yaklaştır', 'Tamburu çevir, mil tele <b>yaklaşsın</b>.', 'Değmeden önce dur, kalanı cırcırla yap.', () => micro(22, 'tam', 0).replace('</svg>', `<circle cx="61" cy="62" r="8" fill="${CU}" stroke="#8a4f17" stroke-width="2"/></svg>`)],
   ['Cırcırla sık', '<b>Cırcırı</b> çevir. Tık sesi gelince dur.', 'Tamburla sıkarsan tel ezilir, çap küçük çıkar.', () => micro(16, 'cir', 1)],
