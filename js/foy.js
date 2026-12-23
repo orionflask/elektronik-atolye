@@ -159,8 +159,8 @@ export const uygOf = (bid, n) => ({ 'tee9-1': UYG1, 'tee9-2': UYG2, 'tee9-3': UY
 export const foyKey = (bid, n) => `uyg_${bid}_${n}${uygOf(bid, n)?.ver ? `_v${uygOf(bid, n).ver}` : ''}`;
 
 /* ---------- Sayfa ---------- */
-const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV', W: 'W', H: 'Hz', E: 'kWh', X: '', N: 'kez', J: 'imp/kWh', D: 'dk', U: 'm', S: 'm²', Z: 'mm', Y: 'lx', P: 'd/dk', B: 'dB', O: '°C', Q: '°', I: '' };
-const SYM = { R: 'Ω', V: 'V', A: 'A', C: 'F', L: 'H', T: 's', M: 'V', W: 'W', H: 'Hz', E: 'kWh', X: '', N: 'kez', U: 'm', S: 'm²', Z: 'mm', Y: 'lx', P: 'd/dk', B: 'dB', O: '°C', Q: '°', I: '' };
+const DEF_UNIT = { R: 'kΩ', V: 'V', A: 'mA', C: 'nF', L: 'mH', T: 'ms', M: 'mV', W: 'W', H: 'Hz', E: 'kWh', X: '', N: 'kez', J: 'imp/kWh', D: 'dk', U: 'm', S: 'm²', Z: 'mm', Y: 'lx', P: 'd/dk', B: 'dB(A)', O: '°C', Q: '°', I: '' };
+const SYM = { R: 'Ω', V: 'V', A: 'A', C: 'F', L: 'H', T: 's', M: 'V', W: 'W', H: 'Hz', E: 'kWh', X: '', N: 'kez', U: 'm', S: 'm²', Z: 'mm', Y: 'lx', P: 'd/dk', B: 'dB(A)', O: '°C', Q: '°', I: '' };
 // Bu türler önek almadan yazılır. Sayı: en çok basamak
 const PLAIN = { H: 4, E: 9, X: 2, N: 4, U: 5, S: 5, Z: 5, Y: 5, P: 5, B: 4, O: 4, Q: 4, I: 5 };
 const fmt = (x, kind) => (kind === 'P' || kind === 'Y' ? `${Math.round(x)} ${SYM[kind]}` : PLAIN[kind] ? `${num(+x.toFixed(3), PLAIN[kind])}${kind === 'Q' ? '' : ' '}${SYM[kind]}`.trim() : si(x, SYM[kind]));

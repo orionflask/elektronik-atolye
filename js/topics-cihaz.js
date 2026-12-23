@@ -73,37 +73,37 @@ const mic = (x) => `<rect x="${x + 28}" y="32" width="16" height="14" fill="#8d9
 const waves = line('M184 74Q196 94 184 114M198 64Q216 94 198 124M212 54Q236 94 212 134', OR, 3.500);
 const sound = (v, x = '') => pic(320, 174, `${ground}${motor()}${waves}${hand(242, 44, v, 'dB(A)', mic(242))}${x}`, 'Desibelmetre motorun sesini ölçüyor');
 const X = (v) => 16 + (v - 30) * 3.6;
-const bar = (v) => pic(320, 106, `<rect x="${X(30)}" y="44" width="${X(80) - X(30)}" height="24" fill="#7cb668"/><rect x="${X(80)}" y="44" width="${X(85) - X(80)}" height="24" fill="#f5c518"/><rect x="${X(85)}" y="44" width="${X(110) - X(85)}" height="24" fill="${HOT}"/>${[30, 60, 85, 110].map((m) => `<path d="M${X(m)} 68v7" stroke="${DARK}" stroke-width="2"/>${t(X(m) + (m === 30 ? 4 : m === 110 ? -8 : 0), 92, m, 'middle', 15)}`).join('')}<path d="M${X(v)} 42l-9 -13h18z" fill="${DARK}"/>${t(Math.min(Math.max(X(v), 34), 286), 22, `${v} dB`, 'middle', 17)}`, `Ses ölçeğinde ${v} desibel`);
+const bar = (v) => pic(320, 106, `<rect x="${X(30)}" y="44" width="${X(80) - X(30)}" height="24" fill="#7cb668"/><rect x="${X(80)}" y="44" width="${X(85) - X(80)}" height="24" fill="#f5c518"/><rect x="${X(85)}" y="44" width="${X(110) - X(85)}" height="24" fill="${HOT}"/>${[30, 60, 85, 110].map((m) => `<path d="M${X(m)} 68v7" stroke="${DARK}" stroke-width="2"/>${t(X(m) + (m === 30 ? 4 : m === 110 ? -8 : 0), 92, m, 'middle', 15)}`).join('')}<path d="M${X(v)} 42l-9 -13h18z" fill="${DARK}"/>${t(Math.min(Math.max(X(v), 40), 280), 22, `${v} dB(A)`, 'middle', 17)}`, `Ses ölçeğinde ${v} desibel`);
 const zone = (v) => (v >= 85 ? 2 : v >= 80 ? 1 : 0);
-const ZONE = [['Takmak zorunlu değil', 'Ses sınırın altında. Yine de rahatsız ediyorsa takabilirsin.'], ['Kulaklık hazır olmalı', '80 dB’yi geçti: isteyen herkese kulaklık <b>verilir</b>.'], ['Kulaklık tak', '85 dB ve üstünde kulaklık <b>zorunludur</b>.']];
+const ZONE = [['Takmak zorunlu değil', 'Ses sınırın altında. Yine de rahatsız ediyorsa takabilirsin.'], ['Kulaklık hazır olmalı', '80 dB(A) ve üstünde isteyen herkese kulaklık <b>verilir</b>.'], ['Kulaklık tak', '85 dB(A) ve üstünde kulaklık <b>zorunludur</b>.']];
 const SND = { fis: ['Fısıltı', 30], kon: ['Konuşma', 60], sup: ['Süpürge', 75], mat: ['Matkap', 95] };
 const DDO = [
   ['Aç, dBA seç', 'Cihazı aç, <b>A</b> ayarını seç.', 'dB(A) insan kulağının duyduğuna en yakın ölçüdür.', () => sound('0')],
   ['Yerini al', 'Motordan <b>1 metre</b> uzakta, aynı yükseklikte tut.', 'Arada engel olmasın.', () => sound('---', line('M176 160H240M184 154L176 160L184 166M232 154L240 160L232 166', DARK, 2.5) + t(208, 147, '1 m', 'middle', 15))],
   ['Çevreyi sustur', 'Konuşmayı kes, öbür makineleri <b>kapat</b>.', 'Cihaz bütün sesleri birlikte ölçer.', () => sound('---')],
   ['Mikrofonu çevir', 'Mikrofon sese <b>baksın</b>, cihazı oynatma.', 'Rüzgâr ve parmak sesi sayıyı büyütür.', () => sound('71')],
-  ['Oku', 'Sayı oynuyorsa <b>SLOW</b> seç, sonra oku: 72 dB.', 'En yüksek sesi görmek için MAX tuşuna bas.', () => sound('72')],
+  ['Oku', 'Sayı oynuyorsa <b>SLOW</b> seç, sonra oku: 72 dB(A).', 'En yüksek sesi görmek için MAX tuşuna bas.', () => sound('72')],
 ];
 const dEx = () => pick([rnd(48, 78), rnd(80, 84), rnd(86, 104)]);
 const dNext = deckOf(() => [
   ...[0, 1, 2].map(() => () => { const v = dEx(), z = zone(v); return ['Bütün gün bu seste çalışılacak. Ne gerekir?', ZONE[z][0], ZONE.filter((_, i) => i !== z).map((q) => q[0]), plain(ZONE[z][1]), sound(num(v))]; }),
   () => ['Desibelmetre neyi ölçer?', 'Sesin düzeyini', ['Işığı', 'Devri', 'Sıcaklığı'], 'Birimi dB, yani desibeldir.'],
   () => { const v = rnd(70, 92); return [`Bir makine ${v} dB. Yanına aynısı konursa kaç dB olur?`, `${v + 3} dB`, [`${v * 2} dB`, `${v} dB`, `${v + 30} dB`], 'Desibel toplanmaz. İki eşit ses 3 dB artırır.']; },
-  () => ['Kulaklık kaç desibelde zorunlu olur?', '85 dB', ['60 dB', '40 dB', '120 dB'], '80 dB’de hazır bulundurulur, 85 dB’de takılır.', bar(85)],
+  () => ['Kulaklık kaç desibelde zorunlu olur?', '85 dB(A)', ['60 dB(A)', '40 dB(A)', '120 dB(A)'], '80 dB(A) düzeyinde hazır bulundurulur, 85 dB(A) düzeyinde takılır.', bar(85)],
   () => ['Ölçerken neden öbür makineler kapatılır?', 'Cihaz bütün sesleri birlikte ölçer', ['Elektrik kesilmesin diye', 'Pil bitmesin diye'], 'Yalnız motorun sesi istenir.'],
   () => ['SLOW ayarı ne işe yarar?', 'Oynayan sayıyı yavaşlatır', ['Motoru yavaşlatır', 'Sesi azaltır', 'En yüksek sesi gösterir'], 'En yüksek ses için MAX kullanılır.'],
-  () => ['Sesten uzaklaşınca ölçü nasıl değişir?', 'Azalır', ['Artar', 'Değişmez'], 'Bu yüzden ölçerken uzaklık da yazılır.'],
-  () => ['Hangi ses en yüksektir?', 'Matkap', ['Konuşma', 'Fısıltı', 'Süpürge'], 'Matkap yaklaşık 95 dB’dir.'],
+  () => ['Sesten uzaklaşınca ölçü nasıl değişir?', 'Azalır', ['Artar', 'Değişmez'], 'Açık alanda uzaklık iki katına çıkınca ses yaklaşık 6 dB azalır.'],
+  () => ['Hangi ses en yüksektir?', 'Matkap', ['Konuşma', 'Fısıltı', 'Süpürge'], 'Matkap yaklaşık 95 dB(A) düzeyindedir.'],
   () => ['İşitme kaybı nasıldır?', 'Yavaş gelir, geri dönmez', ['Uyuyunca geçer', 'Yalnız yaşlılarda olur'], 'Bu yüzden kulaklık baştan takılır.'],
 ]);
 export const SOUND_TOPIC = {
   id: 'desibelmetre', title: 'Desibelmetre', short: 'Ses ölçme, dB, kulaklık ne zaman takılır',
   html: tabs([['ses', 'Ses'], ['olc', 'Ölç'], ['iki', '+3 dB'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'de'),
   mount: (el) => {
-    choose($('#deses', el), [['k', Object.entries(SND).map(([k, v]) => [k, v[0]])]], ([k], c) => `<p>Ses <b>desibel</b> (dB) ile ölçülür.</p>${c(0)}${fig(bar(SND[k][1]))}${rows([[SND[k][0], `≈ ${SND[k][1]} dB`, 1]])}<p>${ZONE[zone(SND[k][1])][1]}</p>`);
-    $('#deses', el).insertAdjacentHTML('afterend', '<p class="small muted">Ses değerleri yaklaşıktır. 80 ve 85 sınırları, 8 saatlik çalışma içindir.</p><p class="small"><a href="#/konu/koruyucu-donanim?birim=tee9-1">Koruyucu Donanımlar ›</a></p>');
+    choose($('#deses', el), [['k', Object.entries(SND).map(([k, v]) => [k, v[0]])]], ([k], c) => `<p>Ses <b>desibel</b> (dB) ile ölçülür. Kulağın duyuşuna göre ayarlanmış ölçü <b>dB(A)</b> diye yazılır.</p>${c(0)}${fig(bar(SND[k][1]))}${rows([[SND[k][0], `≈ ${SND[k][1]} dB(A)`, 1]])}<p>${ZONE[zone(SND[k][1])][1]}</p>`);
+    $('#deses', el).insertAdjacentHTML('afterend', '<p class="small muted">Ses değerleri yaklaşıktır. 80 ve 85 dB(A) sınırları, 8 saatlik çalışma içindir.</p><p class="small"><a href="#/konu/koruyucu-donanim?birim=tee9-1">Koruyucu Donanımlar ›</a></p>');
     steps($('#deolc', el), DDO, (i) => DDO[i][3]());
-    $('#deiki', el).innerHTML = `<p>Bir matkap 90 dB. Yanında <b>bir matkap daha</b> çalışırsa kaç dB olur?</p>${fig(pic(320, 120, `${[[16, '90'], [124, '90'], [232, '93']].map(([x, v], i) => `<rect x="${x}" y="26" width="72" height="64" rx="10" fill="${i === 2 ? HOT : YE}" stroke="${DARK}" stroke-width="2.500"/>${t(x + 36, 56, v, 'middle', 26)}${t(x + 36, 78, 'dB', 'middle', 15)}`).join('')}${t(106, 68, '+', 'middle', 28)}${t(214, 68, '=', 'middle', 28)}`, '90 dB ile 90 dB birlikte 93 dB eder'))}${rows([['İki eşit ses', '+3 dB', 1], ['On eşit ses', '+10 dB']])}<div class="warn"><b>Küçük görünür, küçük değildir</b>Desibel <b class="in">toplanmaz</b>. 3 dB artış, kulağa gelen ses enerjisinin iki katı demektir.</div>`;
+    $('#deiki', el).innerHTML = `<p>Bir matkap 90 dB. Yanında <b>bir matkap daha</b> çalışırsa kaç dB olur?</p>${fig(pic(320, 120, `${[[16, '90'], [124, '90'], [232, '93']].map(([x, v], i) => `<rect x="${x}" y="26" width="72" height="64" rx="10" fill="${i === 2 ? HOT : YE}" stroke="${DARK}" stroke-width="2.500"/>${t(x + 36, 56, v, 'middle', 26)}${t(x + 36, 78, 'dB', 'middle', 15)}`).join('')}${t(106, 68, '+', 'middle', 28)}${t(214, 68, '=', 'middle', 28)}`, '90 dB ile 90 dB birlikte 93 dB eder'))}${rows([['İki eşit ses', '+3 dB', 1], ['On eşit ses', '+10 dB']])}<div class="warn"><b>Küçük görünür, küçük değildir</b>Desibel <b class="in">toplanmaz</b>. 3 dB artış, kulağa gelen ses enerjisinin iki katı demektir.</div><h3>Uzaklaşınca</h3><p>Açık alanda uzaklık <b>iki katına</b> çıkınca ses yaklaşık <b>6 dB</b> azalır.</p>${rows([['1 metrede', '72 dB(A)'], ['2 metrede', '≈ 66 dB(A)', 1]])}<p>Kapalı atölyede ses duvarlardan yansır, bu yüzden daha az azalır.</p>`;
     example($('#deorn', el), 88, dEx, (v, o) => `<p>Bütün gün bu seste çalışacaksın. Kulaklık gerekir mi?</p>${fig(sound(num(v)))}${o ? `${fig(bar(v))}<div class="note"><b>${ZONE[zone(v)][0]}</b><span>${ZONE[zone(v)][1]}</span></div>` : ''}`);
     mountMcq($('#desoru', el), dNext); mountTabs(el);
   },
@@ -121,7 +121,7 @@ const TH = {
 };
 const HDO = [
   ['Aç, °C seç', 'Cihazı aç, birimi <b>°C</b> yap.', '°F başka birimdir: 58 °C, 136 °F’tır.', () => therm('--')],
-  ['Uzaklığı ayarla', 'Yaklaşık <b>30 cm</b> uzakta dur.', 'Uzaklaştıkça ölçtüğün yer büyür.', () => therm('--')],
+  ['Uzaklığı ayarla', 'Yaklaşık <b>30 cm</b> uzakta dur. Uzaklaştıkça ölçtüğün yer büyür.', 'Cihazda <b>12:1</b> yazıyorsa 12 cm uzaktan 1 cm’lik, 30 cm uzaktan 2,5 cm’lik yeri ölçer.', () => therm('--')],
   ['Nişan al', 'Lazeri ölçeceğin <b>noktaya</b> tut.', 'Lazeri göze ve parlak yüzeye tutma.', () => therm('--')],
   ['Tetiğe bas', 'Basılı tut, sayı durulunca bırak: <b>58 °C</b>.', 'Boyalı, mat bir yer seç. Parlak metal yanıltır.', () => therm('58')],
   ['Yorumla', 'Birkaç noktayı ölç, <b>en sıcak</b> yeri bul.', 'Motora elinle dokunup deneme. 60 °C’lik metal eli yakar.', () => therm('63')],
@@ -151,6 +151,7 @@ export const THERMO_TOPIC = {
   mount: (el) => {
     choose($('#tetur', el), [['k', Object.entries(TH).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}${fig(TH[k][1]())}${rows(TH[k][2])}<p>${TH[k][3]}</p>`);
     steps($('#teolc', el), HDO, (i) => HDO[i][3]());
+    $('#teolc', el).insertAdjacentHTML('afterend', '<div class="note"><b>Emisivite ayarı</b>Emisivite, yüzeyin ısı ışımasını ne kadar iyi yaydığını gösterir. Boyalı, mat yüzeylerde genellikle <b class="in">0,95</b> seçilir. Parlak metalde bu değer çok daha küçüktür.</div>');
     choose($('#tehat', el), [['k', Object.entries(HERR).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}${fig(errFig[k]())}<p>${HERR[k][1]}</p>`);
     example($('#teorn', el), { d: 60, s: 4 }, hEx, (e, o) => `<p>Cihazda <b>12:1</b> yazıyor. 12 cm uzakta 1 cm’lik yeri ölçer. Bu ölçü güvenilir mi?</p>${fig(spotFig(e.d, e.s, '--'))}${o ? `${rows([['Leke', `${e.d / 12} cm`], ['Parça', `${e.s} cm`]])}<p>${hok(e) ? '<b>Güvenilir.</b> Leke parçanın içinde kalıyor.' : `<b>Yaklaş.</b> Leke parçadan büyük. En çok ${e.s * 12} cm uzakta dur.`}</p>` : ''}`);
     mountMcq($('#tesoru', el), hNext); mountTabs(el);

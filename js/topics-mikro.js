@@ -38,7 +38,7 @@ const mv = (r) => r.h / 2 + r.k / 100;
 function scaleM(r, s = 0) {
   const v = mv(r), X = (m) => 24 + m * 16, x = X(v), Y = 92, full = Math.floor(r.h / 2);
   let a = `<rect x="0" y="50" width="${x + 4}" height="84" fill="${STEEL}" stroke="${EDGE}" stroke-width="2"/>${line(`M6 ${Y}H${x}`, DARK, 2)}`;
-  for (let i = 0; i / 2 <= v + 1e-9; i++) { const up = i % 2 === 0, m = i / 2; a += `<path d="M${X(m)} ${Y}v${up ? (m % 5 ? -15 : -22) : 14}" stroke="${DARK}" stroke-width="2"/>`; if (up && m % 5 === 0) a += t(X(m), 65, m, 'middle', 14); }
+  for (let i = 0; i / 2 <= v + 1e-9; i++) { const up = i % 2 === 0, m = i / 2; a += `<path d="M${X(m)} ${Y}v${up ? (m % 5 ? -15 : -22) : 14}" stroke="${DARK}" stroke-width="2"/>`; if (up && m % 5 === 0) a += X(m) + 5 > x ? t(x - 3, 65, m, 'end', 14) : t(X(m), 65, m, 'middle', 14); }
   if (s & 1) a += line(`M${X(full)} ${Y}V74`, HOT, 4.5);
   if ((s & 2) && r.h % 2) a += line(`M${X(full + 0.5)} ${Y}V108`, BL, 4.5);
   a += `<path d="M${x} 34L${x + 34} 14H330V170H${x + 34}L${x} 150Z" fill="#b9c3c9" stroke="${EDGE}" stroke-width="2"/>`;
@@ -64,7 +64,7 @@ const MDO = [
   ['Cırcırla sık', '<b>Cırcırı</b> çevir. Tık sesi gelince dur.', 'Tamburla sıkarsan tel ezilir, çap küçük çıkar.', () => micro(16, 'cir', 1)],
   ['Kilitle, oku', '<b>Kilidi</b> kapat, sonra ölçüyü oku.', 'Teli çıkarmadan önce kilidi ve tamburu gevşet.', () => micro(16, 'kil', 1)],
 ];
-const wire = pic(320, 150, `<circle cx="92" cy="74" r="56" fill="#8c2f1d"/><circle cx="92" cy="74" r="44" fill="${CU}"/><circle cx="234" cy="74" r="44" fill="${CU}"/>${line('M36 138H148M36 132V144M148 132V144', DARK, 2)}${line('M190 138H278M190 132V144M278 132V144', DARK, 2)}${t(92, 80, '0,56 mm', 'middle', 16)}${t(234, 80, '0,50 mm', 'middle', 16)}`, 'Emayeli ve emayesi kazınmış bobin teli');
+const wire = pic(320, 168, `<circle cx="92" cy="74" r="56" fill="#8c2f1d"/><circle cx="92" cy="74" r="44" fill="${CU}"/><circle cx="234" cy="74" r="44" fill="${CU}"/>${line('M36 138H148M36 132V144M148 132V144', DARK, 2)}${line('M190 138H278M190 132V144M278 132V144', DARK, 2)}${t(92, 80, 'Bakır', 'middle', 16)}${t(234, 80, 'Bakır', 'middle', 16)}${t(92, 162, 'Emayeli 0,56 mm', 'middle', 15)}${t(234, 162, 'Bakır 0,50 mm', 'middle', 15)}`, 'Emayeli ve emayesi kazınmış bobin teli');
 const mQ = (half) => () => { let r; do r = mEx(); while (r.h < 2 || (half !== undefined && r.h % 2 !== half)); const v = mv(r); return ['Mikrometre kaç mm gösteriyor?', `${d2(v)} mm`, [half ? v - 0.5 : v + 0.5, v + 1, v + 0.1].map((x) => `${d2(x)} mm`), `${Math.floor(r.h / 2)}${r.h % 2 ? ' + 0,50' : ''} + ${d2(r.k / 100)} = ${d2(v)} mm.`, scaleM(r)]; };
 const mNext = deckOf(() => [
   mQ(1), mQ(1), mQ(0), mQ(0), mQ(1),
@@ -112,7 +112,7 @@ const LDO = [
 const DIST = { 1: ['1 m', 100, 1], 2: ['2 m', 25, 4], 3: ['3 m', 11, 9] };
 const distFig = (k) => { const n = +k, x = 30 + n * 84, s = 20 * n, b = '#ffe9a0'; return pic(320, 172, `<path d="M30 80L${x} ${80 - s}V${80 + s}Z" fill="${b}"/><circle cx="26" cy="80" r="13" fill="#ffd84a" stroke="#c79a1a" stroke-width="2"/>${Array.from({ length: n }, (_, i) => `<rect x="${x}" y="${80 - s + i * 40}" width="12" height="40" fill="#fff" stroke="${EDGE}" stroke-width="2"/>`).join('')}${[1, 2, 3].map((i) => `<path d="M${30 + i * 84} 148v8" stroke="${DARK}" stroke-width="2"/>`).join('')}${line('M26 152H300', DARK, 2)}${[1, 2, 3].map((i) => t(30 + i * 84, 169, `${i} m`, 'middle', i === n ? 15 : 12)).join('')}`, `Lambadan ${n} metre uzakta aydınlık`); };
 const bars = pic(320, 170, `${line('M44 12V140H306', DARK, 2.500)}${[[50, 400], [70, 204], [100, 100], [140, 51], [200, 25]].map(([d, e], i) => `<rect x="${58 + i * 50}" y="${140 - e * 0.28}" width="32" height="${e * 0.28}" fill="${YE}" stroke="#a88606" stroke-width="1.500"/>${t(74 + i * 50, 134 - e * 0.28, e, 'middle', 13)}${t(74 + i * 50, 157, d, 'middle', 13)}`).join('')}${t(306, 20, 'Yatay: cm · Dikey: lx', 'end', 13)}`, 'Uzaklık arttıkça aydınlık azalır');
-const PLACE = [['Koridor', 100], ['Sınıf', 300], ['Yazı tahtası', 500], ['Uygulama atölyesi', 500], ['Elektronik kart ayarı', 1500]];
+const PLACE = [['Koridor', 100], ['Sınıf', 500], ['Yazı tahtası', 500], ['Uygulama atölyesi', 500], ['Elektronik kart ayarı', 1500]];
 const lEx = () => { const p = pick(PLACE), m = p[1] >= 1000 ? 100 : 10, ok = Math.random() < 0.5, f = ok ? 1.05 + Math.random() * 0.5 : 0.4 + Math.random() * 0.45; return { p, m, n: Math.max(1, Math[ok ? 'ceil' : 'floor']((p[1] * f) / m)) }; };
 const lx = (n) => `${n >= 10000 ? n.toLocaleString('tr') : n} lx`;
 const lNext = deckOf(() => [
@@ -133,7 +133,7 @@ export const LUX_TOPIC = {
     choose($('#luuza', el), [['k', Object.entries(DIST).map(([k, v]) => [k, v[0]])]], ([k], c) => `<p>Aynı ışık, uzaklaştıkça <b>daha geniş</b> bir yere yayılır.</p>${c(0)}${fig(distFig(k))}${rows([['Yayıldığı alan', `${DIST[k][2]} kat`], ['Aydınlık', `${DIST[k][1]} lx`, 1]])}`);
     $('#luuza', el).insertAdjacentHTML('afterend', `<div class="note"><b>Kural</b>Uzaklık 2 katına çıkınca aydınlık <b class="in">dörtte bire</b> iner. Küçük lambalar için geçerlidir.</div><h3>Aynı lamba, farklı uzaklık</h3>${fig(bars)}`);
     example($('#luorn', el), { p: PLACE[1], m: 10, n: 42 }, lEx, (e, o) => { const v = e.n * e.m, y = v >= e.p[1]; return `<p><b>${e.p[0]}</b> için en az <b>${e.p[1]} lx</b> gerekir. Yeterli mi?</p>${fig(luxFig(e.n, `x${e.m}`, o ? 'car' : ''))}${o ? `${rows([['Ölçülen', `${e.n} × ${e.m}`], ['Sonuç', `${v} lx`, 1]])}<p>${y ? 'Yeterli.' : `<b>Yetersiz.</b> ${e.p[1] - v} lx eksik. Lambayı yaklaştır ya da bir lamba daha ekle.`}</p>` : ''}`; });
-    $('#luorn', el).insertAdjacentHTML('afterend', `<h3>Nerede kaç lüks?</h3>${rows(PLACE.map(([a, b]) => [a, `${b} lx`]))}<p class="small muted">En az değerler: TS EN 12464-1 (2013).</p>`);
+    $('#luorn', el).insertAdjacentHTML('afterend', `<h3>Nerede kaç lüks?</h3>${rows(PLACE.map(([a, b]) => [a, `${b} lx`]))}<p class="small muted">En az değerler. Sınıf: TS EN 12464-1 (2021). Öbürleri: aynı standardın 2013 sürümü.</p>`);
     mountMcq($('#lusoru', el), lNext); mountTabs(el);
   },
 };

@@ -78,7 +78,7 @@ export const UNITS = {
   Z: [['mm', 1]],
   Y: [['lx', 1]],
   P: [['d/dk', 1]],
-  B: [['dB', 1]],
+  B: [['dB(A)', 1]],
   O: [['°C', 1]],
   Q: [['°', 1]],
   I: [['', 1]], // analogRead sayısı

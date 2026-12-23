@@ -27,10 +27,10 @@ const TOOL = {
   laz: ['Lazer metre', [['Uzunluk', 'Onlarca metre'], ['Nasıl', 'Dokunmadan, ışıkla'], ['Nerede', 'Tavan, uzun hat']], 'Işın duvara çarpar, geri gelir. Cihaz bundan <b>uzaklığı hesaplar</b>.'],
   gon: ['Gönye', [['Görevi', '90° kontrolü'], ['Nerede', 'Dik çizgi, dik kesim']], 'Üzerinde cetvel olabilir ama asıl işi <b>diklik</b> göstermektir.'],
 };
-const toolFig = (k) => pic(320, 160, {
+const toolFig = (k, s = '4,25') => pic(320, 160, {
   cet: () => scaleCm(20, 60),
   ser: () => `<rect x="26" y="34" width="98" height="92" rx="18" fill="${YE}" stroke="${DARK}" stroke-width="3"/><circle cx="75" cy="78" r="27" fill="${DARK}"/>${t(75, 84, '5 m', 'middle', 16).replace(/fill="[^"]*"/, 'fill="#fff"')}<rect x="124" y="104" width="164" height="20" fill="#f6e08a" stroke="${DARK}" stroke-width="2"/>${Array.from({ length: 31 }, (_, i) => `<path d="M${282 - i * 5} 104v${i % 10 ? 6 : 11}" stroke="${DARK}" stroke-width="1.300"/>`).join('')}${line('M288 102V136', EDGE, 6)}${t(286, 152, 'Kanca', 'middle', 14)}`,
-  laz: () => `${walls}${laser(18, 60, '4,25')}${dash('M96 80H302', HOT)}<circle cx="303" cy="80" r="5" fill="${HOT}"/>`,
+  laz: () => `${walls}${laser(18, 60, s)}${dash('M96 80H302', HOT)}<circle cx="303" cy="80" r="5" fill="${HOT}"/>`,
   gon: () => `<path d="M90 24H118V116H236V140H90Z" fill="${STEEL}" stroke="${EDGE}" stroke-width="3"/>${line('M118 96H138V116', HOT, 3)}${t(158, 100, '90°', 'start', 18)}`,
 }[k](), TOOL[k][0]);
 const ERR = {
@@ -129,7 +129,7 @@ const vSay = (r) => `<ol><li>Verniyerin sıfırı <b>${r.a}</b> ile ${r.a + 1} a
 const R0 = { p: 0.05, a: 12, k: 7 };
 const READ = [
   ['Sıfırı kontrol et', 'Çeneleri kapat. İki ölçeğin <b>sıfırları çakışmalı</b>.', 'Çakışmıyorsa öğretmenine söyle. Bu kumpas hep yanlış ölçer.'],
-  ['Tam milimetreyi oku', 'Verniyerin sıfırının (mavi) <b>solundaki</b> çizgi: 12 mm.', 'Yakın olana değil, hep <b>solda kalana</b> bak.'],
+  ['Tam milimetreyi oku', 'Verniyerin sıfırının (mavi) <b>solundaki</b> çizgi: 12 mm.', 'Yakın olana değil, hep <b>solda kalana</b> bak. Sıfır bir çizgiyle tam çakışıyorsa o çizgi okunur, küsurat 0’dır.'],
   ['Çakışan çizgiyi bul', 'Verniyerde hangi çizgi üsttekiyle <b>tek çizgi</b> gibi duruyor? 7. çizgi.', 'Yanındaki çizgilere bak: biri sağa, öbürü sola kaymıştır.'],
   ['Çarp', 'Bu kumpas 0,05 mm’lik: 7 × 0,05 = <b>0,35 mm</b>.', 'Hassasiyet kumpasın üzerinde yazar: 0,05 ya da 0,02.'],
   ['Topla', '12 + 0,35 = <b>12,35 mm</b>', 'Verniyerdeki 3 ile 4’ün arası da aynı şeyi söyler: 0,35.'],

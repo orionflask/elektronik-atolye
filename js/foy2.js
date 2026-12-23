@@ -38,8 +38,8 @@ export const UYG2 = {
       list('Metreni kontrol et', 'Kontrol', 'Ölçmeden önce şerit metreye bak.', () => toolFig('ser'), ['Kancası yerinde', 'Şeridi bükülmemiş', 'Kilidi tutuyor', 'Ölçeceğim yol boş']),
       free('Şeritle en', 'U', 'En, şerit', 'Arkadaşın ucu duvara dayasın. Şeridi <b>gergin ve düz</b> tut. Metre olarak yaz: 6,25 gibi.', () => toolFig('ser')),
       free('Şeritle boy', 'U', 'Boy, şerit', 'Şerit yetmezse yere <b>işaret koy</b>, kaldığın yerden sürdür. Parçaları topla.', () => toolFig('ser')),
-      ['Lazerle en', 'U', g(1, 'U'), 'En, lazer', 'Cihazın <b>arkasını</b> duvara daya, ışığı karşı duvara dik tut.', () => toolFig('laz'), '', { tol: [1, 3], exp: 'Şerit metre', bad: 'Fark büyük. Cihazın arkası duvarda mı, şerit düz müydü?' }],
-      ['Lazerle boy', 'U', g(2, 'U'), 'Boy, lazer', 'Aynısını boy için yap.', () => toolFig('laz'), '', { tol: [1, 3], exp: 'Şerit metre', bad: 'Fark büyük. İşaret koyduğun yeri ve toplamayı kontrol et.' }],
+      ['Lazerle en', 'U', g(1, 'U'), 'En, lazer', 'Cihazın <b>arkasını</b> duvara daya, ışığı karşı duvara dik tut.', () => toolFig('laz', '- -'), '', { tol: [1, 3], exp: 'Şerit metre', bad: 'Fark büyük. Cihazın arkası duvarda mı, şerit düz müydü?' }],
+      ['Lazerle boy', 'U', g(2, 'U'), 'Boy, lazer', 'Aynısını boy için yap.', () => toolFig('laz', '- -'), '', { tol: [1, 3], exp: 'Şerit metre', bad: 'Fark büyük. İşaret koyduğun yeri ve toplamayı kontrol et.' }],
       ['Alan', 'S', g(3, 'U') * g(4, 'U'), 'Alan', 'Lazerle bulduğun eni ve boyu <b>çarp</b>.', area, 'En × boy', { tol: [1, 3], lbl: 'Bulduğun alan', ph: 'Çarpımın sonucu', bad: 'Çarpmayı yeniden yap. Virgülün yerine bak.' }],
       see('Hangisi büyük çıkar?', 'Sarkma', 'Şerit metre ortadan sarkarsa ölçü nasıl çıkar?', () => toolFig('ser'), ['Büyük', 'Küçük', 'Aynı'], 'Sarkan şerit daha uzun bir yol izler. Ölçü büyük çıkar.'),
     ],
@@ -54,12 +54,12 @@ export const UYG2 = {
     malzeme: ['Kumpas', 'Vida', 'Delikli parça', 'Temiz bez'],
     warn: 'Kumpasın uçları <b class="in">sivridir</b>, cebine koyma. Dönen parça ölçülmez.',
     inputs: [], rows: (v, g) => [
-      list('Kumpası hazırla', 'Kontrol', 'Çeneleri sil, kapat ve ışığa tut.', () => caliper(0, ''), ['Çeneler temiz', 'Kapalıyken ışık sızmıyor', 'Kapalıyken 0 gösteriyor', 'Vidası gevşek, rahat kayıyor']),
+      list('Kumpası hazırla', 'Kontrol', 'Çeneleri sil, kapat ve ışığa tut.', () => caliper(0, ''), ['Hassasiyetine baktım: 0,05 ya da 0,02 mm', 'Çeneler temiz', 'Kapalıyken ışık sızmıyor', 'Kapalıyken 0 gösteriyor', 'Vidası gevşek, rahat kayıyor']),
       see('Okumayı hatırla', 'Okuma', 'Bu kumpas kaç mm gösteriyor?', () => vernier({ p: 0.05, a: 12, k: 7 }), ['12,07 mm', '12,35 mm', '13,35 mm'], 'Önce verniyerin 0’ının solundaki tam mm: 12. Sonra tam çakışan çizgi: 0,35.', 2),
       free('Vidanın boyu', 'Z', 'Vida boyu', 'Vidayı <b>dış çenelerin</b> arasına uzunlamasına al.', screw),
       free('Vidanın çapı', 'Z', 'Vida çapı', 'Dişli kısmı çenelerin arasına <b>dik</b> al, hafifçe sık.', () => caliper(26, '', 'dis')),
       free('Deliğin çapı', 'Z', 'Delik çapı', '<b>İç çeneleri</b> deliğe sok, açabildiğin kadar aç. En büyük değeri yaz.', () => caliper(44, '', 'ic')),
-      free('Deliğin derinliği', 'Z', 'Derinlik', 'Kumpasın arkasını yüzeye daya, <b>çubuğu</b> dibe değene kadar it.', () => caliper(44, '', 'der')),
+      free('Deliğin derinliği', 'Z', 'Derinlik', 'Gövdenin ucunu yüzeye daya, <b>kılıcı</b> dibe değene kadar uzat.', () => caliper(44, '', 'der')),
       mate('Arkadaşın: vida boyu', 'Boy, 2.', screw, g(2, 'Z'), 0),
       mate('Arkadaşın: vida çapı', 'Vida, 2.', () => caliper(26, '', 'dis'), g(3, 'Z'), 1),
       mate('Arkadaşın: delik çapı', 'Delik, 2.', () => caliper(44, '', 'ic'), g(4, 'Z'), 1),
@@ -89,13 +89,13 @@ export const UYG2 = {
     },
     extra: (m) => [[1, 2, 5], [2, 3, 6]].filter(([, a, b]) => m[a] > m[b] && m[b] > 0).map(([n, a, b]) => `<span class="fy-s">${n}. telde emaye kalınlığı: (${num(m[a], 4)} − ${num(m[b], 4)}) / 2 = <b>${num((m[a] - m[b]) / 2, 2)} mm</b></span>`).join(''),
     why: 'Uçta kalan tozdan, teli eğik koymaktan ve cırcır yerine tamburla sıkmaktan.',
-    learn: 'Emaye çok incedir ama sarımların birbirine değmesini önler. Bobin sararken kazınmış yer bırakılmaz.',
+    learn: 'Emaye çok incedir ama sarımların birbirine değmesini önler. Bobin sararken lehimlenecek uçlar dışında kazınmış yer bırakılmaz.',
     after: 'Aynı teli üç ayrı yerinden ölç. Çap her yerde aynı mı?',
   },
   4: {
     title: 'Lüksmetreyle Aydınlık Ölçme', short: '10–50 cm arası beş ölçüm, kendi grafiğin',
     amac: 'Lambadan uzaklaştıkça aydınlığın nasıl azaldığını ölçüp grafiğini görmek.',
-    malzeme: ['Lüksmetre', 'LED lamba', 'Cetvel ya da şerit metre'],
+    malzeme: ['Lüksmetre', 'LED lamba', 'Lambayı sabitlemek için ayak ya da mengene', 'Cetvel ya da şerit metre'],
     warn: 'Lambaya <b class="in">yakından bakma</b>. Duya dokunma, lambayı enerjisi kesikken tak.',
     inputs: [], rows: () => [
       list('Düzeni kur', 'Hazırlık', 'Lambayı sabitle. Sensör hep lambanın <b>tam karşısında</b> olacak.', () => luxAt(30), ['Birim LUX seçili', 'Oda karartıldı', 'Lamba birkaç dakikadır yanıyor', 'Gölgem sensöre düşmüyor']),
@@ -114,26 +114,26 @@ export const UYG2 = {
   5: {
     title: 'Motorda Devir, Ses ve Sıcaklık', short: 'Takometre, desibelmetre ve termometreyle',
     amac: 'Çalışan bir asenkron motorun devrini, sesini ve sıcaklığını ölçmek.',
-    malzeme: ['Asenkron motor', 'Takometre', 'Yansıtıcı bant', 'Desibelmetre', 'Termometre', 'İş gözlüğü'],
+    malzeme: ['Asenkron motor', 'Takometre', 'Yansıtıcı bant', 'Desibelmetre', 'Kızılötesi termometre', 'İş gözlüğü', 'Kulaklık', 'İşaretleme kalemi'],
     warn: 'Motoru <b class="in">yalnız öğretmenin</b> bağlar ve çalıştırır. Dönen mile yaklaşma. Saçını topla, kolunu ilikle, eldiven takma.',
     hv: 'Motor şebekeye bağlı. <b>Mile ve klemense dokunma.</b>',
     inputs: [['n', 'P', 'd/dk', '1420', 'Motorun etiketindeki devir']],
     rows: (v) => [
-      list('Motor dururken', 'Hazırlık', 'Enerji kesikken bandı yapıştır.', () => tacho('0', 1, { beam: 0 }), ['Enerji kesik, mil duruyor', 'Tek bant yapıştırdım', 'Motor yere sabit', 'Saçım toplu, kolum ilikli', 'Gözlüğüm takılı']),
-      free('Sıcaklık, başta', 'O', 'Başta', 'Motor çalışmadan gövdeyi ölç. <b>Boyalı, mat</b> bir nokta seç ve aklında tut.', () => therm('--')),
+      list('Motor dururken', 'Hazırlık', 'Enerji kesikken bandı yapıştır. Gövdede <b>boyalı, mat</b> bir noktayı kalemle işaretle.', () => tacho('0', 1, { beam: 0 }), ['Enerji kesik, mil duruyor', 'Öğretmenim topraklamayı ve klemens kapağını kontrol etti', 'Tek bant yapıştırdım', 'Sıcaklık noktasını işaretledim', 'Motor yere sabit', 'Saçım toplu, kolum ilikli', 'Gözlüğüm takılı']),
+      free('Sıcaklık, başta', 'O', 'Başta', 'Motor çalışmadan <b>işaretlediğin noktayı</b> ölç.', () => therm('--')),
       ['Devir', 'P', v.n, 'Devir', 'Öğretmenin motoru çalıştırsın. Devir sabitlenince ışığı banda <b>dik</b> tut.', () => tacho('---', 1, { spin: 1 }), '', { tol: [5, 10], exp: 'Etiket', bad: 'Fark büyük. Tek bant mı var, ışık dik mi? Öyleyse motoru durdurt.' }],
       free('Ses', 'B', 'Ses', 'Motordan <b>1 metre</b> uzakta ölç. Öbür makineler kapalı olsun, kimse konuşmasın.', () => sound('---')),
-      free('Sıcaklık, 10 dakika sonra', 'O', '10 dk sonra', '<b>Aynı noktayı</b> yeniden ölç.', () => therm('--')),
-      list('İşi bitir', 'Bitiş', 'Öğretmenin enerjiyi kessin.', () => tacho('0', 0, { beam: 0 }), ['Enerji kesildi', 'Mil tamamen durdu', 'Bandı çıkardım', 'Aletleri kapatıp yerine koydum']),
+      free('Sıcaklık, 10 dakika sonra', 'O', '10 dk sonra', '<b>İşaretlediğin noktayı</b> yeniden ölç.', () => therm('--')),
+      list('İşi bitir', 'Bitiş', 'Öğretmenin enerjiyi kessin.', () => tacho('0', 1, { beam: 0 }), ['Enerji kesildi', 'Mil tamamen durdu', 'Bandı çıkardım', 'Aletleri kapatıp yerine koydum']),
     ],
     extra: (m) => {
       const o = [];
       if (m[1] > 0 && m[4] > 0) o.push(m[4] > m[1] ? `Motor 10 dakikada <b>${num(m[4] - m[1], 3)} °C</b> ısındı.` : 'Motor ısınmamış görünüyor. <b>Aynı noktayı</b> ölçtün mü?');
-      if (m[3] > 0) o.push(m[3] >= 85 ? 'Ses <b>85 dB ya da üstünde</b>: yanında kulaklık takılır.' : m[3] >= 80 ? 'Ses 80 dB’yi geçti: uzun çalışmada <b>kulaklık hazır</b> bulunmalı.' : 'Ses 80 dB’nin altında: kulaklık <b>zorunlu değil</b>.');
+      if (m[3] > 0) o.push(m[3] >= 85 ? 'Ses <b>85 dB(A) ya da üstünde</b>: yanında kulaklık takılır.' : m[3] >= 80 ? 'Ses 80 dB(A) ile 85 dB(A) arasında: uzun çalışmada <b>kulaklık hazır</b> bulunmalı.' : 'Ses 80 dB(A) altında: kulaklık <b>zorunlu değil</b>.');
       return o.map((x) => `<span class="fy-s">${x}</span>`).join('');
     },
     why: 'Devir, motorun yüküne ve şebeke gerilimine göre biraz değişir. Birkaç yüzde fark normaldir.',
     learn: 'Devri düşen, sesi artan ya da çok ısınan motor arızanın habercisidir. Bakımda bu üç değer yazılıp öncekiyle karşılaştırılır.',
-    after: 'Sesi 2 metreden de ölç. Ne kadar azaldı?',
+    after: 'Sesi 2 metreden de ölç. Ne kadar azaldı? Açık alanda yaklaşık 6 dB azalır, kapalı atölyede daha az.',
   },
 };
