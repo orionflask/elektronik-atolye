@@ -51,7 +51,7 @@ function lab(box, S) {
   const go = (f) => {
     const C = S[k], bs = C.g.flatMap((g) => g.b.map((b) => b[0]));
     box.innerHTML = `${chips('k', Object.entries(S).map(([a, v]) => [a, v.n]), k)}${fig(bell(C, p))}
-      <p style="margin-bottom:6px"><b>Bir butona bas:</b></p>${chips('p', bs.map((b) => [b, b]), p)}
+      <p style="margin-bottom:6px"><b>${bs.length > 1 ? `${bs.slice(0, -1).join(', ')} ya da ${bs.at(-1)}` : bs[0]} butonuna bas:</b></p>${chips('p', bs.map((b) => [b, b]), p)}
       ${rows([['Butonlar', p ? `${p} basılı` : 'Hiçbiri basılı değil'], ['Sonuç', p ? does(works(C, p)) : 'Akım geçmez', 1]])}<p>${C.x}</p>`;
     $$('[data-k]', box).forEach((b) => b.addEventListener('click', () => { k = b.dataset.k; p = ''; go(`[data-k=${k}]`); }));
     $$('[data-p]', box).forEach((b) => b.addEventListener('click', () => { const v = b.dataset.p; p = p === v ? '' : v; go(`[data-p=${v}]`); }));
