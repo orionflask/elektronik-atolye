@@ -6,7 +6,7 @@ import { renderQuiz } from './quiz.js';
 import { renderClass, homeRow } from './sinif.js';
 import { renderTeacher } from './ogretmen.js';
 import { ready } from './supa.js';
-import { renderDers, renderBirim, renderUygulama } from './dersler.js';
+import { renderDers, renderBirim, renderUygulama, renderYazdir } from './dersler.js';
 
 const view = $('#view');
 
@@ -125,11 +125,18 @@ function parseHash() {
   return { parts, params };
 }
 
+let wasPrint = false;
+const pageTheme = () => { const t = store.get('theme', null); return t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; };
 function route() {
   const { parts, params } = parseHash();
   const [a, b] = parts;
   let tab = 'home';
   view.innerHTML = '';
+  // Kâğıt koyu temada da açık renk çizilsin
+  document.body.classList.toggle('yz', a === 'yazdir');
+  if (a === 'yazdir') document.documentElement.dataset.theme = 'light';
+  else if (wasPrint) document.documentElement.dataset.theme = pageTheme();
+  wasPrint = a === 'yazdir';
 
   if (!a) renderHome(view);
   else if (a === 'hesapla') { tab = 'hesapla'; b ? renderCalc(view, b) : renderCalcList(view); }
@@ -138,6 +145,7 @@ function route() {
   else if (a === 'ders') { tab = 'konular'; renderDers(view, b); }
   else if (a === 'birim') { tab = 'konular'; renderBirim(view, b); }
   else if (a === 'uygulama') { tab = 'konular'; renderUygulama(view, b, parts[2]); }
+  else if (a === 'yazdir') { tab = 'konular'; renderYazdir(view, b, parts[2]); }
   else if (a === 'test') { tab = 'test'; renderQuiz(view, params); }
   else if (a === 'sinif') renderClass(view, params);
   else if (a === 'ogretmen') renderTeacher(view, b, params);

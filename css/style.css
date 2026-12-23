@@ -884,3 +884,71 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .warn .fy-bos svg { display: block; width: 100%; height: auto; }
 @media (max-width: 400px) { .bb-tabs.tab7 button { font-size: .74rem; padding: 9px 1px; } }
 @media (max-width: 350px) { .bb-tabs.tab7 button { font-size: .66rem; padding: 9px 0; } }
+
+/* Yazdırılabilir föy. Kâğıt her zaman açık renktir, dar ekranda tek sütun önizlenir */
+.yz-kagit { background: #fff; color: #111; border: 1px solid var(--line); border-radius: 8px; padding: 18px 16px; font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
+.yz-kagit p { margin: 6px 0; }
+.yz-kagit h1 { font-size: 1.35rem; margin: 2px 0 10px; }
+.yz-kagit h2 { font-size: 1.05rem; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #111; break-after: avoid; }
+.yz-kagit h3 { font-size: .96rem; margin: 0 0 6px; display: flex; align-items: center; gap: 7px; break-after: avoid; }
+.yz-kagit h3 > i { flex: none; width: 22px; height: 22px; border: 1.5px solid #111; border-radius: 50%; font: 700 12px/19px system-ui, sans-serif; text-align: center; }
+.yz-kagit .nw { display: inline-block; max-width: 100%; }
+.yz-okul { font-weight: 700; text-align: center; }
+.yz-ust { font-size: .84rem; }
+.yz-kim, .yz-puan { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 8px 0; break-inside: avoid; }
+.yz-kim td, .yz-puan td, .yz-puan th { border: 1px solid #555; padding: 6px; text-align: left; vertical-align: top; font-size: .8rem; }
+.yz-kim td { height: 40px; }
+.yz-puan td { height: 32px; }
+.yz-imza { margin-top: 14px; min-height: 44px; text-align: right; padding-right: 30%; break-before: avoid; }
+.yz-guv { border: 1.5px solid #111; border-radius: 6px; padding: 7px 10px; margin: 8px 0; break-inside: avoid; }
+.yz-guv .fy-bos { display: block; max-width: 170px; margin: 6px auto; }
+.yz-satir { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.yz-adim { flex: 1 1 0; min-width: 0; border: 1px solid #999; border-radius: 6px; padding: 8px 10px; break-inside: avoid; }
+.yz-yok { display: none; }
+.yz-kod { flex: 1 1 0; min-width: 0; }
+.yz-kod .cd-box, .yz-kod pre.code { margin: 0; }
+.yz-sekil { color: #111; text-align: center; }
+.yz-sekil svg { display: block; width: 100%; height: auto; max-height: 220px; margin: 0 auto; }
+.yz-sekil + p { margin-top: 8px; }
+.yz-ayni, .yz-frm { font-size: .82rem; color: #444; }
+.yz-kagit .yz-frm { margin-top: 0; }
+.yz-kutu { list-style: none; margin: 6px 0 0; padding: 0; }
+.yz-kutu li { position: relative; padding: 2px 0 2px 22px; }
+.yz-kutu li::before { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border: 1.4px solid #111; border-radius: 2px; }
+.yz-sec li::before { border-radius: 50%; }
+.yz-sec li.on { font-weight: 700; }
+.yz-sec li.on::after { content: "✓"; position: absolute; left: 1px; top: 0; font-weight: 900; }
+.yz-olc { display: flex; align-items: flex-end; gap: 6px; min-height: 26px; }
+.yz-olc span { flex: none; max-width: 65%; }
+.yz-bos { flex: 1; min-width: 40px; border-bottom: 1.4px dotted #111; }
+.yz-cizgi { height: 26px; border-bottom: 1.2px dotted #555; }
+.yz-son { break-inside: avoid; }
+.yz-kagit pre.code { background: #fff; color: #111; border: 1px solid #999; border-radius: 6px; padding: 8px 10px; font-size: 11.5px; line-height: 1.4; white-space: pre-wrap; max-height: none; overflow: visible; }
+.yz-kagit pre.code * { color: #111 !important; background: none !important; }
+@media (min-width: 620px) {
+  .yz-satir { flex-direction: row; }
+  .yz-yok { display: block; visibility: hidden; }
+  .yz-resim { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+}
+@media print {
+  @page { size: A4 portrait; margin: 10mm 12mm; }
+  body.yz { background: #fff; padding: 0; }
+  .yz .topbar, .yz .tabbar, .yz .yz-ayar { display: none !important; }
+  .yz main { max-width: none; padding: 0; margin: 0; }
+  .yz-kagit { border: 0; border-radius: 0; padding: 0 .5mm; font-size: 10pt; line-height: 1.35; }
+  .yz-kagit h1 { font-size: 15pt; }
+  .yz-kagit h2 { font-size: 12pt; }
+  .yz-satir { flex-direction: row; break-inside: avoid; gap: 3mm; margin-bottom: 3mm; }
+  .yz-yok { display: block; visibility: hidden; }
+  .yz-sekil svg { max-height: 40mm; }
+  .yz-sekil svg:not(:only-of-type) { max-height: 31mm; }
+  .yz-sekil .fy-bn { font-size: 8.5pt; color: #444; }
+  .yz-resim { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .yz-cizgi { height: 6.5mm; }
+  .yz-kagit pre.code { font-size: 8pt; padding: 5px 7px; }
+  .yz-resim section { break-inside: avoid; }
+  .yz-resim .yz-sekil svg { max-height: 75mm; }
+  .yz-sekil, .yz-sekil * { print-color-adjust: exact; -webkit-print-color-adjust: exact; animation: none !important; }
+}
+.yz #themeBtn { visibility: hidden; }
+.fy-yaz { margin-top: 10px; }

@@ -4,6 +4,7 @@ import { TOPICS, COURSES } from './topics.js';
 import { CALCS } from './calc.js';
 import { kitapById, kitapOf, birimById, birimTopics, testTopics } from './kitap.js';
 import { uygOf, foyKayit, mountFoy } from './foy.js';
+import { mountYazdir } from './foy-yaz.js';
 
 const topic = (id) => TOPICS.find((t) => t.id === id);
 
@@ -88,4 +89,9 @@ export function renderUygulama(el, bid, n) {
   const b = birimById(bid);
   if (!b || !uygOf(b.id, n) || !b.uygulamalar.includes(+n)) { renderDers(el); return; }
   mountFoy(el, bid, n);
+}
+export function renderYazdir(el, bid, n) {
+  const b = birimById(bid);
+  if (!b || !uygOf(b.id, n) || !b.uygulamalar.includes(+n)) { renderDers(el); return; }
+  mountYazdir(el, bid, n);
 }
