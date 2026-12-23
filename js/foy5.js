@@ -4,6 +4,7 @@ import { ekFig, bagFig, plugFig, soyFig, ciftT } from './topics-tes.js';
 import { bell, ZIL } from './topics-zil.js';
 import { front, face, two, home, ALL } from './topics-priz.js';
 import { adi, kom, vav, imp } from './topics-lamba.js';
+import { panoS, prizler } from './tesisat.js';
 
 const EDGE = '#59646b', DARK = '#2c3033', HOT = '#d0473a', BR = '#8a5a3a';
 const OKAY = 'Öğretmenim kontrol etti', OFF = 'Enerji kapalı';
@@ -179,9 +180,9 @@ export const UYG5 = {
     malzeme: ['Plançete', '30 mA kaçak akım rölesi', '2 adet B16 sigorta', 'Topraklı prizler (tekli, ikili, etanj)', '2 adet buat', 'NYA kablo 2,5 mm²', 'Klemens', 'Multimetre', 'Fişli duy ve 230 V lamba'],
     warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Şebeke gerilimi 207 ile 253 V arasında değişebilir.',
     rows: () => [
-      list('Röleyi ve sigortaları bağla', 'Pano', 'Önce röleyi, arkasına <b>F1 ile F2’yi</b> bağla. Faz ve nötr, ikisi de röleden geçer.', priz4(0, 0, 0), [OFF, 'Faz ve nötr röleden geçiyor', 'Toprak röleye girmiyor', 'Sigortalar faza bağlı']),
-      list('Birinci linye', 'F1 linyesi', 'F1’den P1 ve P2’ye <b>üç tel</b> çek. Prizleri paralel bağla.', priz4(0, 0, 0), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Vidalar sıkı, açık tel yok']),
-      list('İkinci linye', 'F2 linyesi', 'Aynısını F2’den P3 ve P4’e yap. İki linyenin nötrü de <b>röleden sonra</b> alınır.', priz4(0, 0, 0), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Nötr röleden sonra alındı']),
+      list('Röleyi ve sigortaları bağla', 'Pano', 'Önce röleyi, arkasına <b>F1 ile F2’yi</b> bağla. Faz ve nötr, ikisi de röleden geçer. Şemada <b>R faz, Mp nötr, PE topraktır</b>.', panoS, [OFF, 'Faz ve nötr röleden geçiyor', 'Toprak röleye girmiyor', 'Sigortalar faza bağlı']),
+      list('Birinci linye', 'F1 linyesi', 'F1’den P1 ve P2’ye <b>üç tel</b> çek. Prizleri paralel bağla. Büyük daire buatı, nokta eki gösterir.', () => prizler('P1', 'P2', 'F1 16 A'), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Vidalar sıkı, açık tel yok']),
+      list('İkinci linye', 'F2 linyesi', 'Aynısını F2’den P3 ve P4’e yap. İki linyenin nötrü de <b>röleden sonra</b> alınır.', () => prizler('P3', 'P4', 'F2 16 A'), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Nötr röleden sonra alındı']),
       see('Faz – nötr: kısa devre', 'Faz – nötr: ses', 'Enerji <b>kapalı</b>, prizler boş. Sürekliliği her prizin iki deliği arasında ölç.', probe('p1', 'p2'), SES, KISA, 2),
       see('Delik – toprak', 'Delik – toprak', 'Toprak yayı ile iki deliği <b>sırayla</b> ölç.', probe('p1', 'pt'), ['İkisinde de ses gelmez', 'Birinde ses gelir'], 'Toprak, faza ya da nötre değiyor. Enerji verme, düzelt.'),
       see('Toprak hattı', 'Toprak hattı', 'Bir probu panonun toprak ucuna, öbürünü <b>her prizin</b> toprak yayına değdir.', toprakFig, ['Her prizde ses gelir', 'Bazılarında gelmez'], 'Ses gelmeyen prizin toprak ucu bağlı değil.'),
@@ -203,7 +204,7 @@ export const UYG5 = {
     rows: () => [
       list('Ana hat', 'Ana hat', 'Sırayla bağla: <b>e1, röle, sayaç</b>. Sayacın uçlarını kapağındaki şemadan bul.', ev({}), [OFF, 'Sayacın giriş ve çıkış uçları doğru', 'Faz ve nötr röleden geçiyor', 'Toprak röleye girmiyor']),
       list('Dağıtım tablosu', 'Tablo', 'Sayacın çıkışını tabloya götür. Fazı <b>e3, e4, e5</b> sigortalarına böl.', ev({}), ['e3 10 A, e4 ve e5 16 A', 'Nötr ve toprak kendi barasında', 'Sigortaların hepsi inik']),
-      list('Lamba linyesi', 'Lambalar', 'e3’ten <b>vaviyenli</b> L1, L2 ile <b>komütatörlü</b> L3, L4 devrelerini besle.', ev({}), ['Kablo 1,5 mm²', 'Anahtarlar fazı kesiyor', 'Ekler buatta ve yalıtılmış']),
+      list('Lamba linyesi', 'Lambalar', 'e3’ten <b>vaviyenli</b> L1, L2 ile <b>komütatörlü</b> L3, L4 devrelerini besle.', ev({}), ['Linye 2,5 mm², sortiler 1,5 mm²', 'Anahtarlar fazı kesiyor', 'Ekler buatta ve yalıtılmış']),
       list('Priz linyeleri', 'Prizler', 'e4 ve e5’ten prizlere <b>üçer tel</b> çek.', ev({}), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Vidalar sıkı, açık tel yok']),
       see('Tablo: kısa devre', 'Tablo: ses', 'Enerji kapalı, <b>lambalar sökülü, prizler boş</b>. e3, e4 ve e5’in çıkışı ile nötr barası arasını ölç. Bunu yaparken anahtarlara da bas.', ev({}), ['Hiçbirinde ses gelmez', 'Birinde ses gelir'], KISA),
       see('Toprak hattı', 'Toprak hattı', 'Toprak barası ile <b>her prizin</b> toprak yayı arasını ölç.', toprakFig, ['Her prizde ses gelir', 'Bazılarında gelmez'], 'Ses gelmeyen prizin toprak ucu bağlı değil.'),

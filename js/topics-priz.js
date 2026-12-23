@@ -51,7 +51,7 @@ function sorti(k, n, q) {
   return svg('0 0 320 176', `<path d="M10 66H31"/>${uc(8, 66)}<path d="M65 66H${X.at(-1)}"${r}/>${X.map((x) => `<path d="M${x} 66V112"${b}/>`).join('')}${brk(48, 66, L(48, 48, 'Sigorta'), 1)}${X.map((x, i) => `${SY.bua[2](x, 66)}${SY[k][2](x, 112)}${L(x, k === 'lam' ? 160 : 148, `${k === 'lam' ? 'L' : 'P'}${i + 1}`)}`).join('')}
     ${q ? '' : `${L((X[0] + X.at(-1)) / 2, 40, 'Linye', 'middle', RED)}${L(X[0] - 14, 96, 'Sorti', 'end', BL)}`}`, ` role="img" aria-label="Sigortadan çıkan bir linye ve buatlardan ayrılan ${n} ${k === 'lam' ? 'lamba' : 'priz'} sortisi"`);
 }
-const SORTI = { top: ['Priz', 'prize', ['En çok 7', 'En az 2,5 mm²', '16 A']], lam: ['Lamba', 'lambaya', ['En çok 9', 'En az 1,5 mm²', '10 A']] };
+const SORTI = { top: ['Priz', 'prize', ['En çok 7', 'En az 2,5 mm²', 'En az 2,5 mm²', '16 A']], lam: ['Lamba', 'lambaya', ['En çok 9', 'En az 2,5 mm²', 'En az 1,5 mm²', '10 A']] };
 const sortiQ = () => { const k = pick(['top', 'lam']), n = pick([2, 3, 4]); return ['Bu şemada kaç sorti var?', `${n}`, ['1', '2', '3', '4', '5'].filter((x) => x !== `${n}`).slice(0, 3), `Linye 1 tanedir. Buatlardan ayrılan her ${k === 'top' ? 'priz' : 'lamba'} hattı bir sortidir: ${n} sorti.`, sorti(k, n, 1)]; };
 const sufx = { F1: ['F1’i', 1], F2: ['F2’yi', 1], R: ['Röleyi', 1], e1: ['e1’i', 1], e3: ['e3’ü', 1], e4: ['e4’ü', 1], e5: ['e5’i', 1] };
 // Açılıp kapanan sigortalar. view(s) => [çizim, satırlar ve not]
@@ -93,7 +93,7 @@ export const SOCKET_TOPIC = {
   html: tabs([['bag', 'Bağla', P_BAG], ['lin', 'Linye ve sorti'], ['olc', 'Ölç'], ['soru', 'Alıştırma']], 'pz'),
   mount: (el) => {
     $('#pzlin', el).insertAdjacentHTML('beforebegin', `<p><b>Linye:</b> Dağıtım tablosundaki sigortadan çıkıp buatları dolaşan hattır. Bir linye birden çok lambayı ya da prizi besler.</p><p><b>Sorti:</b> Linyeden bir buatta ayrılıp <b>tek bir</b> lambaya ya da prize giden hattır.</p><div id="pzsor"></div><h3>İki linyeli tesisat</h3><p>Her linyenin kendi sigortası vardır.</p>`);
-    choose($('#pzsor', el), [['s', [['top', 'Priz'], ['lam', 'Lamba']]]], ([k], c) => { const [, y, r] = SORTI[k], n = k === 'top' ? 4 : 3; return `${c(0)}${fig(sorti(k, n))}<p>Bir sigortadan <b>1 linye</b> çıkıyor. Ondan ${n} ${y} <b>${n} sorti</b> ayrılıyor.</p>${rows([['Sorti sayısı', r[0]], ['Linye kablosu', r[1]], ['Sigorta', r[2]]])}`; });
+    choose($('#pzsor', el), [['s', [['top', 'Priz'], ['lam', 'Lamba']]]], ([k], c) => { const [, y, r] = SORTI[k], n = k === 'top' ? 4 : 3; return `${c(0)}${fig(sorti(k, n))}<p>Bir sigortadan <b>1 linye</b> çıkıyor. Ondan ${n} ${y} <b>${n} sorti</b> ayrılıyor.</p>${rows([['Sorti sayısı', r[0]], ['Linye kablosu', r[1]], ['Sorti kablosu', r[2]], ['Sigorta', r[3]]])}`; });
     toggles($('#pzlin', el), { R: 1, F1: 1, F2: 0 }, (s) => { const n = on4(s); return [fig(two(s)), `${rows([['Enerjili', n.length ? n.join(', ') : 'Hiçbiri', 1]])}<p>${!s.R ? 'Röle iki linyenin <b>önündedir</b>. İnince bütün prizler kesilir.' : n.length === 4 ? 'İki linye de çalışıyor. Yük iki sigortaya <b>paylaşılır</b>.' : n.length ? 'Bir linye kesik, <b>öbürü çalışıyor</b>.' : 'İki sigorta da inik.'} Kırmızı, enerji olan hattır.</p>`]; });
     example($('#pzolc', el), OLC[1], () => pick(OLC), (r, o) => `<p>Multimetre <b>AC gerilimde</b> (V~). Prizin uçları ölçülmüş. Sonuç nedir?</p>${rows([...olcRows(r), ...(o ? [['Sonuç', r[3], 1]] : [])])}${o ? `<p>${r[4]}</p>` : ''}`);
     $('#pzolc', el).insertAdjacentHTML('afterend', '<div class="warn"><b>Enerji varken ölçüm</b>Yalnız öğretmeninin yanında ölç. Probların metal ucuna dokunma.</div>');
@@ -124,8 +124,8 @@ const PATH = [
   ['Sayaç', 'Harcanan enerjiyi kWh olarak ölçer. Evin bütün akımı içinden geçer.', 'Mühürlüdür, açılmaz.', 'sayac'],
   ['Kolon hattı', 'Sayaçtan evin dağıtım tablosuna gider.', 'Sayaçla tablo arasındaki hattır.', 'kolon'],
   ['Dağıtım tablosu', 'Enerjiyi hatlara böler. Her hattın ayrı sigortası vardır.', 'Lamba 10 A, priz 16 A.', 'tablo'],
-  ['Linye hattı', 'Tablodan odalara giden hattır.', 'Lamba için en az 1,5 mm², priz için en az 2,5 mm².', 'linye'],
-  ['Sorti hattı', 'Linyeden ayrılıp lambaya ya da prize ulaşan son parçadır.', 'Yol burada biter: alet çalışır.', 'sorti'],
+  ['Linye hattı', 'Tablodan odalara giden hattır.', 'Lamba ve priz linyesinde en az 2,5 mm² kablo kullanılır.', 'linye'],
+  ['Sorti hattı', 'Linyeden ayrılıp lambaya ya da prize ulaşan son parçadır.', 'Lamba sortisinde en az 1,5 mm², priz sortisinde en az 2,5 mm² kablo kullanılır.', 'sorti'],
 ];
 const works = (s) => (s.e1 && s.R ? Object.keys(LOADS).filter((k) => s[k]) : []);
 // [belirti, arıza, neden]
@@ -152,7 +152,7 @@ export const HOME_TOPIC = {
   mount: (el) => {
     const P = $('#spyol', el), go = (i, f) => { P.innerHTML = stepper(PATH, i, (j) => home(ALL, PATH[j][3]), 'Baştan izle'); bindStep(P, i, PATH.length, go); if (f) $(f, P).focus({ preventScroll: true }); };
     go(0);
-    P.insertAdjacentHTML('afterend', `<h3>Linyeler</h3>${rows([['Lamba', '10 A, 1,5 mm², en çok 9 sorti'], ['Priz', '16 A, 2,5 mm², en çok 7 priz']])}<div class="note"><b>Evde yeri değişebilir</b>Kaçak akım rölesi birçok evde sayacın yanında değil, dağıtım tablosunun içindedir.</div>`);
+    P.insertAdjacentHTML('afterend', `<h3>Linyeler</h3>${rows([['Lamba', '10 A, en çok 9 sorti'], ['Priz', '16 A, en çok 7 sorti'], ['Linye kablosu', 'En az 2,5 mm²'], ['Lamba sortisi', 'En az 1,5 mm²'], ['Priz sortisi', 'En az 2,5 mm²']])}<div class="note"><b>Evde yeri değişebilir</b>Kaçak akım rölesi birçok evde sayacın yanında değil, dağıtım tablosunun içindedir.</div>`);
     toggles($('#spdev', el), { ...ALL }, (s) => { const w = works(s), p = w.reduce((a, k) => a + LOADS[k][3], 0); return [fig(home(s)), `${rows([['Çalışan', w.length ? w.map((k) => LOADS[k][1]).join(', ') : 'Hiçbiri', 1], ['Toplam güç', `${p} W`], ['Sayaç', !(s.e1 && s.R) ? 'Ekranı kapalı' : p ? 'Enerji sayıyor' : 'Açık ama saymıyor']])}<p>${!s.e1 ? 'Ana sigorta indi, <b>her yer</b> kesildi.' : !s.R ? 'Röle indi, arkasındaki <b>her yer</b> kesildi.' : w.length < 3 ? 'Yalnız <b>sigortası inen hat</b> kesildi.' : 'Lamba, ütü ve ısıtıcı çalışıyor. Kırmızı, enerji olan hattır.'}</p>`]; });
     $('#spdev', el).insertAdjacentHTML('afterend', '<div class="warn"><b>e1 inik olsa da</b>e1’e gelen telde 230 V vardır. Oraya dokunma.</div>');
     example($('#spari', el), FLT[5], () => pick(FLT), ([b, a, w], o) => `<p class="q-text">${b}</p><p>Arıza ne olabilir?</p>${o ? `${rows([['Arıza', a, 1]])}<p>${w}</p>` : ''}`);

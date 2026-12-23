@@ -116,7 +116,7 @@ const CIR = {
 const openFig = (k) => (k === 'priz' ? prizler() : k === 'ikisi' ? lambaPriz() : k === 'zil' ? bell(ZIL.bir, '') : adiS(0, 1));
 // [x, sembol, ad, inen hattın kesiti, tel sayısı]; hat: yatay parçaların [kesiti, tel sayısı]
 const KAP = {
-  lamba: ['10 A', [[205, 'adi', 'S1', '1,5', 2], [356, 'lam', 'L1', '', 2]], { hat: [['1,5', 2], ['1,5', 2]] }],
+  lamba: ['10 A', [[205, 'adi', 'S1', '1,5', 2], [356, 'lam', 'L1', '', 2]], { hat: [['2,5', 2], ['1,5', 2]] }],
   priz: ['16 A', [[205, 'top', 'Priz 1', '2,5', 3], [356, 'top', 'Priz 2', '', 3]], { hat: [['2,5', 3], ['2,5', 3]] }],
   ikisi: ['6 A', [[172, 'adi', 'S1', '1,5', 2], [274, 'pri', 'Priz', '2,5', 2], [376, 'lam', 'L1', '', 2]], { hat: [['2,5', 2], ['2,5', 3], ['1,5', 2]] }],
   zil: ['', [[205, 'but', 'B1', '', 2], [356, 'zil', 'Z1', '', 2]], { hat: [['', 2], ['', 2]], kesik: 1, trafo: 1 }],
@@ -138,7 +138,7 @@ export const PLAN_TOPIC = {
   id: 'tesisat-semasi', title: 'Tesisat Şeması', short: 'Semboller, açık ve kapalı şema',
   html: tabs([['sem', 'Sembol', `<p>Kapalı şemada kullanılan semboller:</p>${symGrid}`], ['iki', 'Şema'], ['say', 'Tel say'], ['soru', 'Alıştırma']], 'ts'),
   mount: (el) => {
-    choose($('#tsiki', el), [['k', Object.entries(CIR).map(([k, v]) => [k, v.n])]], ([k], c) => `${c(0)}<h3>Açık şema</h3><p>Her tel ayrı çizilir. Bağlantıyı buna bakarak yaparsın.</p>${fig(openFig(k))}<p class="small muted">R faz, Mp nötr${k === 'priz' ? ', PE toprak' : ''} ucudur.${k === 'zil' ? '' : ' Büyük daire buatı, nokta eki gösterir.'}</p><h3>Kapalı şema</h3><p>Tellerin hepsi <b>tek çizgidir</b>. Kablonun geçtiği yolu gösterir.</p>${fig(closedFig(k))}${rows([...CIR[k].r, ...(k === 'zil' ? [] : [...(k === 'priz' ? [] : ['1,5']), ...(k === 'lamba' ? [] : ['2,5'])].map((m) => [`${m} NV(NYA)`, `${m} mm² tek damarlı bakır tel`]).concat([['14 PVC', '14 mm’lik plastik boru']]))])}<p>${CIR[k].x}</p>`);
+    choose($('#tsiki', el), [['k', Object.entries(CIR).map(([k, v]) => [k, v.n])]], ([k], c) => `${c(0)}<h3>Açık şema</h3><p>Her tel ayrı çizilir. Bağlantıyı buna bakarak yaparsın.</p>${fig(openFig(k))}<p class="small muted">R faz, Mp nötr${k === 'priz' ? ', PE toprak' : ''} ucudur.${k === 'zil' ? '' : ' Büyük daire buatı, nokta eki gösterir.'}</p><h3>Kapalı şema</h3><p>Tellerin hepsi <b>tek çizgidir</b>. Kablonun geçtiği yolu gösterir.</p>${fig(closedFig(k))}${rows([...CIR[k].r, ...(k === 'zil' ? [] : [...(k === 'priz' ? [] : ['1,5']), '2,5'].map((m) => [`${m} NV(NYA)`, `${m} mm² tek damarlı bakır tel`]).concat([['14 PVC', '14 mm’lik plastik boru']]))])}<p>${CIR[k].x}</p>${k === 'ikisi' ? '<div class="note"><b>Bu küçük bir örnektir</b>Bu yüzden sigortası 6 A. Evde lamba ile priz ayrı linyelere bağlanır: lamba linyesinin sigortası 10 A, priz linyesininki 16 A’dir.</div>' : ''}`);
     $('#tsiki', el).insertAdjacentHTML('afterend', '<div class="note"><b>Tel sayısı</b>Hattın üzerindeki her eğik çizgi bir teli gösterir. Üç çizgi varsa o borudan üç tel geçer.</div>');
     example($('#tssay', el), WIRE[0], () => pick(WIRE), (w, o) => `<p>Buat ile ${w[1].toLocaleLowerCase('tr')} arasında kaç tel var?</p>${fig(wireFig(w, o ? w[2] : 0))}${o ? rows([['Tel sayısı', `${w[2]}`, 1], ['Teller', w[3]]]) : ''}`);
     $('#tssay', el).insertAdjacentHTML('afterend', '<p class="small muted" style="margin-top:12px">Metal gövdeli armatüre bir de toprak teli gider.</p>');

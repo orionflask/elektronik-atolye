@@ -250,7 +250,7 @@ export const QF = [
   { t: 'kablolar', q: 'Bu hangi kablodur?', f: () => cable('koaks', 1), a: ['Koaksiyel', 'CAT6', 'NYAF', 'TTR'], e: 'Ortada tek iletken, çevresinde örgü ekran var.' },
   { t: 'kablolar', q: 'Sarı-yeşil damar hangi iletkendir?', a: ['Toprak', 'Faz', 'Nötr', 'Anahtar dönüşü'], e: 'Sarı-yeşil yalnız toprak için kullanılır.' },
   { t: 'kablolar', q: 'Mavi damar hangi iletkendir?', a: ['Nötr', 'Faz', 'Toprak', 'Zil hattı'], e: 'Faz kahverengi, siyah ya da gri; toprak sarı-yeşildir.' },
-  { t: 'kablolar', q: 'Priz hattında en az kaç mm² bakır kablo kullanılır?', a: ['2,5 mm²', '0,75 mm²', '1,5 mm²', '0,5 mm²'], e: 'Aydınlatma hattında ise en az 1,5 mm² kullanılır.' },
+  { t: 'kablolar', q: 'Priz hattında en az kaç mm² bakır kablo kullanılır?', a: ['2,5 mm²', '0,75 mm²', '1,5 mm²', '0,5 mm²'], e: 'Lamba sortisinde ise en az 1,5 mm² kullanılır.' },
   { t: 'kablolar', q: '16 A’lik priz hattında 2000 W su ısıtıcı ile 2400 W ütü birlikte çalışıyor. Ne olur?', a: ['Sigorta atar', 'Sorun olmaz', 'Gerilim iki katına çıkar', 'Aletler daha hızlı ısınır'], e: '4400 / 230 = 19,1 A. 16 A aşılır.' },
   { t: 'kablolar', q: 'Sigortanın daha büyüğüyle değiştirilmesi neden tehlikelidir?', a: ['Kablo yanarken atmayabilir', 'Gerilimi yükseltir', 'Sayacı bozar', 'Lambayı söndürür'], e: 'Sigorta, kablonun taşıyabileceği akıma göre seçilir.' },
   { t: 'ek-baglanti', q: 'Bu hangi ektir?', f: () => ekFig('te', 1), a: ['T ek', 'Düz ek', 'Çift düz ek', 'Düğümlü T ek'], e: 'Ana hatta dik yönde bir kol bağlanmış.' },

@@ -35,9 +35,15 @@ export const adiS = (on, b) => tekLamba('Adi anahtarlı lamba devresinin açık 
 export function lambaPriz() {
   return sema(214, `<path d="M36 ${F}H140V${Y}M140 ${F}L152 84H250V${Y}M160 ${Y}V${F}H332V${Y}H354M36 ${U}H376V${Y}H354M270 ${U}V${Y}"/>${dotAt(140, F)}${dotAt(270, U)}${buat(150)}${buat(260)}${anahtar(150, Y, 'S1', 0)}${prizA(260, Y, 'Priz')}${lamba(354, Y, 'L1', 0)}`, 'Bir lamba ve bir prizin açık şeması', '6 A');
 }
-export function prizler() {
+export function prizler(a = 'Priz 1', b = 'Priz 2', f = '16 A') {
   const x = 190, z = 340, w = [[F, -15], [98, 0], [U, 15]];
-  return sema(222, `<path d="${w.map(([y, d]) => `M36 ${y}H${z + d}V${Y}M${x + d} ${y}V${Y}`).join('')}"/>${w.map(([y, d]) => dotAt(x + d, y)).join('')}${buat(x, 66, 46)}${prizA(x, Y, 'Priz 1', 1)}${prizA(z, Y, 'Priz 2', 1)}`, 'İki topraklı prizin açık şeması', '16 A', 1);
+  return sema(222, `<path d="${w.map(([y, d]) => `M36 ${y}H${z + d}V${Y}M${x + d} ${y}V${Y}`).join('')}"/>${w.map(([y, d]) => dotAt(x + d, y)).join('')}${buat(x, 66, 46)}${prizA(x, Y, a, 1)}${prizA(z, Y, b, 1)}`, 'İki topraklı prizin açık şeması', f, 1);
+}
+// Uygulama 7'nin panosu: röle, iki sigorta ve linyelere giden üçer tel
+export function panoS() {
+  const D = 100, B = { [F]: 118, 98: 104, [U]: 132 }, kon = (y) => `<path d="M48 ${y}h10M58 ${y}l13 -9M74 ${y}h14"/>`;
+  const sira = (d, n, p) => `<path d="${[U, F, 98].map((y) => `M${B[y]} ${y + d}H312`).join('')}"/>${[U, F, 98].map((y) => uc(315, y + d)).join('')}${sig(180, F + d)}${yazi(230, F + d - 6, `F${n} 16 A`, 15)}${yazi(326, F + d + 6, p, 18, 'start')}`;
+  return sema(214, `<path d="M36 ${U}H48M36 ${F}H48M36 98H104V${98 + D}M88 ${U}H132V${U + D}M88 ${F}H118V${F + D}"/>${dotAt(132, U)}${dotAt(118, F)}${dotAt(104, 98)}<rect x="48" y="21" width="40" height="58" rx="2" fill="${BGC}"/>${kon(U)}${kon(F)}<ellipse cx="80" cy="50" rx="4" ry="24"/>${yazi(68, 14, 'Röle 30 mA', 15)}${sira(0, 1, 'P1, P2')}${sira(D, 2, 'P3, P4')}`, 'Kaçak akım rölesi ve iki sigortanın açık şeması; her linyeye nötr, faz ve toprak gidiyor', '', 1);
 }
 export function komS(s, b) {
   const x = 150, l1 = s.S1 && !b, l2 = s.S2 && !b, r = `M36 ${F}H${x}V${Y}`;

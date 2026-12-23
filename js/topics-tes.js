@@ -40,7 +40,7 @@ const K_TANI = `<p><b>İletken</b> akımı taşır. <b>Yalıtkan</b> ona dokunma
 // Kesit: [ad, mm², bakır çapı (mm), satırlar, açıklama]
 const KES = {
   zil: ['Zil', 0.5, 0.8, [['Kesit', '0,5 mm²', 1], ['Gerilim', '12 V gibi küçük']], 'Zil çok az akım çeker, ince tel yeter.'],
-  ayd: ['Lamba', 1.5, 1.38, [['Kesit', '1,5 mm²', 1], ['Sigorta', '10 A'], ['En çok güç', '10 × 230 = 2300 W']], 'Aydınlatma hattında <b>en az 1,5 mm²</b> bakır kablo kullanılır.'],
+  ayd: ['Lamba', 1.5, 1.38, [['Kesit', '1,5 mm²', 1], ['Sigorta', '10 A'], ['En çok güç', '10 × 230 = 2300 W']], 'Lamba sortisinde <b>en az 1,5 mm²</b> bakır kablo kullanılır. Birçok lambayı besleyen linyede en az 2,5 mm² kullanılır.'],
   priz: ['Priz', 2.5, 1.78, [['Kesit', '2,5 mm²', 1], ['Sigorta', '16 A'], ['En çok güç', '16 × 230 = 3680 W']], 'Prize ütü, ısıtıcı gibi çok akım çeken aletler takılır. <b>En az 2,5 mm²</b> kullanılır.'],
   firin: ['Fırın', 4, 2.26, [['Kesit', '4 mm²', 1], ['Sigorta', '25 A'], ['En çok güç', '25 × 230 = 5750 W']], 'Elektrikli fırın çok akım çeker. Panodan <b>kendi hattı</b> çekilir.'],
 };
@@ -57,7 +57,7 @@ const kNext = deckOf(() => [
   ...Array(5).fill(loadQ), cabQ('nya', ['nyaf', 'nym', 'ttr']), cabQ('nyaf', ['nya', 'koaks', 'ttr']), cabQ('nym', ['nyaf', 'ttr', 'cat']), cabQ('ttr', ['nym', 'nya', 'koaks']), cabQ('koaks', ['cat', 'nym', 'zil']), cabQ('cat', ['koaks', 'ttr', 'zil']),
   colQ(BR, 'Faz', ['Nötr', 'Toprak']), colQ(BL, 'Nötr', ['Faz', 'Toprak']), colQ(YG, 'Toprak', ['Faz', 'Nötr']), colQ(BK, 'Faz', ['Nötr', 'Toprak']),
   () => ['Priz hattında en az kaç mm² kullanılır?', '2,5 mm²', ['0,5 mm²', '0,75 mm²', '1,5 mm²'], 'Prize çok akım çeken aletler takılır.'],
-  () => ['Aydınlatma hattında en az kaç mm² kullanılır?', '1,5 mm²', ['0,5 mm²', '0,75 mm²', '0,22 mm²'], 'Aydınlatma hattının sigortası genellikle 10 A’dir.'],
+  () => ['Lamba sortisinde en az kaç mm² kullanılır?', '1,5 mm²', ['0,5 mm²', '0,75 mm²', '0,22 mm²'], 'Aydınlatma hattının sigortası genellikle 10 A’dir.'],
   () => ['Priz sigortası sürekli atıyor. Ne yapılır?', 'Aynı anda çalışan alet azaltılır', ['Daha büyük sigorta takılır', 'Sigorta telle bağlanır'], 'Büyük sigorta, kablo yanarken bile atmayabilir.'],
   () => ['Uzatma kablosu için hangisi uygundur?', 'TTR', ['NYA', 'Zil teli', 'Koaksiyel'], 'TTR esnektir, toprak damarı da vardır.'],
 ]);
