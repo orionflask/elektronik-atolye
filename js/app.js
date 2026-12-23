@@ -42,6 +42,7 @@ function renderHome(el) {
   el.innerHTML = `
     <h1 class="ev-bas">Merhaba! <small>Bugün ne öğrenmek istersin?</small></h1>
     <a class="ar-kutu" href="#/ara" data-ara>${icon('ara')}<span>Konu ya da uygulama ara</span></a>
+    <div id="install"></div>
     ${sonT ? `<a class="ev-son" href="#/konu/${sonT.id}?birim=${encodeURIComponent(son.birim)}${son.bolum ? `&bolum=${encodeURIComponent(son.bolum)}` : ''}"><span><small>Kaldığın yer</small><b>${sonT.title}</b></span><i>›</i></a>` : ''}
 
     <h2>Dersler</h2>
@@ -69,7 +70,6 @@ function renderHome(el) {
     <div class="tiles ev-dort">${CALCS.slice(0, 4).map((c) => kutu(`#/hesapla/${c.id}`, c.icon, c.title, c.desc)).join('')}</div>
 
     <div class="tip"><b>Günün ipucu</b>${tip}</div>
-    <div id="install"></div>
     ${ready() ? '<p class="center small" style="margin-top:22px"><a href="#/ogretmen" class="muted">Öğretmen paneli</a></p>' : ''}
   `;
   drawInstall();
@@ -88,17 +88,14 @@ function drawInstall() {
     ? 'Safari\'de alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokun, sonra <b>Ana Ekrana Ekle</b>\'yi seç.'
     : 'Chrome\'da sağ üstteki <b>⋮</b> menüsüne dokun, sonra <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>\'yi seç.';
   box.innerHTML = `
-    <div class="card install-card fade-in">
-      <img src="icons/icon-192.png" alt="" width="52" height="52">
-      <div class="grow">
-        <b>Telefonuna uygulama olarak kur</b>
-        <p class="small muted" id="installHow">${installEvt ? 'Ana ekranda simgesi olur, internet olmadan da açılır.' : howTo}</p>
-        <div class="btn-row">
-          ${installEvt ? '<button class="btn" id="installBtn">Yükle</button>' : ''}
-          <button class="btn ghost" id="installHide">Gizle</button>
-        </div>
-      </div>
+    <div class="kur">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <b>Uygulama olarak kur</b>
+      ${installEvt ? '<button class="kur-b" id="installBtn">Yükle</button>' : '<button class="kur-b" id="installAc" aria-expanded="false" aria-controls="installHow">Nasıl?</button>'}
+      <button class="kur-x" id="installHide" aria-label="Bu şeridi gizle">×</button>
+      <p class="small" id="installHow" hidden>${howTo}</p>
     </div>`;
+  $('#installAc')?.addEventListener('click', (e) => { const p = $('#installHow'); p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', !p.hidden); });
   $('#installBtn')?.addEventListener('click', async () => {
     if (!installEvt) return;
     installEvt.prompt();

@@ -276,11 +276,6 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8
 }
 
 /* Kurulum kartı */
-.install-card { display: flex; gap: 14px; align-items: flex-start; }
-.install-card img { flex: none; border-radius: 12px; }
-.install-card .grow { flex: 1; min-width: 0; }
-.install-card p { margin: 2px 0 10px; }
-.install-card .btn { min-height: 42px; padding: 8px 14px; }
 
 /* 555 LED */
 .led555-row { display: flex; align-items: center; gap: 14px; }
@@ -1032,5 +1027,12 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .ev-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .ev-h a { flex: none; padding: 8px 0; font-size: .9rem; font-weight: 600; }
 .ev-dort { grid-template-columns: repeat(2, 1fr); }
-#install:not(:empty) { margin-top: 14px; }
+#install:not(:empty) { margin-bottom: 14px; }
+.kur { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 2px 2px 2px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.kur img { flex: none; border-radius: 8px; }
+.kur b { flex: 1; min-width: 0; font-size: .92rem; line-height: 1.25; }
+.kur button { min-height: 44px; border: 0; background: none; font: inherit; cursor: pointer; }
+.kur-b { padding: 0 8px; color: var(--accent); font-weight: 700 !important; }
+.kur-x { width: 44px; color: var(--muted); font-size: 1.4rem !important; line-height: 1; }
+.kur p { flex-basis: 100%; margin: 0 10px 10px 0; }
 @media (min-width: 640px) { .ev-dort { grid-template-columns: repeat(4, 1fr); } }
