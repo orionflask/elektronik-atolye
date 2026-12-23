@@ -63,6 +63,7 @@ function parallel(at, E, mix) {
 // rows(v, g): g(i, tür, ek.du) önceki adımda ölçülen değer, tür yazılmazsa gerilim. hv: ölçüm adımlarında görünen 230 V uyarısı
 // Tür 'G' gözlem: hesaplanan = doğru şıkkın sırası (1'den), formül = şıklar, ek.bad = uyarı
 // inH, inP: değer kutularının başlığı ve açıklaması
+// resim: Hazırlık bölümündeki ölçülü resimler, [başlık, çizim, açıklama]
 // draw: çizim föyü, adımlara "Çizim" denir
 // Tür 'K' kontrol listesi: formül = maddeler. Hepsi işaretlenince tamam sayılır
 // u.ver: adımlar değişince artır, eski kayıt yeni adımlarla karışmaz. extra "!" ile başlarsa kırmızı kutu
@@ -198,6 +199,7 @@ export function mountFoy(el, bid, n) {
         <p><b>Amaç:</b> ${u.amac}</p>
         <div class="chips fy-mat" aria-label="Malzemeler">${u.malzeme.map((x) => `<span>${x}</span>`).join('')}</div>
         ${u.note ? `<div class="note">${u.note}</div>` : `<div class="warn"><b>Güvenlik</b>${u.warn || 'Devreyi kurarken ve değiştirirken <b class="in">enerjiyi kes</b>. Enerjiyi öğretmenin kontrol ettikten sonra ver.'}</div>`}
+        ${u.resim ? `<h2>Ölçülü resim</h2><p>Bütün ölçüler <b>milimetredir</b> (mm).</p>${u.resim.map(([a, f, c]) => `<h3>${a}</h3><div class="figure mt-fig">${f()}</div>${c ? `<p>${c}</p>` : ''}`).join('')}` : ''}
         ${u.inputs.length ? `<h2>${u.inH || 'Kullandığın değerler'}</h2>${u.inP ? `<p>${u.inP}</p>` : ''}` : ''}
         <div id="uIn">${u.inputs.map(([id, kind, , val, lb, du]) => `<label class="field"><span class="lbl">${lb || (id === 'E' ? 'Kaynak gerilimi' : id === 'R' ? 'Direnç (renk kodundan)' : `${id} (renk kodundan)`)}</span>
           <span class="ui"><input id="v_${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(saved['v_' + id] ?? val)}">${unitSel('vu_' + id, kind, saved['vu_' + id], du)}</span></label>`).join('')}</div>
@@ -209,7 +211,7 @@ export function mountFoy(el, bid, n) {
   const P = (k) => $(`[data-p=${k}]`, el);
 
   function drawStep(focus) {
-    if (!ready()) { P('olc').innerHTML = `<div class="warn"><b>Değer eksik</b>Önce Hazırlık bölümünde ${u.inH ? 'kitaptaki ölçüleri' : 'kullandığın değerleri'} yaz.</div>`; return; }
+    if (!ready()) { P('olc').innerHTML = `<div class="warn"><b>Değer eksik</b>Önce Hazırlık bölümünde kullandığın değerleri yaz.</div>`; return; }
     const [name, kind, calc, , how, fig, formula, opt] = rowsOf()[step], i = step;
     P('olc').innerHTML = `<div class="q-meta"><span><b>${name}</b></span><span>${u.draw ? 'Çizim' : 'Adım'} ${i + 1} / ${total}</span></div><div class="progress"><i style="width:${((i + 1) / total) * 100}%"></i></div>
       ${u.hv && kind !== 'K' ? `<div class="warn fy-hv"><span>${u.hv}</span></div>` : ''}<div class="figure mt-fig">${fig()}</div><p class="fy-how">${how}</p>${opt?.kod ? codeBox(opt.kod) : ''}
