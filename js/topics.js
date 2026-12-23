@@ -41,6 +41,7 @@ import { MOTOR_TOPIC } from './topics-motor.js';
 import { BREADBOARD_TOPIC, RES_KINDS_TOPIC, COLOR_TOPIC } from './topics-b6.js';
 import { INSTR_TOPIC } from './topics-alet.js';
 import { CABLE_TOPIC, SPLICE_TOPIC } from './topics-tes.js';
+import { RJ45_TOPIC } from './topics-rj45.js';
 import { BELL_TOPIC, DOOR_TOPIC } from './topics-zil.js';
 import { PROTECT_TOPIC, PLAN_TOPIC } from './topics-kor.js';
 import { LIGHT_TOPIC } from './topics-lamba.js';
@@ -147,6 +148,7 @@ const ALL = [
   KWH_TOPIC,
   CABLE_TOPIC,
   SPLICE_TOPIC,
+  RJ45_TOPIC,
   BELL_TOPIC,
   DOOR_TOPIC,
   PROTECT_TOPIC,

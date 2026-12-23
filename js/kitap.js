@@ -86,17 +86,18 @@ export const KITAP = {
       hedefler: [
         'Kabloları tanımak, yerine göre kablo ve kesit seçmek',
         'Kablo soymak, ek yapmak, klemens ve fiş bağlamak',
+        'Ağ kablosuna RJ45 fiş ve jack bağlamak, kabloyu denemek',
         'Zil, kapı otomatiği ve diyafon tesisatını tanımak',
         'Anahtarlı lamba ve priz devrelerini okumak ve kurmak',
         'Sigorta, kaçak akım rölesi ve topraklamanın görevini açıklamak',
       ],
       bolumler: [
-        { no: '5.1', title: 'İletken ve Kablo Bağlantıları', konular: ['kablolar', 'ek-baglanti'] },
+        { no: '5.1', title: 'İletken ve Kablo Bağlantıları', konular: ['kablolar', 'ek-baglanti', 'rj45'] },
         { no: '5.2', title: 'Zil ve Diyafon Tesisat Devreleri', konular: ['zil-tesisati', 'kapi-otomatigi'] },
         { no: '5.3', title: 'Aydınlatma ve Priz Tesisat Devreleri', konular: ['koruma', 'tesisat-semasi', 'anahtarli-lamba', 'priz-tesisati'] },
         { no: '5.4', title: 'Sayaçlı Elektrik Tesisat Devreleri', konular: ['sayactan-prize'] },
       ],
-      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8],
+      uygulamalar: [1, 2, 3, 4, 5, 6, 7, 8, 9],
     },
     {
       no: 6, id: 'tee9-6', title: 'Elektronik Devrelerde Temel Ölçmeler',

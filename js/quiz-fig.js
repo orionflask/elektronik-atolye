@@ -60,6 +60,7 @@ import { ide } from './topics-yukle.js';
 import { symFig, flow, JOB } from './topics-algo.js';
 import { bell, ZIL, BINA, lock, diy } from './topics-zil.js';
 import { cable, ekFig, bagFig, plugFig } from './topics-tes.js';
+import { fisFig, testFig, jackAdim, utp } from './topics-rj45.js';
 import { sigFig, fCon, wConn, phFig, meter as kwhFig } from './topics-guc.js';
 
 const res = (v) => () => `<svg viewBox="0 0 310 90" role="img" aria-label="Renk bantlı direnç"><defs>${RES_DEFS}</defs><path d="M20 45H290" stroke="#8a9299" stroke-width="6"/>${resAt(v, 155, 45, 190)}</svg>`;
@@ -253,6 +254,12 @@ export const QF = [
   { t: 'kablolar', q: 'Priz hattında en az kaç mm² bakır kablo kullanılır?', a: ['2,5 mm²', '0,75 mm²', '1,5 mm²', '0,5 mm²'], e: 'Lamba sortisinde ise en az 1,5 mm² kullanılır.' },
   { t: 'kablolar', q: '16 A’lik priz hattında 2000 W su ısıtıcı ile 2400 W ütü birlikte çalışıyor. Ne olur?', a: ['Sigorta atar', 'Sorun olmaz', 'Gerilim iki katına çıkar', 'Aletler daha hızlı ısınır'], e: '4400 / 230 = 19,1 A. 16 A aşılır.' },
   { t: 'kablolar', q: 'Sigortanın daha büyüğüyle değiştirilmesi neden tehlikelidir?', a: ['Kablo yanarken atmayabilir', 'Gerilimi yükseltir', 'Sayacı bozar', 'Lambayı söndürür'], e: 'Sigorta, kablonun taşıyabileceği akıma göre seçilir.' },
+  { t: 'rj45', q: 'T568B sırasında 1 numaralı tel hangi renktir?', f: () => fisFig('B', 0), a: ['Turuncu-beyaz', 'Yeşil-beyaz', 'Mavi', 'Kahverengi'], e: 'T568B turuncu çiftle başlar: 1 turuncu-beyaz, 2 turuncu.' },
+  { t: 'rj45', q: 'T568B sırasında 4 numaralı tel hangi renktir?', f: () => fisFig('B', 3), a: ['Mavi', 'Yeşil', 'Mavi-beyaz', 'Turuncu'], e: '3 yeşil-beyaz, 4 mavi, 5 mavi-beyaz, 6 yeşildir.' },
+  { t: 'rj45', q: 'Ağ kablosunda kaç çift tel vardır?', f: utp, a: ['4', '2', '6', '8'], e: 'Dört çift, sekiz tel vardır.' },
+  { t: 'rj45', q: 'Test cihazında bir numara yanmıyor. Neden?', f: () => testFig([1, 2, 3, 4, 0, 6, 7, 8]), a: ['O tel kopuk ya da tam sıkılmamış', 'Kablo çapraz yapılmış', 'Kablo çok kısa', 'Kılıf fazla soyulmuş'], e: 'Tel uca değmiyorsa ışık yanmaz. O ucu yeniden yap.' },
+  { t: 'rj45', q: 'Jacktaki yuvalara teller neye göre yerleştirilir?', f: () => jackAdim(1), a: ['Jackın üzerindeki renk etiketine göre', 'Soldan sağa rastgele', 'Tellerin uzunluğuna göre', 'Kılıfın rengine göre'], e: 'Yuvaların yeri modele göre değişir, etikete bakılır.' },
+  { t: 'rj45', q: 'RJ45 fişe takılacak tellerin ucu soyulur mu?', a: ['Hayır, fişin bıçakları yalıtkanı deler', 'Evet, 1 cm soyulur', 'Evet, 3 cm soyulur', 'Yalnız beyazlı teller soyulur'], e: 'Pense sıkınca bıçaklar iletkene değer.' },
   { t: 'ek-baglanti', q: 'Bu hangi ektir?', f: () => ekFig('te', 1), a: ['T ek', 'Düz ek', 'Çift düz ek', 'Düğümlü T ek'], e: 'Ana hatta dik yönde bir kol bağlanmış.' },
   { t: 'ek-baglanti', q: 'Çift düz ekte ekler neden kaydırılarak yapılır?', f: () => ekFig('cift', 1), a: ['Faz ile nötr birbirine değmesin diye', 'Kablo uzasın diye', 'Daha az bant gitsin diye', 'Akım artsın diye'], e: 'Ekler yan yana gelirse kısa devre olabilir.' },
   { t: 'ek-baglanti', q: 'Bu bağlantı elemanının adı nedir?', f: () => bagFig('pabuc', 1), a: ['Kablo pabucu', 'Yüksük', 'Yaylı klemens', 'Ray klemens'], e: 'Deliğinden cıvata geçer.' },

@@ -4,6 +4,7 @@ import { ekFig, bagFig, plugFig, soyFig, ciftT } from './topics-tes.js';
 import { bell, ZIL } from './topics-zil.js';
 import { front, face, two, home, ALL } from './topics-priz.js';
 import { adi, kom, vav, imp } from './topics-lamba.js';
+import { fisFig, siraFig, testFig, fisAdim, jackAdim } from './topics-rj45.js';
 import { panoS, prizler, anaS, tabloS, vav2S, komS } from './tesisat.js';
 
 const EDGE = '#59646b', DARK = '#2c3033', HOT = '#d0473a', BR = '#8a5a3a';
@@ -220,5 +221,26 @@ export const UYG5 = {
     extra: () => '',
     learn: 'Enerji sırayla geçer. Baştaki sigorta inince <b>arkasındaki her yer</b> kesilir. Tablodaki sigorta inince yalnız kendi hattı kesilir.',
     after: 'P1’e gücünü bildiğin bir alet tak. Sayacın ışığı bir dakikada kaç kez yanıyor, say.',
+  },
+  9: {
+    title: 'Ağ Kablosu Yapma ve Test Etme', short: 'RJ45 fiş ve jack bağlama',
+    amac: 'Ağ kablosunun bir ucuna RJ45 fiş, öbür ucuna jack bağlamak ve sekiz teli denemek.',
+    malzeme: ['1 m UTP kablo (CAT5e ya da CAT6)', '2 adet RJ45 fiş (biri yedek)', 'RJ45 jack ve kasası', 'Hazır bir ağ kablosu', 'Kablo soyucu', 'Yan keski', 'RJ45 pensesi', 'Çakma aleti', 'Kablo test cihazı', 'Multimetre'],
+    warn: 'Bu uygulamada <b class="in">enerji yoktur</b>. Kabloyu bitirip denemeden modeme ya da bilgisayara takma. Çakma aletinin ucu keskindir, jackı elinde değil masada tut.',
+    start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
+    rows: () => [
+      list('Kabloyu soy', 'Soyma', 'Kablonun bir ucundan <b>3 cm</b> kılıf soy. Çiftlerin bükümünü aç, telleri düzelt.', () => fisAdim(0), ['Kablo hiçbir yere takılı değil', 'Damarlar çizilmedi', 'Sekiz tel de düz']),
+      list('Fiş: telleri sırala', 'Sıra', 'Telleri <b>T568B</b> sırasına diz. Ucunu, kılıftan 1,3 cm kalacak şekilde düz kes.', () => siraFig('B'), ['1 turuncu-beyaz, 8 kahverengi', '4 mavi, 5 mavi-beyaz, 6 yeşil', 'Uçlar aynı hizada, soyulmadı']),
+      list('Fiş: tak ve sık', 'Fiş', 'Altın uçlar sana dönükken telleri <b>sonuna kadar</b> it. Sırayı bir daha oku, sonra penseyle sık.', () => fisAdim(4), ['Sekiz telin ucu fişin önünden görünüyor', 'Kılıf fişin içinde', 'Çekince çıkmıyor']),
+      list('Jack: telleri yerleştir', 'Jack', 'Öbür ucu da 3 cm soy. Telleri jackın etiketindeki <b>B sırasına</b> göre yuvalara koy.', () => jackAdim(2), ['Etiketin B satırına baktım', 'Büküm yuvaya kadar duruyor', 'Her tel kendi renginde']),
+      list('Jack: bastır', 'Bastırma', 'Çakma aletiyle her teli bastır. Kesen ağız <b>dışa</b> baksın.', () => jackAdim(3), ['Sekiz tel de yuvanın dibinde', 'Fazla uçlar kesildi', 'Kapak takıldı', OKAY]),
+      see('Test cihazı', 'Test', 'Fişi cihazın bir parçasına tak. Jackı hazır ağ kablosuyla öbür parçaya bağla. Işıklar nasıl yanıyor?', () => testFig(), ['1’den 8’e aynı sırayla', 'Bir numara yanmıyor', 'Sıra karışık'], 'Bir numara yanmıyorsa o tel iyi bastırılmamıştır. Sıra karışıksa bir uçta iki tel yer değiştirmiştir. Hatalı ucu yeniden yap.'),
+      see('Aynı numaralar', 'Süreklilik', 'Multimetreyi <b>sürekliliğe</b> al. Bir probu fişin 1. ucuna, öbürünü jackta aynı renkteki yuvanın metaline değdir. Sekiz teli de dene.', () => testFig(), ['Sekizinde de ses gelir', 'Bazılarında gelmez'], 'Ses gelmeyen tel kopuk ya da iyi bastırılmamış.'),
+      see('Komşu uçlar', 'Komşu uç', 'Şimdi fişin <b>yan yana iki ucunu</b> ölç: 1 – 2, 2 – 3 … 7 – 8. Kablonun jack ucu boşta olsun.', () => fisFig('B'), ['Hiçbirinde ses gelmez', 'Birinde ses gelir'], 'İki tel birbirine değiyor. Fişi kes, yenisini tak.'),
+      see('Ağda dene', 'Ağ', 'Öğretmenin izin verince kabloyu modem ile bilgisayar arasında kullan. Bilgisayarın <b>bağlantı ışığına</b> bak.', () => jackAdim(4), ['Işık yanar', 'Işık yanmaz'], 'Önce aynı yeri hazır kabloyla dene. O çalışıyorsa sorun senin kablondadır, testi yeniden yap.'),
+    ],
+    extra: () => '',
+    learn: 'İki ucun <b>aynı sırada</b> olması gerekir. Tellerin ucu soyulmaz; fişte bıçaklar, jackta yuvalar yalıtkanı deler.',
+    after: 'Öbür fişle, iki ucu da fiş olan bir düz kablo yap.',
   },
 };
