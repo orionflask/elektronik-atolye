@@ -125,7 +125,7 @@ export const UYG5 = {
       list('2 buton, 1 zil', '2B 1Z kur', 'Sigortayı indir. İkinci butonu birincisine <b>paralel</b> bağla, tek zil kalsın.', z('ikibut'), [OFF, 'Butonlar paralel', OKAY]),
       see('2 buton, 1 zil: deneme', 'B1, B2', 'Önce B1’e, sonra B2’ye bas.', z('ikibut'), ['İkisi de zili çalar', 'Yalnız B1 çalar', 'İkisine birden basmak gerekir'], 'İkisine birden basmak gerekiyorsa butonlar seri bağlanmış. Paralel yap.'),
       list('Kapı otomatiği', 'Kapı kur', 'Sigortayı indir. Zilin yerine <b>kapı otomatiğini</b> bağla.', z(), [OFF, 'Kapı otomatiği 12 V’luk', OKAY]),
-      see('Kapı otomatiği: deneme', 'Kilit', 'B1’e <b>kısa süre</b> bas, sonra bırak. Uzun basma, bobin ısınır.', z(), ['Basınca çeker, bırakınca bırakır', 'Hep çekili kalır', 'Hiç çekmez'], 'Enerjiyi kes. Butonu, bağlantıları ve otomatiğin gerilimini kontrol et.'),
+      see('Kapı otomatiği: deneme', 'Kilit', 'Kurma pimini içeri itip tut. B1’e <b>kısa süre</b> bas. Uzun basma, bobin ısınır.', z(), ['Basınca dil içeri girer', 'Dil basmadan da içeride', 'Vızıldar ama dil girmez', 'Hiç ses yok'], 'Enerjiyi kes. Pimin tam itildiğine bak. Butonu, bağlantıları ve otomatiğin gerilimini kontrol et.'),
     ],
     extra: () => '',
     learn: 'Alıcılar paralel bağlanınca <b>birlikte</b> çalışır. Butonlar paralel bağlanınca <b>herhangi biri</b> devreyi çalıştırır.',

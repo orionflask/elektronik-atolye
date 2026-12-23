@@ -124,21 +124,63 @@ export const BELL_TOPIC = {
 };
 
 /* ===================== Kapı Otomatiği ve Diyafon ===================== */
-function lock(on) {
-  const s = on ? -34 : 0;
-  let z = ''; for (let x = 52; x < 148; x += 12) z += `M${x} 108L${x + 8} 48`;
-  return pic(320, 168, `<rect x="262" y="0" width="58" height="168" fill="#b98a5a" stroke="#7a5630" stroke-width="2"/><rect x="254" y="30" width="32" height="96" fill="${STEEL}" stroke="${EDGE}" stroke-width="2"/><rect x="256" y="60" width="28" height="36" fill="${DARK}"/>
-    <rect x="24" y="30" width="206" height="96" rx="8" fill="#e6ebee" stroke="${EDGE}" stroke-width="3"/>
-    <rect x="${104 + s}" y="70" width="90" height="16" fill="#8b9499" stroke="${EDGE}" stroke-width="1.500"/>
-    <rect x="46" y="46" width="106" height="64" rx="4" fill="${on ? '#f0a04a' : '#e8d3b4'}" fill-opacity=".75" stroke="#8d5216" stroke-width="2"/>${line(z, CU, 5)}
-    <rect x="${188 + s}" y="62" width="92" height="32" rx="3" fill="#aeb7bc" stroke="${EDGE}" stroke-width="2"/>
-    ${on ? line('M40 36q-14 42 0 84M158 36q14 42 0 84', '#d0473a', 3) : ''}${t(99, 22, 'Bobin')}${t(on ? 200 : 206, 22, 'Dil')}${t(290, 148, 'Kasa')}`, `Kapı otomatiği, ${on ? 'dil geri çekilmiş, kapı açık' : 'dil yuvada, kapı kilitli'}`);
+// Yaylı kapı otomatiği. i: 0 kapı açık, 1 kilitli (yay kurulu), 2 butona basıldı, 3 dil çekildi. sel: yapı resminde seçilen parça
+const LOCK_N = ['kapı açık, yay gevşek', 'kapı kilitli, yay kurulu', 'bobinden akım geçiyor, tırnak kalkık', 'yay boşaldı, dil içeride'];
+function lock(i, sel) {
+  const d = i === 3 ? -42 : 0, q = i === 0 ? 30 : 0, r = [0, 0, -9, -7.2][i], on = i === 2;
+  const g = (k, body) => `<g ${sel ? `data-p="${k}" style="cursor:pointer"` : ''}>${body}</g>`;
+  const f = (k, c) => (sel === k ? '#f0a04a' : c), e = (k) => `stroke="${sel === k ? '#d0473a' : EDGE}" stroke-width="${sel === k ? 3 : 2}"`;
+  const x1 = 110 + d, x2 = 164 + q, n = 7, w = (x2 - x1) / n;
+  let y = `M${x1} 168`; for (let k = 0; k < n; k++) y += `l${w / 4} -13l${w / 2} 26l${w / 4} -13`;
+  let c = ''; for (let k = 0; k < 6; k++) c += `M158 ${47 + k * 5}H208`;
+  return pic(340, 226, `${i ? `<rect x="262" y="0" width="78" height="226" fill="#b98a5a" stroke="#7a5630" stroke-width="2"/><rect x="256" y="84" width="10" height="112" fill="${STEEL}" stroke="${EDGE}" stroke-width="2"/><rect x="256" y="108" width="40" height="30" fill="${DARK}"/>` : ''}
+    <rect x="14" y="34" width="224" height="166" rx="8" fill="#e6ebee" stroke="${EDGE}" stroke-width="3"/>
+    ${g('gobek', `<circle cx="46" cy="70" r="18" fill="${f('gobek', '#e3c46a')}" ${e('gobek')}/><circle cx="46" cy="65" r="4" fill="${DARK}"/><path d="M46 66V79" stroke="${DARK}" stroke-width="4"/>`)}
+    ${g('dil', `<path d="M${96 + d} 112H${174 + d}V123H${193 + d}V112H${288 + d}V134H${110 + d}V190H${98 + d}V134H${96 + d}Z" fill="${f('dil', '#aeb7bc')}" ${e('dil')}/>`)}
+    ${g('pim', `<path d="M${164 + q} 150H${174 + q}V160H${256 + q}V176H${174 + q}V186H${164 + q}Z" fill="${f('pim', '#8fa9bd')}" ${e('pim')}/>`)}
+    ${g('yay', `<rect x="${x1}" y="152" width="${x2 - x1}" height="32" fill="#000" fill-opacity="0"/><path d="${y}" stroke="${(sel ? sel === 'yay' : i === 1 || on) ? '#d0473a' : '#3f6f9c'}" stroke-width="3.500"/>`)}
+    ${g('bobin', `<rect x="176" y="40" width="14" height="${on ? 39 : 38}" fill="${f('bobin', '#8b9499')}" ${e('bobin')}/><rect x="158" y="42" width="50" height="32" rx="3" fill="${on || sel === 'bobin' ? '#f0a04a' : '#e8d3b4'}" ${e('bobin')}/><path d="${c}" stroke="${CU}" stroke-width="3"/><path d="M166 42V14M200 42V14" stroke="${on ? '#d0473a' : DARK}" stroke-width="${on ? 4 : 2.5}"/>`)}
+    <g transform="rotate(${r} 104 96)">${g('palet', `<rect x="104" y="91" width="106" height="9" rx="3" fill="${f('palet', '#6d777d')}" ${e('palet')}/>`)}${g('tirnak', `<path d="M178 100H190V121H183Z" fill="${f('tirnak', '#d98a3a')}" ${e('tirnak')}/><rect x="170" y="98" width="28" height="26" fill="#000" fill-opacity="0"/>`)}</g><circle cx="104" cy="96" r="5" fill="${DARK}"/>
+    ${sel ? '' : `${t(126, 62, 'Bobin')}${i ? t(302, 24, 'Kasa') : ''}${t(130, 219, 'Yay')}${t(214, 219, 'Pim')}${t(74, 102, 'Palet')}${t(i === 3 ? 214 : 226, 128, 'Dil')}${on ? t(224, 24, '12 V') : ''}`}`, `Kapı otomatiğinin içi: ${LOCK_N[i]}`);
+}
+const PARTS = [
+  ['dil', 'Dil', 'Kasadaki yuvaya girer, kapıyı <b>kilitli tutar</b>.'],
+  ['pim', 'Kurma pimi', 'Kapı kapanırken kasaya dayanır ve içeri itilir. Böylece <b>yayı kurar</b>.'],
+  ['yay', 'Kurma yayı', 'Sıkışınca enerji depolar. Dili içeri çeken güç <b>bu yaydan</b> gelir.'],
+  ['tirnak', 'Tırnak', 'Dilin çentiğine girer, kurulu yayın <b>boşalmasını önler</b>.'],
+  ['bobin', 'Bobin', 'İçinden akım geçince demir çekirdeğiyle birlikte <b>elektromıknatıs</b> olur.'],
+  ['palet', 'Palet', 'Bobinin çektiği demir parçadır. Yukarı kalkınca <b>tırnağı çentikten çıkarır</b>.'],
+  ['gobek', 'Anahtar göbeği', 'Elektrik yokken kapıyı <b>anahtarla</b> açmayı sağlar.'],
+];
+const LOCK_S = [
+  ['Kapı açık', 'Kurma pimi dışarıda, yay <b>gevşektir</b>.', 'Bobinden akım geçmez.'],
+  ['Kapı kapanır, yay kurulur', 'Kasa, pimi içeri iter ve yay <b>sıkışır</b>. Dil yuvasına girer, tırnak dili tutar. Kapı <b>kilitlidir</b>.', 'Kilitli beklerken elektrik harcamaz.'],
+  ['Butona basılır', 'Bobine 12 V gelir, bobin mıknatıs olur. <b>Paleti çeker</b>, tırnak çentikten çıkar.', 'Bobinin işi yalnız tırnağı kaldırmaktır.'],
+  ['Yay boşalır, kapı açılır', 'Serbest kalan yay açılırken <b>dili içeri çeker</b>. Kapı itilince açılır.', 'Buton bırakılsa da dil, kapı açılana kadar içeride kalır. Kapı açılınca ilk duruma döner.'],
+];
+const WHY = [
+  ['Butona kısa basmak neden yeter?', 'Bobin yalnız tırnağı kaldırır. Dili içeri çeken işi <b>yay</b> yapar.'],
+  ['Neden vızıldar?', 'Trafodan <b>alternatif akım</b> gelir. Bobinin çekimi sürekli artıp azalır, palet titrer.'],
+  ['Elektrik kesilirse ne olur?', 'Kapı <b>kilitli kalır</b>. Dışarıdan anahtarla, içeriden kilidin koluyla açılır.'],
+  ['Kapı açılmazsa nereye bakılır?', 'Vızıltı <b>varsa</b> elektrik gelmektedir, kilidin mekaniğine ve kapının sıkışmasına bakılır. Vızıltı <b>yoksa</b> butona, kabloya, trafoya ve bobine bakılır.'],
+];
+function mountLock(box) {
+  const go = (v, f) => {
+    box.innerHTML = `<p><b>Kapı otomatiği</b>, bina kapısını daireden açan elektrikli kilittir. Genellikle 12 V ile çalışır.</p>${chips('v', [['yapi', 'Yapısı'], ['calis', 'Çalışması'], ['neden', 'Neden?']], v)}<div data-in></div>`;
+    const Q = $('[data-in]', box);
+    if (v === 'yapi') choose(Q, [['p', PARTS.map(([k, n]) => [k, n])]], ([k], c) => { const x = PARTS.find((z) => z[0] === k); return `${fig(lock(1, k))}<p class="small muted">Parçanın adına ya da resimdeki yerine dokun.</p>${c(0)}<div class="ld-say" aria-live="polite"><p><b>${x[1]}:</b> ${x[2]}</p></div><p class="small muted">Parçaların yeri ve adı modele göre değişebilir.</p>`; });
+    else if (v === 'calis') steps(Q, LOCK_S, (i) => lock(i));
+    else Q.innerHTML = `${WHY.map(([a, b]) => `<div class="note"><b>${a}</b>${b}</div>`).join('')}${KO_NOTE}`;
+    $$('[data-v]', box).forEach((b) => b.addEventListener('click', () => go(b.dataset.v, 1)));
+    if (f) $(`[data-v=${v}]`, box).focus({ preventScroll: true });
+  };
+  go('yapi');
 }
 const DIY = [
   ['Ziyaretçi basar', 'Girişteki panelde <b>dairenin butonuna</b> basılır.', 'Her daireye ayrı buton vardır.'],
   ['Dairede çalar', 'Diyafon çalar, kameranın <b>görüntüsü</b> ekrana gelir.', 'Sesli diyafonda kamera ve ekran olmaz.'],
   ['Konuş', 'Konuşma butonuna <b>basılıyken</b> konuşulur, bırakınca dinlenir.', 'Ahizeli modellerde ahizeyi kaldırmak yeter.'],
-  ['Kapıyı aç', '<b>Anahtar</b> butonuna basılır, kapı otomatiği dili çeker.', 'Dairelerin hepsi aynı kapı otomatiğini çalıştırır.'],
+  ['Kapıyı aç', '<b>Anahtar</b> butonuna basılır, kapı otomatiği kilidi açar.', 'Dairelerin hepsi aynı kapı otomatiğini çalıştırır.'],
 ];
 function diy(i) {
   const o = (n) => (i === n ? '#d0473a' : EDGE);
@@ -155,8 +197,11 @@ const steps = (Q, S, d) => { const go = (i, f) => { Q.innerHTML = stepper(S, i, 
 const wireQ = () => { const n = pick([3, 4, 5, 6, 8, 10]); return [`Binada ${n} daire var. Girişteki ${n} zil butonuna trafodan ve dairelerden toplam kaç tel gelir?`, `${n + 1}`, [n, n * 2, n + 2].map(String), `Her daireye bir tel, bir de bütün butonların ortak teli: ${n} + 1 = ${n + 1}.`]; };
 const kNext = deckOf(() => [
   ...['B1', 'K1', 'B2', 'K2'].map((p) => pressQ(BINA, 'zil', p)), ...['A1', 'A2'].map((p) => pressQ(BINA, 'kapi', p)), ...['B1', 'B2', 'A1', 'A2'].map((p) => pressQ(BINA, 'hep', p)), wireQ, wireQ, wireQ,
-  () => ['Kapı otomatiğinin dilini ne çeker?', 'Bobinin manyetik alanı', ['Motor', 'Isınan tel', 'Yay'], 'Akım geçince bobin mıknatıs olur, dili çeker.', lock(1)],
-  () => ['Bobinden akım geçmiyor. Kapı nasıldır?', 'Kilitli', ['Açık', 'Yarı açık'], 'Yay, dili yuvasına iter.', lock(0)],
+  () => ['Dili içeri çeken güç nereden gelir?', 'Kurma yayından', ['Bobinden', 'Trafodan', 'Kurma piminden'], 'Bobin yalnız tırnağı kaldırır. Serbest kalan yay dili çeker.', lock(3)],
+  () => ['Kurma yayını ne sıkıştırır?', 'Kapı kapanırken içeri itilen pim', ['Bobinin mıknatısı', 'Butona basmak', 'Trafonun gerilimi'], 'Kasa pimi iter, pim yayı sıkıştırır.', lock(1)],
+  () => ['Bobinden akım geçince ilk ne olur?', 'Palet çekilir, tırnak kalkar', ['Pim dışarı çıkar', 'Yay sıkışır', 'Dil yuvaya girer'], 'Tırnak çentikten çıkınca yay serbest kalır.', lock(2)],
+  () => ['Kapı otomatiği neden vızıldar?', 'Alternatif akımla palet titrer', ['İçinde zil vardır', 'Motoru döner', 'Yayı kopmuştur'], 'Bobinin çekimi sürekli artıp azalır.'],
+  () => ['Bobinden akım geçmiyor. Kapı nasıldır?', 'Kilitli', ['Açık', 'Yarı açık'], 'Tırnak dili tutar, yay boşalamaz. Dil yuvasında kalır.', lock(1)],
   () => ['Kapı butonuna uzun süre basılırsa ne olur?', 'Bobin ısınır', ['Kapı daha hızlı açılır', 'Zil çalar', 'Gerilim artar'], 'Kapı otomatiği kısa süre çalışmak için yapılmıştır.'],
   () => ['A1’e basınca kapı açılıyor, A2’ye basınca açılmıyor. Arıza nerede?', 'A2 butonu ya da kablosu', ['Kapı otomatiği', 'Trafo', 'Sigorta'], 'A1 ile çalıştığına göre trafo ve kapı otomatiği sağlam.', bell(BINA.kapi, '')],
   () => ['DT8 kablonun kaç damarı vardır?', '8', ['2', '4', '12'], 'Diyafon kablosudur. DT12’nin 12 damarı vardır.'],
@@ -167,7 +212,7 @@ export const DOOR_TOPIC = {
   id: 'kapi-otomatigi', title: 'Kapı Otomatiği ve Diyafon', short: 'Kilit, apartman zili, görüntülü diyafon',
   html: tabs([['kilit', 'Kilit'], ['bina', 'Bina'], ['diy', 'Diyafon'], ['soru', 'Alıştırma']], 'kp'),
   mount: (el) => {
-    choose($('#kpkilit', el), [['s', [['0', 'Buton bırakıldı'], ['1', 'Buton basılı']]]], ([s], c) => { const on = s === '1'; return `<p><b>Kapı otomatiği</b>, bina kapısını daireden açar. Genellikle 12 V ile çalışır.</p>${c(0)}${fig(lock(on))}${rows([['Bobin', on ? 'Akım geçer, mıknatıs olur' : 'Akım geçmez'], ['Dil', on ? 'Geri çekilir' : 'Yuvasında'], ['Kapı', on ? 'Açılır' : 'Kilitli', 1]])}<p>Röle gibi çalışır. Röle kontağı, kapı otomatiği <b>kilidin dilini</b> çeker.</p>${KO_NOTE}`; });
+    mountLock($('#kpkilit', el));
     lab($('#kpbina', el), BINA);
     $('#kpbina', el).insertAdjacentHTML('afterend', '<div class="note"><b>Girişe kaç tel gider?</b>Bütün butonların bir ucu ortaktır. Her dairenin ziline bir tel daha gider. 4 dairede 4 + 1 = 5 tel olur.</div>');
     steps($('#kpdiy', el), DIY, diy);
