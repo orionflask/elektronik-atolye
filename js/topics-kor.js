@@ -6,6 +6,8 @@ import { pic, t, line, INK } from './topics-solder.js';
 import { L, dotAt, sw, fuse, lamp, draw, RED, BGC } from './topics-devre.js';
 import { deckOf, tabs, choose, pick } from './topics-vam.js';
 import { example, acSrc, heater } from './topics-guc.js';
+import { sig, cnt, kapali, adiS, lambaPriz, prizler, yazi } from './tesisat.js';
+import { bell, ZIL } from './topics-zil.js';
 
 const fig = (s) => `<div class="figure ld-fig">${s}</div>`;
 const BR = '#8a5a3a', BL = '#3a7fc4', EDGE = '#59646b', DARK = '#2c3033', HOT = '#d0473a';
@@ -87,46 +89,43 @@ export const PROTECT_TOPIC = {
 
 /* ===================== Tesisat Şeması ===================== */
 // Kapalı şema sembolleri; bağlantı (x, y) noktasına yukarıdan gelir
-const arm = (x, y, a, b) => `M${x + 4 * a} ${y + 4 * b}L${x + 19 * a} ${y + 19 * b}l${7 * a} ${-7 * b}`;
-const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="${BGC}"/>`;
+// Anahtar: daire ve ucu kırık kol. a: sağ 1, sol -1; b: yukarı -1, aşağı 1
+const arm = (x, y, a, b) => `M${x + 7 * a} ${y + 10 + 7 * b}l${10 * a} ${13 * b}l${8 * a} ${-8 * b}`;
+const ball = (x, y) => `<circle cx="${x}" cy="${y + 10}" r="10" fill="${BGC}"/>`;
 const SY = {
-  adi: ['Adi anahtar', 'Bir lambayı yakar', (x, y) => `<path d="${arm(x, y, 1, 1)}"/>${ball(x, y)}`],
-  kom: ['Komütatör', 'İki lambayı ayrı yakar', (x, y) => `<path d="${arm(x, y, 1, 1)}${arm(x, y, -1, 1)}"/>${ball(x, y)}`],
-  vav: ['Vaviyen', 'İki yerden yakar', (x, y) => `<path d="${arm(x, y, 1, 1)}${arm(x, y, -1, -1)}"/>${ball(x, y)}`],
-  lam: ['Lamba', 'Işık verir', (x, y) => `<circle cx="${x}" cy="${y + 12}" r="12" fill="${BGC}"/><path d="M${x - 8.5} ${y + 3.5}l17 17M${x + 8.5} ${y + 3.5}l-17 17"/>`],
+  adi: ['Adi anahtar', 'Bir lambayı yakar', (x, y) => `<path d="${arm(x, y, 1, -1)}"/>${ball(x, y)}`],
+  kom: ['Komütatör', 'İki lambayı ayrı yakar', (x, y) => `<path d="${arm(x, y, 1, -1)}${arm(x, y, -1, -1)}"/>${ball(x, y)}`],
+  vav: ['Vaviyen', 'İki yerden yakar', (x, y) => `<path d="${arm(x, y, 1, -1)}${arm(x, y, -1, 1)}"/>${ball(x, y)}`],
+  lam: ['Lamba', 'Işık verir', (x, y) => `<path d="M${x} ${y}V${y + 12}M${x - 10} ${y + 2}l20 20M${x + 10} ${y + 2}l-20 20" stroke-width="3.500"/>`],
   pri: ['Priz', 'Topraksız', (x, y) => `<path d="M${x - 14} ${y + 14}a14 14 0 0 1 28 0"/>`],
   top: ['Topraklı priz', 'Üstünde çizgi var', (x, y) => `<path d="M${x - 14} ${y + 14}a14 14 0 0 1 28 0M${x - 13} ${y}H${x + 13}"/>`],
   but: ['Buton', 'Zil ya da kapı için', (x, y) => `<circle cx="${x}" cy="${y + 10}" r="10" fill="${BGC}"/><circle cx="${x}" cy="${y + 10}" r="3.500" fill="currentColor"/>`],
   zil: ['Zil', 'Yarım daire', (x, y) => `<path d="M${x - 14} ${y + 14}a14 14 0 0 1 28 0Z" fill="${BGC}"/>`],
-  bua: ['Buat', 'Ekler burada yapılır', (x, y) => `<circle cx="${x}" cy="${y}" r="10" fill="${BGC}"/>`],
-  sig: ['Sigorta', 'Hattı korur', (x, y) => `<rect x="${x - 17}" y="${y - 7}" width="34" height="14" rx="2" fill="${BGC}"/><path d="M${x - 17} ${y}h34"/>`],
+  bua: ['Buat', 'Ekler burada yapılır', (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="currentColor" stroke="none"/>`],
+  sig: ['Sigorta', 'Hattı korur', (x, y) => sig(x, y)],
 };
-const symBox = (k) => svg('0 0 120 80', k === 'bua' || k === 'sig' ? `<path d="M14 40H106"/>${SY[k][2](60, 40)}` : `<path d="M60 4V${k === 'vav' ? 42 : 34}"/>${SY[k][2](60, k === 'vav' ? 42 : 34)}`, ` style="max-width:130px" role="img" aria-label="Sembol"`);
+const symBox = (k) => svg('0 0 120 80', k === 'bua' || k === 'sig' ? `<path d="M14 40H106"/>${SY[k][2](60, 40)}` : `<path d="M60 4V34"/>${SY[k][2](60, 34)}`, ` style="max-width:130px" role="img" aria-label="Sembol"`);
 const symGrid = `<div class="bj-two">${Object.keys(SY).map((k) => `<figure>${symBox(k)}<figcaption><b>${SY[k][0]}</b><small>${SY[k][1]}</small></figcaption></figure>`).join('')}</div>`;
-// Hat üzerindeki tel sayısı: ikiye kadar eğik çizgi, sonrası rakam
-const cnt = (x, y, n, up) => { const q = typeof n === 'number' && n < 3; return up ? `<path d="${q ? `M${x - 8} ${y + 1}l16 -8M${x - 8} ${y + 8}l16 -8` : `M${x - 8} ${y + 4}l16 -8`}"/>${q ? '' : L(x + 14, y + 6, n, 'start')}` : `<path d="${q ? `M${x - 8} ${y + 8}l8 -16M${x} ${y + 8}l8 -16` : `M${x - 4} ${y + 8}l8 -16`}"/>${q ? '' : L(x + 2, y - 14, n)}`; };
 const CIR = {
   lamba: { n: 'Lamba', r: [['Buat – anahtar', '2 tel: faz, dönüş'], ['Buat – lamba', '2 tel: dönüş, nötr']], x: 'Faz anahtardan geçer. <b>Nötr anahtara gitmez</b>, doğrudan lambaya gider.' },
   priz: { n: 'Priz', r: [['Her hat', '3 tel: faz, nötr, toprak']], x: 'Prizler birbirine <b>paralel</b> bağlanır. Birinin fişi çekilince öbürü çalışır.' },
+  ikisi: { n: 'Lamba ve priz', r: [['Buat – anahtar', '2 tel: faz, dönüş'], ['Buat – priz', '2 tel: faz, nötr'], ['Buat – lamba', '2 tel: dönüş, nötr']], x: 'Priz fazı <b>anahtardan önce</b> alır, lamba sönükken de çalışır. Topraklı prize bir de toprak teli gider.' },
   zil: { n: 'Zil', r: [['Buat – buton', '2 tel'], ['Buat – zil', '2 tel']], x: 'Zayıf akım hattı kapalı şemada <b>kesik çizgiyle</b> çizilir.' },
 };
-function openFig(k) {
-  if (k === 'priz') {
-    const s = (x) => `<path d="M${x - 16} 30V100M${x} 54V100M${x + 16} 78V100"/>${dotAt(x - 16, 30)}${dotAt(x, 54)}${dotAt(x + 16, 78)}<rect x="${x - 26}" y="100" width="52" height="30" rx="4" fill="${BGC}"/><circle cx="${x - 16}" cy="115" r="4"/><circle cx="${x}" cy="115" r="4"/><path d="M${x + 11} 115h10"/>`;
-    return draw(`<path d="M30 30H256M30 54H272M30 78H288"/>${s(150)}${s(272).replace(dotAt(256, 30), '').replace(dotAt(272, 54), '').replace(dotAt(288, 78), '')}<rect x="58" y="23" width="32" height="14" rx="2" fill="${BGC}"/><path d="M58 30H90"/>${L(22, 36, 'L', 'end')}${L(22, 60, 'N', 'end')}${L(24, 84, 'PE', 'end')}${L(74, 16, '16 A')}${L(150, 152, 'Priz 1')}${L(272, 152, 'Priz 2')}`, 'İki prizin açık şeması');
-  }
-  const z = k === 'zil';
-  return draw(`<path d="M30 30H136V91M136 121V136H166V74H244V110H262M30 52H300V110H288"/>${z ? '' : `<rect x="58" y="23" width="32" height="14" rx="2" fill="${BGC}"/><path d="M58 30H90"/>${L(74, 16, '10 A')}`}${z ? `<rect x="132" y="94" width="8" height="24" fill="${BGC}" stroke="none"/><path d="M127 90V122M127 106H116M116 99V113" stroke-width="3"/><circle cx="136" cy="93" r="3.500" fill="${BGC}"/><circle cx="136" cy="119" r="3.500" fill="${BGC}"/>${L(106, 112, 'B1', 'end')}<path d="M260 118a15 15 0 0 1 30 0Z" fill="${BGC}"/>${L(275, 142, 'Zil')}` : `${sw(136, 106, '', 0)}${L(108, 112, 'S1', 'end')}${lamp(275, 110, '', 0)}${L(275, 146, 'Lamba')}`}${L(22, 36, z ? '12 V' : 'L', z ? 'start' : 'end').replace('x="22"', z ? 'x="2"' : 'x="22"').replace('y="36"', z ? 'y="22"' : 'y="36"')}${z ? '' : L(22, 58, 'N', 'end')}`, `${CIR[k].n} devresinin açık şeması`);
-}
-function closedFig(k) {
-  const z = k === 'zil', p = k === 'priz', d = z ? ' stroke-dasharray="12 5 2 5"' : '', n = p ? 3 : 2, e = p ? 272 : 275;
-  return draw(`<path d="M30 50H${e}V112"${d}/><path d="M150 50V112"${d}/>${p || !z ? SY.sig[2](66, 50) : `<circle cx="56" cy="50" r="13" fill="${BGC}"/><circle cx="72" cy="50" r="13"/>`}${SY.bua[2](150, 50)}${SY[p ? 'top' : z ? 'but' : 'adi'][2](150, p || z ? 112 : 112)}${SY[p ? 'top' : z ? 'zil' : 'lam'][2](e, 112)}${cnt(112, 50, n)}${cnt(212, 50, n)}${cnt(150, 84, n, 1)}${L(66, 26, z ? 'Trafo' : p ? '16 A' : '10 A')}${L(150, 28, 'Buat')}${L(150, 162, p ? 'Priz 1' : z ? 'B1' : 'S1')}${L(e, 162, p ? 'Priz 2' : z ? 'Zil' : 'Lamba')}`, `${CIR[k].n} devresinin kapalı şeması`);
-}
+const openFig = (k) => (k === 'priz' ? prizler() : k === 'ikisi' ? lambaPriz() : k === 'zil' ? bell(ZIL.bir, '') : adiS(0, 1));
+// [x, sembol, ad, inen hattın kesiti, tel sayısı]; hat: yatay parçaların [kesiti, tel sayısı]
+const KAP = {
+  lamba: ['10 A', [[205, 'adi', 'S1', '1,5', 2], [356, 'lam', 'L1', '', 2]], { hat: [['1,5', 2], ['1,5', 2]] }],
+  priz: ['16 A', [[205, 'top', 'Priz 1', '2,5', 3], [356, 'top', 'Priz 2', '', 3]], { hat: [['2,5', 3], ['2,5', 3]] }],
+  ikisi: ['6 A', [[172, 'adi', 'S1', '1,5', 2], [274, 'pri', 'Priz', '2,5', 2], [376, 'lam', 'L1', '', 2]], { hat: [['2,5', 2], ['2,5', 2], ['1,5', 2]] }],
+  zil: ['', [[205, 'but', 'B1', '', 2], [356, 'zil', 'Z1', '', 2]], { hat: [['', 2], ['', 2]], kesik: 1, trafo: 1 }],
+};
+const closedFig = (k) => kapali(`${CIR[k].n} devresinin kapalı şeması`, KAP[k][0], KAP[k][1], SY, KAP[k][2]);
 // Buat ile eleman arasında kaç tel var: [sembol, ad, sayı, teller]
 const WIRE = [['adi', 'Adi anahtar', 2, 'Faz ve dönüş'], ['lam', 'Lamba', 2, 'Dönüş ve nötr'], ['top', 'Topraklı priz', 3, 'Faz, nötr ve toprak'], ['kom', 'Komütatör', 3, 'Faz ve iki dönüş'], ['vav', 'Vaviyen', 3, 'Bir ortak, iki geçiş teli'], ['but', 'Zil butonu', 2, 'Gidiş ve dönüş'], ['zil', 'Zil', 2, 'Gidiş ve dönüş']];
-const wireFig = ([k, n], c) => draw(`<path d="M40 60H160V128"${k === 'but' || k === 'zil' ? ' stroke-dasharray="12 5 2 5"' : ''}/>${SY.bua[2](160, 60)}${SY[k][2](160, k === 'vav' ? 136 : 128)}${c ? cnt(160, 98, c, 1) : L(176, 102, '?', 'start', RED)}${L(160, 36, 'Buat')}`, `Buat ile ${n.toLocaleLowerCase('tr')} arasındaki hat`);
+const wireFig = ([k, n], c) => draw(`<path d="M40 60H160V128"${k === 'but' || k === 'zil' ? ' stroke-dasharray="12 5 2 5"' : ''}/>${SY.bua[2](160, 60)}${SY[k][2](160, 128)}${c ? cnt(160, 98, c, 1) : L(176, 102, '?', 'start', RED)}${L(160, 36, 'Buat')}`, `Buat ile ${n.toLocaleLowerCase('tr')} arasındaki hat`);
 const wireQ = (i) => () => { const w = WIRE[i]; return ['Soru işaretli hattan kaç tel geçer?', `${w[2]}`, [1, 2, 3, 4].filter((x) => x !== w[2]).map(String), `${w[1]}: ${w[3].toLocaleLowerCase('tr')}.`, wireFig(w)]; };
-const symQ = (k, o) => () => ['Bu sembol hangi elemanındır?', SY[k][0], o.map((x) => SY[x][0]), { adi: 'Dairenin bir yanında tek kol var.', kom: 'Aynı yönde iki kol var: iki lamba.', vav: 'Kollar karşılıklı: iki ayrı yer.', lam: 'Daire içinde çarpı.', pri: 'Yarım daire, üstünde çizgi yok.', top: 'Yarım dairenin üstündeki çizgi toprağı gösterir.', bua: 'Hattın üzerinde boş daire.', but: 'Daire içinde nokta.' }[k], symBox(k)];
+const symQ = (k, o) => () => ['Bu sembol hangi elemanındır?', SY[k][0], o.map((x) => SY[x][0]), { adi: 'Dairenin bir yanında tek kol var.', kom: 'Aynı yönde iki kol var: iki lamba.', vav: 'Kollar karşılıklı: iki ayrı yer.', lam: 'Kalın çarpı işareti.', pri: 'Yarım daire, üstünde çizgi yok.', top: 'Yarım dairenin üstündeki çizgi toprağı gösterir.', bua: 'Hattın üzerinde dolu nokta.', but: 'Daire içinde nokta.' }[k], symBox(k)];
 const sNext = deckOf(() => [
   ...WIRE.map((_, i) => wireQ(i)), symQ('adi', ['kom', 'vav', 'but']), symQ('kom', ['adi', 'vav', 'top']), symQ('vav', ['adi', 'kom', 'bua']), symQ('top', ['pri', 'zil', 'lam']), symQ('pri', ['top', 'lam', 'but']), symQ('lam', ['bua', 'but', 'sig']), symQ('bua', ['lam', 'but', 'sig']), symQ('but', ['bua', 'lam', 'adi']),
   () => ['Bu hangi şemadır?', 'Kapalı şema', ['Açık şema'], 'Teller tek çizgiyle gösterilmiş, sayısı üzerine işaretlenmiş.', closedFig('lamba')],
@@ -138,8 +137,8 @@ export const PLAN_TOPIC = {
   id: 'tesisat-semasi', title: 'Tesisat Şeması', short: 'Semboller, açık ve kapalı şema',
   html: tabs([['sem', 'Sembol', `<p>Kapalı şemada kullanılan semboller:</p>${symGrid}`], ['iki', 'Şema'], ['say', 'Tel say'], ['soru', 'Alıştırma']], 'ts'),
   mount: (el) => {
-    choose($('#tsiki', el), [['k', Object.entries(CIR).map(([k, v]) => [k, v.n])]], ([k], c) => `${c(0)}<h3>Açık şema</h3><p>Her tel ayrı çizilir. Bağlantıyı buna bakarak yaparsın.</p>${fig(openFig(k))}<h3>Kapalı şema</h3><p>Tellerin hepsi <b>tek çizgidir</b>. Kablonun geçtiği yolu gösterir.</p>${fig(closedFig(k))}${rows(CIR[k].r)}<p>${CIR[k].x}</p>`);
-    $('#tsiki', el).insertAdjacentHTML('afterend', '<div class="note"><b>Tel sayısı</b>İki tel, iki eğik çizgiyle gösterilir. Üç ve daha çok telde tek çizgi çekilir, yanına sayı yazılır.</div>');
+    choose($('#tsiki', el), [['k', Object.entries(CIR).map(([k, v]) => [k, v.n])]], ([k], c) => `${c(0)}<h3>Açık şema</h3><p>Her tel ayrı çizilir. Bağlantıyı buna bakarak yaparsın.</p>${fig(openFig(k))}<p class="small muted">R faz, Mp nötr${k === 'priz' ? ', PE toprak' : ''} ucudur.${k === 'zil' ? '' : ' Büyük daire buatı, nokta eki gösterir.'}</p><h3>Kapalı şema</h3><p>Tellerin hepsi <b>tek çizgidir</b>. Kablonun geçtiği yolu gösterir.</p>${fig(closedFig(k))}${rows([...CIR[k].r, ...(k === 'zil' ? [] : [[k === 'lamba' ? '1,5 NV(NYA)' : '2,5 NV(NYA)', `${k === 'lamba' ? '1,5' : '2,5'} mm² tek damarlı bakır tel`], ['14 PVC', '14 mm’lik plastik boru']])])}<p>${CIR[k].x}</p>`);
+    $('#tsiki', el).insertAdjacentHTML('afterend', '<div class="note"><b>Tel sayısı</b>Hattın üzerindeki her eğik çizgi bir teli gösterir. Üç çizgi varsa o borudan üç tel geçer.</div>');
     example($('#tssay', el), WIRE[0], () => pick(WIRE), (w, o) => `<p>Buat ile ${w[1].toLocaleLowerCase('tr')} arasında kaç tel var?</p>${fig(wireFig(w, o ? w[2] : 0))}${o ? rows([['Tel sayısı', `${w[2]}`, 1], ['Teller', w[3]]]) : ''}`);
     $('#tssay', el).insertAdjacentHTML('afterend', '<p class="small muted" style="margin-top:12px">Metal gövdeli armatüre bir de toprak teli gider.</p>');
     mountMcq($('#tssoru', el), sNext); mountTabs(el);

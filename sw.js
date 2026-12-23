@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: önce ağdan dene (güncel içerik), ağ yoksa önbellekten ver.
 // Dosya eklenince ya da çıkarılınca VERSION'ı artır.
-const VERSION = 'ea-v240';
+const VERSION = 'ea-v241';
 const FILES = [
   './',
   './index.html',
@@ -76,6 +76,7 @@ const FILES = [
   './js/topics-tes.js',
   './js/topics-zil.js',
   './js/zil-ses.js',
+  './js/tesisat.js',
   './js/topics-kor.js',
   './js/topics-lamba.js',
   './js/topics-priz.js',

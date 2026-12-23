@@ -1,48 +1,38 @@
 // 5.3 Anahtarlı lamba devreleri: adi, komütatör, vaviyen, dimmer, impuls röle, LED armatür
 import { $, $$ } from './util.js';
-import { svg, mountTabs, mountMcq } from './topics-b6.js';
+import { mountTabs, mountMcq } from './topics-b6.js';
 import { chips, rows } from './topics-diode.js';
-import { L, dotAt, sw, fuse, lamp, RED, BGC } from './topics-devre.js';
+import { L, dotAt, RED, BGC } from './topics-devre.js';
 import { deckOf, tabs, pick } from './topics-vam.js';
 import { example } from './topics-guc.js';
-import { btn } from './topics-zil.js';
+import { pushB } from './topics-zil.js';
+import { U, F, yazi, uc, hot, buat, anahtar, lamba, sema, tekLamba, adiS, komS, vavS } from './tesisat.js';
 
 const YEL = '#ffc928';
-const hot = (d) => `<path d="${d}" stroke="${RED}" stroke-width="4.500"/>`;
 // Dokunulan bölge
 const hit = (n, x, y, w, h) => `<rect data-hit="${n}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="transparent" stroke="none" style="cursor:pointer;pointer-events:all"/>`;
-const frame = (b, n, f = 1) => svg('0 0 320 214', `${b}${f ? fuse(58) + L(58, 22, '10 A') : ''}${L(4, 46, 'L', 'start')}${L(4, 202, 'N', 'start')}`, ` role="img" aria-label="${n}"`);
-const knob = (x, y) => `<circle cx="${x}" cy="${y}" r="3.500" fill="${BGC}"/>`;
-
 /* ---------- Devreler ---------- */
 // fig(s, b): s anahtar durumları, b ise sonuç gösterilmez (soru)
-const single = (mid, v, b, n) => frame(`<path d="M22 40H190V196H22"/>${v && !b ? hot('M22 40H190V196H22') : ''}${mid}${lamp(190, 148, 'L1', b ? 0 : v)}`, n);
-const adi = (s, b) => single(sw(190, 90, 'S1', s.S1) + hit('S1', 160, 64, 64, 52), s.S1 ? 1 : 0, b, 'Adi anahtarlı lamba devresi');
-function kom(s, b) {
-  const one = (n, x, l) => (s[n] && !b ? hot(`M22 40H194V68H${x}V196H22`) : '') + '';
-  return frame(`<path d="M22 40H194V68M144 196V68H248V196H22"/>${one('S1', 144)}${one('S2', 248)}${dotAt(194, 68)}${dotAt(144, 196)}<rect x="116" y="58" width="178" height="62" rx="6" stroke-dasharray="6 5" stroke-width="1.800"/>${L(204, 52, 'Komütatör', 'start')}${sw(144, 94, 'S1', s.S1)}${sw(248, 94, 'S2', s.S2)}${lamp(144, 154, 'L1', s.S1 && !b ? 1 : 0)}${lamp(248, 154, 'L2', s.S2 && !b ? 1 : 0)}${hit('S1', 118, 66, 70, 54)}${hit('S2', 222, 66, 70, 54)}`, 'Komütatörlü iki lamba devresi');
-}
+const ekle = (s, h) => s.replace('</svg>', `${h}</svg>`);
+const adi = (s, b) => ekle(adiS(s.S1, b), hit('S1', 146, 130, 68, 82));
+const kom = (s, b) => ekle(komS(s, b), hit('S1', 84, 126, 65, 86) + hit('S2', 151, 126, 65, 86));
 const vavOn = (s) => !!s.S1 === !!s.S2;
-function vav(s, b) {
-  const y = (v) => (v ? 108 : 72), on = vavOn(s) && !b;
-  const way = `M22 40H92V90L130 ${y(s.S1)}H206L244 ${y(s.S1)}M236 90H272V196H22`;
-  return frame(`<path d="M22 40H92V90H100M130 72H206M130 108H206M236 90H272V196H22"/>${on ? hot(way.replace('V90L', 'V90H100L').replace(/L244 \d+/, 'L236 90')) : ''}
-    <path d="M100 90L130 ${y(s.S1)}M236 90L206 ${y(s.S2)}" stroke-width="3.500"${on ? ` stroke="${RED}"` : ''}/>${[[100, 90], [130, 72], [130, 108], [206, 72], [206, 108], [236, 90]].map((p) => knob(...p)).join('')}
-    ${L(115, 136, 'S1')}${L(221, 136, 'S2')}${L(168, 62, 'Ara teller')}${lamp(272, 150, 'L1', on ? 1 : 0)}${hit('S1', 92, 64, 48, 78)}${hit('S2', 196, 64, 48, 78)}`, 'Vaviyen anahtarlı lamba devresi');
-}
+const vav = (s, b) => ekle(vavS(s, b, vavOn(s)), hit('S1', 106, 128, 72, 90) + hit('S2', 220, 128, 72, 90));
 const DIM = { 0: ['Kapalı', 'Sönük'], 0.2: ['Az', 'Loş'], 0.5: ['Orta', 'Yarım parlak'], 1: ['Tam', 'Parlak'] };
-const dim = (s, b) => single(`<rect x="168" y="68" width="44" height="44" rx="4" fill="${BGC}"/><path d="M176 104L203 77M203 77l-10 1M203 77l-1 10M180 78h8"/>${L(222, 96, 'Dimmer', 'start')}`, +s.d, b, 'Dimmerli lamba devresi');
+const dim = (s, b) => tekLamba('Dimmerli lamba devresinin açık şeması', `<circle cx="180" cy="164" r="24" stroke-width="1.800"/>${uc(170, 164)}${uc(190, 164)}<path d="M170 178L190 150M190 150l-9 2M190 150l-1 9"/>${yazi(180, 208, 'Dimmer', 18)}`, +s.d, b);
 // p: basılı buton, on: röle kontağı
 function imp(s, b) {
-  const x = { B1: 104, B2: 166 }[s.p], on = s.on && !b;
-  return frame(`<path d="M22 40H262V196H22M104 40V110H166V40M135 110V196"/>${on ? hot('M22 40H262V196H22') : ''}${s.p && !b ? hot(`M22 40H${x}V110H135V196H22`) : ''}${[[104, 40], [166, 40], [135, 110], [135, 196]].map((p) => dotAt(...p)).join('')}
-    <path d="M166 151H214V90H246" stroke-dasharray="5 5" stroke-width="1.800"/>${btn(104, 'B1', s.p === 'B1')}${btn(166, 'B2', s.p === 'B2')}<rect x="104" y="138" width="62" height="26" rx="2" fill="${s.p && !b ? YEL : BGC}"/><text x="135" y="157" font-size="16" font-weight="700" text-anchor="middle" fill="${s.p && !b ? '#3a2c00' : 'currentColor'}" stroke="none">Bobin</text>
-    ${sw(262, 90, '', s.on)}${L(274, 96, 'K', 'start')}${lamp(262, 150, 'L1', on ? 1 : 0)}${hit('B1', 84, 52, 48, 50)}${hit('B2', 146, 52, 48, 50)}`, 'İmpuls röleli lamba devresi');
+  const x = { B1: 120, B2: 184 }[s.p], on = s.on && !b, p = s.p && !b, Y = 150;
+  const bob = `M244 ${Y - 8}V98M266 ${Y - 8}V${U}`, lam = `V${F}H334V164H356`, m = `M36 ${U}H378V164H356`;
+  return sema(222, `<path d="M36 ${F}H284V${Y}M110 ${F}V${Y}M174 ${F}V${Y}M130 ${Y}V98H244M194 ${Y}V98${bob}M304 ${Y}${lam}${m}"/>${on ? hot(`M36 ${F}H284V${Y}H304${lam}${m}`) : ''}${p ? hot(`M36 ${F}H${x - 10}V${Y}M${x + 10} ${Y}V98H244V${Y - 8}M266 ${Y - 8}V${U}H36`) : ''}
+    ${[[110, F], [174, F], [194, 98], [266, U]].map((q) => dotAt(...q)).join('')}${pushB(120, Y, 'B1', s.p === 'B1')}${pushB(184, Y, 'B2', s.p === 'B2')}
+    <rect x="224" y="120" width="92" height="70" rx="4" stroke-dasharray="6 5" stroke-width="1.800"/><rect x="236" y="${Y - 8}" width="38" height="22" fill="${p ? YEL : BGC}"/>${yazi(254, 184, 'Bobin', 14)}
+    <path d="M284 ${Y}${s.on ? 'H304' : 'l17 11'}" stroke-width="3.500"${on ? ` stroke="${RED}"` : ''}/>${uc(284, Y)}${uc(304, Y)}${yazi(296, 184, 'K', 14)}${yazi(270, 210, 'İmpuls röle', 16)}${lamba(356, 164, 'L1', on ? 1 : 0)}${hit('B1', 92, 124, 56, 80)}${hit('B2', 156, 124, 56, 80)}`, 'İmpuls röleli lamba devresinin açık şeması');
 }
 function led(s, b) {
-  const on = s.S1 && !b;
-  return frame(`<path d="M22 40H176V84M176 152V196H22M210 98H268V138H210"/>${on ? hot('M22 40H176V84M176 152V196H22M210 98H268V138H210') : ''}${sw(118, 40, 'S1', s.S1, 1)}
-    <rect x="142" y="80" width="68" height="76" rx="5" fill="${BGC}"/>${L(176, 114, 'LED')}${L(176, 134, 'sürücü')}${L(222, 92, '+')}${L(222, 158, '−')}${on ? `<circle cx="268" cy="118" r="30" fill="${YEL}" fill-opacity=".45" stroke="none"/>` : ''}<path d="M257 109H279L268 126Z" fill="${on ? YEL : BGC}"/><path d="M257 127H279M284 108l10 -7M286 118l10 -7"/>${L(262, 80, '24 V DC')}${L(262, 172, 'Armatür')}${hit('S1', 90, 10, 56, 50)}`, 'LED sürücülü armatür devresi');
+  const on = s.S1 && !b, a = `M36 ${F}H130V164`, c = `M150 164V${F}H232V112`, d = `M36 ${U}H266V112`, e = 'M290 126H352V134M352 152V160H290';
+  return sema(214, `<path d="${a}${c}${d}${e}"/>${on ? hot(`${a}H150${c}${d}${e}`) : ''}${buat(140)}${anahtar(140, 164, 'S1', s.S1)}
+    <rect x="208" y="112" width="82" height="62" rx="4" fill="${BGC}"/>${yazi(249, 138, 'LED')}${yazi(249, 158, 'sürücü')}${yazi(302, 118, '+')}${yazi(302, 178, '−')}${on ? `<circle cx="352" cy="143" r="28" fill="${YEL}" fill-opacity=".45" stroke="none"/>` : ''}<path d="M341 134H363L352 151Z" fill="${on ? YEL : BGC}"/><path d="M341 152H363M369 134l10 -7M371 144l10 -7"/>${yazi(352, 104, '24 V DC')}${yazi(352, 194, 'Armatür', 18)}${hit('S1', 106, 130, 68, 82)}`, 'LED sürücülü armatür devresinin açık şeması');
 }
 const yan = (v) => (v ? 'Yanar' : 'Yanmaz');
 const CIR = {
@@ -67,6 +57,7 @@ function play(box, S) {
     const C = S[k], foc = box.contains(document.activeElement) && document.activeElement.dataset, fk = foc && (foc.k ? `[data-k="${foc.k}"]` : foc.s ? `[data-s="${foc.s}"]` : '');
     const b = k === 'dim' ? Object.entries(DIM).sort((x, y) => x[0] - y[0]).map(([v, d]) => ['d' + v, d[0]]) : k === 'imp' ? [['B1', 'B1’e bas'], ['B2', 'B2’ye bas']] : Object.keys(C.s).map((n) => [n, `${n}’${n === 'S1' ? 'e' : 'ye'} bas`]);
     box.innerHTML = `${chips('k', Object.entries(S).map(([a, v]) => [a, v.n]), k)}<div class="figure ld-fig">${C.f(s)}</div>
+      <p class="small muted">R faz, Mp nötr ucudur.${k === 'imp' ? '' : ' Büyük daire buatı gösterir.'}</p>
       <p style="margin-bottom:6px"><b>${k === 'dim' ? 'Dimmeri çevir:' : 'Anahtara dokun:'.replace('Anahtara', k === 'imp' ? 'Butona' : 'Anahtara')}</b></p>${chips('s', b, k === 'dim' ? 'd' + s.d : k === 'imp' ? s.p : '')}
       ${rows(C.r(s))}<p>${C.x}</p>${rows([['Nerede', C.w]])}${C.note || ''}`;
     $$('[data-k]', box).forEach((e) => e.addEventListener('click', () => { clearTimeout(timer); k = e.dataset.k; s = { ...S[k].s }; go(); }));

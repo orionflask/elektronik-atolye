@@ -24,7 +24,6 @@ const BINA = {
   kapi: { n: 'Kapı otomatiği', g: [{ b: [['A1'], ['A2']], l: [['KO', 'ko']] }], x: 'A1 birinci, A2 ikinci dairededir. İki buton <b>aynı kilidi</b> açar.' },
   hep: { n: 'Zil ve kapı', g: [{ b: [['B1']], l: [['Z1', 'zil']] }, { b: [['B2']], l: [['Z2', 'zil']] }, { b: [['A1'], ['A2']], l: [['KO', 'ko']] }], x: 'Ziller ve kapı otomatiği aynı trafodan beslenir. Her butonun <b>görevi ayrıdır</b>.' },
 };
-const btn = (x, n, on) => { const b = on ? 1 : 9, c = on ? RED : 'currentColor'; return `<rect x="${x - 4}" y="64" width="8" height="24" fill="${BGC}" stroke="none"/><g stroke="${c}"><path d="M${x - b} 60V92M${x - b} 76H${x - b - 8}M${x - b - 8} 69V83" stroke-width="3"/></g><circle cx="${x}" cy="63" r="3.500" fill="${BGC}"/><circle cx="${x}" cy="89" r="3.500" fill="${BGC}"/>${L(x + 8, 82, n, 'start', on ? RED : '')}`; };
 // Tesisat şeması: soldan Mp ve R uçları, sigorta, zil trafosu; butonlar ve ziller hatlardan aşağı iner
 const ad = (x, y, s, c) => L(x, y, s, 'middle', c).replace(/font-size="[^"]*"/, 'font-size="18"');
 const pushB = (x, y, n, on) => { const c = on ? RED : 'currentColor', m = y + (on ? 5 : 11); return `<circle cx="${x - 10}" cy="${y}" r="3.500" fill="${BGC}"/><circle cx="${x + 10}" cy="${y}" r="3.500" fill="${BGC}"/><g stroke="${c}"><path d="M${x - 16} ${m}H${x + 16}" stroke-width="4"/><path d="M${x - 5} ${m + 2}V${m + 9}M${x + 5} ${m + 2}V${m + 9}"/><rect x="${x - 9}" y="${m + 9}" width="18" height="5" fill="${BGC}"/></g>${ad(x, y + 47, n, on ? RED : '')}`; };
@@ -223,4 +222,4 @@ export const DOOR_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { bell, btn, ZIL, BINA, lock, diy };
+export { bell, pushB, ZIL, BINA, lock, diy };

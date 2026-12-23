@@ -7,6 +7,7 @@ import { L, dotAt, RED, BGC } from './topics-devre.js';
 import { deckOf, tabs, pick, choose } from './topics-vam.js';
 import { example } from './topics-guc.js';
 import { SY } from './topics-kor.js';
+import { sig, uc } from './tesisat.js';
 
 const fig = (s) => `<div class="figure ld-fig">${s}</div>`;
 const BR = '#8a5a3a', BL = '#3a7fc4', EDGE = '#59646b', DARK = '#2c3033', YEL = '#ffc928';
@@ -35,19 +36,19 @@ const P_BAG = `<p>Prize <b>üç tel</b> gelir: faz, nötr ve toprak.</p>${fig(fr
   <div class="warn"><b>Toprak ucunu boş bırakma</b>Aletin metal gövdesine faz değerse dokunanı çarpar.</div><h3>Priz çeşitleri</h3>${ray(KINDS)}`;
 
 // İki linyeli tesisat, kapalı şema
-const brk = (x, y, n, on, c) => `<g${c ? ` stroke="${c}"` : ''}><rect x="${x - 17}" y="${y - 8}" width="34" height="16" rx="2" fill="${BGC}"/>${on ? `<path d="M${x - 17} ${y}h34"/>` : `<path d="M${x - 17} ${y}h8M${x + 17} ${y}h-8M${x - 9} ${y}l15 -13" stroke-width="3"/>`}</g>${n}`;
+const brk = (x, y, n, on, c) => sig(x, y, on, c) + n;
 const PZ = { P1: [206, 52], P2: [284, 52], P3: [206, 162], P4: [284, 162] };
 const live = (s, n) => s.R && (n === 'P1' || n === 'P2' ? s.F1 : s.F2);
 function two(s, b) {
   const row = (f, y) => `${s.R && !b ? hot(`M98 ${y}H125`) : ''}${s.R && s[f] && !b ? hot(`M159 ${y}H284V${y + 34}M206 ${y}V${y + 34}`) : ''}`;
   return svg('0 0 320 236', `<path d="M8 107H98V52H284V86M98 107V162H284V196M206 52V86M206 162V196"/>${b ? '' : hot('M8 107H37')}${s.R && !b ? hot('M71 107H98V52M98 107V162') : ''}${row('F1', 52)}${row('F2', 162)}${dotAt(98, 107)}
-    ${brk(54, 107, L(54, 88, '30 mA') + L(54, 136, 'Röle'), s.R)}${brk(142, 52, L(142, 30, 'F1 16 A'), s.F1)}${brk(142, 162, L(142, 190, 'F2 16 A'), s.F2)}${SY.bua[2](206, 52)}${SY.bua[2](206, 162)}
+    ${brk(54, 107, L(54, 88, '30 mA') + L(54, 136, 'Röle'), s.R)}${brk(142, 52, L(142, 30, 'F1 16 A'), s.F1)}${brk(142, 162, L(142, 190, 'F2 16 A'), s.F2)}${SY.bua[2](206, 52)}${SY.bua[2](206, 162)}${uc(8, 107)}
     ${Object.entries(PZ).map(([n, [x, y]]) => `${SY.top[2](x, y + 34)}${L(x, y + 68, n, 'middle', !b && live(s, n) ? RED : '')}`).join('')}${hit('R', 30, 74, 50, 68)}${hit('F1', 112, 14, 62, 56)}${hit('F2', 112, 142, 62, 56)}`, ` role="img" aria-label="Röle, iki sigorta ve dört prizden oluşan iki linyeli tesisat"`);
 }
 // Bir linye ve sortileri. k: 'top' priz | 'lam' lamba, n: sorti sayısı, q: hatların adı ve rengi gizli (soru)
 function sorti(k, n, q) {
   const X = [...Array(n)].map((_, i) => 122 + (i * 166) / (n - 1)), r = q ? '' : ` stroke="${RED}" stroke-width="4.5"`, b = q ? '' : ` stroke="${BL}" stroke-width="4.5"`;
-  return svg('0 0 320 176', `<path d="M8 66H31"/><path d="M65 66H${X.at(-1)}"${r}/>${X.map((x) => `<path d="M${x} 66V112"${b}/>`).join('')}${brk(48, 66, L(48, 48, 'Sigorta'), 1)}${X.map((x, i) => `${SY.bua[2](x, 66)}${SY[k][2](x, 112)}${L(x, k === 'lam' ? 160 : 148, `${k === 'lam' ? 'L' : 'P'}${i + 1}`)}`).join('')}
+  return svg('0 0 320 176', `<path d="M10 66H31"/>${uc(8, 66)}<path d="M65 66H${X.at(-1)}"${r}/>${X.map((x) => `<path d="M${x} 66V112"${b}/>`).join('')}${brk(48, 66, L(48, 48, 'Sigorta'), 1)}${X.map((x, i) => `${SY.bua[2](x, 66)}${SY[k][2](x, 112)}${L(x, k === 'lam' ? 160 : 148, `${k === 'lam' ? 'L' : 'P'}${i + 1}`)}`).join('')}
     ${q ? '' : `${L((X[0] + X.at(-1)) / 2, 40, 'Linye', 'middle', RED)}${L(X[0] - 14, 96, 'Sorti', 'end', BL)}`}`, ` role="img" aria-label="Sigortadan çıkan bir linye ve buatlardan ayrılan ${n} ${k === 'lam' ? 'lamba' : 'priz'} sortisi"`);
 }
 const SORTI = { top: ['Priz', 'prize', ['En çok 7', 'En az 2,5 mm²', '16 A']], lam: ['Lamba', 'lambaya', ['En çok 9', 'En az 1,5 mm²', '10 A']] };
@@ -102,7 +103,7 @@ export const SOCKET_TOPIC = {
 
 /* ===================== Sayaçtan Prize ===================== */
 const LOADS = { e3: [58, 'Lamba', 'Lamba', 10, '10 A'], e4: [158, 'Ütü', 'Ütü', 2400, '16 A'], e5: [258, 'Isıtıcı', 'Isıtıcı', 1500, '16 A'] };
-const vb = (x, y, on, c) => `<g${c ? ` stroke="${c}"` : ''}><rect x="${x - 8}" y="${y - 17}" width="16" height="34" rx="2" fill="${BGC}"/>${on ? `<path d="M${x} ${y - 17}v34"/>` : `<path d="M${x} ${y - 17}v8M${x} ${y + 17}v-8M${x} ${y + 9}l-13 -15" stroke-width="3"/>`}</g>`;
+const vb = (x, y, on, c) => `<g${c ? ` stroke="${c}"` : ''}><rect x="${x - 8}" y="${y - 17}" width="16" height="34" rx="2" fill="${BGC}"/>${on ? `<path d="M${x + 8} ${y - 17}L${x - 8} ${y + 17}"/><circle cx="${x}" cy="${y}" r="6"/>` : `<path d="M${x} ${y - 17}v8M${x} ${y + 17}v-8M${x} ${y + 9}l-13 -15" stroke-width="3"/>`}</g>`;
 // s: sigortalar, at: anlatılan parça, b: enerji gösterilmez
 function home(s, at, b) {
   const c = (k) => (at === k ? RED : ''), run = s.e1 && s.R && !b && !at, y = 50;
