@@ -4,6 +4,7 @@ import { CALCS } from './calc.js';
 import { TOPICS } from './topics.js';
 import { KITAPLAR } from './kitap.js';
 import { uygOf } from './foy.js';
+import { TERIMLER } from './sozluk-veri.js';
 
 // Türkçe harfler ve büyük küçük farkı aramayı etkilemez: "Direnç", "DIRENC" ve "direnc" aynıdır
 export const sade = (s) => s.toLocaleLowerCase('tr').normalize('NFKC')
@@ -43,6 +44,7 @@ function kayitlar() {
     }
   }
   CALCS.forEach((c) => liste.push({ tur: 'hesap', ad: c.title, alt: c.desc, kisa: c.desc, href: `#/hesapla/${c.id}`, ek: 'hesaplama', ico: c.icon }));
+  TERIMLER.forEach(([ad, en, tanim, , , es]) => liste.push({ tur: 'terim', ad, alt: tanim, href: `#/sozluk?q=${encodeURIComponent(ad.replace(/ \(.*/, ''))}`, ek: `${en} ${es || ''}`, no: 'A–Z' }));
   liste.forEach((x) => { x.kAd = kelimeler(x.ad); x.kKisa = kelimeler(x.kisa || ''); x.kEk = kelimeler(x.ek); });
   return liste;
 }
@@ -106,8 +108,8 @@ export function ara(metin) {
   return { s, benzer: benzer && s.length > 0 };
 }
 
-const GRUP = [['konu', 'Konular'], ['uyg', 'Uygulamalar'], ['hesap', 'Hesaplayıcılar'], ['birim', 'Öğrenme birimleri']];
-const ILK = 6;
+const GRUP = [['konu', 'Konular'], ['terim', 'Terimler'], ['uyg', 'Uygulamalar'], ['hesap', 'Hesaplayıcılar'], ['birim', 'Öğrenme birimleri']];
+const ILK = { terim: 3 }, COK = 6;
 const ORNEK = ['LED', 'multimetre', 'breadboard', 'kumpas', 'zener', 'lehim', 'servo'];
 
 export function renderAra(el, params) {
@@ -118,7 +120,7 @@ export function renderAra(el, params) {
   const giris = $('#araQ', el), kutu = $('#araS', el);
   let acik = {};
   const satir = ({ x, sec }) => `<a class="row-link" href="${x.href}${sec ? `&bolum=${encodeURIComponent(sec.p)}` : ''}">
-    <span class="${x.ico ? 'ico' : `num${x.tur === 'uyg' ? ' copper' : ''}`}">${x.ico ? icon(x.ico) : x.no}</span>
+    <span class="${x.ico ? 'ico' : `num${x.tur === 'uyg' || x.tur === 'terim' ? ' copper' : ''}`}">${x.ico ? icon(x.ico) : x.no}</span>
     <div><b>${x.ad}</b><small>${sec ? `<span class="ar-bol">${sec.ad} bölümü</span> · ` : ''}${x.alt}</small></div><span class="chev">›</span></a>`;
   const ciz = () => {
     const r = ara(giris.value);
@@ -130,7 +132,7 @@ export function renderAra(el, params) {
     const en = r.s[0].p;
     const g = GRUP.map(([t, ad]) => ({ t, ad, s: r.s.filter((y) => y.x.tur === t && y.p > en * 0.12) })).filter((y) => y.s.length).sort((a, b) => b.s[0].p - a.s[0].p);
     kutu.innerHTML = (r.benzer ? '<p class="small muted">Tam olarak bulunamadı. En yakın sonuçlar:</p>' : '')
-      + g.map(({ t, ad, s }) => `<h2 class="unit-title">${ad}</h2><div class="list">${s.slice(0, acik[t] ? 99 : ILK).map(satir).join('')}</div>${s.length > ILK && !acik[t] ? `<button class="btn ghost block ar-dev" data-g="${t}">${s.length - ILK} sonuç daha</button>` : ''}`).join('');
+      + g.map(({ t, ad, s }) => `<h2 class="unit-title">${ad}</h2><div class="list">${s.slice(0, acik[t] ? 99 : ILK[t] || COK).map(satir).join('')}</div>${s.length > (ILK[t] || COK) && !acik[t] ? `<button class="btn ghost block ar-dev" data-g="${t}">${s.length - (ILK[t] || COK)} sonuç daha</button>` : ''}`).join('');
   };
   giris.addEventListener('input', () => {
     acik = {};

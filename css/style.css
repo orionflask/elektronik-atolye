@@ -965,3 +965,16 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .ar-kutu input:focus { box-shadow: none; }
 .ar-bol { color: var(--accent); font-weight: 600; }
 .ar-dev { margin-top: 10px; }
+
+/* Terimler sözlüğü */
+.sz-harf { gap: 6px; }
+.sz-harf .chip { min-width: 40px; min-height: 40px; padding: 6px 10px; text-align: center; }
+.sz-b { margin: 18px 0 8px; color: var(--accent); }
+.sz-t { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sz-t:first-child { padding-top: 0; }
+.sz-t:last-child { border-bottom: 0; padding-bottom: 0; }
+.sz-t h3 { margin: 0; font-size: 1.05rem; }
+.sz-t p { margin: 4px 0; }
+.sz-t .sz-en { margin: 0; font-size: .85rem; color: var(--muted); font-style: italic; }
+.sz-t a { display: inline-block; padding: 6px 0; font-size: .9rem; font-weight: 600; }
+.row-link .num.copper { white-space: nowrap; }

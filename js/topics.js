@@ -261,7 +261,9 @@ export function renderTopicList(el, params = {}) {
           return `<a class="row-link" href="#/birim/${b.id}"><span class="num">${b.no}</span>
             <div><b>${b.title}</b><small>${ids.length} konu · ${done} okundu</small></div><span class="chev">›</span></a>`;
         }).join('')}
-      </div>`).join('')}`;
+      </div>`).join('')}
+    <h2 class="unit-title">Yardımcı</h2>
+    <div class="list"><a class="row-link" href="#/sozluk"><span class="num copper">A–Z</span><div><b>Terimler Sözlüğü</b><small>Kısa tanımlar ve İngilizceleri</small></div><span class="chev">›</span></a></div>`;
 }
 
 export function renderTopic(el, id, params = {}) {
