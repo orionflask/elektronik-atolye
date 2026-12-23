@@ -137,7 +137,7 @@ export function mountDcAc(P, kind) {
     if (mode === 'dc') {
       const x = XS - 17, y = 56; g.save(); if (t < 0.7 && !still) g.globalAlpha = 0.35;
       box(XS - 7, y - 6, 14, 9, 2, '#c9a227'); box(x, y, 34, 60, 6, '#2b3338'); box(x, y, 34, 20, 6, '#c9782b');
-      txt('+', XS, y + 11, '#fff', 18); txt('6 V', XS, y + 34, '#fff', 13); txt('−', XS, y + 51, '#fff', 18); g.restore(); txt('pil', XS + 34, 86, ink);
+      txt('+', XS, y + 11, '#fff', 18); txt('6 V', XS, y + 34, '#fff', 13); txt('−', XS, y + 51, '#fff', 18); g.restore(); g.font = '700 12px system-ui'; txt('pil', Math.max(XS + 34, XS + 21 + g.measureText(cevir('pil')).width / 2), 86, ink);
     } else if (mode === 'ac') {
       g.fillStyle = card; g.strokeStyle = ink; g.lineWidth = 2.5; g.beginPath(); g.arc(XS, 85, 24, 0, 7); g.fill(); g.stroke();
       g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); for (let i = -14; i <= 14; i++) { const y = 85 - 9 * Math.sin((i / 14) * Math.PI); if (i > -14) g.lineTo(XS + i, y); else g.moveTo(XS + i, y); } g.stroke();

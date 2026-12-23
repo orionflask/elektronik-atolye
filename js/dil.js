@@ -5,7 +5,9 @@ import { store } from './util.js';
 export const EN = store.get('dil', 'tr') === 'en';
 const G = new Map(), B = new Map(), DUZ = new Map(), cikti = new Set();
 let aktif = null; // açık birimin sözlüğü: aynı söz birimden birime farklı çevrilebilir ("Anahtar": switch / chuck key)
-const D = { get: (k) => aktif?.get(k) ?? G.get(k), has: (k) => !!aktif?.has(k) || G.has(k), * [Symbol.iterator]() { if (aktif) yield* aktif; yield* G; } };
+// "role|Bobin" gibi bir girdi yalnız o konunun sayfasında geçer
+const KONU = () => location.hash.match(/^#\/konu\/([^?]+)/)?.[1] + '|';
+const D = { get: (k) => aktif?.get(KONU() + k) ?? aktif?.get(k) ?? G.get(k), has: (k) => !!aktif?.has(k) || G.has(k) || !!aktif?.has(KONU() + k), * [Symbol.iterator]() { if (aktif) yield* aktif; yield* G; } };
 export function birimSec(id) { aktif = B.get(id) || null; }
 const soy = (s) => s.replace(/<\/?\d+\/?>/g, '');
 export const eksik = new Set(); // sözlükte bulunmayanlar (araç kullanır)
@@ -23,7 +25,7 @@ const SAYI = new RegExp(S, 'g'), ETIKET = new RegExp(String.raw`<\/?\d+\/?>|` + 
 const sade = (s) => s.replace(/\s+/g, ' ').trim();
 // 4.700 -> 4,700 ve 0,7 -> 0.7 (1.2 gibi bölüm numaraları aynı kalır)
 const sayi = (s) => s.replace(/^\S+/, sayi1);
-const sayi1 = (s) => /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) ? s.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.')) : /^\d+,\d+$/.test(s) ? s.replace(',', '.') : s;
+const sayi1 = (s) => /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s) ? s.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.')) : /^\d+,\d+$/.test(s) ? s.replace(',', '.') : s;
 
 let sessiz = 0;
 function bul(key) {
@@ -58,7 +60,7 @@ function parcali(key) {
 function doldur(v, nums) {
   let i = 0;
   return v.replace(/#(?:\{(\d)\})?/g, (_, n) => sayi(nums[n ? n - 1 : i++] ?? ''))
-    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|second|turn|millimetre|layer|volt|step|pulse|coil|hole|button|bell|fuse|lamp|switch|two-way switch|junction box|outlet|circuit|resistor|LED|diode|capacitor|transistor)(?:e?)s\b/g, '$11 $2');
+    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|second|millisecond|turn|millimetre|layer|volt|step|pulse|coil|hole|button|bell|fuse|lamp|switch|two-way switch|junction box|outlet|circuit|resistor|LED|diode|capacitor|transistor)(?:e?)s\b/g, '$11 $2');
 }
 // Yazısız değerler ("4,7 kΩ") sözlük istemez, yalnız virgülü değişir
 const birimMi = (s) => !/[a-zçğıöşü]{4}/i.test(s) && !/[çğışö]/i.test(s);
@@ -135,8 +137,10 @@ export function ogeCevir(el) {
   if (el.localName === 'input' && el.inputMode === 'decimal' && /^\d+,\d+$/.test(el.value)) el.value = el.value.replace(',', '.');
   // Cümle birkaç parçaya bölünmüşse bütün olarak çevrilir
   const yazi = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).length;
+  // Tek harf ve alt simge ("U<sub>tt</sub>"): yalnız sözlükte tam karşılığı varsa bütün çevrilir
+  const simge = yazi === 1 && el.children.length === 1 && el.firstElementChild.localName === 'sub' && D.has(sade(anahtar(el, [])).replace(ETIKET, (m) => (m[0] === '<' ? m : '#')));
   let yok = 0;
-  if (yazi > 1 || (yazi && [...el.children].some((e) => saydam(e) && !/^su[bp]$/.test(e.localName) && /[a-zçğıöşü]{2}/i.test(e.textContent)))) {
+  if (simge || yazi > 1 || (yazi && [...el.children].some((e) => saydam(e) && !/^su[bp]$/.test(e.localName) && /[a-zçğıöşü]{2}/i.test(e.textContent)))) {
     const kids = [], k = sade(anahtar(el, kids));
     // Etiket numaraları sayı sayılmasın
     const nums = [], key = k.replace(ETIKET, (m) => (m[0] === '<' ? m : (nums.push(m), '#')));
@@ -153,7 +157,7 @@ export function ogeCevir(el) {
 }
 
 // Çevirisi biten öğrenme birimleri; sözlükleri js/en/<birim>.js, ilk gerektiğinde yüklenir
-export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6'];
+export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6', 'tee9-7'];
 const yuklu = new Set(), inen = new Map(); // inen: indirmesi süren sözlükler
 export function birimYukle(ids) {
   const g = ids.filter((x) => BIRIM_EN.includes(x) && !yuklu.has(x));

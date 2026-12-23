@@ -108,7 +108,6 @@ export default {
   "<0>Tam milimetre</0> buradan okunur.": "<0>Whole millimetres</0> are read here.",
   "Çeneyle birlikte kayar. Milimetrenin <0>küsuratı</0> buradan okunur.": "Slides with the jaw. The <0>fraction</0> of a millimetre is read here.",
   "Ölçü <0>kaymasın</0> diye sıkılır.": "Tightened so that the reading <0>does not shift</0>.",
-  "Delik": "Hole",
   "<0>İç çeneleri</0> deliğe sok, kenarlara değene kadar aç.": "Put the <0>inside jaws</0> into the hole and open them until they touch the sides.",
   "Deliğin tam ortasından ölç. Kenardan ölçersen çap <0>küçük</0> çıkar.": "Measure right across the middle of the hole. If you measure off-centre, the diameter comes out <0>small</0>.",
   "Gövdenin ucunu yüzeye daya, <0>kılıcı</0> dibe değene kadar uzat.": "Rest the end of the body on the surface and extend the <0>depth rod</0> until it touches the bottom.",

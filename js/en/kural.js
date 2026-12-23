@@ -40,6 +40,17 @@ export function kural(k, D) {
     const izin = new Set([...Object.values(DEVRE).join(' ').split(' '), 'showing', 'volt', 'ohm', 'R', 'A', 'mA']);
     return (s.match(/\p{L}+/gu) || []).every((x) => izin.has(x)) ? s : null;
   }
+  // Şema ve ölçüm adları
+  const ad = (x) => D.get(x), kucuk = (x) => (/^[A-Z]{2}/.test(x) ? x : x[0].toLowerCase() + x.slice(1));
+  if ((m = k.match(/^(.+) sembolü$/)) && ad(m[1])) return `${ad(m[1])} symbol`;
+  if ((m = k.match(/^(.+)\. Şemadaki kısa adı (<0>.+<\/0>)\.$/)) && ad(m[1])) return `${ad(m[1])}. Its short name in a diagram is ${m[2]}.`;
+  if ((m = k.match(/^Şemada (<0>.+<\/0>) yazıyor\. Bu hangi eleman\?$/))) return `A diagram shows ${m[1]}. Which component is it?`;
+  if ((m = k.match(/^(.+) şemada (<0>.+<\/0>) harfiyle gösterilir\. #, sıra numarasıdır\.$/)) && ad(m[1])) return `${/^[aeiou]/i.test(ad(m[1])) ? 'An' : 'A'} ${kucuk(ad(m[1]))} is shown with ${m[2]} in a diagram. # is its number in order.`;
+  if ((m = k.match(/^(.+?)( ölçümü)?, #\. adım$/)) && ad(m[1])) return `${ad(m[1])}${m[2] ? ' measurement' : ''}, step #`;
+  if ((m = k.match(/^(Tek diyot|Orta uçlu trafo|Köprü) ile (yarım|tam) dalga doğrultma devresi(?:, (pozitif|negatif) alternans)?(?:, iletimde: (.+))?$/))) return `${{ 'Tek diyot': 'Half-wave rectifier circuit with a single diode', 'Orta uçlu trafo': 'Full-wave rectifier circuit with a centre-tapped transformer', 'Köprü': 'Full-wave rectifier circuit with a bridge' }[m[1]]}${m[3] ? `, ${m[3] === 'pozitif' ? 'positive' : 'negative'} half cycle` : ''}${m[4] ? `, conducting: ${m[4] === 'yok' ? 'none' : m[4]}` : ''}`;
+  if ((m = k.match(/^Osiloskop ekranı: (?:(Sinüs|Kare|Üçgen) dalga, dikey # kare, bir periyot # kare|DC çizgisi, ortadan # kare (yukarıda|aşağıda))(\. V\/div #, Time\/div #)$/))) return `Oscilloscope screen: ${m[1] ? `${{ Sinüs: 'sine', Kare: 'square', 'Üçgen': 'triangle' }[m[1]]} wave, # vertical squares, one period # squares` : `DC line, # squares ${m[2] === 'yukarıda' ? 'above' : 'below'} the centre`}${m[3]}`;
+  if ((m = k.match(/^(.+)\. Giriş (\S+), çıkış (\S+)$/)) && ad(m[1])) { const g = (x) => ({ Giriş: 'Input', 'Çıkış': 'Output' }[x] || x); return `${ad(m[1])}. Input ${g(m[2])}, output ${g(m[3])}`; }
+  if ((m = k.match(/^(.+), önden görünüş(?:\. Bacaklar: (.+))?$/))) return `${m[1]}, front view${m[2] ? `. Pins: ${m[2].replace(/Giriş/g, 'Input').replace(/Çıkış/g, 'Output')}` : ''}`;
   // Breadboardda devre kurma: "(R# ile R# seri) ile R# paralel"
   if ((m = k.match(/^<0>Devre çalışır ama şemadaki değil<\/0>Senin kurduğun: (.+)\. Şemadaki: (.+)\.$/))) return `<0>The circuit works but it is not the one in the diagram</0>You built: ${kurulu(m[1])}. The diagram: ${kurulu(m[2])}.`;
   if ((m = k.match(/^<0>Eksik parça<\/0>(.+) henüz takılmadı\.$/))) return `<0>Missing part</0>${m[1].replace(/ ve /g, ' and ')} not placed yet.`;
