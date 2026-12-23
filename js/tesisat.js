@@ -57,13 +57,33 @@ export function vavS(s, b, on) {
   return sema(220, `<path d="${r}${d}${m}${ust}${alt}"/>${h ? hot(r + (s.S1 ? alt : ust) + d + m) : ''}${buat(a, 62, 38)}${buat(c, 62, 38)}${yazi(199, 120, 'Ara teller', 14)}${vavA(a, Y, 'S1', s.S1, h)}${vavA(c, Y, 'S2', !s.S2, h)}${lamba(354, Y, 'L1', h ? 1 : 0)}`, 'Vaviyen anahtarlı lamba devresinin açık şeması');
 }
 
+// Uygulama 8: ana hat, dağıtım tablosu ve iki lambalı vaviyen
+const PEY = 98, dik = (x, y) => `<g transform="rotate(90 ${x} ${y})">${sig(x, y)}</g>`;
+export function anaS() {
+  const kon = (y) => `<path d="M132 ${y}h9M141 ${y}l13 -9M157 ${y}h15"/>`;
+  return sema(142, `<path d="M36 ${U}H132M172 ${U}H232M302 ${U}H368M36 ${F}H132M172 ${F}H232M302 ${F}H368M36 ${PEY}H368"/>${sig(84, F)}${yazi(84, 52, 'e1 25 A', 15)}
+    <rect x="132" y="21" width="40" height="58" rx="2" fill="${BGC}"/>${kon(U)}${kon(F)}<ellipse cx="164" cy="50" rx="4" ry="24"/>${yazi(152, 14, 'Röle 30 mA', 15)}
+    <rect x="232" y="21" width="70" height="58" fill="${BGC}"/>${yazi(267, 14, 'Sayaç', 15)}${yazi(267, 56, 'kWh', 16)}${yazi(241, 39, '4', 13)}${yazi(293, 39, '6', 13)}${yazi(241, 71, '1', 13)}${yazi(293, 71, '3', 13)}
+    ${[U, F, PEY].map((y) => uc(371, y)).join('')}${yazi(376, 130, 'Dağıtım tablosuna', 15, 'end')}`, 'Ana hattın açık şeması: faz e1 sigortasından, faz ve nötr röleden ve sayaçtan geçer, toprak doğrudan tabloya gider', '', 1);
+}
+export function tabloS() {
+  const X = [[110, 'e2', '10 A', 'Lamba'], [200, 'e3', '16 A', 'Priz'], [290, 'e4', '16 A', 'Priz']];
+  const bara = (y) => `<rect x="236" y="${y}" width="140" height="16" rx="3" fill="${BGC}"/>${[256, 289, 322, 355].map((x) => uc(x, y + 8)).join('')}`;
+  return sema(232, `<path d="M36 ${U}H236M36 ${F}H290M36 ${PEY}H60V198H236${X.map(([x]) => `M${x} ${F}V146`).join('')}"/>${dotAt(110, F)}${dotAt(200, F)}${bara(26)}${bara(190)}${yazi(306, 18, 'Nötr barası', 15)}${yazi(306, 224, 'Toprak barası', 15)}
+    ${X.map(([x, n, a, p]) => `${dik(x, 108)}${yazi(x + 14, 105, n, 15, 'start')}${yazi(x + 14, 122, a, 15, 'start')}${uc(x, 149)}${yazi(x, 172, p, 15)}`).join('')}`, 'Dağıtım tablosunun açık şeması: faz üç sigortaya bölünür, nötr ve toprak kendi barasına bağlanır', '', 1);
+}
+export function vav2S() {
+  const a = 130, c = 220, T = Y - 6;
+  return sema(220, `<path d="M36 ${F}H${a}V${Y + 12}M${c} ${Y + 12}V${F}H340V${Y}H366M272 ${F}V${Y}H298M36 ${U}H392V${Y}H366M324 ${U}V${Y}H298M${a - 16} ${T}V82H${c + 16}V${T}M${a + 16} ${T}V98H${c - 16}V${T}"/>${dotAt(272, F)}${dotAt(324, U)}${buat(a, 62, 33)}${buat(c, 62, 33)}${buat(298, 50, 34)}${yazi(175, 119, 'Ara teller', 12)}${vavA(a, Y, 'S1', 0)}${vavA(c, Y, 'S2', 0)}${lamba(298, Y, 'L1', 0)}${lamba(366, Y, 'L2', 0)}`, 'İki vaviyen anahtarla yanan iki paralel lambanın açık şeması', 'e2 10 A');
+}
+
 /* ---------- Kapalı şema ---------- */
 // Hat üzerindeki tel sayısı: her tel için bir eğik çizgi. Soruda '?' yazılır
 export const cnt = (x, y, n, up) => {
   const q = typeof n === 'number', k = q ? n : 1, at = Array.from({ length: k }, (_, i) => (i - (k - 1) / 2) * 7);
   return `<path d="${at.map((d) => (up ? `M${x - 8} ${y + d + 4}l16 -8` : `M${x + d - 4} ${y + 8}l8 -16`)).join('')}"/>${q ? '' : up ? L(x - 12, y + 6, n, 'end') : L(x, y + 24, n)}`;
 };
-const tel = (x, y, k, a) => yazi(x, a ? y - 4 : y - 13, `${k} NV(NYA)`, a ? 13 : 14, a || 'middle') + yazi(x, a ? y + 13 : y + 24, '14 PVC', a ? 13 : 14, a || 'middle');
+export const tel = (x, y, k, a) => yazi(x, a ? y - 4 : y - 13, `${k} NV(NYA)`, a ? 13 : 14, a || 'middle') + yazi(x, a ? y + 13 : y + 24, '14 PVC', a ? 13 : 14, a || 'middle');
 // d: [x, sembol, ad, tel kesiti, tel sayısı]. Kesit yoksa yazılmaz
 export function kapali(n, a, D, SY, o = {}) {
   const y = 56, d = o.kesik ? ' stroke-dasharray="12 5 2 5"' : '', son = D.at(-1)[0], bas = o.trafo ? 88 : 77;

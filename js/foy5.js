@@ -4,7 +4,7 @@ import { ekFig, bagFig, plugFig, soyFig, ciftT } from './topics-tes.js';
 import { bell, ZIL } from './topics-zil.js';
 import { front, face, two, home, ALL } from './topics-priz.js';
 import { adi, kom, vav, imp } from './topics-lamba.js';
-import { panoS, prizler } from './tesisat.js';
+import { panoS, prizler, anaS, tabloS, vav2S, komS } from './tesisat.js';
 
 const EDGE = '#59646b', DARK = '#2c3033', HOT = '#d0473a', BR = '#8a5a3a';
 const OKAY = 'Öğretmenim kontrol etti', OFF = 'Enerji kapalı';
@@ -33,7 +33,10 @@ const toprakFig = () => pic(320, 206, `<rect x="16" y="46" width="88" height="32
 const plain = (s) => s.replace(/<rect data-hit[^>]*>(<\/rect>)?/g, '');
 const cir = (f, s) => () => plain(f(s, 1));
 const priz4 = (R, F1, F2) => () => plain(two({ R, F1, F2 }, 1));
-const ev = (s) => () => plain(home(s, '', 1)).replace('>Ütü<', '>Priz<').replace('>Isıtıcı<', '>Priz<');
+const ev = (s) => () => plain(home(s, '', 1)).replace('>P2<', '>P3, P4<').replace('>P1<', '>P1, P2<').replace('>L1<', '>L1–L4<').replace('>S1<', '>S1–S4<');
+const KAPALI = { e1: 0, R: 0 };
+// Lamba linyesi: vaviyenli L1–L2 ve komütatörlü L3–L4
+const lamS = () => vav2S() + komS({}, 1).replace(/>10\s?A</, '>e2 10 A<').replace('>L1<', '>L3<').replace('>L2<', '>L4<').replace('>S1<', '>S3<').replace('>S2<', '>S4<');
 const WARN = 'Bu uygulamada <b class="in">230 V</b> vardır. Devreyi enerji yokken kur, enerjiyi yalnız öğretmenin verir. Bağlantıyı değiştirmeden önce sigortayı indir.';
 const CHK = 'Öğretmenin devreyi kontrol edip enerji versin.';
 const YAN = ['Lamba yanar', 'Lamba yanmaz'];
@@ -199,23 +202,23 @@ export const UYG5 = {
   8: {
     title: 'Sayaçlı Aydınlatma ve Priz Tesisatı', short: 'Bir evin tesisatını baştan sona kurma',
     amac: 'Sigorta, röle, sayaç ve dağıtım tablosuyla lamba ve priz linyelerini beslemek.',
-    malzeme: ['Plançete', '1 fazlı elektrik sayacı', '25 A ana sigorta', '30 mA kaçak akım rölesi', '10 A ve 2 adet 16 A sigorta', '2 vaviyen, 1 komütatör', '4 duy ve lamba', 'Topraklı prizler', 'Buatlar', 'NYA kablo 1,5 ve 2,5 mm²', 'Multimetre', 'Fişli duy ve 230 V lamba'],
+    malzeme: ['Plançete', '1 fazlı elektrik sayacı', '25 A ana sigorta', '30 mA kaçak akım rölesi', '10 A ve 2 adet 16 A sigorta', '2 vaviyen, 1 komütatör', '4 duy ve lamba', '4 topraklı priz', '7 buat', 'NYA kablo 1,5 ve 2,5 mm²', 'Klemens', 'Multimetre', 'Fişli duy ve 230 V lamba'],
     warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
     rows: () => [
-      list('Ana hat', 'Ana hat', 'Sırayla bağla: <b>e1, röle, sayaç</b>. Sayacın uçlarını kapağındaki şemadan bul.', ev({}), [OFF, 'Sayacın giriş ve çıkış uçları doğru', 'Faz ve nötr röleden geçiyor', 'Toprak röleye girmiyor']),
-      list('Dağıtım tablosu', 'Tablo', 'Sayacın çıkışını tabloya götür. Fazı <b>e3, e4, e5</b> sigortalarına böl.', ev({}), ['e3 10 A, e4 ve e5 16 A', 'Nötr ve toprak kendi barasında', 'Sigortaların hepsi inik']),
-      list('Lamba linyesi', 'Lambalar', 'e3’ten <b>vaviyenli</b> L1, L2 ile <b>komütatörlü</b> L3, L4 devrelerini besle.', ev({}), ['Linye 2,5 mm², sortiler 1,5 mm²', 'Anahtarlar fazı kesiyor', 'Ekler buatta ve yalıtılmış']),
-      list('Priz linyeleri', 'Prizler', 'e4 ve e5’ten prizlere <b>üçer tel</b> çek.', ev({}), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Vidalar sıkı, açık tel yok']),
-      see('Tablo: kısa devre', 'Tablo: ses', 'Enerji kapalı, <b>lambalar sökülü, prizler boş</b>. e3, e4 ve e5’in çıkışı ile nötr barası arasını ölç. Bunu yaparken anahtarlara da bas.', ev({}), ['Hiçbirinde ses gelmez', 'Birinde ses gelir'], KISA),
+      list('Ana hat', 'Ana hat', 'Sırayla bağla: <b>e1, röle, sayaç</b>. Sayacın uçlarını kapağındaki şemadan bul. Şemada <b>R faz, Mp nötr, PE topraktır</b>.', anaS, [OFF, 'Sayacın giriş ve çıkış uçları doğru', 'Faz ve nötr röleden geçiyor', 'Toprak röleye girmiyor']),
+      list('Dağıtım tablosu', 'Tablo', 'Sayacın çıkışını tabloya götür. Fazı <b>e2, e3, e4</b> sigortalarına böl. Nötrü ve toprağı kendi barasına bağla.', tabloS, ['e2 10 A, e3 ve e4 16 A', 'Nötr ve toprak kendi barasında', 'Sigortaların hepsi inik']),
+      list('Lamba linyesi', 'Lambalar', 'e2’den iki devre besle. Üstteki şemada L1 ve L2 <b>vaviyenle</b>, alttakinde L3 ve L4 <b>komütatörle</b> yanar.', lamS, ['Linye 2,5 mm², sortiler 1,5 mm²', 'Anahtarlar fazı kesiyor', 'Ekler buatta ve yalıtılmış']),
+      list('Priz linyeleri', 'Prizler', 'e3’ten P1 ve P2’ye <b>üç tel</b> çek. Aynısını e4’ten P3 ve P4’e yap.', () => prizler('P1', 'P2', 'e3 16 A'), ['Kablo 2,5 mm²', 'Sarı-yeşil ortadaki uçta', 'Vidalar sıkı, açık tel yok']),
+      see('Tablo: kısa devre', 'Tablo: ses', 'Enerji kapalı, <b>lambalar sökülü, prizler boş</b>. e2, e3 ve e4’ün çıkışı ile nötr barası arasını ölç. Bunu yaparken anahtarlara da bas.', ev(KAPALI), ['Hiçbirinde ses gelmez', 'Birinde ses gelir'], KISA),
       see('Toprak hattı', 'Toprak hattı', 'Toprak barası ile <b>her prizin</b> toprak yayı arasını ölç.', toprakFig, ['Her prizde ses gelir', 'Bazılarında gelmez'], 'Ses gelmeyen prizin toprak ucu bağlı değil.'),
-      list('Enerjiden önce', 'Son kontrol', 'Devreyi öğretmenine göster. Lambaları tak.', ev({}), ['Ölçümler beklenen gibi', 'Kapaklar takılı, açık uç yok', OKAY]),
+      list('Enerjiden önce', 'Son kontrol', 'Devreyi öğretmenine göster. Lambaları tak.', ev(KAPALI), ['Ölçümler beklenen gibi', 'Kapaklar takılı, açık uç yok', OKAY]),
       see('T düğmesi', 'T düğmesi', `Enerji verilince rölenin <b>T düğmesine</b> bas.${HV}`, ev(ALL), ['Röle atar', 'Röle atmaz'], 'Röle bozuk ya da ters bağlı. Enerjiyi kestir, kullanma.'),
       see('Sayaç', 'Sayaç', 'Röleyi ve sigortaları kaldır. Lambaları yak, bir prize de yük tak. Sayacın <b>ışığına</b> bir süre bak.', ev(ALL), ['Yanıp söner', 'Hiç yanıp sönmez'], 'Yük küçükse ışık çok seyrek yanar, bekle. Yine yanmıyorsa sayacın giriş ve çıkışına bak.'),
-      see('e3 indirildi', 'e3 inik', 'Yalnız <b>e3’ü indir</b>. Ne çalışır?', ev({ ...ALL, e3: 0 }), ['Yalnız prizler', 'Yalnız lambalar', 'Hiçbiri'], 'Linyeler karışmış. Sigortaların çıkışlarını izle.'),
-      see('e1 indirildi', 'e1 inik', 'e3’ü kaldır, <b>e1’i indir</b>. Ne çalışır?', ev({ ...ALL, e1: 0 }), ['Hiçbiri', 'Yalnız prizler', 'Yalnız lambalar'], 'Çalışan hat ana sigortanın önünden alınmış. Çok tehlikeli, enerjiyi kestir.'),
+      see('e2 indirildi', 'e2 inik', 'Yalnız <b>e2’yi indir</b>. Ne çalışır?', ev({ ...ALL, e2: 0 }), ['Yalnız prizler', 'Yalnız lambalar', 'Hiçbiri'], 'Linyeler karışmış. Sigortaların çıkışlarını izle.'),
+      see('e1 indirildi', 'e1 inik', 'e2’yi kaldır, <b>e1’i indir</b>. Ne çalışır?', ev({ ...ALL, e1: 0 }), ['Hiçbiri', 'Yalnız prizler', 'Yalnız lambalar'], 'Çalışan hat ana sigortanın önünden alınmış. Çok tehlikeli, enerjiyi kestir.'),
     ],
     extra: () => '',
     learn: 'Enerji sırayla geçer. Baştaki sigorta inince <b>arkasındaki her yer</b> kesilir. Tablodaki sigorta inince yalnız kendi hattı kesilir.',
-    after: 'e4’e gücünü bildiğin bir alet tak. Sayacın ışığı bir dakikada kaç kez yanıyor, say.',
+    after: 'P1’e gücünü bildiğin bir alet tak. Sayacın ışığı bir dakikada kaç kez yanıyor, say.',
   },
 };

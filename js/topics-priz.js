@@ -5,9 +5,9 @@ import { chips, rows } from './topics-diode.js';
 import { pic, t, line, stepper, bindStep } from './topics-solder.js';
 import { L, dotAt, RED, BGC } from './topics-devre.js';
 import { deckOf, tabs, pick, choose } from './topics-vam.js';
-import { example } from './topics-guc.js';
+import { example, meter } from './topics-guc.js';
 import { SY } from './topics-kor.js';
-import { sig, role, uc } from './tesisat.js';
+import { sig, role, uc, yazi, cnt, tel } from './tesisat.js';
 
 const fig = (s) => `<div class="figure ld-fig">${s}</div>`;
 const BR = '#8a5a3a', BL = '#3a7fc4', EDGE = '#59646b', DARK = '#2c3033', YEL = '#ffc928';
@@ -53,7 +53,7 @@ function sorti(k, n, q) {
 }
 const SORTI = { top: ['Priz', 'prize', ['En çok 7', 'En az 2,5 mm²', 'En az 2,5 mm²', '16 A']], lam: ['Lamba', 'lambaya', ['En çok 9', 'En az 2,5 mm²', 'En az 1,5 mm²', '10 A']] };
 const sortiQ = () => { const k = pick(['top', 'lam']), n = pick([2, 3, 4]); return ['Bu şemada kaç sorti var?', `${n}`, ['1', '2', '3', '4', '5'].filter((x) => x !== `${n}`).slice(0, 3), `Linye 1 tanedir. Buatlardan ayrılan her ${k === 'top' ? 'priz' : 'lamba'} hattı bir sortidir: ${n} sorti.`, sorti(k, n, 1)]; };
-const sufx = { F1: ['F1’i', 1], F2: ['F2’yi', 1], R: ['Röleyi', 1], e1: ['e1’i', 1], e3: ['e3’ü', 1], e4: ['e4’ü', 1], e5: ['e5’i', 1] };
+const sufx = { F1: ['F1’i', 1], F2: ['F2’yi', 1], R: ['Röleyi', 1], e1: ['e1’i', 1], e2: ['e2’yi', 1], e3: ['e3’ü', 1], e4: ['e4’ü', 1] };
 // Açılıp kapanan sigortalar. view(s) => [çizim, satırlar ve not]
 function toggles(box, s, view) {
   const go = (f) => {
@@ -102,27 +102,29 @@ export const SOCKET_TOPIC = {
 };
 
 /* ===================== Sayaçtan Prize ===================== */
-const LOADS = { e3: [58, 'Lamba', 'Lamba', 10, '10 A'], e4: [158, 'Ütü', 'Ütü', 2400, '16 A'], e5: [258, 'Isıtıcı', 'Isıtıcı', 1500, '16 A'] };
+// [x, şemadaki ad, sembol, güç, sigorta, takılı alet]
+const LOADS = { e2: [58, 'L1', 'lam', 10, '10 A', 'Lamba'], e3: [184, 'P1', 'top', 2400, '16 A', 'Ütü'], e4: [302, 'P2', 'top', 2500, '16 A', 'Isıtıcı'] };
 const vb = (x, y, on, c) => `<g${c ? ` stroke="${c}"` : ''}><rect x="${x - 8}" y="${y - 17}" width="16" height="34" rx="2" fill="${BGC}"/>${on ? `<path d="M${x + 8} ${y - 17}L${x - 8} ${y + 17}"/><circle cx="${x}" cy="${y}" r="6"/>` : `<path d="M${x} ${y - 17}v8M${x} ${y + 17}v-8M${x} ${y + 9}l-13 -15" stroke-width="3"/>`}</g>`;
 // s: sigortalar, at: anlatılan parça, b: enerji gösterilmez
 function home(s, at, b) {
-  const c = (k) => (at === k ? RED : ''), run = s.e1 && s.R && !b && !at, y = 50;
-  const wire = (k, d) => (at === k ? hot(d, 5.5) : '');
-  return svg('0 0 320 312', `<path d="M4 ${y}H300V112H58M58 112V230M158 112V230M258 112V230"/>
-    ${!b && !at ? hot(`M4 ${y}H41`) : ''}${s.e1 && !b && !at ? hot(`M75 ${y}H109`) : ''}${run ? hot(`M143 ${y}H176M224 ${y}H300V112H58M58 112V131M158 112V131M258 112V131`) : ''}${Object.entries(LOADS).map(([k, [x]]) => (run && s[k] ? hot(`M${x} 165V230`) : '')).join('')}
-    ${wire('ana', `M4 ${y}H41`)}${wire('kolon', `M224 ${y}H300V112`)}${wire('linye', 'M58 165V202M158 165V202M258 165V202')}${wire('sorti', 'M58 202V230M158 202V230M258 202V230')}
-    <rect x="28" y="98" width="290" height="78" rx="6" stroke-dasharray="6 5" stroke-width="1.800"${c('tablo') ? ` stroke="${RED}"` : ''}/>${dotAt(158, 112)}${dotAt(258, 112)}
-    ${brk(58, y, L(58, 30, 'e1 25 A', 'middle', c('e1')), s.e1, c('e1'))}${role(126, y, s.R, c('role'))}${L(126, 82, '30 mA', 'middle', c('role'))}<g${c('sayac') ? ` stroke="${RED}"` : ''}><rect x="176" y="28" width="48" height="44" fill="${BGC}"/><path d="M176 40H224"/></g>${L(200, 62, 'kWh', 'middle', c('sayac'))}
-    ${Object.entries(LOADS).map(([k, [x, , n, , a]]) => `${vb(x, 148, s[k], c('tablo'))}${L(x + 14, 144, k, 'start', c('tablo'))}${L(x + 14, 164, a, 'start', c('tablo'))}${k === 'e3' && run && s.e3 ? `<circle cx="${x}" cy="242" r="24" fill="${YEL}" fill-opacity=".45" stroke="none"/>` : ''}<g${c('sorti') ? ` stroke="${RED}"` : ''}>${SY[k === 'e3' ? 'lam' : 'top'][2](x, 230)}</g>${SY.bua[2](x, 202)}${L(x, 282, n, 'middle', (run && s[k]) || c('sorti') ? RED : '')}`).join('')}
-    ${at || b ? '' : hit('e1', 30, 12, 56, 58) + hit('R', 98, 30, 56, 58) + Object.entries(LOADS).map(([k, [x]]) => hit(k, x - 24, 122, 88, 50)).join('')}${L(316, 306, 'Dağıtım tablosu: kesik çerçeve', 'end').replace('font-size="16"', 'font-size="14"')}`, ` role="img" aria-label="Sigorta, kaçak akım rölesi, sayaç ve dağıtım tablosundan geçen ev tesisatı"`);
+  const c = (k) => (at === k ? RED : ''), g = !b && !at, run = s.e1 && s.R && g, y = 52, B = 122, N = 240, K = 276, E = Object.entries(LOADS), X = E.map(([, [x]]) => x);
+  const wire = (k, d) => (at === k ? hot(d, 5.5) : ''), her = (p, q) => X.map((x) => `M${x} ${p}V${q}`).join(''), kolon = `M242 ${y}H370V${B}`, bus = `M370 ${B}H58`;
+  return svg('0 0 400 328', `<path d="M20 ${y}H370V${B}H58${her(B, K)}M58 ${N}H114V${K}"/>
+    ${g ? hot(`M20 ${y}H55`) : ''}${s.e1 && g ? hot(`M89 ${y}H123`) : ''}${run ? hot(`M157 ${y}H190${kolon}${bus}${her(B, 137)}`) : ''}${E.map(([k, [x]]) => (run && s[k] ? hot(`M${x} 171V${K}${k === 'e2' ? `M58 ${N}H114V${K}` : ''}`) : '')).join('')}
+    ${wire('ana', `M20 ${y}H190`)}${wire('kolon', kolon)}${wire('linye', her(171, N))}${wire('sorti', her(N, K) + `M58 ${N}H114V${K}`)}
+    <rect x="28" y="106" width="358" height="82" rx="6" stroke-dasharray="6 5" stroke-width="1.800"${c('tablo') ? ` stroke="${RED}"` : ''}/>${yazi(30, 100, 'Dağıtım tablosu', 14, 'start', c('tablo'))}${dotAt(184, B)}${dotAt(302, B)}
+    ${uc(20, y)}${sig(72, y, s.e1 ? 1 : 0, c('e1'))}${yazi(72, 32, 'e1 25 A', 16, 'middle', c('e1'))}${role(140, y, s.R ? 1 : 0, c('role'))}${yazi(140, 32, 'Röle', 16, 'middle', c('role'))}${yazi(146, 83, '30 mA', 14, 'middle', c('role'))}<g${c('sayac') ? ` stroke="${RED}"` : ''}><rect x="190" y="30" width="52" height="44" fill="${BGC}"/><path d="M190 42H242"/></g>${yazi(216, 64, 'kWh', 16, 'middle', c('sayac'))}${yazi(216, 22, 'Sayaç', 15, 'middle', c('sayac'))}${cnt(106, y, 2)}${cnt(300, y, 2)}
+    ${E.map(([k, [x, n, sy, , a]]) => { const o = (run && s[k]) || c('sorti') ? RED : ''; return `${vb(x, 154, s[k], c('tablo'))}${yazi(x + 14, 151, k, 16, 'start', c('tablo'))}${yazi(x + 14, 169, a, 16, 'start', c('tablo'))}${cnt(x, 212, sy === 'lam' ? 2 : 3, 1)}${tel(x + 13, 212, '2,5', 'start')}${cnt(x, 258, sy === 'lam' ? 2 : 3, 1)}${k === 'e2' && run && s.e2 ? `<circle cx="${x}" cy="${K + 12}" r="22" fill="${YEL}" fill-opacity=".45" stroke="none"/>` : ''}<g${c('sorti') ? ` stroke="${RED}"` : ''}>${SY[sy][2](x, K)}</g>${dotAt(x, N)}${yazi(x, 320, n, 17, 'middle', o)}`; }).join('')}
+    ${cnt(114, 258, 2, 1)}<g${c('sorti') ? ` stroke="${RED}"` : ''}>${SY.adi[2](114, K)}</g>${yazi(114, 320, 'S1', 17)}
+    ${at || b ? '' : hit('e1', 44, 14, 56, 62) + hit('R', 112, 30, 58, 62) + E.map(([k, [x]]) => hit(k, x - 24, 126, 88, 60)).join('')}`, ` role="img" aria-label="Sigorta, kaçak akım rölesi, sayaç ve dağıtım tablosundan geçen ev tesisatının kapalı şeması"`);
 }
-const ALL = { e1: 1, R: 1, e3: 1, e4: 1, e5: 1 };
+const ALL = { e1: 1, R: 1, e2: 1, e3: 1, e4: 1 };
 const PATH = [
-  ['Ana kolon', 'Binanın girişinden sayaca gelen hattır. Enerji buradan gelir.', 'Sigorta inse bile bu hatta 230 V vardır.', 'ana'],
+  ['Ana kolon', 'Binanın girişinden <b>sayaca kadar</b> olan hattır. Ana sigorta ve röle bu hattın üzerindedir.', 'Ana sigorta inse bile, sigortadan önceki parçada 230 V vardır.', 'ana'],
   ['Ana sigorta', 'Bütün evi korur. Evin en büyük sigortası budur.', 'Burada 25 A. İnince evde hiçbir şey çalışmaz.', 'e1'],
   ['Kaçak akım rölesi', 'Giden ve dönen akımı karşılaştırır. Fark 30 mA olunca keser.', 'İnsanı çarpılmaya karşı korur.', 'role'],
   ['Sayaç', 'Harcanan enerjiyi kWh olarak ölçer. Evin bütün akımı içinden geçer.', 'Mühürlüdür, açılmaz.', 'sayac'],
-  ['Kolon hattı', 'Sayaçtan evin dağıtım tablosuna gider.', 'Sayaçla tablo arasındaki hattır.', 'kolon'],
+  ['Kolon hattı', 'Sayaçtan evin dağıtım tablosuna gider. Bütün linyelerin akımı bu hattan geçer.', 'Bu yüzden kablosu linye kablosundan daha ince olamaz.', 'kolon'],
   ['Dağıtım tablosu', 'Enerjiyi hatlara böler. Her hattın ayrı sigortası vardır.', 'Lamba 10 A, priz 16 A.', 'tablo'],
   ['Linye hattı', 'Tablodan odalara giden hattır.', 'Lamba ve priz linyesinde en az 2,5 mm² kablo kullanılır.', 'linye'],
   ['Sorti hattı', 'Linyeden ayrılıp lambaya ya da prize ulaşan son parçadır.', 'Lamba sortisinde en az 1,5 mm², priz sortisinde en az 2,5 mm² kablo kullanılır.', 'sorti'],
@@ -133,27 +135,35 @@ const FLT = [
   ['Hiçbir şey çalışmıyor. Sayacın ekranı kapalı, e1 inik.', 'Ana sigorta atmış', 'Aynı anda çok alet çalışmış ya da kısa devre olmuştur. Aletleri çek, sonra kaldır.'],
   ['Hiçbir şey çalışmıyor. e1 yukarıda, röle inik.', 'Toprağa kaçak var', 'Aletleri prizden çek, röleyi kaldır. Tek tek tak: hangisinde atıyorsa kaçak ondadır.'],
   ['Hiçbir şey çalışmıyor ama sayacın ekranı açık. Tablodaki sigortalar yukarıda.', 'Kolon hattı kopuk', 'Enerji sayaca kadar geliyor, tabloya ulaşmıyor.'],
-  ['Lambalar yanmıyor, prizler çalışıyor.', 'e3 inmiş ya da lamba linyesi kopuk', 'Yalnız lamba hattı kesik. Önce e3’e bak.'],
-  ['e4, prizde hiçbir alet yokken kaldırınca hemen atıyor.', 'Priz linyesinde kısa devre', 'Alet yok, öyleyse faz ile nötr hatta birbirine değiyor.'],
-  ['e4, ütü ve ısıtıcı aynı hatta çalışırken bir süre sonra atıyor.', 'Aşırı yük', '2400 + 1500 = 3900 W. 3900 / 230 = 17 A, sigorta 16 A.'],
+  ['Lambalar yanmıyor, prizler çalışıyor.', 'e2 inmiş ya da lamba linyesi kopuk', 'Yalnız lamba hattı kesik. Önce e2’ye bak.'],
+  ['e3, prizde hiçbir alet yokken kaldırınca hemen atıyor.', 'Priz linyesinde kısa devre', 'Alet yok, öyleyse faz ile nötr hatta birbirine değiyor.'],
+  ['Ütü ve ısıtıcı, e3’ün beslediği iki prize takılı. Birlikte çalışınca e3 bir süre sonra atıyor.', 'Aşırı yük', '2400 + 2500 = 4900 W. 4900 / 230 = 21 A, sigorta 16 A.'],
   ['Bir priz çalışmıyor, aynı hattaki öbür priz çalışıyor.', 'O prizin sortisi ya da bağlantısı', 'Öbür priz çalıştığına göre sigorta ve linye sağlam.'],
 ];
 const fltQ = (i) => () => [`${FLT[i][0]} Arıza nedir?`, FLT[i][1], shuffle(FLT.filter((_, k) => k !== i)).slice(0, 3).map((x) => x[1]), FLT[i][2]];
 const partQ = (k) => () => { const p = PATH.find((x) => x[3] === k); return ['Kırmızı bölümün adı nedir?', p[0], shuffle(PATH.filter((x) => x[3] !== k)).slice(0, 3).map((x) => x[0]), p[1], home(ALL, k)]; };
-const workQ = () => { const s = pick([{ ...ALL, e3: 0 }, { ...ALL, e1: 0 }, { ...ALL, R: 0 }, { ...ALL, e4: 0, e5: 0 }, { ...ALL }]), n = (w) => (w.length === 3 ? 'Hepsi' : w.length ? (w.length === 1 ? 'Yalnız lamba' : 'Yalnız prizler') : 'Hiçbiri'), r = n(works(s)); return ['Hangisi çalışır?', r, ['Hepsi', 'Yalnız lamba', 'Yalnız prizler', 'Hiçbiri'].filter((x) => x !== r), 'Enerji soldan gelir. İnik sigortanın arkasına geçmez.', home(s, '', 1)]; };
+const workQ = () => { const s = pick([{ ...ALL, e2: 0 }, { ...ALL, e1: 0 }, { ...ALL, R: 0 }, { ...ALL, e3: 0, e4: 0 }, { ...ALL }]), n = (w) => (w.length === 3 ? 'Hepsi' : w.length ? (w.length === 1 ? 'Yalnız lamba' : 'Yalnız prizler') : 'Hiçbiri'), r = n(works(s)); return ['Hangisi çalışır?', r, ['Hepsi', 'Yalnız lamba', 'Yalnız prizler', 'Hiçbiri'].filter((x) => x !== r), 'Enerji soldan gelir. İnik sigortanın arkasına geçmez.', home(s, '', 1)]; };
 const sNext = deckOf(() => [
   workQ, workQ, workQ, ...['ana', 'e1', 'role', 'sayac', 'kolon', 'linye'].map(partQ), ...FLT.map((_, i) => fltQ(i)),
   () => ['Bir aydınlatma linyesine en çok kaç lamba sortisi bağlanır?', '9', ['3', '15', '25'], 'Sınırı Elektrik İç Tesisleri Yönetmeliği koyar.'],
+  () => ['Sayaç neyi ölçer?', 'Harcanan enerjiyi', ['Gerilimi', 'Akımı', 'Direnci'], 'Birimi kWh’dir.'],
+  () => ['Hangi tel sayaçtan geçmez?', 'Toprak', ['Faz', 'Nötr'], 'Faz ve nötr sayaca girip çıkar. Toprak doğrudan tabloya gider.'],
   () => ['Çalışmaya başlamadan önce ilk iş nedir?', 'Ana sigortayı indirip gerilim olmadığını ölçmek', ['Lambaları söndürmek', 'Sayacı sökmek', 'Yalnız fişleri çekmek'], 'Sigortayı indirmek yetmez, ölçerek emin ol.'],
 ]);
+const SAYAC = `<p><b>Elektrik sayacı</b>, evde harcanan elektrik enerjisini ölçer. Birimi <b>kWh</b>. Evin bütün akımı sayacın içinden geçer.</p>${fig(meter(4826, 1))}
+  ${rows([['1', 'Faz girişi'], ['3', 'Faz çıkışı'], ['4', 'Nötr girişi'], ['6', 'Nötr çıkışı']])}<p>Girişlere ana kolon, çıkışlara kolon hattı bağlanır. Uç numaraları sayaca göre değişebilir, kapağındaki <b>bağlantı şemasına</b> bak.</p>
+  <h3>Okunması</h3><p>Ekranda <b>1.8.0</b> satırı toplam tüketimi gösterir. İki okuma arasındaki fark, o sürede harcanan enerjidir.</p>${rows([['Geçen ay', '4576 kWh'], ['Bu ay', '4826 kWh'], ['Harcanan', '4826 − 4576 = 250 kWh', 1]])}
+  <h3>Kırmızı ışık</h3><p>Enerji harcandıkça yanıp söner. Çok enerji harcanırsa <b>daha hızlı</b> yanıp söner. Üzerinde “1000 imp/kWh” yazıyorsa 1000 yanışta 1 kWh harcanmış olur.</p>
+  <div class="warn"><b>Mühürlü sayaca dokunma</b>Evdeki sayacın mührünü yalnız elektrik dağıtım şirketi açar.</div>
+  <p><a href="#/konu/elektrik-sayaci?birim=tee9-4">Elektrik Sayacı</a> konusunda okuma ve enerji hesabı alıştırmaları var.</p>`;
 export const HOME_TOPIC = {
   id: 'sayactan-prize', title: 'Sayaçtan Prize', short: 'Evin bütün tesisatı tek şemada',
-  html: tabs([['yol', 'Yol'], ['dev', 'Devre'], ['ari', 'Arıza'], ['soru', 'Alıştırma']], 'sp'),
+  html: tabs([['yol', 'Yol'], ['say', 'Sayaç', SAYAC], ['dev', 'Devre'], ['ari', 'Arıza'], ['soru', 'Alıştırma']], 'sp'),
   mount: (el) => {
     const P = $('#spyol', el), go = (i, f) => { P.innerHTML = stepper(PATH, i, (j) => home(ALL, PATH[j][3]), 'Baştan izle'); bindStep(P, i, PATH.length, go); if (f) $(f, P).focus({ preventScroll: true }); };
     go(0);
-    P.insertAdjacentHTML('afterend', `<h3>Linyeler</h3>${rows([['Lamba', '10 A, en çok 9 sorti'], ['Priz', '16 A, en çok 7 sorti'], ['Linye kablosu', 'En az 2,5 mm²'], ['Lamba sortisi', 'En az 1,5 mm²'], ['Priz sortisi', 'En az 2,5 mm²']])}<div class="note"><b>Evde yeri değişebilir</b>Kaçak akım rölesi birçok evde sayacın yanında değil, dağıtım tablosunun içindedir.</div>`);
-    toggles($('#spdev', el), { ...ALL }, (s) => { const w = works(s), p = w.reduce((a, k) => a + LOADS[k][3], 0); return [fig(home(s)), `${rows([['Çalışan', w.length ? w.map((k) => LOADS[k][1]).join(', ') : 'Hiçbiri', 1], ['Toplam güç', `${p} W`], ['Sayaç', !(s.e1 && s.R) ? 'Ekranı kapalı' : p ? 'Enerji sayıyor' : 'Açık ama saymıyor']])}<p>${!s.e1 ? 'Ana sigorta indi, <b>her yer</b> kesildi.' : !s.R ? 'Röle indi, arkasındaki <b>her yer</b> kesildi.' : w.length < 3 ? 'Yalnız <b>sigortası inen hat</b> kesildi.' : 'Lamba, ütü ve ısıtıcı çalışıyor. Kırmızı, enerji olan hattır.'}</p>`]; });
+    P.insertAdjacentHTML('afterend', `<h3>Linyeler</h3>${rows([['Lamba', '10 A, en çok 9 sorti'], ['Priz', '16 A, en çok 7 sorti'], ['Linye kablosu', 'En az 2,5 mm²'], ['Lamba sortisi', 'En az 1,5 mm²'], ['Priz sortisi', 'En az 2,5 mm²']])}<p class="small muted">Hat üzerindeki eğik çizgiler tel sayısını gösterir. İki tel faz ve nötrdür, üçüncü tel topraktır.</p><div class="note"><b>Toprak teli sayaçtan geçmez</b>Toprak, röleye ve sayaca girmeden doğrudan tablodaki toprak barasına gider. Prizlere oradan dağılır.</div><div class="note"><b>Evde yeri değişebilir</b>Kaçak akım rölesi birçok evde sayacın yanında değil, dağıtım tablosunun içindedir.</div>`);
+    toggles($('#spdev', el), { ...ALL }, (s) => { const w = works(s), p = w.reduce((a, k) => a + LOADS[k][3], 0); return [`${fig(home(s))}<p class="small muted">P1’e ütü, P2’ye ısıtıcı takılı. S1 anahtarı kapalı konumda.</p>`, `${rows([['Çalışan', w.length ? w.map((k) => LOADS[k][5]).join(', ') : 'Hiçbiri', 1], ['Toplam güç', `${p} W`], ['Sayaç', !(s.e1 && s.R) ? 'Ekranı kapalı' : p ? 'Enerji sayıyor' : 'Açık ama saymıyor']])}<p>${!s.e1 ? 'Ana sigorta indi, <b>her yer</b> kesildi.' : !s.R ? 'Röle indi, arkasındaki <b>her yer</b> kesildi.' : !w.length ? 'Tablodaki bütün sigortalar inik, <b>hiçbir linyede</b> enerji yok.' : w.length < 3 ? 'Yalnız <b>sigortası inen hat</b> kesildi.' : 'Lamba, ütü ve ısıtıcı çalışıyor. Kırmızı, enerji olan hattır.'}</p>`]; });
     $('#spdev', el).insertAdjacentHTML('afterend', '<div class="warn"><b>e1 inik olsa da</b>e1’e gelen telde 230 V vardır. Oraya dokunma.</div>');
     example($('#spari', el), FLT[5], () => pick(FLT), ([b, a, w], o) => `<p class="q-text">${b}</p><p>Arıza ne olabilir?</p>${o ? `${rows([['Arıza', a, 1]])}<p>${w}</p>` : ''}`);
     mountMcq($('#spsoru', el), sNext); mountTabs(el);
