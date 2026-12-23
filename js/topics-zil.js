@@ -1,5 +1,6 @@
 // 5.2 Zil tesisatı, kapı otomatiği ve diyafon
-import { $, $$, shuffle } from './util.js';
+import { $, $$, shuffle, store } from './util.js';
+import { zilCal, zilSus } from './zil-ses.js';
 import { svg, mountTabs, mountMcq } from './topics-b6.js';
 import { chips, rows } from './topics-diode.js';
 import { pic, t, line, stepper, bindStep, INK, CU } from './topics-solder.js';
@@ -66,14 +67,16 @@ const works = (C, p) => C.g.find((g) => g.b.some((b) => b[0] === p))?.l || [];
 const does = (l) => (l[0][1] === 'ko' ? 'Kapı açılır' : l.length > 1 ? `${l.map((x) => x[0]).join(' ve ')} çalar` : `${l[0][0]} çalar`);
 // Devre seç, butona bas
 function lab(box, S) {
-  let k = Object.keys(S)[0], p = '';
+  let k = Object.keys(S)[0], p = '', ses = store.get('zilses', 1);
   const go = (f) => {
     const C = S[k], bs = C.g.flatMap((g) => g.b.map((b) => b[0]));
     box.innerHTML = `${chips('k', Object.entries(S).map(([a, v]) => [a, v.n]), k)}${fig(bell(C, p))}
       <p style="margin-bottom:6px"><b>${bs.length > 1 ? `${bs.slice(0, -1).join(', ')} ya da ${bs.at(-1)}` : bs[0]} butonuna bas:</b></p>${chips('p', bs.map((b) => [b, b]), p)}
+      <button class="btn ghost block" data-ses>${ses ? 'Sesi kapat' : 'Sesi aç'}</button>
       ${rows([['Butonlar', p ? `${p} basılı` : 'Hiçbiri basılı değil'], ['Sonuç', p ? does(works(C, p)) : 'Akım geçmez', 1]])}<p>${C.x}</p><p class="small muted">R faz, Mp nötr ucudur.</p>`;
-    $$('[data-k]', box).forEach((b) => b.addEventListener('click', () => { k = b.dataset.k; p = ''; go(`[data-k=${k}]`); }));
-    $$('[data-p]', box).forEach((b) => b.addEventListener('click', () => { const v = b.dataset.p; p = p === v ? '' : v; go(`[data-p=${v}]`); }));
+    $$('[data-k]', box).forEach((b) => b.addEventListener('click', () => { k = b.dataset.k; p = ''; zilSus(); go(`[data-k=${k}]`); }));
+    $$('[data-p]', box).forEach((b) => b.addEventListener('click', () => { const v = b.dataset.p; p = p === v ? '' : v; if (p && ses) zilCal(works(S[k], p)); else zilSus(); go(`[data-p=${v}]`); }));
+    $('[data-ses]', box).addEventListener('click', () => { ses = ses ? 0 : 1; store.set('zilses', ses); if (ses && p) zilCal(works(S[k], p)); else zilSus(); go('[data-ses]'); });
     if (f) $(f, box).focus({ preventScroll: true });
   };
   go();
