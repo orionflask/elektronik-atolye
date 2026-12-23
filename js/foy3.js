@@ -30,7 +30,7 @@ const clampFig = (o = {}) => pic(320, 160, `${o.alt ? `<rect x="54" y="100" widt
 // İki parçanın delik arası. u: 1 üst, 2 alt
 const gapFig = (u) => pic(320, 150, `<rect x="40" y="18" width="240" height="38" rx="3" fill="${u === 1 ? STEEL : '#eceff0'}" ${S2}/>${u === 1 ? `<rect x="126" y="18" width="68" height="38" fill="#aab4ba" ${S2}/>` : ''}${hole(82, 37)}${hole(238, 37)}${line('M90 37V92M246 37V92', HOT, 1.8)}${dimH(90, 246, 90)}${t(168, 120, 'Sağ kenardan sağ kenara', 'middle', 15)}${t(160, 142, u === 1 ? 'Üst parça' : 'Alt parça', 'middle', 14)}`, 'İki delik arasının ölçülmesi');
 // Havya altlığı yandan. m: 'ayak' | 'aci'; hav: havya var mı
-const standFig = (o = {}) => pic(320, 176, `<rect x="20" y="136" width="280" height="26" fill="${WOOD}" stroke="#7d5a2b" stroke-width="2"/><rect x="30" y="130" width="120" height="6" fill="#8d979c" ${S2}/>${line('M108 124H58L92 40', EDGE, 12)}${line('M108 124H58L92 40', STEEL, 8)}${o.hav ? `<g transform="rotate(25 92 36)"><path d="M54 33L64 29H150V41H64Z" fill="#c3cbcf" ${S2}/><rect x="150" y="22" width="138" height="26" rx="11" fill="${BL}" stroke="#163f6b" stroke-width="2"/></g>` : ''}${o.m === 'ayak' ? dimH(52, 112, 104) + t(120, 109, 'Ayak', 'start', 15) : ''}${o.m === 'aci' ? line('M98 122A40 40 0 0 0 74 86', HOT, 3) + t(104, 98, 'Açı', 'start', 16) : ''}${o.m === 'parca' ? t(228, 154, 'Ahşap taban', 'middle', 14) + t(160, 124, 'Sac', 'start', 14) + t(104, 64, 'Lama', 'start', 14) : ''}`, 'Havya altlığı yandan');
+const standFig = (o = {}) => pic(320, 176, `<rect x="20" y="136" width="280" height="26" fill="${WOOD}" stroke="#7d5a2b" stroke-width="2"/><rect x="30" y="130" width="120" height="6" fill="#8d979c" ${S2}/>${line('M42 124H92L140 41', EDGE, 12)}${line('M42 124H92L140 41', STEEL, 8)}${o.hav ? `<g transform="rotate(30 140 37)"><path d="M102 33L112 29H190V41H112Z" fill="#c3cbcf" ${S2}/><rect x="190" y="22" width="120" height="26" rx="11" fill="${BL}" stroke="#163f6b" stroke-width="2"/></g>` : ''}${o.m === 'ayak' ? dimH(36, 97, 104) + t(120, 109, 'Ayak', 'start', 15) : ''}${o.m === 'aci' ? line('M136 124A44 44 0 0 0 114 86', HOT, 3) + t(138, 98, 'Açı', 'start', 16) : ''}${o.m === 'parca' ? t(228, 154, 'Ahşap taban', 'middle', 14) + t(160, 124, 'Sac', 'start', 14) + t(146, 64, 'Lama', 'start', 14) : ''}`, 'Havya altlığı yandan');
 const plate = (w, h, a, b, c) => pic(320, 168, `<rect x="${(320 - w) / 2}" y="18" width="${w}" height="${h}" rx="4" fill="${c}" ${S2}/>${dimH((320 - w) / 2, (320 + w) / 2, h + 34)}${t(160, h + 56, a, 'middle', 15)}${b ? dimV(18, 18 + h, (320 - w) / 2 - 18) + t((320 - w) / 2 - 32, 22 + h / 2, b, 'end', 15) : ''}`, 'Parçanın ölçülmesi');
 
 /* ---------- Föyler ---------- */
@@ -42,7 +42,7 @@ export const UYG3 = {
   1: {
     title: 'Metal Kablo Askısı', short: 'İşaretle, del, kes, eğele, bük',
     amac: 'Metal lamadan duvara takılan bir kablo askısı yapmak, ölçülerini kontrol etmek.',
-    malzeme: ['Lama 120 × 20 × 3 mm', '4 mm metal matkap ucu', 'El testeresi', 'Düz eğe', 'Çekiç', 'Çizecek, nokta', 'Gönye, cetvel', 'Kumpas', '28 mm takoz'],
+    malzeme: ['Lama 120 × 20 × 3 mm', 'Matkap, 4 mm metal ucu', 'Mengene', 'El testeresi', 'Düz ve yuvarlak eğe', 'Çekiç', 'Çizecek, nokta', 'Gönye, cetvel', 'Kumpas', '28 mm takoz'],
     warn: KKD, tab: 'Yap', start: 'Yapmaya başla', ver: 2, inputs: [],
     resim: [['Açık hâli', () => askiAcik(), 'Lama 3 mm kalınlığındadır. Bütün ölçüler <b>üst uçtan</b> başlar. Köşeleri 5 mm yarıçapla yuvarlat.'], ['Bitmiş hâli', askiBitmis, 'Yandan görünüş. İki büküm de <b>90°</b>’dir.']],
     rows: (_, g, v = ASKI) => [
@@ -73,7 +73,7 @@ export const UYG3 = {
   2: {
     title: 'Kablo Sıkıştırma Aparatı', short: 'İki parça, dört büküm, M4 cıvata',
     amac: 'Kabloyu iki metal parça arasında tutan aparatı yapıp cıvatayla birleştirmek.',
-    malzeme: ['Lama 140 × 20 × 2 mm', '4 mm metal matkap ucu', 'El testeresi', 'Düz eğe, 120 zımpara', 'Plastik tokmak', '2 M4 cıvata, somun', '7 mm anahtar', 'Kumpas, gönye', '16 mm takoz', '11–12 mm çapında kablo'],
+    malzeme: ['Lama 140 × 20 × 2 mm', 'Matkap, 4,5 mm metal ucu', 'Mengene', 'El testeresi', 'Düz ve yuvarlak eğe, 120 zımpara', 'Çizecek, nokta, çekiç', 'Plastik tokmak', '2 M4 cıvata, somun', '7 mm anahtar', 'Kumpas, gönye', '16 mm takoz', '11–12 mm çapında kablo'],
     warn: KKD, tab: 'Yap', start: 'Yapmaya başla', ver: 2, inputs: [],
     resim: [['Üst parça, açık hâli', () => ustAcik(), 'Lama 2 mm kalınlığındadır. Büküm çizgileri <b>sol uçtan</b> ölçülür.'], ['Alt parça', altParca, 'Bükülmez, düz kalır.'], ['Bitmiş hâli', aparatBitmis, 'Yandan görünüş. Kanal kablonun çapından biraz alçaktır, cıvata sıkılınca kablo <b>kaymaz</b>.']],
     rows: (_, g, v = APARAT) => [
@@ -81,7 +81,7 @@ export const UYG3 = {
       list('İkiye kes', 'Kesme', 'Testere yaklaşık <b>1 mm</b> yer. Önce 77 mm’lik parçayı kes, 60 mm’yi <b>kesilen uçtan</b> yeniden ölç.', aparatKes, ['Kesim çizgilerini gönyeyle çizdim', 'Çizgi mengene çenesine yakın', 'Eldivenim takılı, yavaş kestim', 'Kesilen uçları eğeledim']),
       size('Uzun parça', 'Z', 'Uzun', 'Eğelenmiş parçayı uçtan uca ölç.', () => plate(230, 44, 'Uzun parça', '', STEEL), v.L1, 1.5, 'Testere payı ya da fazla eğeleme olabilir.'),
       size('Kısa parça', 'Z', 'Kısa', 'Öbür parçayı da ölç.', () => plate(172, 44, 'Kısa parça', '', STEEL), v.L2, 1.5, 'Testere payı ya da fazla eğeleme olabilir.'),
-      list('Üst parçayı del', 'Üst delik', 'Bükmeden önce <b>yalnız uzun parçayı</b> 4 mm uçla del.', () => ustAcik({ d: 1 }), DRILL),
+      list('Üst parçayı del', 'Üst delik', 'Bükmeden önce <b>yalnız uzun parçayı</b> 4,5 mm uçla del. M4 cıvata bu delikten rahat geçer.', () => ustAcik({ d: 1 }), DRILL),
       list('Üst parçayı bük', 'Bükme', 'Önce ortadaki iki çizgiyi (30 ve 47) <b>16 mm takozun</b> üstünde bük. Takoz içindeyken mengeneye bağla, 21 ve 56’dan dışa doğru bük. Plastik <b>tokmak</b> kullan.', () => ustAcik({ b: 1 }), ['Dört büküm çizgisini de çizdim', '30 ve 47’yi takozun üstünde büktüm', '21 ve 56’yı dışa doğru büktüm', 'Kanalın yüksekliği yaklaşık 12 mm', 'İki kenar aynı hizada, düz duruyor']),
       size('Kanalın genişliği', 'Z', 'Kanal', 'Kanalı <b>dıştan dışa</b> ölç.', () => clampFig({ m: 'K' }), v.K, 2, 'Orta büküm çizgilerinin arasını kontrol et.'),
       list('Alt parçayı del', 'Alt delik', 'Ölçerek değil, <b>üst parçayı şablon</b> yaparak işaretle.', () => clampFig({ alt: 1 }), ['Üst parçayı alttakinin üstüne koydum', 'Delik yerlerini içinden çizdim', 'Nokta vurdum', 'Eldivensiz, mengenede deldim', 'Çapakları aldım']),
@@ -99,26 +99,26 @@ export const UYG3 = {
     },
     why: 'Testerenin yediği paydan, büküm çizgisinin kaymasından ve köşelerde metalin uzamasından.',
     learn: 'Üst üste gelecek delikler ayrı ayrı ölçülmez. Biri delinir, öbürü ondan işaretlenir.',
-    after: 'Cıvata 4 mm’lik delikten zor geçiyorsa deliği 4,5 mm uçla genişlet.',
+    after: 'Kabloyu hafifçe çek. Kayıyorsa cıvataları biraz daha sık, yalıtkanı ezme.',
   },
   3: {
     title: 'Havya Altlığı', short: 'Ahşap taban, sac altlık, lama tutucu',
     amac: 'Ahşap, sac ve lamayı birleştirip sıcak havyanın güvenle duracağı bir altlık yapmak.',
-    malzeme: ['Ahşap 200 × 100 × 20 mm', 'Sac 80 × 80 × 1 mm', 'Lama 120 × 20 × 3 mm', '4 mm metal matkap ucu', 'El testeresi', 'Teneke makası', 'Eğe, 120 zımpara', '6 sunta vidası, 3,5 × 16', 'Gönye, açıölçer'],
+    malzeme: ['Ahşap 200 × 100 × 20 mm', 'Sac 80 × 80 × 1 mm', 'Lama 120 × 20 × 3 mm', 'Matkap, 4 mm metal ucu', '2,5 mm kılavuz uç', 'Mengene', 'El testeresi, ahşap testeresi', 'Teneke makası', 'Düz, yuvarlak ve üçgen eğe, 120 zımpara', 'Çizecek, nokta, çekiç', '6 sunta vidası, 3,5 × 16', 'Vidaya uygun tornavida', 'Gönye, açıölçer', 'Maske'],
     warn: `${KKD} Ahşap zımparalarken <b class="in">maske tak</b>.`, tab: 'Yap', start: 'Yapmaya başla', ver: 2, inputs: [],
-    resim: [['Ahşap taban', () => tabanFig(), 'Kalınlığı 20 mm.'], ['Sac', sacFig, 'Kalınlığı 1 mm. Dört köşe deliği de kenarlardan <b>8 mm</b> içeridedir.'], ['Lama, açık hâli', () => lamaAcik(), 'Kalınlığı 3 mm. Ölçüler <b>delikli uçtan</b> başlar. V yuva 12 mm derindir, ağzı 16 mm’dir.'], ['Yerleşim, üstten', () => tabanFig({ s: 1, l: 1 }), 'Sac, tabanın sol kenarından, üstten ve alttan <b>10 mm</b> içeridedir. Lamanın ayağı sacın ortasındadır, delikli ucu sağa bakar.'], ['Bitmiş hâli', altlikBitmis, 'Yandan görünüş. Havya V yuvaya oturur, sapı tabana yaslanır. Ölçüler 30–40 W kalem havya içindir.']],
+    resim: [['Ahşap taban', () => tabanFig(), 'Kalınlığı 20 mm.'], ['Sac', sacFig, 'Kalınlığı 1 mm. Dört köşe deliği de kenarlardan <b>8 mm</b> içeridedir.'], ['Lama, açık hâli', () => lamaAcik(), 'Kalınlığı 3 mm. Ölçüler <b>delikli uçtan</b> başlar. V yuva 12 mm derindir, ağzı 16 mm’dir.'], ['Yerleşim, üstten', () => tabanFig({ s: 1, l: 1 }), 'Sac, tabanın sol kenarından, üstten ve alttan <b>10 mm</b> içeridedir. Lamanın ayağı sol kenardan <b>15 mm</b> içeridedir. Delikli ucu sola bakar, lama <b>sağa</b> doğru yatar.'], ['Bitmiş hâli', altlikBitmis, 'Yandan görünüş. Havya V yuvaya oturur, sapı tabana yaslanır. Ölçüler 30–40 W kalem havya içindir.']],
     rows: (_, g, v = ALTLIK) => [
       list('Hazırlan', 'Hazırlık', 'Üç parça yapıp birleştireceksin.', () => standFig({ m: 'parca' }), ['Gözlüğüm ve önlüğüm takılı', 'Üç malzemeyi de ölçtüm', 'Vidalar tabanı delip geçmeyecek boyda', 'Ölçülü resmi inceledim']),
-      list('Tabanı kes', 'Taban', 'Ahşap için <b>iri dişli</b> testere kullan.', () => tabanFig(), ['Kesim çizgisini gönyeyle çizdim', 'Parçayı sıkıca bağladım', 'Kestim, köşeleri yuvarlattım', 'Damar yönünde zımparaladım']),
+      list('Tabanı kes', 'Taban', 'Ahşap için <b>iri dişli</b> ahşap testeresi kullan.', () => tabanFig(), ['Kesim çizgisini gönyeyle çizdim', 'Parçayı sıkıca bağladım', 'Kestim, köşeleri yuvarlattım', 'Damar yönünde zımparaladım']),
       size('Tabanın boyu', 'Z', 'Boy', 'Uzun kenarı ölç.', () => plate(210, 86, 'Boy', 'En', WOOD), v.H, 2, 'Yeniden ölç. Kısa kaldıysa altlık yine kullanılır, farkı not et.'),
       size('Tabanın eni', 'Z', 'En', 'Kısa kenarı ölç.', () => plate(210, 86, 'Boy', 'En', WOOD), v.W, 2, 'Yeniden ölç. Sac bu ene sığıyor mu?'),
       list('Sacı kes', 'Kesme', 'Sacı teneke makasıyla kes. Kenarı <b>bıçak gibi</b> keskindir.', sacFig, ['Eldivenim takılı', 'Çizginin dışından kestim', 'Köşeleri eğeyle yuvarlattım', 'Kenarların çapağını aldım']),
       size('Sacın kenarı', 'Z', 'Sac', 'Bir kenarını ölç.', () => plate(104, 92, 'Kenar', '', STEEL), v.S, 1.5, 'Öbür kenarı da ölç, sac kare mi?'),
-      list('Sacı ve lamayı del', 'Delme', 'Önce lamayı del. Lamayı sacın ortasına koyup iki deliği de saca çiz, sonra sacı del. Sacı alttan <b>tahtayla destekle</b>, ince sac uca takılıp döner.', () => lamaAcik({ d: 1 }), ['Lamada 10 ve 28 mm’ye nokta vurdum', 'Sacın köşelerinde 8 mm içeriye nokta vurdum', 'Lamanın deliklerini saca çizdim', ...DRILL.slice(1)]),
+      list('Sacı ve lamayı del', 'Delme', 'Önce lamayı del. Lamanın delikli ucunu sacın sol kenarından <b>5 mm</b> içeriye, üst ve alt kenarın tam ortasına koy. İki deliği de saca çiz, sonra sacı del. Sacı alttan <b>tahtayla destekle</b>, ince sac uca takılıp döner.', () => lamaAcik({ d: 1 }), ['Lamada 10 ve 28 mm’ye nokta vurdum', 'Sacın köşelerinde 8 mm içeriye nokta vurdum', 'Lamanın deliklerini saca çizdim', ...DRILL.slice(1)]),
       list('Havya yuvasını aç', 'Yuva', 'Lamanın ucuna <b>V</b> biçiminde yuva kes. Havya buraya oturacak.', () => lamaAcik({ v: 1 }), ['V’yi çizdim: ağzı 16, derinliği 12 mm', 'Testereyle iki yandan kestim', 'Dibini üçgen eğeyle düzelttim']),
-      list('Lamayı bük', 'Bükme', 'Delikli ucu ayak olacak. Önce 90°’ye kadar bük. Sonra iki ucu mengenenin ağzına al, <b>60°</b> olana kadar yavaşça sık.', () => lamaAcik({ b: 1 }), ['Büküm çizgisini 40 mm’ye çizdim', 'Çeneye yakın yerden vurdum, 90° oldu', 'Mengeneyle sıkıp 60°’ye getirdim']),
+      list('Lamayı bük', 'Bükme', 'Delikli ucu ayak olacak, onu mengeneye bağla. Dik duran ucu <b>60°</b> yatana kadar küçük küçük vur. 90°’ye kadar bükme: lama ayağın <b>dışına</b> doğru yatmalı, vidaların üstü açık kalmalı.', () => lamaAcik({ b: 1 }), ['Büküm çizgisini 40 mm’ye çizdim', 'Çizgi çenenin üst kenarında', 'Çeneye yakın yerden vurdum, 60° yatırdım', 'Vida deliklerinin üstü açık']),
       size('Ayağın boyu', 'Z', 'Ayak', 'Delikli ucu <b>dıştan</b> ölç.', () => standFig({ m: 'ayak' }), v.F, 2, 'Büküm çizgisi çenenin kenarında mıydı?'),
-      size('Lamanın açısı', 'Q', 'Açı', 'Açıölçeri ayakla lamanın <b>arasına</b> koy.', () => standFig({ m: 'aci' }), v.q, 5, 'Mengenede küçük vuruşlarla düzelt. Açıp yeniden bükme.'),
+      size('Lamanın açısı', 'Q', 'Açı', 'Ayağı masaya düz koy. Açıölçerle <b>masa ile lama</b> arasını ölç.', () => standFig({ m: 'aci' }), v.q, 5, 'Mengenede küçük vuruşlarla düzelt. Açıp yeniden bükme.'),
       list('Birleştir', 'Montaj', 'Önce sacı köşelerinden, sonra tutucuyu ayağından vidala.', () => tabanFig({ s: 1, l: 1 }), ['Sacı kenarlardan 10 mm içeri koydum', 'Vida yerlerini sacın deliklerinden çizdim', 'Vidadan ince kılavuz delik açtım', 'Vidaları dik sıktım', 'Vida ucu tabanın altından çıkmadı']),
       list('Soğuk havyayla dene', 'Deneme', 'Havyanın fişi <b>takılı değilken</b> yerine koy.', () => standFig({ hav: 1 }), ['Havya V yuvada duruyor, kaymıyor', 'Ucu ahşaba değmiyor', 'Altlık devrilmiyor', 'Kablosu sıcak uca değmiyor']),
       see('Açı küçük olsaydı', 'Yorum', 'Lama daha yatık bükülseydi ne olurdu?', () => standFig({ hav: 1 }), ['Altlık hafiflerdi', 'Sıcak uç tabana yaklaşırdı', 'Hiçbir şey değişmezdi'], 'Lama yattıkça V yuva alçalır. Sıcak uç ahşaba yaklaşır, yanık tehlikesi artar.', 2),

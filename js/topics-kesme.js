@@ -32,9 +32,9 @@ const bar = `<rect x="46" y="42" width="260" height="26" rx="2" fill="#dfe4e7" $
 const viseTop = (x) => `<rect x="60" y="34" width="200" height="34" fill="${VISE}" stroke="${VD}" stroke-width="2"/><rect x="60" y="92" width="200" height="30" fill="${VISE}" stroke="${VD}" stroke-width="2"/><rect x="146" y="122" width="28" height="26" fill="#8d979c" ${S2}/>${line('M112 150H208', '#8d979c', 8)}${x}`;
 const HOLD = {
   dog: ['Doğru', 'Parça <b>ortada</b>, kesim çizgisi çeneye <b>yakın</b>.', 'Parça titremez, kesim düz çıkar.', () => pic(320, 172, `${bar}${viseBody}${dash('M220 30V84', HOT)}${ok(252, 100)}${t(222, 22, 'Kesim', 'middle', 13)}`, 'Kesim çizgisi mengenenin yanında')],
-  uza: ['Uzak', 'Kesim çizgisi çeneden <b>uzakta</b>.', 'Parça yaylanır, ses çıkarır. Lama kırılabilir. Parçayı çeneye doğru çek.', () => pic(320, 172, `${bar}${viseBody}${dash('M290 30V84', HOT)}${line('M262 80Q268 88 276 80M262 92Q268 100 276 92', OR, 3)}${no(246, 108)}`, 'Kesim çizgisi mengeneden uzak')],
+  uza: ['Uzak', 'Kesim çizgisi çeneden <b>uzakta</b>.', 'Parça yaylanır, ses çıkarır. Testere laması kırılabilir. Parçayı çeneye doğru çek.', () => pic(320, 172, `${bar}${viseBody}${dash('M290 30V84', HOT)}${line('M262 80Q268 88 276 80M262 92Q268 100 276 92', OR, 3)}${no(246, 108)}`, 'Kesim çizgisi mengeneden uzak')],
   tek: ['Tek yan', 'Parça çenenin bir yanında kalıyorsa öbür yana aynı kalınlıkta <b>takoz</b> koy.', 'Takoz yoksa çene çarpılır, parça kayar.', () => pic(320, 166, viseTop(`<rect x="66" y="68" width="44" height="24" fill="#dfe4e7" ${S2}/><rect x="210" y="68" width="44" height="24" fill="${WOOD}" ${S2}/>${t(88, 24, 'Parça', 'middle', 14)}${t(232, 24, 'Takoz', 'middle', 14)}`), 'Mengenenin iki yanında parça ve takoz')],
-  cek: ['Çekiç', 'Mengene koluna <b>çekiçle vurulmaz</b>.', 'Vidası bozulur. Mengene yalnız el kuvvetiyle sıkılır.', () => pic(320, 172, `${bar}${viseBody}<g transform="rotate(-24 226 92)"><rect x="202" y="82" width="22" height="32" rx="3" fill="${DARK}"/><rect x="224" y="93" width="72" height="10" rx="4" fill="${WOOD}" ${S2}/></g>${no(266, 136)}`, 'Mengene koluna çekiçle vurulması yanlış')],
+  cek: ['Çekiç', 'Mengene koluna <b>çekiçle vurulmaz</b>.', 'Vidası bozulur. Mengene yalnız el kuvvetiyle sıkılır.', () => pic(320, 172, `${bar}${viseBody}<g transform="translate(-25 -20) rotate(-24 226 92)"><rect x="202" y="82" width="22" height="32" rx="3" fill="${DARK}"/><rect x="224" y="93" width="72" height="10" rx="4" fill="${WOOD}" ${S2}/></g>${no(266, 136)}`, 'Mengene koluna çekiçle vurulması yanlış')],
 };
 // El testeresi yandan. y: lamanın yüksekliği, d: diş yönü (1 ileri)
 const saw = (y, d = 1, x = 0) => {
@@ -47,10 +47,10 @@ const saw = (y, d = 1, x = 0) => {
 const cutFig = (c, o = {}) => pic(320, 184, `<rect x="136" y="72" width="58" height="72" fill="#c3cbcf" ${S2}/>${c ? `<rect x="136" y="72" width="58" height="${c}" fill="#f3efe4"/>` : ''}<path d="M84 124H134V184H84Z" fill="${VISE}" stroke="${VD}" stroke-width="2"/><path d="M196 124H246V184H196Z" fill="${VISE}" stroke="${VD}" stroke-width="2"/>${saw(60 + c, 1, o.x || 0)}${o.ar || ''}`, 'El testeresiyle kesme');
 const right = (y, c = GR, w = 5) => line(`M190 ${y}H262M250 ${y - 9}L263 ${y}L250 ${y + 9}`, c, w), left = (y, c = '#7b868c', w = 3) => line(`M130 ${y}H66M76 ${y - 7}L65 ${y}L76 ${y + 7}`, c, w);
 const CUT = [
-  ['Lamayı seç', 'Metale <b>ince</b>, plastiğe <b>kalın</b> dişli lama tak.', 'İnce parçada en az iki diş aynı anda değmeli. Yoksa diş takılır, kırılır.', () => pic(320, 150, `${[[24, 6, 'Metal: ince diş'], [94, 16, 'Plastik: kalın diş']].map(([y, w, s]) => { const n = Math.floor(280 / w); let z = `M20 ${y + 16}`; for (let i = 0; i < n; i++) z += `l${w} ${w * 0.8}v${-w * 0.8}`; return `<rect x="20" y="${y}" width="280" height="16" fill="#e6ebee" ${S2}/><path d="${z}Z" fill="#59646b"/>${t(160, y - 7, s, 'middle', 15)}`; }).join('')}`, 'İnce ve kalın dişli lama')],
-  ['Dişler ileri', 'Lamayı dişleri <b>ileri</b>, saptan öteye bakacak şekilde tak.', 'Lama gergin olsun. Gevşek lama eğri keser, çok sıkı lama kopar.', () => pic(320, 120, `${saw(64)}${right(100)}${t(120, 106, 'Dişler', 'middle', 15)}`, 'Dişleri ileri bakan testere')],
+  ['Testere lamasını seç', 'İnce sac, boru ve kablo kanalına <b>ince</b> dişli, kalın ve yumuşak parçaya <b>kalın</b> dişli lama tak.', 'İnce parçada en az iki diş aynı anda değmeli. Yoksa diş takılır, kırılır.', () => pic(320, 150, `${[[24, 6, 'İnce parça: ince diş'], [94, 16, 'Kalın, yumuşak parça: kalın diş']].map(([y, w, s]) => { const n = Math.floor(280 / w); let z = `M20 ${y + 16}`; for (let i = 0; i < n; i++) z += `l${w} ${w * 0.8}v${-w * 0.8}`; return `<rect x="20" y="${y}" width="280" height="16" fill="#e6ebee" ${S2}/><path d="${z}Z" fill="#59646b"/>${t(160, y - 7, s, 'middle', 15)}`; }).join('')}`, 'İnce ve kalın dişli lama')],
+  ['Dişler ileri', 'Testere lamasını dişleri <b>ileri</b>, saptan öteye bakacak şekilde tak.', 'Testere laması gergin olsun. Gevşekse eğri keser, çok sıkıysa kopar.', () => pic(320, 120, `${saw(64)}${right(100)}${t(120, 106, 'Dişler', 'middle', 15)}`, 'Dişleri ileri bakan testere')],
   ['Hafif başla', 'Çizginin <b>hemen dışından</b> kes. İlk hareketler hafif olsun.', 'Çizginin üstünden kesersen parça kısa kalır. Kalan payı eğe alır.', () => cutFig(6)],
-  ['İleri bastır', '<b>İleri</b> iterken bastır, geri çekerken bırak.', 'Lamanın bütün boyunu kullan. Dişler yalnız ileri giderken keser.', () => cutFig(22, { ar: right(22) + left(22) })],
+  ['İleri bastır', '<b>İleri</b> iterken bastır, geri çekerken bırak.', 'Testere lamasının bütün boyunu kullan. Dişler yalnız ileri giderken keser.', () => cutFig(22, { ar: right(22) + left(22) })],
   ['Sonunda yavaşla', 'Parça kopmaya yaklaşınca <b>az bastır, yavaşla</b>.', 'Birden koparsa elin parçaya çarpar. Kopacak parçayı altından destekle.', () => cutFig(44)],
 ];
 // Bir lamadan iki parça: testere payı 1 mm
@@ -62,9 +62,9 @@ const cNext = deckOf(() => [
   ...[0, 1, 2].map(() => () => { const r = cEx(), y = r.s >= cNeed(r); return [`${r.s} mm’lik lamadan ${r.a} mm ve ${r.b} mm iki parça çıkar mı? Testere payı 1 mm.`, y ? 'Evet' : 'Hayır', [y ? 'Hayır' : 'Evet'], `${r.a} + ${r.b} + 1 = ${cNeed(r)} mm gerekir.`, cFig(r)]; }),
   ...Object.keys(MARK).map((k) => () => [`${MARK[k][0]} parça neyle işaretlenir?`, MARK[k][1], Object.keys(MARK).filter((x) => x !== k).map((x) => MARK[x][1]), plain(MARK[k][3])]),
   () => ['Testere lamasının dişleri nereye bakar?', 'İleri', ['Sapa doğru', 'Yukarı', 'Fark etmez'], 'Dişler ileri iterken keser.'],
-  () => ['Metal rayı kesmek için hangi lama seçilir?', 'İnce dişli', ['Kalın dişli', 'Dişsiz'], 'Kalın diş ince metale takılır.'],
+  () => ['Metal rayı kesmek için hangi testere laması seçilir?', 'İnce dişli', ['Kalın dişli', 'Dişsiz'], 'Kalın diş ince metale takılır.'],
   () => ['Testere hangi yönde bastırılır?', 'İleri iterken', ['Geri çekerken', 'İki yönde de'], 'Geri çekerken bastırmak dişleri köreltir.'],
-  () => ['Bu bağlamada yanlış olan nedir?', 'Kesim çizgisi çeneden uzak', ['Parça çok kısa', 'Mengene açık', 'Lama ters'], 'Parça yaylanır, titrer.', HOLD.uza[3]()],
+  () => ['Bu bağlamada yanlış olan nedir?', 'Kesim çizgisi çeneden uzak', ['Parça çok kısa', 'Mengene açık', 'Testere ters'], 'Parça yaylanır, titrer.', HOLD.uza[3]()],
   () => ['Mengene nasıl sıkılır?', 'El kuvvetiyle', ['Çekiçle vurarak', 'Boru takıp uzatarak', 'Ayakla'], 'Aşırı kuvvet mengeneyi bozar.'],
   () => ['Kesim, çizginin neresinden yapılır?', 'Hemen dışından', ['Tam üstünden', 'Hemen içinden'], 'Kalan pay eğeyle alınır, parça kısa kalmaz.'],
   () => ['Kesme bitmek üzere. Ne yaparsın?', 'Yavaşlar, az bastırırım', ['Hızlanırım', 'Daha çok bastırırım', 'Elimle kırarım'], 'Birden kopan parça eli yaralar.', cutFig(44)],
@@ -77,7 +77,7 @@ export const CUT_TOPIC = {
     $('#ksisa', el).insertAdjacentHTML('afterend', '<div class="note"><b>Sıra</b>Ölç, işaretle, <b class="in">yeniden ölç</b>, sonra kes. Kesilen parça geri uzamaz.</div><p class="small"><a href="#/konu/metre?birim=tee9-2">Metre ile Ölçme ›</a> &nbsp; <a href="#/konu/kumpas?birim=tee9-2">Kumpas ›</a></p>');
     choose($('#ksbag', el), [['k', Object.entries(HOLD).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}${fig(HOLD[k][3]())}<p>${HOLD[k][1]}</p><div class="note"><b>Neden?</b><span>${HOLD[k][2]}</span></div>`);
     steps($('#kskes', el), CUT, (i) => CUT[i][3]());
-    $('#kskes', el).insertAdjacentHTML('afterend', '<div class="warn"><b>Güvenlik</b>Gözlüğünü tak. Kesilen kenar <b class="in">keskindir</b>: parçayı eldivenle tut, çıplak elle silme.</div>');
+    $('#kskes', el).insertAdjacentHTML('afterend', '<div class="warn"><b>Güvenlik</b>Gözlüğünü tak. Kesilen kenar <b class="in">keskindir</b>: parçayı eldivenle tut, çıplak elle silme.</div><h3>Başka ne ile kesilir?</h3>' + rows([['Teneke makası', 'İnce sac. Çizginin dışından kes, eldiven tak'], ['Ahşap testeresi', 'Ahşap, sunta. Dişleri iridir']]));
     example($('#ksorn', el), { s: 140, a: 80, b: 60 }, cEx, (r, o) => `<p><b>${r.s} mm</b>’lik lamadan <b>${r.a} mm</b> ve <b>${r.b} mm</b> iki parça çıkar mı?</p>${fig(cFig(r, o))}${o ? cSay(r) : ''}`);
     mountMcq($('#kssoru', el), cNext); mountTabs(el);
   },
@@ -140,7 +140,7 @@ export const DRILL_TOPIC = {
   html: tabs([['uc', 'Uçlar'], ['del', 'Del'], ['teh', 'Tehlike'], ['orn', 'Örnek'], ['soru', 'Alıştırma']], 'dl'),
   mount: (el) => {
     choose($('#dluc', el), [['k', Object.entries(BIT).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}${fig(bitFig(k))}${rows([['Nerede', BIT[k][1]], ['Hız', BIT[k][2]]])}<p>${BIT[k][3]}</p>`);
-    $('#dluc', el).insertAdjacentHTML('afterend', `<h3>Hangi matkap?</h3>${rows([['El matkabı', 'Duvar, yerinde iş'], ['Masa matkabı', 'Küçük parça'], ['Sütunlu matkap', 'Büyük parça, geniş delik']])}`);
+    $('#dluc', el).insertAdjacentHTML('afterend', `<h3>Hangi matkap?</h3>${rows([['El matkabı', 'Duvar, yerinde iş'], ['Masa matkabı', 'Küçük parça'], ['Sütunlu matkap', 'Büyük parça, geniş delik']])}<div class="note"><b>Devir</b>Kalın uç <b class="in">yavaş</b>, ince uç <b class="in">hızlı</b> döner. Büyük deliği önce ince uçla aç, sonra genişlet. Çeliği delerken uca kesme yağı damlat: uç ısınıp körelmez.</div>`);
     steps($('#dldel', el), DRILL, (i) => DRILL[i][3]());
     choose($('#dlteh', el), [['k', Object.entries(DANGER).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}${fig(DANGER[k][2]())}<p>${DANGER[k][1]}</p>`);
     example($('#dlorn', el), { w: 'Çelik lamadan <b>M4</b> cıvata geçecek.', k: 'met', d: '4,5', e: 'Cıvata rahat geçsin diye delik 4 mm’den biraz geniş olur.' }, jEx, (r, o) => `<p>${r.w}</p><p>Hangi uç, kaç mm?</p>${o ? `${fig(bitFig(r.k))}${rows([['Uç', bitName(r.k)], ['Çap', `${r.d} mm`, 1]])}<p>${r.e}</p>` : ''}`);

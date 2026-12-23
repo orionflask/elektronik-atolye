@@ -39,7 +39,7 @@ const SAND_DO = [
   ['Temizle, kontrol et', 'Tozu <b>fırçayla</b> al, ışığa tutup bak.', 'Üfleme, toz göze ve ciğere kaçar.', () => sandFig(ok(160, 50), 0)],
 ];
 // Tezgâh taşı yandan. g: dayama açıklığı, o: { parca, kirik, siper, don }
-const grind = (o = {}) => { const g = o.g ?? 5, rx = 154 + g; return pic(320, 190, `<path d="M60 186V150Q60 132 78 132H132V186Z" fill="${VD}"/><rect x="36" y="180" width="200" height="8" rx="3" fill="${VD}"/><circle cx="96" cy="92" r="58" fill="#b9b3a5" stroke="#7b766a" stroke-width="3"/><circle cx="96" cy="92" r="16" fill="#8d979c" ${S2}/><path d="M96 92V22A70 70 0 1 0 136 150L130 140A58 58 0 1 1 96 34Z" fill="${VISE}" stroke="${VD}" stroke-width="2"/>${o.kirik ? line('M104 40L112 58L102 66L114 78', HOT, 4) : ''}${o.siper === 0 ? '' : `<path d="M112 22L176 44L172 52L110 32Z" fill="#a9d4ea" stroke="#5c93ad" stroke-width="2"/>`}<path d="M${rx} 98H${rx + 62}V108H${rx + 22}V186H${rx + 10}V108H${rx}Z" fill="#8d979c" ${S2}/>${o.parca ? `<rect x="${rx - g + 1}" y="84" width="104" height="13" fill="#dfe4e7" ${S2}/>${line('M154 100l-5 16M150 100l-10 12M158 102l-1 16', OR, 3)}` : ''}${o.don ? line('M58 92A38 38 0 0 1 134 88M127 78L134 89L144 81', BL, 4) : ''}${o.x || ''}`, 'Tezgâh taşlama makinesi'); };
+const grind = (o = {}) => { const g = o.g ?? 5, rx = 154 + g; return pic(320, 190, `<path d="M60 186V150Q60 132 78 132H132V186Z" fill="${VD}"/><rect x="36" y="180" width="200" height="8" rx="3" fill="${VD}"/><circle cx="96" cy="92" r="58" fill="#b9b3a5" stroke="#7b766a" stroke-width="3"/><circle cx="96" cy="92" r="16" fill="#8d979c" ${S2}/><path d="M96 22A70 70 0 1 0 136 150L130 140A58 58 0 1 1 96 34Z" fill="${VISE}" stroke="${VD}" stroke-width="2"/>${o.kirik ? line('M104 40L112 58L102 66L114 78', HOT, 4) : ''}${o.siper === 0 ? '' : `<path d="M92 21H118V33H92Z" fill="${VD}"/><path d="M112 22L176 44L172 52L110 32Z" fill="#a9d4ea" stroke="#5c93ad" stroke-width="2"/>`}<path d="M${rx} 98H${rx + 62}V108H${rx + 22}V186H${rx + 10}V108H${rx}Z" fill="#8d979c" ${S2}/>${o.parca ? `<rect x="${rx - g + 1}" y="84" width="104" height="13" fill="#dfe4e7" ${S2}/>${line('M154 100l-5 16M150 100l-10 12M158 102l-1 16', OR, 3)}` : ''}${o.don ? line('M58 92A38 38 0 0 1 134 88M127 78L134 89L144 81', BL, 4) : ''}${o.x || ''}`, 'Tezgâh taşlama makinesi'); };
 const GRIND = [
   ['Hazırlan', '<b>Gözlüğünü</b> tak. Siperlik ve kapak yerinde olsun.', 'Eldiven takma, kolunu ilikle, saçını topla. Dönen taşa dolanır.', () => grind()],
   ['Taşa bak', 'Taşta <b>çatlak, kırık</b> var mı?', 'Çatlak taş dönerken parçalanır. Fişi takılı makinede taşa dokunma, öğretmenine söyle.', () => grind({ kirik: 1, x: no(214, 60, 12) })],
@@ -52,10 +52,10 @@ const JOBS = [
   ['Ahşap tabanın kesilen kenarı çok pürüzlü.', ['80', '120', '180'], 'Önce pürüz gider, sonra çizikler incelir.'],
   ['Paslı bir demir lama boyanacak.', ['60', '120', '180'], 'Pas kalın taneyle sökülür, boya düzgün yüzeye tutunur.'],
   ['Sacın eğelenen kenarında hafif çizik kalmış.', ['120', '180'], 'Eğe işin çoğunu yapmış. Orta numara yeter.'],
-  ['Ahşap kutunun eski boyası sökülecek, yeniden verniklenecek.', ['40', '80', '120', '220'], 'Vernik her çiziği gösterir, 220’ye kadar çık.'],
+  ['Ahşap kutunun eski boyası sökülecek, yeniden verniklenecek.', ['40', '80', '120', '180', '220'], 'Vernik her çiziği gösterir, 220’ye kadar çık.'],
   ['Yüzey düzgün, verniğe hazır olsun isteniyor.', ['180', '220'], 'Kalın numara düzgün yüzeyi bozar.'],
 ];
-const seqFig = (a) => { const w = 60, gap = (296 - a.length * w) / Math.max(a.length - 1, 1), G = a.length < 3 ? 60 : gap, x0 = (320 - (a.length * w + (a.length - 1) * G)) / 2; return pic(320, 92, a.map((n, i) => { const x = x0 + i * (w + G); return `<rect x="${x}" y="20" width="${w}" height="52" rx="4" fill="${SAND}" stroke="#7c4321" stroke-width="2"/>${t(x + w / 2, 53, n, 'middle', 22).replace(/fill="[^"]*"/, 'fill="#fff"')}${i ? line(`M${x - G + 4} 46H${x - 5}M${x - 11} 40L${x - 4} 46L${x - 11} 52`, DARK, 3) : ''}`; }).join(''), `Zımpara sırası ${a.join(', ')}`); };
+const seqFig = (a) => { const w = a.length > 4 ? 42 : 60, gap = (296 - a.length * w) / Math.max(a.length - 1, 1), G = a.length < 3 ? 60 : gap, x0 = (320 - (a.length * w + (a.length - 1) * G)) / 2; return pic(320, 92, a.map((n, i) => { const x = x0 + i * (w + G); return `<rect x="${x}" y="20" width="${w}" height="52" rx="4" fill="${SAND}" stroke="#7c4321" stroke-width="2"/>${t(x + w / 2, w < 60 ? 52 : 53, n, 'middle', w < 60 ? 17 : 22).replace(/fill="[^"]*"/, 'fill="#fff"')}${i ? line(`M${x - G + 4} 46H${x - 5}M${x - 11} 40L${x - 4} 46L${x - 11} 52`, DARK, 3) : ''}`; }).join(''), `Zımpara sırası ${a.join(', ')}`); };
 const zNext = deckOf(() => [
   ...JOBS.slice(0, 4).map(([w, a]) => () => [`${w} Hangi numarayla başlanır?`, a[0], shuffle(['40', '60', '80', '120', '220', '320'].filter((x) => Math.abs(Math.log(x / a[0])) > 0.6)).slice(0, 3), `Sıra: ${a.join(', ')}.`]),
   () => { const [x, y] = shuffle(['40', '60', '80', '120', '180', '240']).slice(0, 2).sort((p, q) => p - q); return [`${x} ve ${y} numara zımparadan hangisi daha kalın çizer?`, `${x}`, [`${y}`, 'İkisi aynı'], 'Numara küçüldükçe tane büyür.']; },
@@ -75,14 +75,14 @@ export const SAND_TOPIC = {
     $('#ztnum', el).insertAdjacentHTML('afterend', `<div class="note"><b>Kural</b>Numara <b class="in">küçüldükçe</b> zımpara kalınlaşır.</div><h3>Hangi tür?</h3>${rows([['Kâğıt', 'Ahşap, genel iş'], ['Bez', 'Kıvrımlı yüzey'], ['Su zımparası', 'Islatılır, az çizer'], ['Disk', 'Makineye takılır']])}`);
     steps($('#ztzim', el), SAND_DO, (i) => SAND_DO[i][3]());
     steps($('#zttas', el), GRIND, (i) => GRIND[i][3]());
-    $('#zttas', el).insertAdjacentHTML('afterend', '<div class="warn"><b>Yalnız öğretmeninle</b>Taş çok hızlı döner. Taşlama makinesini <b class="in">tek başına</b> çalıştırma.</div>');
+    $('#zttas', el).insertAdjacentHTML('afterend', '<div class="warn"><b>Yalnız öğretmeninle</b>Taş çok hızlı döner. Taşlama makinesini <b class="in">tek başına</b> çalıştırma. Alüminyum gibi yumuşak metali bu taşta taşlama, taşın gözeneklerini doldurur.</div>');
     example($('#ztorn', el), { j: JOBS[0] }, () => ({ j: pick(JOBS) }), (r, o) => `<p>${r.j[0]}</p><p>Hangi numaralar, hangi sırayla?</p>${o ? `${fig(seqFig(r.j[1]))}<p>${r.j[2]}</p>` : ''}`);
     mountMcq($('#ztsoru', el), zNext); mountTabs(el);
   },
 };
 
 /* ===================== Bükme ===================== */
-const hammer = (x, y, a = 0, c = OR) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-14" y="-40" width="28" height="44" rx="5" fill="${c}" stroke="#8a4f17" stroke-width="2"/><rect x="14" y="-24" width="84" height="10" rx="4" fill="${WOOD}" stroke="#7d5a2b" stroke-width="2"/></g>`;
+const hammer = (x, y, a = 0, c = DARK) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-14" y="-40" width="28" height="44" rx="5" fill="${c}" stroke="#8a4f17" stroke-width="2"/><rect x="14" y="-24" width="84" height="10" rx="4" fill="${WOOD}" stroke="#7d5a2b" stroke-width="2"/></g>`;
 // Mengene kesiti: parça dik bağlı, a: büküm açısı, l: üstte kalan boy, r: iç yarıçap gösterimi
 const bend = (a, o = {}) => { const l = o.l || 60; return pic(320, 186, `<path d="M84 94H148V176H84Z" fill="${VISE}" stroke="${VD}" stroke-width="2"/><path d="M158 94H222V176H158Z" fill="${VISE}" stroke="${VD}" stroke-width="2"/>${o.gap ? `<path d="M148 ${94 - o.gap}H158V170H148Z" fill="${STEEL}" ${S2}/>` : `<rect x="148" y="94" width="10" height="66" fill="${STEEL}" ${S2}/>`}<g transform="rotate(${a} 158 ${94 - (o.gap || 0)})"><rect x="148" y="${94 - (o.gap || 0) - l}" width="10" height="${l}" fill="${STEEL}" ${S2}/></g>${o.mark ? line('M138 94H168', HOT, 4) : ''}${o.x || ''}`, 'Mengenede bükülen lama'); };
 const BDO = [
@@ -105,13 +105,14 @@ const BERR = {
   cat: ['Çatlama', 'Sert ya da kalın parça <b>keskin köşeye</b> bükülmüş, dışı çatlamış. Köşe biraz yuvarlak olmalı.', () => pic(320, 160, `<path d="M96 20H118V112H240V134H96Z" fill="${STEEL}" ${S2}/>${line('M96 134L104 124L100 118L112 110M92 120L104 116M108 138L108 126', HOT, 3.5)}${t(60, 150, 'Çatlak', 'middle', 15)}${no(276, 60)}`, 'Dış köşesi çatlamış parça')],
   tek: ['Tekrar bükme', 'Parça aynı yerden <b>açılıp yeniden</b> bükülmüş. Metal yorulur, koparak kırılır. Yanlış olduysa yeni parça hazırla.', () => bend(-38, { x: `${line('M112 40Q154 4 204 42M194 34L205 43L208 29M122 30L111 41L108 27', HOT, 4)}${no(262, 70)}` })],
 };
-// L parça: dış ölçüler a, b; kalınlık s. Kesme boyu ≈ iç ölçülerin toplamı
-const lEx = () => ({ a: pick([25, 30, 35, 40, 50, 60]), b: pick([20, 25, 30, 40]), s: pick([1, 2, 3]) });
-const lLen = (r) => r.a - r.s + r.b - r.s;
+// L parça: dış ölçüler a, b; kalınlık s. Kesme boyu ≈ iç ölçüler + her köşe için kalınlığın yarısı
+const tr = (x) => `${x}`.replace('.', ',');
+const lEx = () => ({ a: pick([25, 30, 35, 40, 50, 60]), b: pick([20, 25, 30, 40]), s: pick([2, 3, 4]) });
+const lLen = (r) => r.a - r.s + r.b - r.s + r.s / 2;
 const lFig = (r, o) => { const k = 2.6, w = r.a * k, h = r.b * k, s = Math.max(r.s * k, 5), x = (320 - w) / 2 + 12, y = 24; return pic(320, h + 66, `<path d="M${x} ${y}h${s}v${h - s}h${w - s}v${s}h${-w}Z" fill="${STEEL}" ${S2}/>${line(`M${x} ${y + h + 14}h${w}m0 -5v10M${x} ${y + h + 9}v10M${x - 14} ${y}v${h}m-5 0h10M${x - 19} ${y}h10`, HOT, 2.5)}${t(x + w / 2, y + h + 32, r.a, 'middle', 16)}${t(x - 34, y + h / 2 + 5, r.b, 'middle', 16)}${o ? `${line(`M${x + s} ${y + h - s - 9}h${w - s}m0 -4v8M${x + s + 9} ${y}v${h - s}m-4 0h8`, GR, 2.5)}${t(x + s + (w - s) / 2 + 8, y + h - s - 16, r.a - r.s, 'middle', 15)}${t(x + s + 28, y + (h - s) / 2 - 2, r.b - r.s, 'middle', 15)}` : ''}`, 'L biçimli parça ve dış ölçüleri'); };
-const lSay = (r) => rows([['Kalınlık', `${r.s} mm`], ['Yatay iç', `${r.a} − ${r.s} = ${r.a - r.s}`], ['Dikey iç', `${r.b} − ${r.s} = ${r.b - r.s}`], ['Kesme boyu', `≈ ${lLen(r)} mm`, 1]]);
+const lSay = (r) => rows([['Kalınlık', `${r.s} mm`], ['Yatay iç', `${r.a} − ${r.s} = ${r.a - r.s}`], ['Dikey iç', `${r.b} − ${r.s} = ${r.b - r.s}`], ['Köşe payı', `${r.s} ÷ 2 = ${tr(r.s / 2)}`], ['Kesme boyu', `≈ ${tr(lLen(r))} mm`, 1]]);
 const bNext = deckOf(() => [
-  ...[0, 1, 2].map(() => () => { const r = lEx(), n = lLen(r); return [`Dış ölçüleri ${r.a} ve ${r.b} mm, kalınlığı ${r.s} mm. Kesme boyu yaklaşık kaç mm?`, `${n} mm`, [`${r.a + r.b + 2 * r.s} mm`, `${r.a + r.b} mm`, `${n - 10} mm`], `İç ölçüler: ${r.a - r.s} + ${r.b - r.s} = ${n} mm.`, lFig(r)]; }),
+  ...[0, 1, 2].map(() => () => { const r = lEx(), n = lLen(r); return [`Dış ölçüleri ${r.a} ve ${r.b} mm, kalınlığı ${r.s} mm. Kesme boyu yaklaşık kaç mm?`, `${tr(n)} mm`, [`${r.a + r.b + 2 * r.s} mm`, `${r.a + r.b} mm`, `${tr(n - 10)} mm`], `İç ölçüler ve köşe payı: ${r.a - r.s} + ${r.b - r.s} + ${tr(r.s / 2)} = ${tr(n)} mm.`, lFig(r)]; }),
   () => ['Büküm çizgisi nereye gelir?', 'Çenenin üst kenarına', ['Çenenin ortasına', 'Çenenin çok üstüne'], 'Parça çenenin kenarından bükülür.', bend(0, { mark: 1 })],
   () => ['Çekiç nereye vurulur?', 'Çeneye yakın yere', ['Parçanın ucuna', 'Mengeneye'], 'Uçtan vurulursa parça kavislenir.'],
   () => ['Bu parçada yanlış olan nedir?', 'Uçtan vurulmuş', ['Çizgi çizilmemiş', 'Parça çok kalın'], 'Köşe oluşmamış, parça kavislenmiş.', BERR.uc[2]()],
@@ -128,7 +129,7 @@ export const BEND_TOPIC = {
     steps($('#bkbuk', el), BDO, (i) => BDO[i][3]());
     $('#bkbuk', el).insertAdjacentHTML('afterend', '<div class="warn"><b>Güvenlik</b>Parmağını çene ile çekiç arasına koyma. <b class="in">Gözlük tak.</b> Keskin sacı eldivenle tut.</div>');
     choose($('#bkhat', el), [['k', Object.entries(BERR).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}${fig(BERR[k][2]())}<p>${BERR[k][1]}</p>`);
-    example($('#bkorn', el), { a: 40, b: 25, s: 3 }, lEx, (r, o) => `<p>Dış ölçüleri <b>${r.a}</b> ve <b>${r.b} mm</b>, kalınlığı <b>${r.s} mm</b> olan L parça bükülecek. Lama kaç mm kesilmeli?</p>${fig(lFig(r, o))}${o ? `${lSay(r)}<p>Köşede metal biraz uzar. Bu yüzden <b>iç ölçüler</b> toplanır. Sonuç yaklaşıktır, önce bir deneme parçası bük.</p>` : ''}`);
+    example($('#bkorn', el), { a: 40, b: 25, s: 3 }, lEx, (r, o) => `<p>Dış ölçüleri <b>${r.a}</b> ve <b>${r.b} mm</b>, kalınlığı <b>${r.s} mm</b> olan L parça bükülecek. Lama kaç mm kesilmeli?</p>${fig(lFig(r, o))}${o ? `${lSay(r)}<p>Önce <b>iç ölçüler</b> toplanır. Köşenin kendisi de biraz boy ister, bu yüzden <b>her köşe için kalınlığın yarısı</b> eklenir. Sonuç yaklaşıktır, önce bir deneme parçası bük.</p>` : ''}`);
     mountMcq($('#bksoru', el), bNext); mountTabs(el);
   },
 };

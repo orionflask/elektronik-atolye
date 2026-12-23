@@ -31,13 +31,13 @@ export const askiBitmis = () => pic(320, 206, `<path d="M112 24H118V158H174V116H
 export const APARAT = { L1: 77, L2: 60, K: 20, D: 40 };
 export function ustAcik(o = {}) {
   const k = 3.4, X = 16, x = (m) => X + m * k, hep = !o.d && !o.b, l = [...(hep || o.b ? [21, 30, 47, 56] : []), 77];
-  return pic(320, 144 + l.length * 20, `<rect x="${X}" y="54" width="${77 * k}" height="${20 * k}" rx="3" fill="${STEEL}" ${S2}/>${hole(x(10), 88, 6.8)}${hole(x(67), 88, 6.8)}
-    ${hep || o.b ? [21, 30, 47, 56].map((m) => fold(x(m), 48, 128)).join('') : ''}${hep || o.d ? dh(X, x(10), 38, '10', 52) + dh(x(67), x(77), 38, '10', 52) : ''}${hep || o.b ? t(x(38.5), 42, 'Büküm çizgileri', 'middle', 14) : t(x(38.5), 93, 'Delik çapı 4', 'middle', 14)}
-    ${hep ? t(x(38.5), 16, 'Delik çapı 4', 'middle', 14) : ''}${dv(54, 122, 300, '20', x(77))}${stack(X, k, 142, 126, l)}`, `Üst parçanın açık hâli: boy 77, en 20 milimetre, delikler iki uçtan 10. Büküm çizgileri 21, 30, 47 ve 56`);
+  return pic(320, 144 + l.length * 20, `<rect x="${X}" y="54" width="${77 * k}" height="${20 * k}" rx="3" fill="${STEEL}" ${S2}/>${hole(x(10), 88, 7.6)}${hole(x(67), 88, 7.6)}
+    ${hep || o.b ? [21, 30, 47, 56].map((m) => fold(x(m), 48, 128)).join('') : ''}${hep || o.d ? dh(X, x(10), 38, '10', 52) + dh(x(67), x(77), 38, '10', 52) : ''}${hep || o.b ? t(x(38.5), 42, 'Büküm çizgileri', 'middle', 14) : t(x(38.5), 93, 'Delik çapı 4,5', 'middle', 14)}
+    ${hep ? t(x(38.5), 16, 'Delik çapı 4,5', 'middle', 14) : ''}${dv(54, 122, 300, '20', x(77))}${stack(X, k, 142, 126, l)}`, `Üst parçanın açık hâli: boy 77, en 20 milimetre, delikler iki uçtan 10. Büküm çizgileri 21, 30, 47 ve 56`);
 }
 export function altParca() {
   const k = 3.4, X = 45, x = (m) => X + m * k;
-  return pic(320, 158, `<rect x="${X}" y="16" width="${60 * k}" height="${20 * k}" rx="3" fill="${STEEL}" ${S2}/>${hole(x(10), 50, 6.8)}${hole(x(50), 50, 6.8)}${t(x(30), 55, 'Delik çapı 4', 'middle', 14)}
+  return pic(320, 158, `<rect x="${X}" y="16" width="${60 * k}" height="${20 * k}" rx="3" fill="${STEEL}" ${S2}/>${hole(x(10), 50, 7.6)}${hole(x(50), 50, 7.6)}${t(x(30), 55, 'Delik çapı 4,5', 'middle', 14)}
     ${dh(X, x(10), 106, '10', 88)}${dh(x(10), x(50), 106, '40', 62)}${dh(x(50), x(60), 106, '10', 88)}${dh(X, x(60), 134, '60', 88)}${dv(16, 84, 284, '20', x(60))}`, 'Alt parça: boy 60, en 20 milimetre, delik arası 40');
 }
 export const aparatKes = () => pic(320, 126, `<rect x="20" y="24" width="154" height="40" fill="${STEEL}" ${S2}/><rect x="178" y="24" width="120" height="40" fill="${STEEL}" ${S2}/><rect x="174" y="24" width="4" height="40" fill="${HOT}"/>${t(97, 50, 'Üst parça', 'middle', 15)}${t(238, 50, 'Alt parça', 'middle', 15)}
@@ -53,8 +53,8 @@ export function tabanFig(o = {}) {
   const k = 1.2, X = 58, Y = 18, x = (m) => X + m * k, y = (m) => Y + m * k;
   return pic(320, 180, `<rect x="${X}" y="${Y}" width="${200 * k}" height="${100 * k}" rx="5" fill="${WOOD}" stroke="#7d5a2b" stroke-width="2"/>
     ${o.s ? `<rect x="${x(10)}" y="${y(10)}" width="${80 * k}" height="${80 * k}" fill="${STEEL}" ${S2}/>${[[18, 18], [82, 18], [18, 82], [82, 82]].map(([a, b]) => `<circle cx="${x(a)}" cy="${y(b)}" r="3.5" fill="${BG}" ${S2}/>`).join('')}` : t(x(100), y(54), 'Ahşap taban', 'middle', 15)}
-    ${o.l ? `<rect x="${x(30)}" y="${y(40)}" width="${40 * k}" height="${20 * k}" fill="#8d979c" ${S2}/>${[42, 60].map((m) => `<circle cx="${x(m)}" cy="${y(50)}" r="3.5" fill="${BG}" ${S2}/>`).join('')}${t(x(100), y(31), 'Sac', 'start', 14)}${line(`M${x(98)} ${y(27)}H${x(84)}`, EDGE, 1.5)}${t(x(100), y(54), 'Lamanın ayağı', 'start', 14)}${line(`M${x(98)} ${y(50)}H${x(72)}`, EDGE, 1.5)}` : ''}
-    ${dv(Y, y(100), 30, '100', X - 2)}${o.l ? dh(X, x(30), 160, '30', y(100) + 2) + dh(x(30), x(70), 160, '40', y(62)) : dh(X, x(200), 160, '200', y(100) + 2)}`, o.l ? 'Üstten yerleşim: sac kenarlardan 10, lamanın ayağı sol kenardan 30 milimetre içeride' : 'Ahşap taban: 200 × 100 milimetre');
+    ${o.l ? `<rect x="${x(15)}" y="${y(40)}" width="${40 * k}" height="${20 * k}" fill="#8d979c" ${S2}/>${[25, 43].map((m) => `<circle cx="${x(m)}" cy="${y(50)}" r="3.5" fill="${BG}" ${S2}/>`).join('')}${t(x(100), y(31), 'Sac', 'start', 14)}${line(`M${x(98)} ${y(27)}H${x(84)}`, EDGE, 1.5)}${t(x(100), y(54), 'Lamanın ayağı', 'start', 14)}${line(`M${x(98)} ${y(50)}H${x(57)}`, EDGE, 1.5)}` : ''}
+    ${dv(Y, y(100), 30, '100', X - 2)}${o.l ? dh(X, x(15), 160, '15', y(100) + 2, -1) + dh(x(15), x(55), 160, '40', y(62)) : dh(X, x(200), 160, '200', y(100) + 2)}`, o.l ? 'Üstten yerleşim: sac kenarlardan 10, lamanın ayağı sol kenardan 15 milimetre içeride' : 'Ahşap taban: 200 × 100 milimetre');
 }
 export function sacFig() {
   const k = 1.5, X = 96, Y = 40, x = (m) => X + m * k, y = (m) => Y + m * k;
@@ -69,5 +69,5 @@ export function lamaAcik(o = {}) {
     ${hep || o.v ? dh(x(108), x(120), 28, '12', M - 26, -1) + dv(M - 17.6, M + 17.6, 300, '16', x(120)) + t(x(104), M + 5, 'V yuva', 'end', 14) : ''}${stack(X, k, 112, Y + 48, l)}`, `Lamanın açık hâli: boy 120, en 20 milimetre. Delikli uçtan ölçüler: ${l.join(', ')}. V yuva 12 derin, ağzı 16`);
 }
 export const altlikBitmis = () => pic(320, 200, `<rect x="30" y="140" width="260" height="26" fill="${WOOD}" stroke="#7d5a2b" stroke-width="2"/><rect x="43" y="135" width="104" height="5" fill="#8d979c" ${S2}/>
-  ${line('M119 131H71L121 45', EDGE, 8)}${line('M119 131H71L121 45', STEEL, 5)}<g transform="translate(118 58) rotate(27)"><path d="M-74 -4L-66 -7H34V1H-66Z" fill="#c3cbcf" ${S2}/><rect x="34" y="-14" width="128" height="22" rx="9" fill="${BL}" stroke="#163f6b" stroke-width="2"/></g>
-  ${dh(69, 121, 184, '40', 136)}${line('M97 130A26 26 0 0 0 84 109', HOT, 2.5)}${t(101, 123, '60°', 'start', 14)}${dv(43, 135, 22, '≈70', 118).replace('M118 135H18', 'M42 135H18')}`, 'Altlığın bitmiş hâli yandan: ayak 40, açı 60 derece, uç yüksekliği yaklaşık 70 milimetre');
+  ${line('M52 131H102L152 45', EDGE, 8)}${line('M52 131H102L152 45', STEEL, 5)}<g transform="translate(146 57) rotate(30)"><path d="M-74 -4L-66 -7H34V1H-66Z" fill="#c3cbcf" ${S2}/><rect x="34" y="-14" width="116" height="22" rx="9" fill="${BL}" stroke="#163f6b" stroke-width="2"/></g>
+  ${dh(50, 102, 184, '40', 136)}${line('M132 130A30 30 0 0 0 117 105', HOT, 2.5)}${t(136, 124, '60°', 'start', 14)}${dv(43, 135, 302, '≈70', 160).replace('M160 135H306', 'M286 135H306')}`, 'Altlığın bitmiş hâli yandan: ayak 40, açı 60 derece, uç yüksekliği yaklaşık 70 milimetre');
