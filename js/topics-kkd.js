@@ -28,14 +28,14 @@ const HEAD = ['goz', 'maske', 'kulak', 'baret'];
 
 // [ad, kısa ad, satırlar, not]
 const KKD = {
-  goz: ['İş gözlüğü', 'Gözlük', [['Korur', 'Göz'], ['Neye karşı', 'Fırlayan tel, çapak, lehim']], 'Kesilen bacak <b>hızla fırlar</b>. Numaralı gözlük iş gözlüğü yerine geçmez.'],
-  maske: ['Maske', 'Maske', [['Korur', 'Akciğer'], ['Neye karşı', 'Toz, duman, buhar']], '<b>Toz maskesi</b> tozu tutar ama gazı ve asit buharını tutmaz. Onun için gaz maskesi gerekir.'],
-  eld: ['Eldiven', 'Eldiven', [['Korur', 'El'], ['Neye karşı', 'Kesik, akım, asit']], 'Her işin <b>eldiveni ayrıdır</b>. Bazı işlerde hiç takılmaz.'],
-  onluk: ['İş önlüğü', 'Önlük', [['Korur', 'Gövde ve kol'], ['Neye karşı', 'Sıcak damla, kir']], '<b>İlikli</b> olmalı. Açık önlük ve bol kol makineye dolanır.'],
-  ayak: ['İş ayakkabısı', 'Ayakkabı', [['Korur', 'Ayak'], ['Neye karşı', 'Düşen parça, akım']], 'Çelik burun parçadan korur. <b>Yalıtkan taban</b> akımın yere geçmesini zorlaştırır.'],
-  kulak: ['Kulaklık', 'Kulaklık', [['Korur', 'Kulak'], ['Ne zaman', '85 dB ve üstünde']], 'İşitme kaybı yavaş gelir ve <b>geri dönmez</b>. Bu kulaklık müzik için değildir.'],
-  baret: ['Baret', 'Baret', [['Korur', 'Baş'], ['Neye karşı', 'Düşen cisim, çarpma']], 'Şantiyede ve üstünde çalışma olan yerde takılır. <b>Çatlak baret</b> kullanılmaz.'],
-  yelek: ['Parlak yelek', 'Yelek', [['Sağlar', 'Görünür olmanı'], ['Nerede', 'Araç geçen yer, şantiye']], 'Şeritleri <b>ışığı yansıtır</b>. Sürücü seni uzaktan görür.'],
+  goz: ['İş gözlüğü', 'Gözlük', [['Neyi Korur', 'Göz'], ['Neye karşı', 'Fırlayan tel, çapak, lehim']], 'Kesilen bacak <b>hızla fırlar</b>. Numaralı gözlük iş gözlüğü yerine geçmez.'],
+  maske: ['Maske', 'Maske', [['Neyi Korur', 'Akciğer'], ['Neye karşı', 'Toz, duman, buhar']], '<b>Toz maskesi</b> tozu tutar ama gazı ve asit buharını tutmaz. Onun için gaz maskesi gerekir.'],
+  eld: ['Eldiven', 'Eldiven', [['Neyi Korur', 'El'], ['Neye karşı', 'Kesik, akım, asit']], 'Her işin <b>eldiveni ayrıdır</b>. Bazı işlerde hiç takılmaz.'],
+  onluk: ['İş önlüğü', 'Önlük', [['Neyi Korur', 'Gövde ve kol'], ['Neye karşı', 'Sıcak damla, kir']], '<b>İlikli</b> olmalı. Açık önlük ve bol kol makineye dolanır.'],
+  ayak: ['İş ayakkabısı', 'Ayakkabı', [['Neyi Korur', 'Ayak'], ['Neye karşı', 'Düşen parça, akım']], 'Çelik burun parçadan korur. <b>Yalıtkan taban</b> akımın yere geçmesini zorlaştırır.'],
+  kulak: ['Kulaklık', 'Kulaklık', [['Neyi Korur', 'Kulak'], ['Ne zaman', '85 dB ve üstünde']], 'İşitme kaybı yavaş gelir ve <b>geri dönmez</b>. Bu kulaklık müzik için değildir.'],
+  baret: ['Baret', 'Baret', [['Neyi Korur', 'Baş'], ['Neye karşı', 'Düşen cisim, çarpma']], 'Şantiyede ve üstünde çalışma olan yerde takılır. <b>Çatlak baret</b> kullanılmaz.'],
+  yelek: ['Parlak yelek', 'Yelek', [['Neyi Sağlar', 'Görünür olmanı'], ['Nerede', 'Araç geçen yer, şantiye']], 'Şeritleri <b>ışığı yansıtır</b>. Sürücü seni uzaktan görür.'],
 };
 // [iş, takılacaklar, takılmayacak, neden]
 const JOB = {
@@ -46,9 +46,9 @@ const JOB = {
 };
 const join = (l) => l.map((k) => KKD[k][1]).join(', ').toLocaleLowerCase('tr').replace(/^./, (c) => c.toLocaleUpperCase('tr'));
 const GLOVE = {
-  is: ['İş eldiveni', [['İş', 'Kablo çekme, taşıma'], ['Korur', 'Kesik, çizik'], ['Akımdan korur mu?', 'Hayır', 1]], 'Bez ya da deri eldivenle <b>gerilimli tele dokunulmaz</b>.', '#c79a5b'],
+  is: ['İş eldiveni', [['İş', 'Kablo çekme, taşıma'], ['Neyden korur', 'Kesik, çizik'], ['Akımdan korur mu?', 'Hayır', 1]], 'Bez ya da deri eldivenle <b>gerilimli tele dokunulmaz</b>.', '#c79a5b'],
   yal: ['Yalıtkan', [['İş', 'Pano, yalnız yetkili'], ['Sınıf 00', '500 V’a kadar'], ['Sınıf 0', '1000 V’a kadar', 1]], 'Üzerinde <b>çift üçgen</b> işareti ve sınıfı yazar. Takmadan önce şişirilir: hava kaçırıyorsa deliktir, kullanılmaz.', OR],
-  kim: ['Lastik', [['İş', 'Asit, temizlik sıvısı'], ['Korur', 'Kimyasal yanık'], ['Akımdan korur mu?', 'Hayır', 1]], 'Mutfak eldiveni de <b>yalıtkan eldiven değildir</b>. Sınıfı yazmıyorsa akıma güvenme.', '#3f8fc0'],
+  kim: ['Lastik', [['İş', 'Asit, temizlik sıvısı'], ['Neyden korur', 'Kimyasal yanık'], ['Akımdan korur mu?', 'Hayır', 1]], 'Mutfak eldiveni de <b>yalıtkan eldiven değildir</b>. Sınıfı yazmıyorsa akıma güvenme.', '#3f8fc0'],
   yok: ['Takılmaz', [['Matkap, taşlama', 'Takılmaz'], ['Lehimleme', 'Takılmaz'], ['Neden?', 'Dolanır ya da erir', 1]], 'Dönen makinede eldiven <b>elini de içeri çeker</b>.', '#c79a5b'],
 };
 const gloveFig = (k) => pic(320, 180, `<g transform="translate(${k === 'yok' ? 46 : 92} 4) scale(1.200)"><path d="M34 140V84L14 62Q8 50 20 50L36 66V22Q36 14 43 14Q50 14 50 22V12Q50 4 57 4Q64 4 64 12V18Q64 10 71 10Q78 10 78 18V30Q78 23 85 23Q92 23 92 31V88L84 108V140Z" fill="${GLOVE[k][3]}" stroke="${EDGE}" stroke-width="2.500"/><path d="M50 22V56M64 18V56M78 30V58M34 118H84" stroke="${EDGE}" stroke-width="2"/>${k === 'yal' ? '<path d="M51 84L60 68L69 84ZM51 98L60 82L69 98Z" stroke="#fff" stroke-width="2.500"/>' : ''}</g>${k === 'yal' ? t(228, 108, 'Çift üçgen', 'start', 15) + line('M222 103H182', EDGE, 2) + t(228, 152, 'Sınıf 0', 'start', 15) : ''}${k === 'yok' ? `<path d="M214 20H282V74H214Z" fill="#4c5a61"/><rect x="234" y="74" width="28" height="18" fill="#8d979c"/>${line('M248 92V150M242 100L254 108M242 114L254 122M242 128L254 136', '#59646b', 5)}${line('M224 112Q248 126 272 112M264 106L273 111L267 120', HOT, 4)}${line('M60 30L170 150M170 30L60 150', HOT, 9)}` : ''}`, k === 'yok' ? 'Dönen matkapta eldiven takılmaz' : 'Koruyucu eldiven');
