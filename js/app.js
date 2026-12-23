@@ -6,6 +6,7 @@ import { renderQuiz } from './quiz.js';
 import { renderClass, homeRow } from './sinif.js';
 import { renderTeacher } from './ogretmen.js';
 import { ready } from './supa.js';
+import { renderAra } from './arama.js';
 import { renderDers, renderBirim, renderUygulama, renderYazdir } from './dersler.js';
 
 const view = $('#view');
@@ -36,6 +37,7 @@ function renderHome(el) {
       <h1>Merhaba! ⚡</h1>
       <p>Hesapla, öğren, kendini dene. Elektronik dersinin cep yardımcısı.</p>
     </section>
+    <a class="ar-kutu" href="#/ara" data-ara>${icon('ara')}<span>Konu ya da uygulama ara</span></a>
     <div id="install"></div>
     ${ready() ? `<div class="list" style="margin-top:14px">${homeRow()}</div>` : ''}
 
@@ -146,6 +148,7 @@ function route() {
   else if (a === 'birim') { tab = 'konular'; renderBirim(view, b); }
   else if (a === 'uygulama') { tab = 'konular'; renderUygulama(view, b, parts[2]); }
   else if (a === 'yazdir') { tab = 'konular'; renderYazdir(view, b, parts[2]); }
+  else if (a === 'ara') { tab = ''; renderAra(view, params); }
   else if (a === 'test') { tab = 'test'; renderQuiz(view, params); }
   else if (a === 'sinif') renderClass(view, params);
   else if (a === 'ogretmen') renderTeacher(view, b, params);
@@ -155,6 +158,14 @@ function route() {
   window.scrollTo(0, 0);
 }
 
+// Aramaya dokununca klavye açılsın: sayfa, dokunmayla aynı anda çizilir
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-ara]') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  if (parseHash().parts[0] === 'ara') { $('#araQ')?.focus(); return; }
+  history.pushState(null, '', '#/ara');
+  route();
+});
 window.addEventListener('hashchange', route);
 route();
 

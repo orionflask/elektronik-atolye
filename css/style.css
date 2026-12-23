@@ -953,3 +953,15 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 }
 .yz #themeBtn { visibility: hidden; }
 .fy-yaz { margin-top: 10px; }
+
+/* Arama */
+.topbar .icon-btn[data-ara] { margin-left: auto; margin-right: 8px; }
+.ar-kutu { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; margin-bottom: 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: var(--muted); text-decoration: none; box-shadow: var(--shadow); }
+.ar-kutu:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ar-kutu svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.row-link .ico { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.row-link .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ar-kutu input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 16px; min-height: 48px; padding: 0; }
+.ar-kutu input:focus { box-shadow: none; }
+.ar-bol { color: var(--accent); font-weight: 600; }
+.ar-dev { margin-top: 10px; }
