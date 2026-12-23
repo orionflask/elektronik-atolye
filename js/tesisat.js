@@ -27,9 +27,9 @@ export const sema = (h, b, n, a = '10 A', pe) => svg(`0 0 400 ${h}`, `${[[U, 'Mp
 /* ---------- Açık şemalar ---------- */
 const Y = 164;
 // ic: anahtarın yerine çizilen (dimmer), v: lambanın parlaklığı
-export function tekLamba(n, ic, v, b, ad = 'L1') {
+export function tekLamba(n, ic, v, b, ad = 'L1', h = 214) {
   const r = `M36 ${F}H170V${Y}`, d = `M190 ${Y}V${F}H328V${Y}H350`, m = `M36 ${U}H372V${Y}H350`;
-  return sema(214, `<path d="${r}${d}${m}"/>${v && !b ? hot(`${r}H190${d.replace(`M190 ${Y}`, '')}M36 ${U}H372V${Y}H350`) : ''}${buat(180)}${ic}${lamba(350, Y, ad, b ? 0 : v)}`, n);
+  return sema(h, `<path d="${r}${d}${m}"/>${v && !b ? hot(`${r}H190${d.replace(`M190 ${Y}`, '')}M36 ${U}H372V${Y}H350`) : ''}${buat(180)}${ic}${lamba(350, Y, ad, b ? 0 : v)}`, n);
 }
 export const adiS = (on, b) => tekLamba('Adi anahtarlı lamba devresinin açık şeması', anahtar(180, Y, 'S1', on), on ? 1 : 0, b);
 export function lambaPriz() {
