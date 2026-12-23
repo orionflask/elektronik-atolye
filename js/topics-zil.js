@@ -19,10 +19,11 @@ const ZIL = {
   ikizil: { n: '1 buton, 2 zil', g: [{ b: [['B1']], l: [['Z1', 'zil'], ['Z2', 'zil']] }], x: 'Ziller birbirine <b>paralel</b> bağlıdır. Biri mutfakta, biri salonda olabilir.' },
   ikibut: { n: '2 buton, 1 zil', g: [{ b: [['B1'], ['B2']], l: [['Z1', 'zil']] }], x: 'Butonlar birbirine <b>paralel</b> bağlıdır. Biri bina girişinde, biri daire kapısında olabilir.' },
 };
+const TEL = '<div class="note"><b>Girişteki zil butonlarına kaç tel gider?</b>Bütün zil butonlarının bir ucu ortaktır. Her dairenin ziline bir tel daha gider. 4 dairede 4 + 1 = 5 tel olur. Kapı otomatiğinin telleri bu sayıya girmez.</div>';
 const BINA = {
-  zil: { n: 'İki daire zili', g: [{ b: [['B1'], ['K1']], l: [['Z1', 'zil']] }, { b: [['B2'], ['K2']], l: [['Z2', 'zil']] }], x: 'B butonları bina girişinde, K butonları daire kapısındadır. Her dairenin <b>kendi zili</b> çalar.' },
+  zil: { n: 'İki daire zili', g: [{ b: [['B1'], ['K1']], l: [['Z1', 'zil']] }, { b: [['B2'], ['K2']], l: [['Z2', 'zil']] }], x: 'B butonları bina girişinde, K butonları daire kapısındadır. Her dairenin <b>kendi zili</b> çalar.', not: TEL },
   kapi: { n: 'Kapı otomatiği', g: [{ b: [['A1'], ['A2']], l: [['KO', 'ko']] }], x: 'A1 birinci, A2 ikinci dairededir. İki buton <b>aynı kilidi</b> açar.' },
-  hep: { n: 'Zil ve kapı', g: [{ b: [['B1']], l: [['Z1', 'zil']] }, { b: [['B2']], l: [['Z2', 'zil']] }, { b: [['A1'], ['A2']], l: [['KO', 'ko']] }], x: 'Ziller ve kapı otomatiği aynı trafodan beslenir. Her butonun <b>görevi ayrıdır</b>.' },
+  hep: { n: 'Zil ve kapı', g: [{ b: [['B1']], l: [['Z1', 'zil']] }, { b: [['B2']], l: [['Z2', 'zil']] }, { b: [['A1'], ['A2']], l: [['KO', 'ko']] }], x: 'Ziller ve kapı otomatiği aynı trafodan beslenir. Her butonun <b>görevi ayrıdır</b>.', not: TEL },
 };
 // Tesisat şeması: soldan Mp ve R uçları, sigorta, zil trafosu; butonlar ve ziller hatlardan aşağı iner
 const ad = (x, y, s, c) => L(x, y, s, 'middle', c).replace(/font-size="[^"]*"/, 'font-size="18"');
@@ -58,10 +59,15 @@ function bell(C, p) {
   });
   const uc = (y, a) => `<path d="M35 ${y}H${a}"/><circle cx="32" cy="${y}" r="3.500" fill="${BGC}"/>`;
   return svg(`0 0 400 ${Y + 56}`, `${uc(U, 109)}${uc(F, 109)}<path d="${base}"/>${hot ? `<path d="${hot}" stroke="${RED}" stroke-width="4.500"/>` : ''}
-    <rect x="50" y="${F - 9}" width="38" height="18" fill="${BGC}"/><path d="M50 ${F - 9}L88 ${F + 9}"/><circle cx="69" cy="${F}" r="7"/>
+    <rect x="50" y="${F - 9}" width="38" height="18" rx="0" fill="${BGC}"/><path d="M50 ${F - 9}L88 ${F + 9}"/><circle cx="69" cy="${F}" r="7"/>
     <circle cx="122" cy="45" r="20"/><circle cx="146" cy="45" r="20"/>${dots}${sy}
     ${L(1, U + 5, 'Mp', 'start').replace(/font-size="[^"]*"/, 'font-size="15"')}${L(8, F + 5, 'R', 'start').replace(/font-size="[^"]*"/, 'font-size="15"')}${L(66, F + 29, '6 A')}${L(136, F + 29, '230/12 V')}`, ` role="img" aria-label="${C.n}${p ? `, ${p} basılı` : ''}"`);
 }
+// Yalnız sigorta ve trafo. olc: çıkışa multimetre bağlı
+const trafoS = (olc) => svg('0 0 400 168', `<path d="M35 40H132M35 92H132"/><circle cx="32" cy="40" r="3.500" fill="${BGC}"/><circle cx="32" cy="92" r="3.500" fill="${BGC}"/><rect x="54" y="82" width="42" height="20" rx="0" fill="${BGC}"/><path d="M54 82L96 102"/><circle cx="75" cy="92" r="7.500"/>
+  <circle cx="152" cy="66" r="33"/><circle cx="190" cy="66" r="33"/><path d="M211 40H254M211 92H254"/><circle cx="257" cy="40" r="3.500" fill="${BGC}"/><circle cx="257" cy="92" r="3.500" fill="${BGC}"/>
+  ${olc ? `<path d="M257 40H296M257 92H296" stroke="${RED}" stroke-width="3.500"/><rect x="296" y="20" width="84" height="92" rx="8" fill="#f2b632" stroke="${DARK}"/><rect x="307" y="31" width="62" height="32" rx="3" fill="#dfe8d8" stroke="${DARK}"/><text x="338" y="53" font-size="17" font-weight="700" text-anchor="middle" fill="${DARK}" stroke="none">V~</text><circle cx="322" cy="90" r="5.500" fill="${RED}" stroke="none"/><circle cx="354" cy="90" r="5.500" fill="${DARK}" stroke="none"/>${L(338, 134, 'Multimetre')}` : L(268, 71, '12 V', 'start')}
+  ${L(27, 45, 'Mp', 'end')}${L(25, 97, 'R', 'end')}${L(75, 126, '6 A')}${L(171, 126, 'Trafo')}${L(75, 156, 'Giriş: 230 V')}${L(260, 156, 'Çıkış: 12 V')}`, ` role="img" aria-label="Sigorta ve zil trafosu${olc ? ', çıkışa multimetre bağlı' : ''}"`);
 const works = (C, p) => C.g.find((g) => g.b.some((b) => b[0] === p))?.l || [];
 const does = (l) => (l[0][1] === 'ko' ? 'Kapı açılır' : l.length > 1 ? `${l.map((x) => x[0]).join(' ve ')} çalar` : `${l[0][0]} çalar`);
 // Devre seç, butona bas
@@ -73,7 +79,7 @@ function lab(box, S) {
     box.innerHTML = `${chips('k', Object.entries(S).map(([a, v]) => [a, v.n]), k)}${fig(bell(C, p))}
       <p style="margin-bottom:6px"><b>${bs.length > 1 ? `${bs.slice(0, -1).join(', ')} ya da ${bs.at(-1)}` : bs[0]} butonuna bas:</b></p>${chips('p', bs.map((b) => [b, b]), p)}
       <button class="btn ghost block" data-ses>${ses ? 'Sesi kapat' : 'Sesi aç'}</button>
-      ${rows([['Butonlar', p ? `${p} basılı` : 'Hiçbiri basılı değil'], ['Sonuç', p ? does(works(C, p)) : 'Akım geçmez', 1]])}<p>${C.x}</p><p class="small muted">R faz, Mp nötr ucudur.</p>`;
+      ${rows([['Butonlar', p ? `${p} basılı` : 'Hiçbiri basılı değil'], ['Sonuç', p ? does(works(C, p)) : 'Akım geçmez', 1]])}<p>${C.x}</p><p class="small muted">R faz, Mp nötr ucudur.${C.g.some((g) => g.l.some((l) => l[1] === 'ko')) ? ' KO, kapı otomatiğidir.' : ''}</p>${C.not || ''}`;
     $$('[data-k]', box).forEach((b) => b.addEventListener('click', () => { k = b.dataset.k; p = ''; zilSus(); go(`[data-k=${k}]`); }));
     $$('[data-p]', box).forEach((b) => b.addEventListener('click', () => { const v = b.dataset.p; p = p === v ? '' : v; if (p && ses) zilCal(works(S[k], p)); else zilSus(); go(`[data-p=${v}]`); }));
     $('[data-ses]', box).addEventListener('click', () => { ses = ses ? 0 : 1; store.set('zilses', ses); if (ses && p) zilCal(works(S[k], p)); else zilSus(); go('[data-ses]'); });
@@ -90,7 +96,7 @@ const P = {
   zil: pic(150, 100, `<rect x="36" y="12" width="78" height="76" rx="10" fill="#fff" stroke="${EDGE}" stroke-width="2.500"/>${line('M52 34H98M52 46H98M52 58H98M52 70H98', '#8b9499', 5)}${line('M24 36q-8 14 0 28M126 36q8 14 0 28', '#d0473a', 3)}`, 'Melodili zil'),
   sig: pic(150, 100, `<path d="M52 8H98V92H52Z" fill="#f4f6f7" stroke="${EDGE}" stroke-width="2.500"/><rect x="60" y="34" width="30" height="32" rx="2" fill="#d7dcdf"/><rect x="65" y="36" width="20" height="16" rx="2" fill="#2f5f8f"/>${t(75, 27, 'C6', 'middle', 15)}<circle cx="75" cy="80" r="6" fill="#d7dcdf" stroke="${EDGE}" stroke-width="1.500"/>`, 'Altı amperlik otomatik sigorta'),
 };
-const Z_TANI = `<p>Zil, 12 V gibi <b>küçük gerilimle</b> çalışır. Böyle tesisata <b>zayıf akım tesisatı</b> denir.</p>
+const Z_TANI = `<p>Bu tesisattaki zil, 12 V gibi <b>küçük gerilimle</b> çalışır. Böyle tesisata <b>zayıf akım tesisatı</b> denir. Pille ya da doğrudan 230 V ile çalışan ziller de vardır.</p>
   ${two([[P.sig, 'Sigorta', 'Trafonun girişini korur. 6 A'], [P.trafo, 'Zil trafosu', '230 V’u 8 ya da 12 V’a düşürür'], [P.buton, 'Zil butonu', 'Yalnız basılıyken akım geçirir'], [P.zil, 'Zil', 'Akım geçince çalar']])}
   <div class="note"><b>Neden trafo var?</b>Kapıdaki butona herkes dokunur. Butona 230 V değil, 12 V gider.</div>
   <div class="warn"><b>Trafonun girişi 230 V</b>Girişi yalnız enerji yokken bağla. Giriş ile çıkış uçlarını karıştırma.</div>`;
@@ -102,7 +108,7 @@ const FAULT = [
   ['0 V', '0 V', '0 V', 'Sigorta ya da enerji', 'Trafonun girişine gerilim gelmiyor. Önce sigortaya bak.'],
 ];
 const faultQ = (i) => () => { const [a, b, c, x, w] = FAULT[i]; return [`Butona basınca zil çalmıyor. Trafo girişi ${a}, çıkışı ${b}, zilin uçları ${c}. Arıza nerede?`, x, FAULT.filter((_, k) => k !== i).map((y) => y[3]), w]; };
-const pressQ = (S, k, p) => () => { const C = S[k], r = does(works(C, p)), all = { bir: ['Hiçbiri çalmaz', 'Kapı açılır'], ikizil: ['Z1 çalar', 'Z2 çalar', 'Hiçbiri çalmaz'], ikibut: ['Hiçbiri çalmaz', 'Yarım sesle çalar'], zil: ['Z1 çalar', 'Z2 çalar', 'Z1 ve Z2 çalar', 'Hiçbiri çalmaz'], kapi: ['Kapı açılmaz', 'Zil çalar'], hep: ['Z1 çalar', 'Z2 çalar', 'Kapı açılır', 'Z1 ve Z2 çalar'] }[k]; return [`${p} butonuna basılıyor. Ne olur?`, r, all.filter((x) => x !== r).slice(0, 3), 'Akımın yolunu izle: trafo, buton, alıcı ve yeniden trafo.', bell(C, '')]; };
+const pressQ = (S, k, p) => () => { const C = S[k], r = does(works(C, p)), all = { bir: ['Hiçbiri çalmaz', 'Kapı açılır'], ikizil: ['Yalnız Z1 çalar', 'Yalnız Z2 çalar', 'Hiçbiri çalmaz'], ikibut: ['Hiçbiri çalmaz', 'Yarım sesle çalar'], zil: ['Z1 çalar', 'Z2 çalar', 'Z1 ve Z2 çalar', 'Hiçbiri çalmaz'], kapi: ['Kapı açılmaz', 'Zil çalar'], hep: ['Z1 çalar', 'Z2 çalar', 'Kapı açılır', 'Z1 ve Z2 çalar'] }[k]; return [`${p} butonuna basılıyor. Ne olur?`, r, all.filter((x) => x !== r).slice(0, 3), 'Akımın yolunu izle: trafo, buton, alıcı ve yeniden trafo.', bell(C, '')]; };
 const zNext = deckOf(() => [
   ...[0, 1, 2, 3].map(faultQ), pressQ(ZIL, 'bir', 'B1'), pressQ(ZIL, 'ikizil', 'B1'), pressQ(ZIL, 'ikibut', 'B1'), pressQ(ZIL, 'ikibut', 'B2'),
   () => ['Zil hiç susmuyor. Nedeni ne olabilir?', 'Buton basılı kalmış', ['Trafo bozuk', 'Sigorta atmış', 'Zilin kablosu kopuk'], 'Buton takılırsa ya da uçları birbirine değerse akım sürekli geçer.'],
@@ -193,6 +199,11 @@ function diy(i) {
     <circle cx="276" cy="114" r="17" fill="${i === 3 ? '#ffc928' : STEEL}" stroke="${o(3)}" stroke-width="3"/><circle cx="269" cy="114" r="5" stroke="${DARK}" stroke-width="2.500"/>${line('M274 114H286V119M281 114V118', DARK, 2.5)}
     ${i === 1 ? line('M192 26q-8 18 0 36M184 20q-12 24 0 48', '#d0473a', 3) : ''}${t(58, 170, 'Giriş paneli')}${t(254, 170, 'Dairedeki diyafon')}`, `Görüntülü diyafon, ${i + 1}. adım: ${DIY[i][0]}`);
 }
+// Diyafonun bağlantı şeması: santral ortada
+const diyS = () => { const k = (x, y, w, a, b, c = BGC) => `<rect x="${x}" y="${y}" width="${w}" height="48" rx="6" fill="${c}"/>${b ? L(x + w / 2, y + 21, a) + L(x + w / 2, y + 40, b) : L(x + w / 2, y + 30, a)}`;
+  return svg('0 0 400 300', `<path d="M77 62V126H144M256 126H323V62M200 150V200M77 236V200H323V236M200 200V236"/>${dotAt(200, 200)}<path d="M164 68V102M236 68V102" stroke="${RED}"/>
+  ${k(8, 14, 138, 'Giriş paneli')}${k(254, 14, 138, 'Kapı', 'otomatiği')}${k(144, 102, 112, 'Santral', '', 'var(--accent-soft, #dff0e7)')}${k(22, 236, 110, 'Daire 1')}${k(145, 236, 110, 'Daire 2')}${k(268, 236, 110, 'Daire 3')}
+  ${L(200, 60, '230 V', 'middle', RED)}${L(68, 104, 'DT8', 'end')}${L(332, 104, '2 tel', 'start')}${L(210, 182, 'DT8', 'start')}`, ' role="img" aria-label="Diyafon bağlantısı: giriş paneli, kapı otomatiği ve daireler santrale bağlı"'); };
 const steps = (Q, S, d) => { const go = (i, f) => { Q.innerHTML = stepper(S, i, d, 'Baştan izle'); bindStep(Q, i, S.length, go); if (f) $(f, Q).focus({ preventScroll: true }); }; go(0); };
 const wireQ = () => { const n = pick([3, 4, 5, 6, 8, 10]); return [`Binada ${n} daire var. Girişteki ${n} zil butonuna trafodan ve dairelerden toplam kaç tel gelir?`, `${n + 1}`, [n, n * 2, n + 2].map(String), `Her daireye bir tel, bir de bütün butonların ortak teli: ${n} + 1 = ${n + 1}.`]; };
 const kNext = deckOf(() => [
@@ -214,12 +225,11 @@ export const DOOR_TOPIC = {
   mount: (el) => {
     mountLock($('#kpkilit', el));
     lab($('#kpbina', el), BINA);
-    $('#kpbina', el).insertAdjacentHTML('afterend', '<div class="note"><b>Girişe kaç tel gider?</b>Bütün butonların bir ucu ortaktır. Her dairenin ziline bir tel daha gider. 4 dairede 4 + 1 = 5 tel olur.</div>');
     steps($('#kpdiy', el), DIY, diy);
-    $('#kpdiy', el).insertAdjacentHTML('afterend', `<h3>Parçaları</h3>${rows([['Giriş paneli', 'Buton, kamera, mikrofon'], ['Daire diyafonu', 'Ekran, hoparlör, butonlar'], ['Santral', 'Besleme ve dağıtım'], ['Kablo', 'DT8: 8 × 0,22 mm²']])}<p>Uçların yeri markaya göre değişir. Bağlantıyı <b>kendi şemasına</b> göre yap.</p>`);
+    $('#kpdiy', el).insertAdjacentHTML('afterend', `<h3>Bağlantısı</h3>${fig(diyS())}<p><b>Santral</b> sistemin merkezidir. 230 V alır, panele ve diyafonlara küçük gerilim verir. Diyafonlar aynı kabloya <b>paralel</b> bağlanabilir. Her dairenin <b>çağrısı ayrıdır</b>, yalnız butonuna basılan daire çalar.</p><h3>Parçaları</h3>${rows([['Giriş paneli', 'Butonlar, kamera, mikrofon, hoparlör'], ['Diyafon', 'Ekran, mikrofon, hoparlör, butonlar'], ['Santral', 'Besleme ve dağıtım'], ['Kablo', 'DT8: 8 × 0,22 mm²']])}<p>Uçların yeri markaya göre değişir. Bağlantıyı <b>kendi şemasına</b> göre yap.</p>`);
     mountMcq($('#kpsoru', el), kNext); mountTabs(el);
   },
 };
 
 // Test soruları da kullanır
-export { bell, pushB, ZIL, BINA, lock, diy };
+export { trafoS, bell, pushB, ZIL, BINA, lock, diy };

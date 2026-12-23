@@ -1,7 +1,7 @@
 // 5. öğrenme birimi föyleri (satır yapısı foy.js içinde anlatılıyor)
 import { pic, t, line } from './topics-solder.js';
 import { ekFig, bagFig, plugFig, soyFig, ciftT } from './topics-tes.js';
-import { bell, ZIL } from './topics-zil.js';
+import { bell, trafoS, ZIL } from './topics-zil.js';
 import { front, face, two, home, ALL } from './topics-priz.js';
 import { adi, kom, vav, imp } from './topics-lamba.js';
 import { fisFig, siraFig, testFig, fisAdim, jackAdim } from './topics-rj45.js';
@@ -115,22 +115,23 @@ export const UYG5 = {
   4: {
     title: 'Zil ve Kapı Otomatiği', short: 'Dört devreyi kur, butona basıp dene',
     amac: 'Zil trafosuyla üç zil devresi ve bir kapı otomatiği devresi kurmak.',
-    malzeme: ['Plançete', 'Zil trafosu 230 V / 12 V', '6 A otomatik sigorta', '2 adet buton', '2 adet zil', 'Kapı otomatiği', 'Zil teli 0,5 mm²', 'Klemens', 'Multimetre'],
+    malzeme: ['Plançete', 'Zil trafosu 230 V / 12 V', '6 A otomatik sigorta', '2 adet buton', '2 adet zil', 'Kapı otomatiği', 'Trafo girişi için NYA kablo 1,5 mm²', 'Zil teli 0,5 mm²', 'Klemens', 'Yan keski', 'Kablo soyucu', 'Tornavida', 'Multimetre'],
     warn: 'Trafonun girişinde <b class="in">230 V</b> vardır. Girişi öğretmenin bağlar ya da kontrol eder. Devreyi değiştirmeden önce sigortayı indir.',
     start: 'İşe başla', tab: 'Yap',
     inputs: [['E', 'V', 'V', '12', 'Trafonun çıkış gerilimi (etiketten)']], why: 'Yük yokken trafonun çıkışı etiketteki değerden biraz yüksek ölçülür.',
     rows: (v) => [
-      list('Elemanları dene', 'Elemanlar', 'Butonu multimetrenin <b>sürekliliğiyle</b> dene. Trafonun giriş ve çıkış uçlarını etiketten bul.', z('bir'), [OFF, 'Butona basınca ses geliyor, bırakınca kesiliyor', 'Trafonun 230 V ve 12 V uçlarını ayırt ettim', OKAY]),
-      ['Trafo çıkışı', 'V', v.E, 'Trafo', `Çıkış uçlarını ölç. Kademe: <b>V~</b>.${HV}`, z('bir'), '', { range: [Math.round(v.E * 0.9), Math.round(v.E * 1.4)], far: 'Kademeyi, trafonun çıkış ucunu ve sigortayı kontrol et.' }],
+      list('Elemanları dene', 'Elemanlar', 'Butonu multimetrenin <b>sürekliliğiyle</b> dene. Trafonun giriş ve çıkış uçlarını etiketten bul.', () => trafoS(0), [OFF, 'Butona basınca ses geliyor, bırakınca kesiliyor', 'Trafonun 230 V ve 12 V uçlarını ayırt ettim', OKAY]),
+      list('Trafonun girişini bağla', 'Trafo kur', 'Fazı sigortadan geçirip trafonun <b>230 V girişine</b> götür. Nötrü öbür giriş ucuna bağla. Burada <b>NYA kablo</b> kullan, zil teli kullanma.', () => trafoS(0), [OFF, 'Sigorta faz üzerinde', 'Kablolar trafonun 230 V uçlarında', 'Çıkış uçları boşta, birbirine değmiyor', OKAY]),
+      ['Trafo çıkışı', 'V', v.E, 'Trafo', `Çıkış uçlarını ölç. Kademe: <b>V~</b>.${HV}`, () => trafoS(1), '', { range: [Math.round(v.E * 0.9), Math.round(v.E * 1.4)], far: 'Kademeyi, trafonun çıkış ucunu ve sigortayı kontrol et.' }],
       list('1 buton, 1 zil', '1B 1Z kur', 'Sigortayı indir. Butonu ve zili <b>seri</b> bağla.', z('bir'), [OFF, 'Bağlantı trafonun 12 V çıkışında', 'Ekler klemensle yapıldı', OKAY]),
-      see('1 buton, 1 zil: basılı', 'B1 basılı', 'Enerji verilince B1’e <b>basılı tut</b>.', z('bir'), ['Zil çalar', 'Zil çalmaz'], zilBad),
+      see('1 buton, 1 zil: basılı', 'B1 basılı', 'Enerji verilince <b>B1 butonuna bas</b>, basılı tut.', z('bir'), ['Zil çalar', 'Zil çalmaz'], zilBad),
       see('1 buton, 1 zil: bırakıldı', 'B1 bırakıldı', 'Elini <b>çek</b>.', z('bir'), ['Zil susar', 'Zil çalmaya devam eder'], 'Buton takılı kalmış ya da iki ucu birbirine değiyor.'),
       list('1 buton, 2 zil', '1B 2Z kur', 'Sigortayı indir. İkinci zili birincisine <b>paralel</b> bağla.', z('ikizil'), [OFF, 'Ziller paralel', OKAY]),
-      see('1 buton, 2 zil: basılı', 'İki zil', 'Enerji verilince B1’e bas.', z('ikizil'), ['İki zil de çalar', 'Yalnız Z1 çalar', 'Hiçbiri çalmaz'], zilBad),
+      see('1 buton, 2 zil: basılı', 'İki zil', 'Enerji verilince B1 butonuna bas.', z('ikizil'), ['İki zil de çalar', 'Yalnız Z1 çalar', 'Hiçbiri çalmaz'], zilBad),
       list('2 buton, 1 zil', '2B 1Z kur', 'Sigortayı indir. İkinci butonu birincisine <b>paralel</b> bağla, tek zil kalsın.', z('ikibut'), [OFF, 'Butonlar paralel', OKAY]),
-      see('2 buton, 1 zil: deneme', 'B1, B2', 'Önce B1’e, sonra B2’ye bas.', z('ikibut'), ['İkisi de zili çalar', 'Yalnız B1 çalar', 'İkisine birden basmak gerekir'], 'İkisine birden basmak gerekiyorsa butonlar seri bağlanmış. Paralel yap.'),
-      list('Kapı otomatiği', 'Kapı kur', 'Sigortayı indir. Zilin yerine <b>kapı otomatiğini</b> bağla.', z(), [OFF, 'Kapı otomatiği 12 V’luk', OKAY]),
-      see('Kapı otomatiği: deneme', 'Kilit', 'Kurma pimini içeri itip tut. B1’e <b>kısa süre</b> bas. Uzun basma, bobin ısınır.', z(), ['Basınca dil içeri girer', 'Dil basmadan da içeride', 'Vızıldar ama dil girmez', 'Hiç ses yok'], 'Enerjiyi kes. Pimin tam itildiğine bak. Butonu, bağlantıları ve otomatiğin gerilimini kontrol et.'),
+      see('2 buton, 1 zil: deneme', 'B1, B2', 'Önce B1 butonuna, sonra B2 butonuna bas.', z('ikibut'), ['İkisi de zili çalar', 'Yalnız B1 çalar', 'İkisine birden basmak gerekir'], 'İkisine birden basmak gerekiyorsa butonlar seri bağlanmış. Paralel yap.'),
+      list('Kapı otomatiği', 'Kapı kur', 'Sigortayı indir. Zilin yerine <b>kapı otomatiğini</b> (KO) bağla.', z(), [OFF, 'Kapı otomatiği 12 V’luk', OKAY]),
+      see('Kapı otomatiği: deneme', 'Kilit', 'Kurma pimini içeri itip tut. B1 butonuna <b>kısa süre</b> bas. Uzun basma, bobin ısınır.', z(), ['Basınca dil içeri girer', 'Dil basmadan da içeride', 'Vızıldar ama dil girmez', 'Hiç ses yok'], 'Enerjiyi kes. Pimin tam itildiğine bak. Butonu, bağlantıları ve otomatiğin gerilimini kontrol et.'),
     ],
     extra: () => '',
     learn: 'Alıcılar paralel bağlanınca <b>birlikte</b> çalışır. Butonlar paralel bağlanınca <b>herhangi biri</b> devreyi çalıştırır.',
