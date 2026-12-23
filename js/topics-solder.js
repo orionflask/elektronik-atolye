@@ -32,13 +32,13 @@ const tagTo = (x, y, s, x2, y2, a) => `${line(`M${x} ${y}L${x2} ${y2}`, INK, 1.6
 const tool = (b, n) => pic(150, 92, b, n);
 const TOOLS = [
   ['Havya', 'Birleşim yerini ısıtır. Kalem ve tabanca tipi vardır.', `<g transform="translate(14 46) scale(.72)">${iron(0, 0, 0).replace('translate(0 0) rotate(0)', 'translate(0 0)').replace('width="120"', 'width="72"')}</g>${line('M147 46q-10 0 -10 14t-18 14', INK, 4)}`],
-  ['Havya standı', 'Sıcak havyayı güvenle tutar. Süngeri ucu temizler.', `<rect x="12" y="68" width="126" height="14" rx="4" fill="#59646b" stroke="#2c3033" stroke-width="2"/><rect x="20" y="58" width="34" height="11" rx="2" fill="#e9c46a" stroke="#8a6a1c" stroke-width="1.500"/><path d="M84 68L74 50M84 68L96 52" stroke="#59646b" stroke-width="4"/><g transform="translate(64 56) scale(.55)">${iron(0, 0, -35)}</g><g transform="translate(64 56) rotate(-35)">${[22, 28, 34, 40, 46, 52, 58].map((x) => `<ellipse cx="${x}" cy="0" rx="3" ry="10" stroke="#8b9499" stroke-width="2.200"/>`).join('')}</g>`],
+  ['Havya standı', 'Sıcak havyayı güvenle tutar. Nemli süngeri ucu temizler.', `<rect x="12" y="68" width="126" height="14" rx="4" fill="#59646b" stroke="#2c3033" stroke-width="2"/><rect x="20" y="58" width="34" height="11" rx="2" fill="#e9c46a" stroke="#8a6a1c" stroke-width="1.500"/><path d="M84 68L74 50M84 68L96 52" stroke="#59646b" stroke-width="4"/><g transform="translate(64 56) scale(.55)">${iron(0, 0, -35)}</g><g transform="translate(64 56) rotate(-35)">${[22, 28, 34, 40, 46, 52, 58].map((x) => `<ellipse cx="${x}" cy="0" rx="3" ry="10" stroke="#8b9499" stroke-width="2.200"/>`).join('')}</g>`],
   ['Lehim teli', 'Eriyip parçaları birleştirir. Kalay ve kurşun karışımıdır. Kalınlığı 0,75 – 1,6 mm arasındadır.', `<rect x="36" y="14" width="10" height="64" rx="3" fill="#2f5f8f"/><rect x="96" y="14" width="10" height="64" rx="3" fill="#2f5f8f"/><rect x="46" y="22" width="50" height="48" fill="${TIN}"/>${[26, 33, 40, 47, 54, 61, 68].map((y) => line(`M47 ${y}L95 ${y - 3}`, '#8b9499', 2)).join('')}${wire('M95 64Q118 80 136 58')}`],
   ['Lehim pastası', 'Yüzeyi temizler, lehimin yayılmasını sağlar. Flux da denir.', `<path d="M42 40H108V72Q108 80 100 80H50Q42 80 42 72Z" fill="#e9c46a" stroke="#8a6a1c" stroke-width="2"/><rect x="38" y="26" width="74" height="16" rx="4" fill="#59646b" stroke="#2c3033" stroke-width="2"/>${t(75, 66, 'FLUX', 'middle', 15)}`],
   ['Lehim pompası', 'Erimiş lehimi vakumla çeker.', `<path d="M8 46L34 38V54Z" fill="#f4f6f7" stroke="#6d7579" stroke-width="2"/><rect x="34" y="34" width="74" height="24" rx="5" fill="#2f8f6a" stroke="#1b5a42" stroke-width="2"/><rect x="62" y="25" width="16" height="10" rx="3" fill="#c0392b"/><path d="M108 46H128" stroke="#8b9499" stroke-width="6"/><rect x="126" y="34" width="11" height="24" rx="3" fill="#2c3033"/>`],
   ['Emme fitili', 'Örgülü bakır teldir. Kalan lehimi emer.', `<circle cx="52" cy="46" r="31" fill="#f4f6f7" stroke="#6d7579" stroke-width="2"/><circle cx="52" cy="46" r="21" stroke="${CU}" stroke-width="10"/><circle cx="52" cy="46" r="7" fill="#59646b"/>${braid(78, 64, 62)}`],
   ['Temizleme teli', 'Havya ucunu temizler.', `<path d="M36 50H114L106 82H44Z" fill="#59646b" stroke="#2c3033" stroke-width="2"/>${line('M40 48q6 -22 18 -8t14 -14t14 12t20 -6t4 18M46 44q12 -26 24 -6t18 -10t18 18M44 50q14 -18 28 -4t34 2', '#c99a2e', 3.5)}`],
-  ['Sıcak hava istasyonu', 'Sıcak hava üfler. SMD elemanları söker.', `<rect x="8" y="26" width="72" height="54" rx="6" fill="#59646b" stroke="#2c3033" stroke-width="2"/><rect x="16" y="33" width="56" height="20" rx="3" fill="#cfe8d6"/>${t(44, 48, '350', 'middle', 13)}<circle cx="30" cy="66" r="7" fill="#c0392b"/><circle cx="58" cy="66" r="7" fill="#e6ebee"/>${line('M80 70Q100 86 112 66', INK, 4)}<rect x="92" y="20" width="46" height="16" rx="6" fill="#2f5f8f" stroke="#1d3d5e" stroke-width="1.500"/><rect x="104" y="34" width="12" height="32" rx="4" fill="#2f5f8f" stroke="#1d3d5e" stroke-width="1.500"/><path d="M138 23h8v10h-8z" fill="#9aa3a8"/>${line('M148 16q-4 -5 0 -10M148 40q-4 5 0 10', '#ef6a2a', 2)}`],
+  ['Sıcak hava istasyonu', 'Sıcak hava üfler. SMD elemanları söker.', `<rect x="8" y="26" width="72" height="54" rx="6" fill="#59646b" stroke="#2c3033" stroke-width="2"/><rect x="16" y="33" width="56" height="20" rx="3" fill="#cfe8d6"/>${t(44, 48, '350', 'middle', 13)}<circle cx="30" cy="66" r="7" fill="#c0392b"/><circle cx="58" cy="66" r="7" fill="#e6ebee"/>${line('M80 70Q96 86 104 66', INK, 4)}<g transform="translate(-8 0)"><rect x="92" y="20" width="46" height="16" rx="6" fill="#2f5f8f" stroke="#1d3d5e" stroke-width="1.500"/><rect x="104" y="34" width="12" height="32" rx="4" fill="#2f5f8f" stroke="#1d3d5e" stroke-width="1.500"/><path d="M138 23h8v10h-8z" fill="#9aa3a8"/></g>${line('M140 22l6 -4M141 28h6M140 34l6 4', '#ef6a2a', 2)}`],
 ];
 // Örgülü bakır şerit
 function braid(x, y, w, tin = 0) {
@@ -49,8 +49,8 @@ function braid(x, y, w, tin = 0) {
 const TANI = `<p><b>Lehimleme</b>, elemanları <b>lehim</b> denen iletken bir alaşımla elektriksel ve mekanik olarak birleştirmektir. Lehim, birleştirilen parçalardan daha düşük sıcaklıkta erir. Breadboarddan farklı olarak bağlantı <b>kalıcıdır</b>.</p>
   <h3>Araçlar</h3>
   <div class="bj-two ld-tools">${TOOLS.map(([n, d, b]) => `<figure>${tool(b, n)}<figcaption><b>${n}</b>${d}</figcaption></figure>`).join('')}</div>
-  <div class="warn"><b>Önce güvenlik</b><ul class="ld-ul"><li>Havyanın metal kısmı yaklaşık <b>${nb('350 °C')}</b> olur. Yalnız sapından tut.</li><li>İşin bitince havyayı hep <b>standına</b> koy.</li><li>Dumanı soluma, pencereyi aç.</li><li>İş bitince ellerini yıka. Telde kurşun vardır.</li></ul></div>
-  <details class="fold"><summary>Ek bilgi: lehim teli seçimi</summary><p>Atölyede en çok <b>%60 kalay, %40 kurşun</b> tel kullanılır. Yaklaşık ${nb('190 °C')}'de erir.</p><p><b>Kurşunsuz</b> tel daha yüksek sıcaklık ister: yaklaşık ${nb('220 °C')}'de erir.</p><p>Elektronikte ${nb('0,8 – 1 mm')} kalınlık uygundur.</p><p>Kalay oranı arttıkça lehim <b>daha düşük sıcaklıkta</b> erir ve yüzeye daha iyi yayılır.</p></details>`;
+  <div class="warn"><b>Önce güvenlik</b><ul class="ld-ul"><li>Havyanın metal kısmı yaklaşık <b>${nb('350 °C')}</b> olur. Yalnız sapından tut.</li><li>Havyayı elinden bırakınca hep <b>standına</b> koy. İş bitince <b>fişini çek</b>.</li><li>Dumanı soluma, pencereyi aç.</li><li>İş bitince ellerini yıka. Telde kurşun vardır.</li></ul></div>
+  <details class="fold"><summary>Ek bilgi: lehim teli seçimi</summary><p>Atölyede en çok <b>%60 kalay, %40 kurşun</b> tel kullanılır. Yaklaşık ${nb('190 °C')}'de erir.</p><p><b>Kurşunsuz</b> tel daha yüksek sıcaklık ister: yaklaşık ${nb('220 °C')}'de erir.</p><p>Elektronikte ${nb('0,8 – 1 mm')} kalınlık uygundur.</p><p>En düşük sıcaklıkta eriyen karışım <b>%63 kalay, %37 kurşun</b>dur: ${nb('183 °C')}. Kalay bundan az ya da çok olursa erime sıcaklığı artar.</p><p>Çoğu lehim telinin <b>içinde pasta</b> vardır. Böyle bir telle temiz yüzeyde ayrıca pasta sürmen gerekmez.</p></details>`;
 
 /* ---------- Lehimle: adımlar ---------- */
 const C = 170;
@@ -122,7 +122,7 @@ const OUT = {
   ] },
   fitil: { n: 'Fitil', L: [
     ['Koy', 'Fitili sökülecek <b>lehimin üstüne</b> koy.', 'Kuru fitile az pasta sürersen daha iyi emer.', () => `${board([C])}${leg(C, 108)}${S(`M${C - 38} ${TOP - 7}Q${C - 20} ${TOP - 20} ${C - 5} ${TOP - 22}H${C + 5}Q${C + 20} ${TOP - 20} ${C + 38} ${TOP - 7}Z`)}${body(C)}${braid(C - 34, TOP - 38, 190)}`],
-    ['Bastır', 'Havyayı <b>fitilin üstüne</b> bastır. Isı alttaki lehimi eritir, fitil emer.', 'Fitil gümüş rengine döner.', () => `${board([C], 1)}${leg(C, 114, 1)}${body(C)}${S(`M${C - 34} ${TOP - 7}Q${C} ${TOP - 18} ${C + 34} ${TOP - 7}Z`, '#e9eef0')}${braid(C - 34, TOP - 26, 190, 46)}${iron(C - 12, TOP - 28, -140)}`],
+    ['Bastır', 'Havyayı <b>fitilin üstüne</b> bastır. Isı alttaki lehimi eritir, fitil emer.', 'Fitil gümüş rengine döner. <b>Fitil de ısınır</b>, ucundan değil makarasından tut.', () => `${board([C], 1)}${leg(C, 114, 1)}${body(C)}${S(`M${C - 34} ${TOP - 7}Q${C} ${TOP - 18} ${C + 34} ${TOP - 7}Z`, '#e9eef0')}${braid(C - 34, TOP - 26, 190, 46)}${iron(C - 12, TOP - 28, -140)}`],
     ['Kaldır', 'Havyayı ve fitili <b>birlikte</b> kaldır.', 'Havyayı önce çekersen fitil pede yapışır.', () => `${board([C])}${leg(C, 114)}${body(C)}${braid(C - 34, TOP - 84, 190, 58)}${iron(C - 12, TOP - 86, -140)}${line(`M${C + 100} 118V78M${C + 92} 87L${C + 100} 78L${C + 108} 87`, '#12855a', 5)}`],
     ['Kes', 'Fitilin lehim dolan ucunu <b>kes at</b>.', 'Ped temizse elemanı yavaşça çek.', () => `${braid(40, 100, 62, 62)}${braid(128, 100, 170)}${line('M115 74V138', '#c0392b', 3).replace('/>', ' stroke-dasharray="7 7"/>')}${t(71, 134, 'Dolu uç')}${t(213, 134, 'Temiz fitil')}`],
   ] },
@@ -131,7 +131,7 @@ function mountOut(P) {
   let k = 'pompa';
   const go = (i, f) => {
     const { L } = OUT[k];
-    P.innerHTML = `<p>Yanlış ya da bozuk elemanı sökmenin iki yolu vardır.</p>${chips('k', Object.entries(OUT).map(([a, x]) => [a, x.n]), k)}
+    P.innerHTML = `<p>Bacaklı bir elemanı sökmenin iki yaygın yolu vardır.</p>${chips('k', Object.entries(OUT).map(([a, x]) => [a, x.n]), k)}
       ${stepper(L, i, (j) => pic(320, 214, L[j][3](), `${OUT[k].n}, ${j + 1}. adım: ${L[j][0]}`), 'Baştan izle')}`;
     bindStep(P, i, L.length, go);
     $$('[data-k]', P).forEach((x) => x.addEventListener('click', () => { k = x.dataset.k; go(0, `[data-k=${k}]`); }));
@@ -152,7 +152,7 @@ const FIX = [
   ['Lehim donarken eleman kıpırdarsa ne olur?', 'Lehim çatlar', ['Lehim daha parlak olur', 'Ped genişler'], 'Donana kadar kıpırdatma.'],
   ['Sökülecek lehim pompaya ne zaman hazırdır?', 'Parlak ve akışkan olunca', ['Mat ve katı iken', 'Havya değer değmez', 'Soğuyunca'], 'Lehim tamamen erimeden çekilemez.'],
   ['Sıcak hava istasyonu en çok ne için kullanılır?', 'SMD eleman sökmek', ['Kablo soymak', 'Plaket delmek', 'Lehimi soğutmak'], 'Sıcak hava küçük bacakların hepsini birlikte ısıtır.'],
-  ['Lehim telinde kalay oranı artınca erime sıcaklığı ne olur?', 'Düşer', ['Artar', 'Değişmez'], 'Bu yüzden hassas devrelerde kalayı çok tel seçilir.'],
+  ['Hangi lehim en düşük sıcaklıkta erir?', '%63 kalay, %37 kurşun', ['%40 kalay, %60 kurşun', 'Kurşunsuz lehim'], 'Bu karışım 183 °C’de erir. Kurşunsuz lehim yaklaşık 220 °C ister.'],
   ['Lehim bitince bağlantı hangi ölçümle denetlenir?', 'Süreklilik testi', ['Frekans ölçümü', 'Sıcaklık ölçümü', 'Kapasite ölçümü'], 'Bağlantı sağlamsa multimetre öter.'],
   ['Havyayla çok uzun ısıtırsan ne olur?', 'Ped kalkar, eleman bozulur', ['Lehim daha sağlam olur', 'Hiçbir şey olmaz'], 'Bir nokta için 3 – 4 saniye yeter.'],
 ];
@@ -176,7 +176,7 @@ export const SOLDER_TOPIC = {
     </div>
     <section data-p="tani">${TANI}</section>
     <section data-p="yap"><div id="ldA"></div>
-      <details class="fold"><summary>Ek bilgi: kablo lehimleme</summary><ol><li>Ucunu ${nb('5 – 7 mm')} soy, telleri bük.</li><li>Az pasta sür.</li><li>Teli alttan havyayla ısıt, lehimi üstten ver.</li><li>Soğuyana kadar kıpırdatma.</li></ol><p>İki kabloyu eklerken önce uçları birbirine sar. Ek yerini makaronla kapat.</p></details></section>
+      <details class="fold"><summary>Ek bilgi: kablo lehimleme</summary><ol><li>Ucunu ${nb('5 – 7 mm')} soy, telleri bük.</li><li>Az pasta sür.</li><li>Teli alttan havyayla ısıt, lehimi üstten ver.</li><li>Soğuyana kadar kıpırdatma.</li></ol><p><b>İki kabloyu eklerken:</b></p><ol><li>Makaronu <b>lehimden önce</b> kablolardan birine geçir, ek yerinden uzağa kaydır.</li><li>Uçları birbirine sar, lehimle.</li><li>Ek yeri soğuyunca makaronu üstüne kaydır, ısıtıp daralt.</li></ol></details></section>
     <section data-p="hata"><div id="ldB"></div></section>
     <section data-p="sok"><div id="ldC"></div></section>
     <section data-p="soru"><div id="ldQ"></div></section>`,

@@ -1667,7 +1667,7 @@ function mountTabs(el) {
   let cur = first, curEx = 'seri';
   // Örneklerde yalnız karışık örnekte, hata bulmada yalnız son devreden sonra görünür
   const updateNext = () => {
-    next.hidden = cur === last || (cur === 'ornek' && curEx !== 'karisik') || (cur === 'hata' && !hb?.dataset.son);
+    next.hidden = cur === last || (cur === 'ornek' && curEx !== 'karisik') || (cur === 'hata' && hb && !hb.dataset.son);
   };
   hb?.addEventListener('sondevre', updateNext);
   const show = (t, scroll) => {

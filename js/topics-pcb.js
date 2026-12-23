@@ -90,7 +90,7 @@ const STEPS = [
   ['Pedleri işaretle', 'Milimetrik kâğıtta her bacağın yerine bir <b>ped</b> çiz.', 'Pedlerin arası, elemanın bacak aralığı kadar olmalı. Elemanı kâğıda koyup ölç.', () => mid(card('seri', { pads: 1, names: 1, grid: 1 }))],
   ['Yolları çiz', 'Şemada bağlı olan pedleri <b>yollarla birleştir</b>.', 'Köşeleri eğik dön. Yollar kesişmesin.', () => mid(card('seri', { pads: 1, tracks: 1, names: 1, grid: 1 }))],
   ['Şemayla karşılaştır', 'Şemadaki her bağlantıyı paternde bul. Burada <b>3 bağlantı</b> var.', 'Fazla yol kısa devre, eksik yol açık devre yapar.', CHECK],
-  ['Aynasını al', 'Çizimi <b>sağdan sola çevir</b>. Bakır yüze bu görüntü çizilir.', 'Nedeni “Ayna” bölümünde.', PAIR],
+  ['Aynasını al', 'Çizimi <b>sağdan sola çevir</b>. Bakır yüze bu görüntü çizilir.', 'Nedeni ve elle nasıl alındığı “Ayna” bölümünde.', PAIR],
 ];
 function mountDraw(P) {
   const fig = (i) => pic(320, 214, STEPS[i][3](), `${i + 1}. adım: ${STEPS[i][0]}`);
@@ -112,7 +112,7 @@ const RULE = {
     d: [`${tr('M28 46H122', 2)}${pad(28, 46, 12)}${pad(122, 46, 12)}`, `${tr('M28 46H122', 14)}${pad(28, 46, 12)}${pad(122, 46, 12)}`] },
   ped: { n: 'Ped', bad: 'Ped çok küçük', rule: 'Ped çapı en az 2 mm', why: 'Küçük pede lehim tutmaz, delinirken kopar', more: 'Deliğin çevresinde bolca bakır kalsın',
     d: [`${tr('M28 46H122')}${pad(28, 46, 6, 4.5)}${pad(122, 46, 6, 4.5)}`, `${tr('M28 46H122')}${pad(28, 46, 15, 4.5)}${pad(122, 46, 15, 4.5)}`] },
-  duz: { n: 'Düzen', bad: 'Elemanlar dağınık', rule: 'Aynı tür elemanlar paralel durur', why: 'Düzenli kartta takmak ve hata aramak kolaydır', more: 'Ayarlı elemanları kartın kenarına koy',
+  duz: { n: 'Düzen', bad: 'Elemanlar dağınık', rule: 'Aynı tür elemanlar paralel durur', why: 'Düzenli kartta takmak ve hata aramak kolaydır', more: 'Direnç ve diyotu yatay tak. Ayarlı elemanları kartın kenarına koy',
     d: [`${res(46, 34, -32)}${res(102, 34, 48)}${res(76, 68, 8)}`, `${res(75, 22, 0)}${res(75, 46, 0)}${res(75, 70, 0)}`] },
   mon: { n: 'Montaj', bad: 'Yol vida deliğinden geçiyor', rule: 'Vida deliklerinin çevresi boş kalır', why: 'Metal vida bakır yola değerse kısa devre yapar', more: 'Trafoyu doğrudan plakete takma, kutuya sabitle',
     d: [`${tr('M34 66V38L50 22H122')}${pad(34, 66)}${pad(122, 22)}${VIDA(50, 22)}${VIDA(122, 68)}`, `${tr('M50 66H72L98 40V24')}${pad(50, 66)}${pad(98, 24)}${VIDA(24, 24)}${VIDA(126, 68)}`] },
@@ -146,7 +146,13 @@ function mountSide(P) {
   };
   draw('ust');
 }
+// Elle ayna: kâğıt, m ters çevrilmiş, n kalemle geçilen yol sayısı
+const paper = (x, y, m, n = 0) => at(x, y, 0.4, `<rect x="18" y="14" width="284" height="172" fill="#fff" stroke="#8b9499" stroke-width="3"/>${CARD.seri.T.map((T, i) => T.map((p) => line(`M${p.map(([a, b]) => `${m ? 320 - a : a} ${b}`).join('L')}`, !m || i < n ? INK : '#b4bdc2', 9)).join('')).join('')}`);
+const HAND = pic(320, 178, `${paper(6, 54)}${t(70, 40, '1. Üstten çizim')}${line('M138 94H166m-9 -8l9 8l-9 8', '#c0392b', 4)}<rect x="176" y="22" width="138" height="130" rx="4" fill="#d6ecf7" stroke="#8d5216" stroke-width="6"/>${line('M245 25V149', '#8d5216', 4)}${paper(181, 54, 1, 2)}<g transform="translate(243 70) rotate(-50)"><path d="M0 0l9 -4v8z" fill="#2c3033"/><rect x="9" y="-4" width="40" height="8" rx="2" fill="#e9b93a" stroke="#8a6a1c" stroke-width="1.500"/></g>${t(245, 171, '2. Camda, arkadan')}`, 'Çizim ters çevrilip cama dayanır, görünen yolların üstünden geçilir');
 const AYNA = `<p>Elemanlar plaketin bir yüzünde, bakır yollar <b>öbür yüzündedir</b>. Düğmelerle kartı çevir, LED'in yerine bak.</p><div id="pcS"></div>
+  <h3>Aynasını elle nasıl alırsın?</h3>
+  <div class="figure ld-fig">${HAND}</div>
+  <ol class="ld-ul"><li>Kâğıdı <b>ters çevir</b>, aydınlık bir pencere camına daya.</li><li>Çizim arkadan görünür. Yolların ve pedlerin üstünden kalemle geç.</li><li>Bu yüzdeki çizim aynadır. Karbon kâğıdıyla bakıra bunu geçir.</li></ol>
   <h3>Aynasını almazsan</h3>
   <div class="bj-two ld-tools pc-pair"><figure>${trans('ECB')}<figcaption class="yes">✓ Ayna alındı</figcaption></figure><figure>${trans('BCE')}<figcaption class="no">✗ Ayna alınmadı</figcaption></figure></div>
   <p>Üstte transistörün bacakları, altta kartın yolları var. Ayna alınmazsa <b>E ile B yer değiştirir</b>, devre çalışmaz.</p>
@@ -198,7 +204,7 @@ export const PCB_TOPIC = {
     </div>
     <section data-p="tani">${TANI}</section>
     <section data-p="ciz"><div id="pcA"></div></section>
-    <section data-p="kural"><div id="pcB"></div><h3>Ölçüler</h3>${rows([['Ped çapı', `en az ${nb('2 mm')}`], ['Delik', nb('0,8 – 1 mm')], ['Yol genişliği', `en az ${nb('0,3 – 0,5 mm')}`], ['Yollar arası', `en az ${nb('0,5 – 1 mm')}`]])}</section>
+    <section data-p="kural"><div id="pcB"></div><h3>Ölçüler</h3>${rows([['Ped çapı', `en az ${nb('2 mm')}`], ['Delik', nb('0,8 – 1 mm')], ['Klemens deliği', `yaklaşık ${nb('1,3 mm')}`], ['Yol genişliği', `en az ${nb('0,3 – 0,5 mm')}`], ['Yollar arası', `en az ${nb('0,5 – 1 mm')}`]])}</section>
     <section data-p="ayna">${AYNA}</section>
     <section data-p="soru"><div id="pcQ"></div></section>`,
   mount: (el) => { mountView($('#pcV', el)); mountDraw($('#pcA', el)); mountRule($('#pcB', el)); mountSide($('#pcS', el)); mountMcq($('#pcQ', el), nextQ); mountTabs(el); },

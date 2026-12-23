@@ -37,7 +37,7 @@ const outer = `<rect x="182" y="8" width="128" height="198" rx="6" fill="${BOARD
   <g transform="translate(0 5)"><rect x="38" y="148" width="60" height="34" rx="4" fill="#2c3033"/><path d="M46 154H68V176H46Z" fill="#c0392b"/><path d="M68 154H90V176H68Z" fill="#8e1f17"/></g>${t(66, 203, 'Anahtar')}`;
 const inner = (k) => joint(k, 1).replace(/^<svg[^>]*>/, '').replace('</svg>', '');
 const PUT = [
-  ['Del', `Pedlerin ortasını ${nb('0,8 – 1 mm')} <b>matkap ucuyla</b> del.`, 'Gözlük tak. Önce pedin ortasını sivri uçla işaretle ki matkap kaymasın.', () => drill],
+  ['Del', `Pedlerin ortasını ${nb('0,8 – 1 mm')} <b>matkap ucuyla</b> del.`, `Gözlük tak. Pedin ortasını önce sivri uçla işaretle. Klemens ve potansiyometre bacakları kalındır, yaklaşık ${nb('1,3 mm')} delik ister.`, () => drill],
   ['Temizle', 'Deliklerin çapağını <b>ince zımparayla</b> al, tozunu sil.', 'Parlak bakıra lehim daha iyi tutar.', () => `${at(0, 7, 1, face(DONE))}<g transform="rotate(-14 190 108)"><rect x="152" y="70" width="84" height="66" rx="5" fill="#8a5a3a" stroke="#5c3a22" stroke-width="2"/><rect x="160" y="70" width="76" height="66" rx="5" fill="#c9a27c" stroke="#5c3a22" stroke-width="2"/></g>`],
   ['Yolları ölç', 'Multimetreyi buzzer kademesine al. Probları <b>aynı yolun iki ucuna</b> değdir: ötmeli.', 'Yan yana iki yol arasında <b class="in">ötmemeli</b>. Öterse aradaki bakırı <b class="in">maket bıçağıyla</b> kazı.', () => probes(PADS[5], PADS[4], 1)],
   ['Elemanları tak', 'Elemanları <b>bakırsız yüzden</b> geçir. Önce alçak, sonra yüksek olanları tak.', 'Eleman plakete tam otursun. Bacaklarını hafifçe kıvır ki düşmesin. Kutupluların yönü aşağıda.', () => at(0, 7, 1, card('seri', { parts: 1, names: 1 }))],
@@ -50,9 +50,9 @@ const POL = [
   ['LED', 'Kısa bacak ve düz kenar eksi.', `${line('M64 50V88', '#8b9499', 4)}${line('M86 50V76', '#8b9499', 4)}<path d="M54 46V26Q54 8 75 8Q96 8 96 26V46Z" fill="#e0463a" stroke="#8e1f17" stroke-width="2"/><path d="M50 44H96V52H50Z" fill="#c0392b" stroke="#8e1f17" stroke-width="1.500"/>${t(48, 80, '+', 'middle', 18)}${t(104, 72, '−', 'middle', 18)}`],
   ['Diyot', 'Çizgili uç katottur, eksi tarafa bakar.', `${line('M10 46H140', '#8b9499', 4)}<rect x="42" y="30" width="66" height="32" rx="5" fill="#2c3033"/><rect x="90" y="30" width="9" height="32" fill="#e6ebee"/>${t(24, 32, 'A', 'middle', 16)}${t(126, 32, 'K', 'middle', 16)}`],
   ['Elektrolitik kondansatör', 'Şeritli taraf ve kısa bacak eksi.', `${line('M64 58V88', '#8b9499', 4)}${line('M86 58V78', '#8b9499', 4)}<rect x="48" y="6" width="54" height="54" rx="5" fill="#274a74" stroke="#16304e" stroke-width="2"/><rect x="82" y="7" width="15" height="52" fill="#cdd9e6"/>${t(89.5, 28, '−', 'middle', 17)}${t(89.5, 48, '−', 'middle', 17)}${t(46, 82, '+', 'middle', 18)}${t(104, 76, '−', 'middle', 18)}`],
-  ['Transistör', 'Bacak sırasına bak. BD139: E, C, B.', `${['E', 'C', 'B'].map((l, i) => `${line(`M${57 + i * 18} 52V74`, '#8b9499', 4)}${t(57 + i * 18, 88, l, 'middle', 14)}`).join('')}<rect x="44" y="4" width="62" height="50" rx="4" fill="#2c3033"/><circle cx="75" cy="16" r="6" fill="#f7f5ef"/>${white(t(75, 43, 'BD139', 'middle', 14))}`],
+  ['Transistör', 'Yazılı yüz sana bakarken BD139: E, C, B.', `${['E', 'C', 'B'].map((l, i) => `${line(`M${57 + i * 18} 52V74`, '#8b9499', 4)}${t(57 + i * 18, 88, l, 'middle', 14)}`).join('')}<rect x="44" y="4" width="62" height="50" rx="4" fill="#2c3033"/><circle cx="75" cy="16" r="6" fill="#f7f5ef"/>${white(t(75, 43, 'BD139', 'middle', 14))}`],
 ];
-const TAK = `<p><b>Montaj</b>, elemanları deliklere takıp lehimleyerek kartı tamamlamaktır.</p><div id="asA"></div><h3>Yönü olan elemanlar</h3><div class="bj-two ld-tools">${POL.map(([n, d, b]) => `<figure>${mini(b, n)}<figcaption><b>${n}</b>${d}</figcaption></figure>`).join('')}</div><p>Direncin ve <b>mercimek kondansatörün</b> yönü yoktur, iki türlü de takılırlar.</p>`;
+const TAK = `<p><b>Montaj</b>, elemanları deliklere takıp lehimleyerek kartı tamamlamaktır.</p><div id="asA"></div><h3>Yönü olan elemanlar</h3><div class="bj-two ld-tools">${POL.map(([n, d, b]) => `<figure>${mini(b, n)}<figcaption><b>${n}</b>${d}</figcaption></figure>`).join('')}</div><p>Direncin ve <b>seramik (mercimek) kondansatörün</b> yönü yoktur, iki türlü de takılırlar.</p>`;
 
 /* ---------- Test ---------- */
 const TEST = [
@@ -88,7 +88,7 @@ const FIX = [
   ['Kart ısınıyor ve koku geliyor. İlk iş?', 'Enerjiyi kesmek', ['Gerilimi artırmak', 'LED’i değiştirmek', 'Beklemek'], 'Önce enerji kesilir, sonra hata aranır.'],
   ['Buzzerla ölçerken kartta enerji olmalı mı?', 'Hayır, enerji kesik olmalı', ['Evet, tam gerilim', 'Evet, yarım gerilim'], 'Enerjili kartta buzzer ve direnç ölçülmez.'],
   ['Artı ile eksi giriş arasında buzzer öttü. Ne yaparsın?', 'Enerji vermem, kısa devreyi ararım', ['Enerji veririm', 'Gerilimi düşürüp denerim'], 'Öten yer kısa devredir.'],
-  ['Pedler hangi uçla delinir?', '0,8 – 1 mm', ['0,1 mm', '3 mm', '5 mm'], 'Eleman bacakları bu deliğe rahat geçer.'],
+  ['Direnç ve LED pedleri hangi uçla delinir?', '0,8 – 1 mm', ['0,1 mm', '3 mm', '5 mm'], 'İnce bacaklar bu deliğe rahat geçer. Klemens daha büyük delik ister.'],
   ['Yan yana iki yol arasında kısa devre var. Nasıl giderilir?', 'Aradaki bakır maket bıçağıyla kazınır', ['Üstüne lehim sürülür', 'Plaket yeniden delinir', 'Gerilim artırılır'], 'Kazıdıktan sonra buzzerla yeniden ölç.'],
   ['Takılan elemanın bacakları neden hafifçe kıvrılır?', 'Kart çevrilince düşmesin diye', ['Lehim çabuk erisin diye', 'Akım artsın diye', 'Bacak kısalsın diye'], 'Kart lehimlenirken ters durur.'],
   ['Trafo karta nasıl bağlanır?', 'Kart dışından, yalıtılmış kabloyla', ['Bakır yüze lehimlenerek', 'Klemense yapıştırılarak'], 'Trafo ağırdır, plaketin üstüne takılmaz.'],
