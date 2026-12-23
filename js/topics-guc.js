@@ -3,7 +3,7 @@ import { $, num, shuffle } from './util.js';
 import { mountTabs, mountMcq } from './topics-b6.js';
 import { rows } from './topics-diode.js';
 import { pic, t, line, INK } from './topics-solder.js';
-import { L, dotAt, src, lamp, sw, draw, RED, BGC } from './topics-devre.js';
+import { L, dotAt, src, lamp, sw, sigV, draw, RED, BGC } from './topics-devre.js';
 import { M, deckOf, tabs, choose, un, GRN, pick } from './topics-vam.js';
 
 const r3 = (x) => +x.toFixed(3);
@@ -41,9 +41,9 @@ function sigFig(n, s, mark) {
 }
 // [süre (s), saykıl]
 const SIG = [[0.1, 5], [1, 2], [1, 4], [1, 5], [0.1, 4], [0.1, 2], [0.02, 1], [0.02, 2], [0.5, 2], [0.2, 4], [0.2, 2]];
-function fCon(k, on, val = 1) {
+function fCon(k, on, val = 1, sig = 0) {
   const dc = k === 'dc';
-  return draw(`<path d="M34 102V40H264V176H34V114"/><path d="M142 40V176"/>${dotAt(142, 40)}${dotAt(142, 176)}${dc ? src() : acSrc()}${M(142, 108, 'Hz', [val ? (dc ? '0 Hz' : '50 Hz') : '?', 166, 114, 'start'])}${sw(204, 40, 'S', on, 1)}${lamp(264, 108, '', on ? 1 : 0)}`, `Frekansmetre ${dc ? 'DC' : 'AC'} kaynağa paralel bağlı, lamba ${on ? 'yanıyor' : 'sönük'}`);
+  return draw(`<path d="M34 102V40H264V176H34V114"/><path d="M142 40V176"/>${dotAt(142, 40)}${dotAt(142, 176)}${dc ? src() : acSrc()}${sig ? sigV() : ''}${M(142, 108, 'Hz', [val ? (dc ? '0 Hz' : '50 Hz') : '?', 166, 114, 'start'])}${sw(204, 40, 'S', on, 1)}${lamp(264, 108, '', on ? 1 : 0)}`, `Frekansmetre ${dc ? 'DC' : 'AC'} kaynağa paralel bağlı, lamba ${on ? 'yanıyor' : 'sönük'}`);
 }
 const F_TANI = `<p>AC’de gerilim sürekli iner çıkar. Bu değişimin bir tam turu <b>bir saykıldır</b>.</p>
   <div class="figure ld-fig">${sigFig(2, 0.04, 1)}</div>
@@ -56,7 +56,7 @@ const fNext = deckOf(() => [
   ...Array(3).fill(() => { const T = pick([0.5, 0.2, 0.1, 0.05, 0.02, 0.01]), f = r3(1 / T); return [`Periyot ${num(T)} s. Frekans kaçtır?`, un(f, 'Hz'), wr(f, [f * 10, f / 2, f * 2], 'Hz'), `f = 1 / T = 1 / ${num(T)} = ${num(f)} Hz.`]; }),
   () => { const n = pick([2, 3, 4, 5]); return ['Grafikte kaç saykıl var?', `${n}`, [n - 1, n + 1, n * 2 + 1].map(String), 'Bir yukarı ve bir aşağı tepe birlikte bir saykıldır.', sigFig(n, 1)]; },
   () => ['Lamba sönükken frekansmetre kaç gösterir?', '50 Hz', ['0 Hz', '25 Hz', '230 Hz'], 'Şebekenin frekansı lambaya bağlı değildir.', fCon('ac', 0, 0)],
-  () => ['Pile bağlanan frekansmetre kaç gösterir?', '0 Hz', ['50 Hz', '12 Hz', '100 Hz'], 'DC zamanla değişmez, frekansı yoktur.', fCon('dc', 1, 0)],
+  () => ['Pilin geriliminin frekansı kaçtır?', '0 Hz', ['50 Hz', '12 Hz', '100 Hz'], 'DC zamanla değişmez, saykılı yoktur.'],
   () => ['Frekansmetre devreye nasıl bağlanır?', 'Paralel', ['Seri', 'Anahtarın yerine'], 'Voltmetre gibi iki hat arasına bağlanır.'],
   () => ['Türkiye’de şebeke frekansı kaçtır?', '50 Hz', ['60 Hz', '230 Hz', '100 Hz'], 'Gerilim 230 V, frekans 50 Hz’tir.'],
 ]);
@@ -65,7 +65,7 @@ export const FREQ_TOPIC = {
   html: tabs([['tani', 'Tanı', F_TANI], ['oku', 'Bul'], ['bagla', 'Ölç'], ['soru', 'Alıştırma']], 'fr'),
   mount: (el) => {
     example($('#froku', el), [0.1, 5], () => pick(SIG), ([s, n], o) => `<p>Saykılları say. Önce periyodu, sonra frekansı bul.</p><div class="figure ld-fig">${sigFig(n, s, o)}</div>${rows([['Süre', `${num(s)} s`], ...(o ? [['Saykıl', `${n}`], ['Periyot', `${num(s)} / ${n} = ${num(r3(s / n))} s`], ['Frekans', `1 / ${num(r3(s / n))} = ${num(r3(n / s))} Hz`]] : [])])}`);
-    choose($('#frbagla', el), [['k', [['ac', 'Şebeke (AC)'], ['dc', 'Pil (DC)']]], ['s', [['1', 'S kapalı'], ['0', 'S açık']]]], ([k, s], c) => `<p>Frekansmetre kaynağa <b>paralel</b> bağlanır.</p>${c(0)}<div class="figure ld-fig">${fCon(k, s === '1')}</div>${c(1)}${rows([['Lamba', s === '1' ? 'Yanar' : 'Sönük'], ['Okunan', k === 'ac' ? '50 Hz' : '0 Hz', 1]])}<p>${k === 'dc' ? 'DC zamanla değişmez, saykılı yoktur. Bu yüzden <b>frekansı da yoktur</b>.' : 'Frekansı santral belirler. Lamba yansa da sönse de <b>değişmez</b>.'}</p>${k === 'ac' ? '<div class="warn"><b>230 V</b>Bağlantıyı enerji yokken yap. Enerjiyi öğretmenin kontrolünde ver.</div>' : ''}`);
+    choose($('#frbagla', el), [['k', [['ac', 'Şebeke (AC)'], ['dc', 'Pil (DC)']]], ['s', [['1', 'S kapalı'], ['0', 'S açık']]]], ([k, s], c) => `<p>Frekansmetre kaynağa <b>paralel</b> bağlanır.</p>${c(0)}<div class="figure ld-fig">${fCon(k, s === '1')}</div>${c(1)}${rows([['Lamba', s === '1' ? 'Yanar' : 'Sönük'], [k === 'ac' ? 'Okunan' : 'Frekans', k === 'ac' ? '50 Hz' : '0 Hz', 1]])}<p>${k === 'dc' ? 'DC zamanla değişmez, saykılı yoktur. Bu yüzden frekansı <b>sıfırdır</b>.' : 'Frekansı santral belirler. Lamba yansa da sönse de <b>değişmez</b>.'}</p>${k === 'ac' ? '<div class="warn"><b>230 V</b>Bağlantıyı enerji yokken yap. Enerjiyi öğretmenin kontrolünde ver.</div>' : '<div class="note"><b>Frekansmetre gerçekte pile bağlanmaz</b>Şekil yalnız DC’nin frekansını anlatmak içindir. Pano tipi frekansmetre çoğunlukla şebeke gerilimiyle çalışır, pile bağlanınca ekranı açılmayabilir.</div>'}`);
     mountMcq($('#frsoru', el), fNext); mountTabs(el);
   },
 };
@@ -73,15 +73,16 @@ export const FREQ_TOPIC = {
 /* ===================== Wattmetre ve cosφ ===================== */
 // Dört uçlu alet: akım uçları seri (yatay), gerilim uçları paralel (dikey)
 const four = (x, l, val) => `<path d="M${x - 38} 40V8H${x}V176"/>${dotAt(x - 38, 40)}${dotAt(x, 176)}<circle cx="${x}" cy="40" r="${l === 'W' ? 20 : 26}" fill="${BGC}"/>${L(x, 46, l)}${val ? L(x + 8, 82, val, 'start', GRN) : ''}`;
-function wConn(k, val = 1, isi) {
-  const p = '<path d="M34 92V40H290V176H34V124"/>', v = (x) => (val ? x : '?');
-  if (k === 'hep') return draw(`${p}<path d="M232 40V176"/>${dotAt(232, 40)}${dotAt(232, 176)}${acSrc('')}${M(76, 40, 'A', [v('3 A'), 76, 78])}${four(146, 'W', v('552 W'))}${M(232, 124, 'V', [v('230 V'), 208, 130, 'end'])}${motor(290, 108)}`, 'Ampermetre, wattmetre ve voltmetre motora bağlı');
-  return draw(`${p}${acSrc()}${four(160, k === 'w' ? 'W' : 'cosφ', k === 'w' ? v('552 W') : v('0,8'))}${isi ? heater(290, 108) : motor(290, 108)}${L(262, 114, isi ? 'Isıtıcı' : 'Motor', 'end')}`, `${k === 'w' ? 'Wattmetre' : 'Kosinüsfimetre'} ${isi ? 'ısıtıcıya' : 'motora'} bağlı`);
+// fy: uygulama şeması, sigorta ve anahtarla. 1: S açık, 2: S kapalı
+function wConn(k, val = 1, isi = 0, fy = 0) {
+  const p = '<path d="M34 92V40H290V176H34V124"/>', v = (x) => (val ? x : '?'), ek = fy ? sigV() + sw(290, 63, 'S', fy === 2).replace('x="302"', 'x="300"') : '';
+  if (k === 'hep') return draw(`${p}<path d="M232 40V176"/>${dotAt(232, 40)}${dotAt(232, 176)}${acSrc('')}${ek}${M(76, 40, 'A', fy ? [v('3 A'), 76, 16] : [v('3 A'), 76, 78])}${four(146, 'W', v('552 W'))}${M(232, 124, 'V', [v('230 V'), 208, 130, 'end'])}${motor(290, 108)}`, 'Ampermetre, wattmetre ve voltmetre motora bağlı');
+  return draw(`${p}${acSrc()}${ek}${four(160, k === 'w' ? 'W' : 'cosφ', k === 'w' ? v('552 W') : v('0,8'))}${isi ? heater(290, 108) : motor(290, 108)}${L(262, 114, isi ? 'Isıtıcı' : 'Motor', 'end')}`, `${k === 'w' ? 'Wattmetre' : 'Kosinüsfimetre'} ${isi ? 'ısıtıcıya' : 'motora'} bağlı`);
 }
 const WC = {
   w: ['Wattmetre', [['Akım uçları', 'Seri'], ['Gerilim uçları', 'Paralel'], ['Okunan', '552 W', 1]], 'Wattmetre <b>hem akımı hem gerilimi</b> ölçer. Bu yüzden dört ucu vardır.'],
   c: ['Kosinüsfimetre', [['Akım uçları', 'Seri'], ['Gerilim uçları', 'Paralel'], ['Okunan', '0,8', 1]], 'Wattmetre gibi bağlanır. Sonucun <b>birimi yoktur</b>.'],
-  hep: ['A, V, W birlikte', [['U × I', '230 × 3 = 690'], ['P', '552 W'], ['cosφ', '552 / 690 = 0,8']], 'Kosinüsfimetre yoksa üç aletle de bulunur. Wattmetrenin gösterdiğini <b>U × I</b> sonucuna böl.'],
+  hep: ['A, V, W birlikte', [['Görünür güç', '230 × 3 = 690 VA'], ['Gerçek güç', '552 W'], ['cosφ', '552 / 690 = 0,8']], 'Kosinüsfimetre yoksa üç aletle de bulunur. Wattmetrenin gösterdiğini <b>U × I</b> sonucuna, yani görünür güce böl.'],
 };
 const LOAD = {
   isi: ['Isıtıcı', 3, 1, 'Akım ile gerilim <b>birlikte</b> yükselip alçalır. Çekilen akımın tamamı güce dönüşür.'],
@@ -97,12 +98,13 @@ const W_TANI = `<p><b>Güç</b>, bir alıcının enerjiyi ne kadar hızlı harca
   ${rows([['LED lamba', '10 W'], ['Televizyon', '100 W'], ['Ütü', '2000 W']])}
   <h3>İki alet</h3>${two([[round('W', 24), 'Wattmetre', 'Gücü ölçer'], [round('cosφ', 18), 'Kosinüsfimetre', 'Güç katsayısını ölçer'], [lcd('552', 'W', 'Dijital wattmetre'), 'Wattmetre', 'Pano tipi'], [lcd('0,80', 'cosφ', 'Dijital kosinüsfimetre'), 'Kosinüsfimetre', 'Pano tipi']])}
   <h3>Formül</h3>${rows([['DC’de', 'P = U × I'], ['AC’de', 'P = U × I × cosφ']])}
-  <p>U gerilim (V), I akım (A), cosφ güç katsayısıdır.</p>`;
+  <p>U gerilim (V), I akım (A), cosφ güç katsayısıdır. Bazı yerlerde gerilim için <b>U</b> yerine <b>V</b> yazılır, ikisi aynıdır.</p>`;
 const calcQ = () => { const d = pick(CALC), p = pw(d), [n, u, i, c] = d; return [`${n} ${u} V’ta ${num(i)} A çekiyor${c ? `, cosφ ${num(c)}` : ''}. Gücü kaçtır?`, un(p, 'W'), wr(p, [c && c < 1 ? u * i : p / 2, p * 2, p * 10, p / 10], 'W'), `P = ${fP(d)} = ${num(p)} W.`]; };
 const cosQ = () => { const [u, i, c] = pick([[230, 2, 0.8], [230, 1, 0.6], [230, 3, 0.9], [230, 4, 0.5], [230, 10, 0.8]]), p = r3(u * i * c); return [`Voltmetre ${u} V, ampermetre ${i} A, wattmetre ${num(p)} W gösteriyor. cosφ kaçtır?`, num(c), shuffle([0.5, 0.6, 0.7, 0.8, 0.9, 1].filter((x) => x !== c)).slice(0, 3).map((x) => num(x)), `${num(p)} / (${u} × ${i}) = ${num(c)}.`]; };
 const wNext = deckOf(() => [
   ...Array(7).fill(calcQ), cosQ, cosQ, cosQ,
   () => ['Isıtıcının güç katsayısı kaçtır?', '1', ['0', '0,5', '0,8'], 'Isıtıcıda akım ile gerilim birlikte değişir.'],
+  () => ['Görünür gücün birimi nedir?', 'Volt-amper (VA)', ['Watt (W)', 'Kilowatt-saat (kWh)', 'Hertz (Hz)'], 'Görünür güç U × I’dır. Gerçek gücün birimi watt’tır.'],
   () => ['cosφ en çok kaç olabilir?', '1', ['10', '50', '230'], 'Güç katsayısı 0 ile 1 arasındadır.'],
   () => ['Grafikteki alıcı hangisidir?', 'Motor', ['Isıtıcı', 'Ütü'], 'Akım gerilimden sonra geliyor. Bobinli alıcılarda böyle olur.', phFig(0.8, 'Alıcı')],
   () => ['Grafikteki alıcı hangisidir?', 'Isıtıcı', ['Motor', 'Balastlı floresan'], 'Akım ile gerilim aynı anda sıfırdan geçiyor.', phFig(1, 'Alıcı')],
@@ -115,7 +117,7 @@ export const WATT_TOPIC = {
   id: 'wattmetre', title: 'Wattmetre ve cosφ', short: 'Güç hesabı, güç katsayısı, bağlantı',
   html: tabs([['tani', 'Tanı', W_TANI], ['cos', 'cosφ'], ['bagla', 'Bağla'], ['hesap', 'Hesap'], ['soru', 'Alıştırma']], 'wa'),
   mount: (el) => {
-    choose($('#wacos', el), [['k', Object.entries(LOAD).map(([k, v]) => [k, v[0]])]], ([k], c) => { const [n, i, f, x] = LOAD[k]; return `<p><b>Güç katsayısı (cosφ)</b>, çekilen akımın ne kadarının gerçekten güce dönüştüğünü gösterir. 0 ile 1 arasındadır.</p>${c(0)}<div class="figure ld-fig">${phFig(f, n)}</div>${rows([['cosφ', num(f), 1], ['U × I', `230 × ${num(i)} = ${num(230 * i)}`], ['Gerçek güç', `${num(r3(230 * i * f))} W`]])}<p>${x}</p><div class="note"><b>Neden 1’e yakın olmalı?</b>cosφ küçükse aynı iş için daha çok akım gerekir. Kablolar daha çok ısınır.</div>`; });
+    choose($('#wacos', el), [['k', Object.entries(LOAD).map(([k, v]) => [k, v[0]])]], ([k], c) => { const [n, i, f, x] = LOAD[k]; return `<p><b>Güç katsayısı (cosφ)</b>, çekilen akımın ne kadarının gerçekten güce dönüştüğünü gösterir. 0 ile 1 arasındadır.</p>${c(0)}<div class="figure ld-fig">${phFig(f, n)}</div>${rows([['cosφ', num(f), 1], ['Görünür güç', `230 × ${num(i)} = ${num(230 * i)} VA`], ['Gerçek güç', `${num(r3(230 * i * f))} W`]])}<p>${x}</p><p><b>Görünür güç</b>, U × I çarpımıdır. Birimi <b>volt-amper (VA)</b>. Gerçek güç, bunun işe dönüşen bölümüdür: <b>gerçek güç = görünür güç × cosφ</b>.</p><div class="note"><b>Neden 1’e yakın olmalı?</b>cosφ küçükse aynı iş için daha çok akım gerekir. Kablolar daha çok ısınır.</div>`; });
     choose($('#wabagla', el), [['k', Object.entries(WC).map(([k, v]) => [k, v[0]])]], ([k], c) => `${c(0)}<div class="figure ld-fig">${wConn(k)}</div>${rows(WC[k][1])}<p>${WC[k][2]}</p><div class="warn"><b>230 V</b>Bağlantıyı enerji yokken yap. Enerjiyi öğretmenin kontrolünde ver.</div>`);
     example($('#wahesap', el), CALC[0], () => pick(CALC), (d, o) => `<p>DC’de U ile I’yı çarp. AC’de bir de cosφ ile çarp.</p>${rows([['Alıcı', d[0]], ['Gerilim', `${d[1]} V ${d[3] ? 'AC' : 'DC'}`], ['Akım', `${num(d[2])} A`], ...(d[3] ? [['cosφ', num(d[3])]] : []), ...(o ? [['İşlem', fP(d)], ['Güç', un(pw(d), 'W'), 1]] : [])])}`);
     mountMcq($('#wasoru', el), wNext); mountTabs(el);
@@ -125,13 +127,14 @@ export const WATT_TOPIC = {
 /* ===================== Elektrik sayacı ===================== */
 const FAZ = '#8a5a3a', NOTR = '#3a7fc4';
 const lcdBox = (v) => `<rect x="78" y="18" width="164" height="46" rx="4" fill="#cfdcc4" stroke="#59646b" stroke-width="2"/>${t(84, 31, '1.8.0', 'start', 12)}<text x="200" y="58" font-size="25" font-weight="800" fill="${INK}" text-anchor="end" letter-spacing="1">${String(v).padStart(6, '0')}</text>${t(236, 58, 'kWh', 'end', 14)}`;
-// wires: bağlantı uçları ve kablolar da çizilir
-function meter(v, wires, yuk = 'Ev') {
+// wires: bağlantı uçları ve kablolar da çizilir. fy: uygulama şeması, sigorta ve anahtarla. 1: S açık, 2: S kapalı
+function meter(v, wires, yuk = 'Ev', fy = 0) {
+  const ek = fy ? `<rect x="52" y="180" width="34" height="16" rx="2" fill="#fff" stroke="${INK}" stroke-width="2.500"/>${line('M52 188H86', INK, 2.5)}${t(48, 174, 'Sigorta', 'start', 13)}${line('M207 200H239', '#f8f6f1', 12)}${line(fy === 2 ? 'M207 200H239' : 'M207 200L235 184', INK, 4)}<circle cx="207" cy="200" r="4" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="239" cy="200" r="4" fill="#fff" stroke="${INK}" stroke-width="2"/>${t(223, 224, 'S', 'middle', 15)}` : '';
   const T = [[106, '1'], [142, '3'], [178, '4'], [214, '6']];
   return pic(320, wires ? 250 : 170, `<rect x="66" y="6" width="188" height="${wires ? 132 : 156}" rx="10" fill="#eef1f2" stroke="#59646b" stroke-width="3"/>${lcdBox(v)}<circle cx="92" cy="84" r="5" fill="#d0473a"/>${t(104, 89, '1000 imp/kWh', 'start', 13)}
     ${wires ? `${line('M178 130V226H6', NOTR, 6)}${line('M106 130V188H6', FAZ, 6)}${line('M166 200H190', '#f8f6f1', 12)}${line('M142 130V200H258', FAZ, 6)}${line('M214 130V166H258', NOTR, 6)}
       <rect x="84" y="100" width="152" height="32" rx="4" fill="#2c3033"/>${T.map(([x, n]) => t(x, 121, n, 'middle', 15).replace(INK, '#fff')).join('')}
-      <rect x="258" y="152" width="56" height="62" rx="6" fill="#fff" stroke="${INK}" stroke-width="3"/>${t(286, yuk === 'Ev' ? 189 : 188, yuk, 'middle', yuk === 'Ev' ? 18 : 13)}${t(6, 154, 'Şebeke', 'start', 15)}${t(6, 178, 'Faz', 'start', 15)}${t(6, 216, 'Nötr', 'start', 15)}`
+      <rect x="258" y="152" width="56" height="62" rx="6" fill="#fff" stroke="${INK}" stroke-width="3"/>${t(286, yuk === 'Ev' ? 189 : 188, yuk, 'middle', yuk === 'Ev' ? 18 : 13)}${t(6, 154, 'Şebeke', 'start', 15)}${t(6, 178, 'Faz', 'start', 15)}${t(6, 216, 'Nötr', 'start', 15)}${ek}`
     : `${t(160, 122, 'Elektrik sayacı', 'middle', 15)}${t(160, 146, '230 V · 50 Hz', 'middle', 14)}`}`, `Elektrik sayacı ${v} kWh gösteriyor`);
 }
 const kwhSym = pic(150, 92, `${line('M14 54H42M108 54H136', INK, 3)}<rect x="42" y="12" width="66" height="66" fill="#fff" stroke="${INK}" stroke-width="3"/>${line('M42 30H108', INK, 3)}${t(75, 62, 'kWh', 'middle', 21)}`, 'Elektrik sayacı sembolü');
@@ -142,8 +145,8 @@ const E_TANI = `<p><b>Elektrik sayacı</b>, harcanan elektrik enerjisini ölçer
   <div class="figure ld-fig">${meter(4826)}</div>
   <p>Kırmızı ışık enerji harcandıkça yanıp söner. Bu sayaçta <b>1000 kez</b> yanınca 1 kWh harcanmış olur.</p>
   <div class="note"><b>1 kWh ne kadar?</b>1000 W’lık ısıtıcı 1 saatte 1 kWh harcar. 10 W’lık lamba aynı enerjiyle 100 saat yanar.</div>
-  <h3>Ekrandaki kodlar</h3>${rows([['1.8.0', 'Toplam'], ['1.8.1', 'Gündüz (T1)'], ['1.8.2', 'Puant (T2)'], ['1.8.3', 'Gece (T3)']])}
-  <p>Ekran sırayla değişir. Toplam tüketim için <b>1.8.0</b> satırını bekle.</p>
+  <h3>Ekrandaki kodlar</h3>${rows([['1.8.0', 'Toplam'], ['1.8.1', 'Gündüz (T1): 06.00–17.00'], ['1.8.2', 'Puant (T2): 17.00–22.00'], ['1.8.3', 'Gece (T3): 22.00–06.00']])}
+  <p>Ekran sırayla değişir. Toplam tüketim için <b>1.8.0</b> satırını bekle. <b>Puant</b>, elektriğin en çok kullanıldığı saatlerdir.</p>
   <h3>Şemadaki sembolü</h3>${two([[kwhSym, 'Sayaç', 'Dikdörtgen içinde kWh']])}`;
 const PIN = `<p>Tek fazlı sayacın dört ucu vardır. Evin bütün akımı sayacın <b>içinden geçer</b>.</p><div class="figure ld-fig">${meter(4826, 1)}</div>
   ${rows([['1', 'Faz girişi'], ['3', 'Faz çıkışı'], ['4', 'Nötr girişi'], ['6', 'Nötr çıkışı']])}

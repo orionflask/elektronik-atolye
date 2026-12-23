@@ -94,6 +94,7 @@ const ALL = [
       </table></div>
       <h2>Gerilim (V)</h2>
       <p>İki nokta arasındaki <b>potansiyel farkıdır</b>. Elektronları devrede hareket ettiren "itme kuvveti" gibi düşünebilirsin. Pil, akü ve adaptör gerilim kaynağıdır.</p>
+      <p>Gerilim <b>U</b> ya da <b>V</b> harfiyle gösterilir, ikisi aynıdır. Kaynağın gerilimi çoğunlukla <b>E</b> ile yazılır.</p>
       <h2>Akım (I)</h2>
       <p>Bir iletkenden birim zamanda geçen <b>elektrik yükü miktarıdır</b>. Akımın akması için devrenin <b>kapalı</b> olması gerekir.</p>
       <h2>Direnç (R)</h2>
@@ -101,6 +102,7 @@ const ALL = [
       <h2>Güç (P)</h2>
       <p>Bir elemanın birim zamanda harcadığı enerjidir. Birimi watt (W).</p>
       <div class="formula">P = V × I</div>
+      <p>Bu formül P = U × I diye de yazılır. AC’de güç katsayısı (cosφ) da çarpılır.</p>
       <h2>Ölçü birimlerinin katları</h2>
       <div class="tbl-wrap"><table class="tbl">
         <tr><th>Önek</th><th>Değer</th><th>Örnek</th></tr>

@@ -229,7 +229,7 @@ export const QF = [
   { t: 'frekansmetre', q: 'Bu sinyalin periyodu kaçtır?', f: () => sigFig(4, 1), a: ['0,25 s', '4 s', '1 s', '0,5 s'], e: 'Bir saniyede 4 saykıl var. T = 1 / 4 = 0,25 s.' },
   { t: 'frekansmetre', q: 'Frekans nedir?', a: ['1 saniyedeki saykıl sayısı', 'Bir saykılın süresi', 'Gerilimin en büyük değeri', 'Akımın yönü'], e: 'Bir saykılın süresi periyottur.' },
   { t: 'frekansmetre', q: 'Anahtar açık, lamba sönük. Frekansmetre kaç gösterir?', f: () => fCon('ac', 0, 0), a: ['50 Hz', '0 Hz', '25 Hz', '230 Hz'], e: 'Şebeke frekansı lambaya bağlı değildir.' },
-  { t: 'frekansmetre', q: 'DC’nin frekansı neden yoktur?', a: ['Zamanla değişmez, saykılı yoktur', 'Gerilimi küçüktür', 'Pilden gelir', 'Akımı çok büyüktür'], e: 'Frekans saykıl sayısıdır. DC’de saykıl olmaz.' },
+  { t: 'frekansmetre', q: 'DC’nin frekansı neden sıfırdır?', a: ['Zamanla değişmez, saykılı yoktur', 'Gerilimi küçüktür', 'Pilden gelir', 'Akımı çok büyüktür'], e: 'Frekans saykıl sayısıdır. DC’de saykıl olmaz.' },
   { t: 'frekansmetre', q: 'Frekansmetre devreye nasıl bağlanır?', a: ['Paralel', 'Seri', 'Anahtarın yerine', 'Lambanın yerine'], e: 'Voltmetre gibi iki hat arasına bağlanır.' },
   { t: 'frekansmetre', q: 'Frekans artarsa periyot nasıl değişir?', a: ['Azalır', 'Artar', 'Değişmez', 'Sıfır olur'], e: 'f = 1 / T. Saykıl sayısı artınca her biri daha kısa sürer.' },
   { t: 'wattmetre', q: 'Motor 230 V’ta 2 A çekiyor, cosφ 0,8. Gücü kaçtır?', a: ['368 W', '460 W', '575 W', '184 W'], e: 'P = 230 × 2 × 0,8 = 368 W.' },

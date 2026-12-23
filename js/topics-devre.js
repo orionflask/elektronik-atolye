@@ -17,6 +17,8 @@ const sw = (x, y, n, on, up) => (up
   ? `<rect x="${x - 15}" y="${y - 4}" width="30" height="8" fill="${BGC}" stroke="none"/><path d="M${x - 15} ${y}L${on ? `${x + 15} ${y}` : `${x + 12} ${y - 16}`}" stroke-width="3"/><circle cx="${x - 15}" cy="${y}" r="3.500" fill="${BGC}"/><circle cx="${x + 15}" cy="${y}" r="3.500" fill="${BGC}"/>${n ? L(x, y - 24, n) : ''}`
   : `<rect x="${x - 4}" y="${y - 15}" width="8" height="30" fill="${BGC}" stroke="none"/><path d="M${x} ${y + 15}L${on ? `${x} ${y - 15}` : `${x - 16} ${y - 12}`}" stroke-width="3"/><circle cx="${x}" cy="${y - 15}" r="3.500" fill="${BGC}"/><circle cx="${x}" cy="${y + 15}" r="3.500" fill="${BGC}"/>${n ? L(x + 12, y + 6, n, 'start') : ''}`);
 const fuse = (x, c) => `<g${c ? ` stroke="${c}"` : ''}><rect x="${x - 16}" y="33" width="32" height="14" rx="2" fill="${BGC}"/><path d="M${x - 16} 40H${x + 16}"/></g>`;
+// Kaynağın hemen üstünde, dikey telde sigorta (uygulama şemaları)
+const sigV = () => `<rect x="27" y="50" width="14" height="30" rx="2" fill="${BGC}"/><path d="M34 50V80"/>${L(48, 71, 'Sigorta', 'start')}`;
 // Akım yönü oku
 const arrow = (x, y, left) => `<path d="M${x} ${y - 6}l${left ? -11 : 11} 6l${left ? 11 : -11} 6Z" fill="${RED}" stroke="none"/>`;
 const draw = (b, n) => svg('0 0 320 200', b, ` role="img" aria-label="${n}"`);
@@ -41,13 +43,13 @@ const NET = {
   kop: { n: 'Köprü', w: 'M34 102V40H264V176H34V114M186 40V176', tree: ['s', 'S1', 'L1', ['p', 'L2', 'S2']], sw: ['S1', 'S2'], at: { S1: [78, 40, 1], L1: [136, 40, 1], L2: [186, 108], S2: [264, 108] }, dots: [[186, 40], [186, 176]] },
 };
 // hide: anahtar adları ve kol anahtarları çizilmez. blind: bozuk lamba işaretlenmez
-function netFig(k, c, { hide, blind, flat } = {}) {
+function netFig(k, c, { hide, blind, flat, sig } = {}) {
   const N = NET[k], v = volts(N.tree, c), any = Object.values(v).some(Boolean);
   const parts = Object.entries(N.at).map(([n, [x, y, up]]) => {
     if (n[0] === 'L') { const s = hide && !up ? [x, 108] : [x, y]; return lamp(...s, n, flat && v[n] ? 1 : v[n], !blind && c.bad === n, up); }
     return hide ? '' : sw(x, y, n, c.on.includes(n), up);
   }).join('');
-  return draw(`<path d="${N.w}"/>${N.dots.map((d) => dotAt(...d)).join('')}${src()}${any && hide ? arrow(60, 40) + arrow(110, 176, 1) : ''}${parts}`, `${N.n} bağlı lambalar`);
+  return draw(`<path d="${N.w}"/>${N.dots.map((d) => dotAt(...d)).join('')}${src()}${sig ? sigV() : ''}${any && hide ? arrow(60, 40) + arrow(110, 176, 1) : ''}${parts}`, `${N.n} bağlı lambalar`);
 }
 
 /* ---------- Elemanlar ---------- */
@@ -91,14 +93,14 @@ const DURUM = '<div id="edA"></div>';
 const KIND = {
   seri: ['Lambalar <b>uç uca</b> bağlı. Akımın tek yolu var.', 'Gerilim paylaşılır, lambalar sönük yanar', { L1: 'Tek yol koptu, L2 de söner', L2: 'Tek yol koptu, L1 de söner' }],
   par: ['Lambaların girişleri bir noktada, çıkışları bir noktada <b>birleşir</b>.', 'Her lamba tam gerilimde, parlak yanar', { L1: 'Yalnız L1 söner, L2 yanmaya devam eder', L2: 'Yalnız L2 söner, L1 yanmaya devam eder' }],
-  kar: ['L1 <b>seri</b>, L2 ile L3 birbirine <b>paralel</b>.', 'Bütün akım L1’den geçer, en parlak odur', { L1: 'L1 ana kolda, hepsi söner', L2: 'L2 söner. L1 ile L3 seri kalır, ikisi eşit yanar' }],
+  kar: ['L1 <b>seri</b>, L2 ile L3 birbirine <b>paralel</b>.', 'Bütün akım L1’den geçer, en parlak odur', { L1: 'L1 ana kolda, hepsi söner', L2: 'L2 söner. L1 ile L3 seri kalır, ikisi eşit yanar', L3: 'L3 söner. L1 ile L2 seri kalır, ikisi eşit yanar' }],
 };
 function mountKind(P) {
   let k = 'seri', bad = '';
   const go = (f) => {
     const [how, br, br2] = KIND[k];
     P.innerHTML = `${chips('k', Object.keys(KIND).map((x) => [x, NET[x].n]), k)}<p>${how}</p><div class="figure ld-fig">${netFig(k, { on: NET[k].sw, bad }, { hide: 1 })}</div>
-      ${chips('b', [['', 'Hepsi sağlam'], ['L1', 'L1 bozuk'], ['L2', 'L2 bozuk']], bad)}<p aria-live="polite"><b>${bad ? br2[bad] : br}.</b></p>`;
+      ${chips('b', [['', 'Hepsi sağlam'], ...Object.keys(br2).map((x) => [x, `${x} bozuk`])], bad)}<p aria-live="polite"><b>${bad ? br2[bad] : br}.</b></p>`;
     $$('[data-k]', P).forEach((b) => b.addEventListener('click', () => { k = b.dataset.k; bad = ''; go(`[data-k=${k}]`); }));
     $$('[data-b]', P).forEach((b) => b.addEventListener('click', () => { bad = b.dataset.b; go(`[data-b="${bad}"]`); }));
     if (f) $(f, P).focus({ preventScroll: true });
@@ -169,4 +171,4 @@ export const CIRCUIT_TOPIC = {
 // Test soruları da kullanır
 export { stateFig, netFig, NET, volts };
 // Voltmetre ve ampermetre sayfaları da kullanır
-export { L, dotAt, src, lamp, sw, fuse, arrow, draw, RED, BGC };
+export { sigV, L, dotAt, src, lamp, sw, fuse, arrow, draw, RED, BGC };

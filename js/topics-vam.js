@@ -3,7 +3,7 @@ import { $, $$, num, shuffle } from './util.js';
 import { mountTabs, mountMcq } from './topics-b6.js';
 import { chips, rows } from './topics-diode.js';
 import { pic, t, line, INK } from './topics-solder.js';
-import { L, dotAt, src, lamp, sw, fuse, arrow, draw, RED, BGC } from './topics-devre.js';
+import { L, dotAt, src, lamp, sw, fuse, sigV, arrow, draw, RED, BGC } from './topics-devre.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const un = (x, u) => `${num(+x.toFixed(3))}\u00a0${u}`;
@@ -40,11 +40,11 @@ const VC = {
 };
 // Voltmetre nerede: pil | lamba | anahtar. on: anahtar kapalı
 const vRead = (p, on) => (p === 'pil' ? 1 : (p === 'lamba') === on ? 1 : 0);
-function vPlace(p, on, U = 12, val = 1, kay = src()) {
+function vPlace(p, on, U = 12, val = 1, kay = src(), sig = 0) {
   const s = val ? `${vRead(p, on) ? U : 0} V` : '?';
   const at = { pil: `<path d="M34 66H108V150H34"/>${dotAt(34, 66)}${dotAt(34, 150)}`, lamba: `<path d="M260 64H196V152H260"/>${dotAt(260, 64)}${dotAt(260, 152)}`, anahtar: `<path d="M112 40V88H188V40"/>${dotAt(112, 40)}${dotAt(188, 40)}` }[p];
   const m = { pil: M(108, 108, 'V', [s, 130, 114, 'start']), lamba: M(196, 108, 'V', [s, 174, 114, 'end']), anahtar: M(150, 88, 'V', [s, 150, 126]) }[p];
-  return draw(`<path d="M34 102V40H260V176H34V114"/>${at}${kay}${sw(150, 40, 'S', on, 1)}${lamp(260, 108, '', on && val ? 1 : 0)}${m}`, `Voltmetre ${{ pil: 'pilin', lamba: 'lambanın', anahtar: 'anahtarın' }[p]} uçlarında, anahtar ${on ? 'kapalı' : 'açık'}`);
+  return draw(`<path d="M34 102V40H260V176H34V114"/>${at}${kay}${sig ? fuse(74) + L(74, 22, 'Sigorta') : ''}${sw(150, 40, 'S', on, 1)}${lamp(260, 108, '', on && val ? 1 : 0)}${m}`, `Voltmetre ${{ pil: 'pilin', lamba: 'lambanın', anahtar: 'anahtarın' }[p]} uçlarında, anahtar ${on ? 'kapalı' : 'açık'}`);
 }
 const VWHY = {
   pil: ['Pil hep 12 V verir. Anahtarın durumu değiştirmez.', 'Lamba yanmasa da pilin uçlarında 12 V vardır.'],
@@ -90,9 +90,9 @@ const AC = {
   par: ['Paralel', [['Bağlantı', 'Yanlış', 1], ['Lamba', 'Yanmaz'], ['Sonuç', 'Kısa devre']], 'Ampermetrenin direnci <b>sıfıra yakındır</b>. Paralel bağlanırsa kısa devre olur. Sigorta atar, alet bozulabilir.'],
 };
 // p: 'ana' | 'kol', two: L2 de açık. i: bir lambanın akımı
-function aPlace(p, two, val = 1, i = 0.5) {
+function aPlace(p, two, val = 1, i = 0.5, sig = 0) {
   const s = val ? `${num(p === 'ana' && two ? i * 2 : i)} A` : '?';
-  return draw(`<path d="M34 102V40H264V176H34V114M172 40V176"/>${dotAt(172, 40)}${dotAt(172, 176)}${src()}${p === 'ana' ? M(98, 40, 'A', [s, 98, 78]) : M(172, 78, 'A', [s, 148, 84, 'end'])}${sw(264, 78, 'S', two)}${lamp(172, 134, 'L1', val ? 1 : 0)}${lamp(264, 134, 'L2', two && val ? 1 : 0)}`, `Ampermetre ${p === 'ana' ? 'ana kolda' : 'L1 kolunda'}`);
+  return draw(`<path d="M34 102V40H264V176H34V114M172 40V176"/>${dotAt(172, 40)}${dotAt(172, 176)}${src()}${sig ? sigV() : ''}${p === 'ana' ? M(98, 40, 'A', [s, 98, sig ? 16 : 78]) : M(172, 78, 'A', [s, 148, 84, 'end'])}${sw(264, 78, 'S', two)}${lamp(172, 134, 'L1', val ? 1 : 0)}${lamp(264, 134, 'L2', two && val ? 1 : 0)}`, `Ampermetre ${p === 'ana' ? 'ana kolda' : 'L1 kolunda'}`);
 }
 const AWHY = { ana1: 'Yalnız L1 çalışıyor, ana koldan onun akımı geçer.', ana2: 'Ana koldan iki lambanın akımı geçer: 0,5 + 0,5 = 1 A.', kol1: 'Alet L1’in kolunda, yalnız L1’in akımını görür.', kol2: 'L2 de yandı ama alet yalnız L1’in akımını görür. Değer değişmez.' };
 

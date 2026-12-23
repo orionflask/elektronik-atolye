@@ -63,6 +63,7 @@ const KINDS = [
 const SYMS = [['Voltmetre', ring('V')], ['Ampermetre', ring('A')], ['Frekansmetre', ring('Hz', 21)], ['Wattmetre', ring('W')]];
 const TANI = `<p>Her elektriksel büyüklüğün kendi <b>ölçü aleti</b> vardır.</p>
   <div class="tbl-wrap"><table class="tbl"><tr><th>Büyüklük</th><th>Birim</th><th>Alet</th></tr>${WHAT.map(([a, b, c, d]) => `<tr><td>${a} <b>${b}</b></td><td>${c}</td><td>${d}</td></tr>`).join('')}</table></div>
+  <p class="small muted">Gerilimin harfi U ya da V’dir, ikisi de kullanılır. W iki yerde geçer: enerjinin <b>harfi</b>, gücün <b>birimi</b> (watt). Karıştırma.</p>
   <h3>Şemadaki sembolleri</h3>
   <div class="bj-two ld-tools">${SYMS.map(([n, b]) => `<figure>${mini(b, `${n} sembolü`)}<figcaption><b>${n}</b></figcaption></figure>`).join('')}</div>
   <h3>Çeşitleri</h3>
