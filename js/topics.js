@@ -263,7 +263,7 @@ export function renderTopicList(el, params = {}) {
         }).join('')}
       </div>`).join('')}
     <h2 class="unit-title">Yardımcı</h2>
-    <div class="list"><a class="row-link" href="#/sozluk"><span class="num copper">A–Z</span><div><b>Terimler Sözlüğü</b><small>Kısa tanımlar ve İngilizceleri</small></div><span class="chev">›</span></a></div>`;
+    <div class="list"><a class="row-link" href="#/ariza"><span class="num copper">?</span><div><b>Arıza Bulma</b><small>Belirtiyi seç, sırayla kontrol et</small></div><span class="chev">›</span></a><a class="row-link" href="#/sozluk"><span class="num copper">A–Z</span><div><b>Terimler Sözlüğü</b><small>Kısa tanımlar ve İngilizceleri</small></div><span class="chev">›</span></a></div>`;
 }
 
 export function renderTopic(el, id, params = {}) {

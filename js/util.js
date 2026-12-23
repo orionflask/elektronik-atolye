@@ -140,6 +140,7 @@ const ICONS = {
   opamp: '<path d="M7 4v16l13-8z"/><path d="M2 8h5M2 16h5M20 12h3M9 8h2M10 15v2M9 16h2"/>',
   reg: '<rect x="4" y="4" width="16" height="10" rx="2"/><path d="M8 14v6M12 14v6M16 14v6"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',
+  ariza: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5L4 16.6V20h3.4l5.3-5.3a4 4 0 0 0 5-5.4l-2.4 2.4-2.6-.4-.4-2.6z"/>',
   sozluk: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 15l3-7 3 7M10 13h4"/>',
   ara: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
