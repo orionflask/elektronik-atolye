@@ -1,6 +1,6 @@
 // 5.2 Zil tesisatı, kapı otomatiği ve diyafon
 import { $, $$, shuffle, store } from './util.js';
-import { zilCal, zilSus } from './zil-ses.js';
+import { zilCal, zilSus, zilHazirla } from './zil-ses.js';
 import { svg, mountTabs, mountMcq } from './topics-b6.js';
 import { chips, rows } from './topics-diode.js';
 import { pic, t, line, stepper, bindStep, INK, CU } from './topics-solder.js';
@@ -68,6 +68,7 @@ const does = (l) => (l[0][1] === 'ko' ? 'Kapı açılır' : l.length > 1 ? `${l.
 // Devre seç, butona bas
 function lab(box, S) {
   let k = Object.keys(S)[0], p = '', ses = store.get('zilses', 1);
+  if (Object.values(S).some((C) => C.g.some((g) => g.l.some((l) => l[1] === 'ko')))) zilHazirla();
   const go = (f) => {
     const C = S[k], bs = C.g.flatMap((g) => g.b.map((b) => b[0]));
     box.innerHTML = `${chips('k', Object.entries(S).map(([a, v]) => [a, v.n]), k)}${fig(bell(C, p))}

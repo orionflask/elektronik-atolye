@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: önce ağdan dene (güncel içerik), ağ yoksa önbellekten ver.
 // Dosya eklenince ya da çıkarılınca VERSION'ı artır.
-const VERSION = 'ea-v232';
+const VERSION = 'ea-v233';
 const FILES = [
   './',
   './index.html',
@@ -107,6 +107,7 @@ const FILES = [
   './js/supa.js',
   './js/sinif.js',
   './js/ogretmen.js',
+  './ses/kapi-otomatigi.mp3',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
