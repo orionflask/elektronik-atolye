@@ -134,7 +134,7 @@ export const UYG5 = {
   5: {
     title: 'Adi Anahtar ve Komütatör', short: 'Bir lamba, sonra iki lambayı ayrı yakma',
     amac: 'Adi anahtarlı ve komütatörlü lamba devrelerini kurup denemek.',
-    malzeme: ['Plançete', 'Adi anahtar', 'Komütatör', '2 adet E27 duy', '2 adet lamba', '10 A otomatik sigorta', 'NYA kablo 1,5 mm²', 'Klemens ya da izole bant', 'Multimetre'],
+    malzeme: ['Plançete', 'Adi anahtar', 'Komütatör', '2 adet E27 duy', '2 adet lamba', '2 adet buat', '10 A otomatik sigorta', 'NYA kablo 1,5 mm²', 'Klemens ya da izole bant', 'Multimetre'],
     warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
     rows: () => [
       list('Elemanları dene', 'Elemanlar', 'Multimetreyi <b>sürekliliğe</b> al. Anahtarı ve sigortayı tek tek dene.', cir(adi, { S1: 0 }), [OFF, 'Anahtar kapalıyken ses geliyor, açıkken gelmiyor', 'Sigorta kaldırılınca ses geliyor']),
@@ -155,7 +155,7 @@ export const UYG5 = {
   6: {
     title: 'Vaviyen ve İmpuls Röle', short: 'Bir lambayı birden çok yerden yakma',
     amac: 'Bir lambayı önce iki vaviyenle, sonra impuls röle ve butonlarla yakmak.',
-    malzeme: ['Plançete', '2 adet vaviyen anahtar', 'İmpuls röle (230 V bobinli)', '2 adet 230 V buton', 'E27 duy ve lamba', '10 A otomatik sigorta', 'NYA kablo 1,5 mm²', 'Klemens ya da izole bant', 'Multimetre'],
+    malzeme: ['Plançete', '2 adet vaviyen anahtar', 'İmpuls röle (230 V bobinli)', '2 adet 230 V buton', 'E27 duy ve lamba', '2 adet buat', '10 A otomatik sigorta', 'NYA kablo 1,5 mm²', 'Klemens ya da izole bant', 'Multimetre'],
     warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
     rows: () => [
       list('Ortak ucu bul', 'Ortak uç', 'Vaviyenin üç ucu vardır. Multimetreyi <b>sürekliliğe</b> al, anahtarın iki konumunda da dene.', cir(vav, { S1: 0, S2: 1 }), [OFF, 'Her konumda bir öbür uçla ses veren ucu buldum', 'Bu ucu “ortak” diye işaretledim']),
@@ -176,7 +176,7 @@ export const UYG5 = {
   7: {
     title: 'İki Linyeli Priz Tesisatı', short: 'Röle, iki sigorta, dört priz',
     amac: 'Kaçak akım röleli, iki linyeli priz tesisatı kurmak ve ölçerek kontrol etmek.',
-    malzeme: ['Plançete', '30 mA kaçak akım rölesi', '2 adet B16 sigorta', 'Topraklı prizler (tekli, ikili, etanj)', 'NYA kablo 2,5 mm²', 'Klemens', 'Multimetre', 'Fişli duy ve 230 V lamba'],
+    malzeme: ['Plançete', '30 mA kaçak akım rölesi', '2 adet B16 sigorta', 'Topraklı prizler (tekli, ikili, etanj)', '2 adet buat', 'NYA kablo 2,5 mm²', 'Klemens', 'Multimetre', 'Fişli duy ve 230 V lamba'],
     warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: 'Şebeke gerilimi 207 ile 253 V arasında değişebilir.',
     rows: () => [
       list('Röleyi ve sigortaları bağla', 'Pano', 'Önce röleyi, arkasına <b>F1 ile F2’yi</b> bağla. Faz ve nötr, ikisi de röleden geçer.', priz4(0, 0, 0), [OFF, 'Faz ve nötr röleden geçiyor', 'Toprak röleye girmiyor', 'Sigortalar faza bağlı']),
@@ -198,7 +198,7 @@ export const UYG5 = {
   8: {
     title: 'Sayaçlı Aydınlatma ve Priz Tesisatı', short: 'Bir evin tesisatını baştan sona kurma',
     amac: 'Sigorta, röle, sayaç ve dağıtım tablosuyla lamba ve priz linyelerini beslemek.',
-    malzeme: ['Plançete', '1 fazlı elektrik sayacı', '25 A ana sigorta', '30 mA kaçak akım rölesi', '10 A ve 2 adet 16 A sigorta', '2 vaviyen, 1 komütatör', '4 duy ve lamba', 'Topraklı prizler', 'NYA kablo 1,5 ve 2,5 mm²', 'Multimetre', 'Fişli duy ve 230 V lamba'],
+    malzeme: ['Plançete', '1 fazlı elektrik sayacı', '25 A ana sigorta', '30 mA kaçak akım rölesi', '10 A ve 2 adet 16 A sigorta', '2 vaviyen, 1 komütatör', '4 duy ve lamba', 'Topraklı prizler', 'Buatlar', 'NYA kablo 1,5 ve 2,5 mm²', 'Multimetre', 'Fişli duy ve 230 V lamba'],
     warn: WARN, start: 'İşe başla', tab: 'Yap', inputs: [], why: '',
     rows: () => [
       list('Ana hat', 'Ana hat', 'Sırayla bağla: <b>e1, röle, sayaç</b>. Sayacın uçlarını kapağındaki şemadan bul.', ev({}), [OFF, 'Sayacın giriş ve çıkış uçları doğru', 'Faz ve nötr röleden geçiyor', 'Toprak röleye girmiyor']),

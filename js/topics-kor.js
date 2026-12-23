@@ -3,10 +3,10 @@ import { $, num } from './util.js';
 import { svg, mountTabs, mountMcq } from './topics-b6.js';
 import { rows } from './topics-diode.js';
 import { pic, t, line, INK } from './topics-solder.js';
-import { L, dotAt, sw, fuse, lamp, draw, RED, BGC } from './topics-devre.js';
+import { L, dotAt, draw, RED, BGC } from './topics-devre.js';
 import { deckOf, tabs, choose, pick } from './topics-vam.js';
-import { example, acSrc, heater } from './topics-guc.js';
-import { sig, cnt, kapali, adiS, lambaPriz, prizler, yazi } from './tesisat.js';
+import { example } from './topics-guc.js';
+import { U, F, sig, cnt, kapali, adiS, lambaPriz, prizler, sema, hot, yazi } from './tesisat.js';
 import { bell, ZIL } from './topics-zil.js';
 
 const fig = (s) => `<div class="figure ld-fig">${s}</div>`;
@@ -20,8 +20,9 @@ const SIG = {
   kisa: ['Kısa devre', [['Geçen akım', 'Yüzlerce amper'], ['Sigorta', '16 A'], ['Sonuç', 'Hemen atar', 1]], 'Faz ile nötr birbirine değmiş. Sigortanın içindeki <b>bobin</b> devreyi anında açar.'],
 };
 function sigFig(k) {
-  const xs = k === 'yuk' ? [150, 210, 270] : [270];
-  return draw(`<path d="M34 92V40H270V176H34V124${k === 'yuk' ? 'M150 40V176M210 40V176' : ''}"/>${k === 'kisa' ? `<path d="M34 92V40H160V176H34V124" stroke="${RED}" stroke-width="4.500"/>${dotAt(160, 40)}${dotAt(160, 176)}` : ''}${acSrc('')}${fuse(86)}${L(86, 22, '16 A')}${xs.map((x) => heater(x, 108)).join('')}${k === 'yuk' ? [150, 210].map((x) => dotAt(x, 40) + dotAt(x, 176)).join('') : ''}${k === 'kisa' ? L(172, 112, 'Faz nötre', 'start', RED) + L(172, 130, 'değmiş', 'start', RED) : ''}`, `Sigortalı devre: ${SIG[k][0]}`);
+  const xs = k === 'yuk' ? [170, 250, 330] : [330], son = xs.at(-1), Y = 128;
+  const yol = (x) => `M36 ${F}H${x - 10}V${Y}M36 ${U}H${x + 10}V${Y}`;
+  return sema(170, `<path d="${xs.map(yol).join('')}"/>${xs.slice(0, -1).map((x) => dotAt(x - 10, F) + dotAt(x + 10, U)).join('')}${k === 'kisa' ? `${hot(`M36 ${F}H190V${U}H36`)}${dotAt(190, F)}${dotAt(190, U)}${yazi(190, 96, 'Faz nötre', 16, 'middle', RED)}${yazi(190, 115, 'değmiş', 16, 'middle', RED)}` : ''}${xs.map((x) => `<rect x="${x - 26}" y="${Y}" width="52" height="30" rx="3" fill="${BGC}"/>${yazi(x, Y + 21, k === 'kisa' ? 'Alıcı' : '8 A')}`).join('')}`, `Sigortalı devre: ${SIG[k][0]}`, '16 A');
 }
 const brk = (s = 'B16') => pic(150, 130, `<rect x="46" y="6" width="58" height="118" rx="4" fill="#f4f6f7" stroke="${EDGE}" stroke-width="2.500"/><circle cx="75" cy="17" r="6" fill="#d7dcdf" stroke="${EDGE}" stroke-width="1.500"/><circle cx="75" cy="113" r="6" fill="#d7dcdf" stroke="${EDGE}" stroke-width="1.500"/>${t(75, 46, s, 'middle', 19)}<rect x="60" y="56" width="30" height="42" rx="3" fill="#c3c9cc"/><rect x="64" y="59" width="22" height="21" rx="3" fill="#2f5f8f"/>`, `Üzerinde ${s} yazan otomatik sigorta`);
 
@@ -75,7 +76,7 @@ export const PROTECT_TOPIC = {
   id: 'koruma', title: 'Sigorta, Kaçak Akım ve Topraklama', short: 'Hangisi neyi korur?',
   html: tabs([['sig', 'Sigorta'], ['kac', 'Kaçak'], ['top', 'Toprak'], ['han', 'Seç'], ['soru', 'Alıştırma']], 'kr'),
   mount: (el) => {
-    choose($('#krsig', el), [['k', Object.entries(SIG).map(([k, v]) => [k, v[0]])]], ([k], c) => `<p><b>Sigorta</b>, akım çok büyüyünce devreyi açar. Faza <b>seri</b> bağlanır.</p>${c(0)}${fig(sigFig(k))}${rows(SIG[k][1])}<p>${SIG[k][2]}</p>`);
+    choose($('#krsig', el), [['k', Object.entries(SIG).map(([k, v]) => [k, v[0]])]], ([k], c) => `<p><b>Sigorta</b>, akım çok büyüyünce devreyi açar. Faza <b>seri</b> bağlanır.</p>${c(0)}${fig(sigFig(k))}<p class="small muted">R faz, Mp nötr ucudur. Kutular alıcılardır.</p>${rows(SIG[k][1])}<p>${SIG[k][2]}</p>`);
     $('#krsig', el).insertAdjacentHTML('afterend', `<h3>Üzerindeki yazı</h3><div class="bj-two ld-tools"><figure>${brk('B16')}<figcaption><b>B tipi</b>Lamba ve priz hattı</figcaption></figure><figure>${brk('C16')}<figcaption><b>C tipi</b>Motorlu aletler. Kalkışta hemen atmaz</figcaption></figure></div>${rows([['Aydınlatma hattı', '10 A'], ['Priz hattı', '16 A'], ['Ana sigorta', '25 A ve üstü']])}<div class="warn"><b>Sigorta seni çarpılmaktan korumaz</b>İnsan için 0,03 A bile tehlikelidir. Sigorta 16 A’e kadar atmaz.</div>`);
     choose($('#krkac', el), [['k', [['norm', 'Kaçak yok'], ['kacak', 'Kaçak var']]]], ([k], c) => { const l = k === 'kacak'; return `<p><b>Kaçak akım rölesi</b>, giden akımla dönen akımı karşılaştırır. Fark varsa devreyi keser.</p>${c(0)}${fig(scene(k, '5 A', l ? '4,97 A' : '5 A', '30 mA'))}${rows([['Giden', '5 A'], ['Dönen', l ? '4,97 A' : '5 A'], ['Fark', l ? '0,03 A = 30 mA' : '0'], ['Röle', l ? 'Atar' : 'Atmaz', 1]])}<p>${l ? 'Eksik akım <b>insandan toprağa</b> geçiyor. Röle saniyenin çok küçük bir bölümünde devreyi keser.' : 'Giden akımın hepsi nötrden dönüyor.'}</p>`; });
     $('#krkac', el).insertAdjacentHTML('afterend', `${rows([['30 mA', 'İnsanı korur'], ['300 mA', 'Yangına karşı korur']])}<div class="note"><b>T düğmesi</b>Ayda bir bas. Röle atmalıdır. Atmıyorsa bozuktur, değiştirilir.</div><h3>Hesapla</h3><div id="krhes"></div>`);
@@ -109,7 +110,7 @@ const symGrid = `<div class="bj-two">${Object.keys(SY).map((k) => `<figure>${sym
 const CIR = {
   lamba: { n: 'Lamba', r: [['Buat – anahtar', '2 tel: faz, dönüş'], ['Buat – lamba', '2 tel: dönüş, nötr']], x: 'Faz anahtardan geçer. <b>Nötr anahtara gitmez</b>, doğrudan lambaya gider.' },
   priz: { n: 'Priz', r: [['Her hat', '3 tel: faz, nötr, toprak']], x: 'Prizler birbirine <b>paralel</b> bağlanır. Birinin fişi çekilince öbürü çalışır.' },
-  ikisi: { n: 'Lamba ve priz', r: [['Buat – anahtar', '2 tel: faz, dönüş'], ['Buat – priz', '2 tel: faz, nötr'], ['Buat – lamba', '2 tel: dönüş, nötr']], x: 'Priz fazı <b>anahtardan önce</b> alır, lamba sönükken de çalışır. Topraklı prize bir de toprak teli gider.' },
+  ikisi: { n: 'Lamba ve priz', r: [['Buat – anahtar', '2 tel: faz, dönüş'], ['Buat – buat', '3 tel: faz, nötr, dönüş'], ['Buat – priz', '2 tel: faz, nötr'], ['Buat – lamba', '2 tel: dönüş, nötr']], x: 'Priz fazı <b>anahtardan önce</b> alır, lamba sönükken de çalışır. Topraklı prize bir de toprak teli gider.' },
   zil: { n: 'Zil', r: [['Buat – buton', '2 tel'], ['Buat – zil', '2 tel']], x: 'Zayıf akım hattı kapalı şemada <b>kesik çizgiyle</b> çizilir.' },
 };
 const openFig = (k) => (k === 'priz' ? prizler() : k === 'ikisi' ? lambaPriz() : k === 'zil' ? bell(ZIL.bir, '') : adiS(0, 1));
@@ -117,12 +118,12 @@ const openFig = (k) => (k === 'priz' ? prizler() : k === 'ikisi' ? lambaPriz() :
 const KAP = {
   lamba: ['10 A', [[205, 'adi', 'S1', '1,5', 2], [356, 'lam', 'L1', '', 2]], { hat: [['1,5', 2], ['1,5', 2]] }],
   priz: ['16 A', [[205, 'top', 'Priz 1', '2,5', 3], [356, 'top', 'Priz 2', '', 3]], { hat: [['2,5', 3], ['2,5', 3]] }],
-  ikisi: ['6 A', [[172, 'adi', 'S1', '1,5', 2], [274, 'pri', 'Priz', '2,5', 2], [376, 'lam', 'L1', '', 2]], { hat: [['2,5', 2], ['2,5', 2], ['1,5', 2]] }],
+  ikisi: ['6 A', [[172, 'adi', 'S1', '1,5', 2], [274, 'pri', 'Priz', '2,5', 2], [376, 'lam', 'L1', '', 2]], { hat: [['2,5', 2], ['2,5', 3], ['1,5', 2]] }],
   zil: ['', [[205, 'but', 'B1', '', 2], [356, 'zil', 'Z1', '', 2]], { hat: [['', 2], ['', 2]], kesik: 1, trafo: 1 }],
 };
 const closedFig = (k) => kapali(`${CIR[k].n} devresinin kapalı şeması`, KAP[k][0], KAP[k][1], SY, KAP[k][2]);
 // Buat ile eleman arasında kaç tel var: [sembol, ad, sayı, teller]
-const WIRE = [['adi', 'Adi anahtar', 2, 'Faz ve dönüş'], ['lam', 'Lamba', 2, 'Dönüş ve nötr'], ['top', 'Topraklı priz', 3, 'Faz, nötr ve toprak'], ['kom', 'Komütatör', 3, 'Faz ve iki dönüş'], ['vav', 'Vaviyen', 3, 'Bir ortak, iki geçiş teli'], ['but', 'Zil butonu', 2, 'Gidiş ve dönüş'], ['zil', 'Zil', 2, 'Gidiş ve dönüş']];
+const WIRE = [['adi', 'Adi anahtar', 2, 'Faz ve dönüş'], ['lam', 'Lamba', 2, 'Dönüş ve nötr'], ['top', 'Topraklı priz', 3, 'Faz, nötr ve toprak'], ['kom', 'Komütatör', 3, 'Faz ve iki dönüş'], ['vav', 'Vaviyen', 3, 'Bir ortak, iki ara tel'], ['but', 'Zil butonu', 2, 'Gidiş ve dönüş'], ['zil', 'Zil', 2, 'Gidiş ve dönüş']];
 const wireFig = ([k, n], c) => draw(`<path d="M40 60H160V128"${k === 'but' || k === 'zil' ? ' stroke-dasharray="12 5 2 5"' : ''}/>${SY.bua[2](160, 60)}${SY[k][2](160, 128)}${c ? cnt(160, 98, c, 1) : L(176, 102, '?', 'start', RED)}${L(160, 36, 'Buat')}`, `Buat ile ${n.toLocaleLowerCase('tr')} arasındaki hat`);
 const wireQ = (i) => () => { const w = WIRE[i]; return ['Soru işaretli hattan kaç tel geçer?', `${w[2]}`, [1, 2, 3, 4].filter((x) => x !== w[2]).map(String), `${w[1]}: ${w[3].toLocaleLowerCase('tr')}.`, wireFig(w)]; };
 const symQ = (k, o) => () => ['Bu sembol hangi elemanındır?', SY[k][0], o.map((x) => SY[x][0]), { adi: 'Dairenin bir yanında tek kol var.', kom: 'Aynı yönde iki kol var: iki lamba.', vav: 'Kollar karşılıklı: iki ayrı yer.', lam: 'Kalın çarpı işareti.', pri: 'Yarım daire, üstünde çizgi yok.', top: 'Yarım dairenin üstündeki çizgi toprağı gösterir.', bua: 'Hattın üzerinde dolu nokta.', but: 'Daire içinde nokta.' }[k], symBox(k)];
@@ -137,7 +138,7 @@ export const PLAN_TOPIC = {
   id: 'tesisat-semasi', title: 'Tesisat Şeması', short: 'Semboller, açık ve kapalı şema',
   html: tabs([['sem', 'Sembol', `<p>Kapalı şemada kullanılan semboller:</p>${symGrid}`], ['iki', 'Şema'], ['say', 'Tel say'], ['soru', 'Alıştırma']], 'ts'),
   mount: (el) => {
-    choose($('#tsiki', el), [['k', Object.entries(CIR).map(([k, v]) => [k, v.n])]], ([k], c) => `${c(0)}<h3>Açık şema</h3><p>Her tel ayrı çizilir. Bağlantıyı buna bakarak yaparsın.</p>${fig(openFig(k))}<p class="small muted">R faz, Mp nötr${k === 'priz' ? ', PE toprak' : ''} ucudur.${k === 'zil' ? '' : ' Büyük daire buatı, nokta eki gösterir.'}</p><h3>Kapalı şema</h3><p>Tellerin hepsi <b>tek çizgidir</b>. Kablonun geçtiği yolu gösterir.</p>${fig(closedFig(k))}${rows([...CIR[k].r, ...(k === 'zil' ? [] : [[k === 'lamba' ? '1,5 NV(NYA)' : '2,5 NV(NYA)', `${k === 'lamba' ? '1,5' : '2,5'} mm² tek damarlı bakır tel`], ['14 PVC', '14 mm’lik plastik boru']])])}<p>${CIR[k].x}</p>`);
+    choose($('#tsiki', el), [['k', Object.entries(CIR).map(([k, v]) => [k, v.n])]], ([k], c) => `${c(0)}<h3>Açık şema</h3><p>Her tel ayrı çizilir. Bağlantıyı buna bakarak yaparsın.</p>${fig(openFig(k))}<p class="small muted">R faz, Mp nötr${k === 'priz' ? ', PE toprak' : ''} ucudur.${k === 'zil' ? '' : ' Büyük daire buatı, nokta eki gösterir.'}</p><h3>Kapalı şema</h3><p>Tellerin hepsi <b>tek çizgidir</b>. Kablonun geçtiği yolu gösterir.</p>${fig(closedFig(k))}${rows([...CIR[k].r, ...(k === 'zil' ? [] : [...(k === 'priz' ? [] : ['1,5']), ...(k === 'lamba' ? [] : ['2,5'])].map((m) => [`${m} NV(NYA)`, `${m} mm² tek damarlı bakır tel`]).concat([['14 PVC', '14 mm’lik plastik boru']]))])}<p>${CIR[k].x}</p>`);
     $('#tsiki', el).insertAdjacentHTML('afterend', '<div class="note"><b>Tel sayısı</b>Hattın üzerindeki her eğik çizgi bir teli gösterir. Üç çizgi varsa o borudan üç tel geçer.</div>');
     example($('#tssay', el), WIRE[0], () => pick(WIRE), (w, o) => `<p>Buat ile ${w[1].toLocaleLowerCase('tr')} arasında kaç tel var?</p>${fig(wireFig(w, o ? w[2] : 0))}${o ? rows([['Tel sayısı', `${w[2]}`, 1], ['Teller', w[3]]]) : ''}`);
     $('#tssay', el).insertAdjacentHTML('afterend', '<p class="small muted" style="margin-top:12px">Metal gövdeli armatüre bir de toprak teli gider.</p>');

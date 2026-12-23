@@ -9,6 +9,8 @@ export const uc = (x, y) => `<circle cx="${x}" cy="${y}" r="3.500" fill="${BGC}"
 export const hot = (d, w = 4.5) => `<path d="${d}" stroke="${RED}" stroke-width="${w}"/>`;
 // Sigorta: kutu, içinde daire ve çapraz çizgi. on 0 ise inik
 export const sig = (x, y, on = 1, c) => `<g${c ? ` stroke="${c}"` : ''}><rect x="${x - 17}" y="${y - 8}" width="34" height="16" fill="${BGC}"/>${on ? `<path d="M${x - 17} ${y - 8}L${x + 17} ${y + 8}"/><circle cx="${x}" cy="${y}" r="6"/>` : `<path d="M${x - 17} ${y}h8M${x + 17} ${y}h-8M${x - 9} ${y}l15 -13" stroke-width="3"/>`}</g>`;
+// Kaçak akım rölesi: kutu, içinde kontak ve hattı saran halka. on 0 ise inik
+export const role = (x, y, on = 1, c) => `<g${c ? ` stroke="${c}"` : ''}><rect x="${x - 17}" y="${y - 13}" width="34" height="26" fill="${BGC}"/><path d="M${x - 17} ${y}h5M${x + 1} ${y}H${x + 17}M${x - 12} ${y}${on ? 'h13' : 'l11 -9'}"/><ellipse cx="${x + 9}" cy="${y}" rx="3.500" ry="8"/></g>`;
 export const buat = (x, y = 58, r = 36) => `<circle cx="${x}" cy="${y}" r="${r}" stroke-width="1.500"/>`;
 const kutu = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" stroke-width="1.800"/>`;
 const kol = (d, c) => `<path d="${d}" stroke-width="3.500"${c ? ` stroke="${RED}"` : ''}/>`;

@@ -7,7 +7,7 @@ import { L, dotAt, RED, BGC } from './topics-devre.js';
 import { deckOf, tabs, pick, choose } from './topics-vam.js';
 import { example } from './topics-guc.js';
 import { SY } from './topics-kor.js';
-import { sig, uc } from './tesisat.js';
+import { sig, role, uc } from './tesisat.js';
 
 const fig = (s) => `<div class="figure ld-fig">${s}</div>`;
 const BR = '#8a5a3a', BL = '#3a7fc4', EDGE = '#59646b', DARK = '#2c3033', YEL = '#ffc928';
@@ -42,7 +42,7 @@ const live = (s, n) => s.R && (n === 'P1' || n === 'P2' ? s.F1 : s.F2);
 function two(s, b) {
   const row = (f, y) => `${s.R && !b ? hot(`M98 ${y}H125`) : ''}${s.R && s[f] && !b ? hot(`M159 ${y}H284V${y + 34}M206 ${y}V${y + 34}`) : ''}`;
   return svg('0 0 320 236', `<path d="M8 107H98V52H284V86M98 107V162H284V196M206 52V86M206 162V196"/>${b ? '' : hot('M8 107H37')}${s.R && !b ? hot('M71 107H98V52M98 107V162') : ''}${row('F1', 52)}${row('F2', 162)}${dotAt(98, 107)}
-    ${brk(54, 107, L(54, 88, '30 mA') + L(54, 136, 'Röle'), s.R)}${brk(142, 52, L(142, 30, 'F1 16 A'), s.F1)}${brk(142, 162, L(142, 190, 'F2 16 A'), s.F2)}${SY.bua[2](206, 52)}${SY.bua[2](206, 162)}${uc(8, 107)}
+    ${role(54, 107, s.R)}${L(54, 88, '30 mA')}${L(54, 138, 'Röle')}${brk(142, 52, L(142, 30, 'F1 16 A'), s.F1)}${brk(142, 162, L(142, 190, 'F2 16 A'), s.F2)}${SY.bua[2](206, 52)}${SY.bua[2](206, 162)}${uc(8, 107)}
     ${Object.entries(PZ).map(([n, [x, y]]) => `${SY.top[2](x, y + 34)}${L(x, y + 68, n, 'middle', !b && live(s, n) ? RED : '')}`).join('')}${hit('R', 30, 74, 50, 68)}${hit('F1', 112, 14, 62, 56)}${hit('F2', 112, 142, 62, 56)}`, ` role="img" aria-label="Röle, iki sigorta ve dört prizden oluşan iki linyeli tesisat"`);
 }
 // Bir linye ve sortileri. k: 'top' priz | 'lam' lamba, n: sorti sayısı, q: hatların adı ve rengi gizli (soru)
@@ -112,7 +112,7 @@ function home(s, at, b) {
     ${!b && !at ? hot(`M4 ${y}H41`) : ''}${s.e1 && !b && !at ? hot(`M75 ${y}H109`) : ''}${run ? hot(`M143 ${y}H176M224 ${y}H300V112H58M58 112V131M158 112V131M258 112V131`) : ''}${Object.entries(LOADS).map(([k, [x]]) => (run && s[k] ? hot(`M${x} 165V230`) : '')).join('')}
     ${wire('ana', `M4 ${y}H41`)}${wire('kolon', `M224 ${y}H300V112`)}${wire('linye', 'M58 165V202M158 165V202M258 165V202')}${wire('sorti', 'M58 202V230M158 202V230M258 202V230')}
     <rect x="28" y="98" width="290" height="78" rx="6" stroke-dasharray="6 5" stroke-width="1.800"${c('tablo') ? ` stroke="${RED}"` : ''}/>${dotAt(158, 112)}${dotAt(258, 112)}
-    ${brk(58, y, L(58, 30, 'e1 25 A', 'middle', c('e1')), s.e1, c('e1'))}${brk(126, y, L(126, 80, '30 mA', 'middle', c('role')), s.R, c('role'))}<g${c('sayac') ? ` stroke="${RED}"` : ''}><rect x="176" y="28" width="48" height="44" fill="${BGC}"/><path d="M176 40H224"/></g>${L(200, 62, 'kWh', 'middle', c('sayac'))}
+    ${brk(58, y, L(58, 30, 'e1 25 A', 'middle', c('e1')), s.e1, c('e1'))}${role(126, y, s.R, c('role'))}${L(126, 82, '30 mA', 'middle', c('role'))}<g${c('sayac') ? ` stroke="${RED}"` : ''}><rect x="176" y="28" width="48" height="44" fill="${BGC}"/><path d="M176 40H224"/></g>${L(200, 62, 'kWh', 'middle', c('sayac'))}
     ${Object.entries(LOADS).map(([k, [x, , n, , a]]) => `${vb(x, 148, s[k], c('tablo'))}${L(x + 14, 144, k, 'start', c('tablo'))}${L(x + 14, 164, a, 'start', c('tablo'))}${k === 'e3' && run && s.e3 ? `<circle cx="${x}" cy="242" r="24" fill="${YEL}" fill-opacity=".45" stroke="none"/>` : ''}<g${c('sorti') ? ` stroke="${RED}"` : ''}>${SY[k === 'e3' ? 'lam' : 'top'][2](x, 230)}</g>${SY.bua[2](x, 202)}${L(x, 282, n, 'middle', (run && s[k]) || c('sorti') ? RED : '')}`).join('')}
     ${at || b ? '' : hit('e1', 30, 12, 56, 58) + hit('R', 98, 30, 56, 58) + Object.entries(LOADS).map(([k, [x]]) => hit(k, x - 24, 122, 88, 50)).join('')}${L(316, 306, 'Dağıtım tablosu: kesik çerçeve', 'end').replace('font-size="16"', 'font-size="14"')}`, ` role="img" aria-label="Sigorta, kaçak akım rölesi, sayaç ve dağıtım tablosundan geçen ev tesisatı"`);
 }
