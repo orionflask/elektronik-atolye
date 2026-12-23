@@ -114,6 +114,7 @@ export const NEDIR_HTML = `
       <p>Elektronlar ilerlerken maddenin atomlarına çarpar. Enerjilerinin bir kısmı <b>ısıya</b> dönüşür.</p>
       <button class="nd-fig" type="button"><canvas class="tr-cv nd-cv" id="ndA" role="img" aria-label="Pil, lamba ve direnç devresi: elektronlar direncin içinde atomlara çarparak ilerliyor"></canvas><span class="nd-pp" aria-hidden="true"></span></button>
       ${KEY(1)}
+      <p class="small muted">Elektronlar pilin eksisinden artısına gider. <b>Akımın yönü</b> ise bunun tersi kabul edilir: artıdan eksiye.</p>
       <label class="field"><span class="lbl">Direnç: <b id="ndR"></b></span><input type="range" id="ndS" min="10" max="100" step="5" value="30"></label>
       <div class="tr-cnt nd-2"><div><b id="ndI"></b><span>Akım</span></div><div><b id="ndL"></b><span>Lamba</span></div></div>
       <div class="tip" style="margin-top:12px"><span id="ndM" aria-live="polite"></span></div>

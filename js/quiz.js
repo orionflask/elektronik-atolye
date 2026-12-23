@@ -47,7 +47,7 @@ const Q = [
   { t: 'kirchhoff', q: 'Bir düğüme 8 A giriyor, bir koldan 5 A çıkıyor. Diğer koldan kaç amper çıkar?', a: ['3 A', '13 A', '5 A', '8 A'], e: 'Akımlar Yasası: giren = çıkan. 8 = 5 + x → x = 3 A.' },
   { t: 'kirchhoff', q: '12 V kaynağa seri bağlı iki dirençten birinde 5 V düşüyor. Diğerinde kaç volt düşer?', a: ['7 V', '17 V', '5 V', '12 V'], e: 'Gerilimler Yasası: 12 = 5 + x → x = 7 V.' },
   { t: 'kirchhoff', q: '10 V girişli gerilim bölücüde R1 = R2. Çıkış gerilimi kaçtır?', a: ['5 V', '10 V', '2,5 V', '0 V'], e: 'Eşit dirençler gerilimi ikiye böler: 10 × R / 2R = 5 V.' },
-  { t: 'kirchhoff', q: 'Kirchhoff\'un gerilimler yasası neyi söyler?', a: ['Kapalı çevrede gerilim düşümlerinin toplamı kaynak gerilimine eşittir', 'Düğüme giren akım çıkan akıma eşittir', 'Akım dirençle doğru orantılıdır', 'Güç gerilimin karesiyle artar'], e: 'Gerilimler Yasası kapalı çevre için, Akımlar Yasası düğüm için geçerlidir.' },
+  { t: 'kirchhoff', q: 'Kirchhoff\'un Gerilimler Yasası neyi söyler?', a: ['Kapalı çevrede gerilim düşümlerinin toplamı kaynak gerilimine eşittir', 'Düğüme giren akım çıkan akıma eşittir', 'Akım dirençle doğru orantılıdır', 'Güç gerilimin karesiyle artar'], e: 'Gerilimler Yasası kapalı çevre için, Akımlar Yasası düğüm için geçerlidir.' },
   // kondansator
   { t: 'kondansator', q: 'Üzerinde "104" yazan kondansatörün değeri nedir?', a: ['100 nF', '104 pF', '10 nF', '1 µF'], e: '10 ve 4 sıfır: 100 000 pF = 100 nF.' },
   { t: 'kondansator', q: '"222" kodlu kondansatör kaç nF\'tır?', a: ['2,2 nF', '22 nF', '222 nF', '0,22 nF'], e: '22 ve 2 sıfır: 2200 pF = 2,2 nF.' },

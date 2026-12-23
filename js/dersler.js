@@ -3,7 +3,7 @@ import { store } from './util.js';
 import { TOPICS, COURSES } from './topics.js';
 import { CALCS } from './calc.js';
 import { kitapById, kitapOf, birimById, birimTopics, testTopics } from './kitap.js';
-import { uygOf, foyKey, mountFoy } from './foy.js';
+import { uygOf, foyKayit, mountFoy } from './foy.js';
 
 const topic = (id) => TOPICS.find((t) => t.id === id);
 
@@ -69,7 +69,7 @@ export function renderBirim(el, id) {
     <div class="list">
       ${b.uygulamalar.map((n) => {
         const u = uygOf(b.id, n);
-        const saved = store.get(foyKey(b.id, n), null);
+        const saved = foyKayit(b.id, n);
         const filled = saved && Object.entries(saved).some(([k, v]) => k.startsWith('m_') && v !== '');
         return `<a class="row-link" href="#/uygulama/${b.id}/${n}"><span class="num copper">U${n}</span>
           <div><b>${u.title}</b><small>${u.short}</small></div>

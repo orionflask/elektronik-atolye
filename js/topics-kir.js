@@ -30,7 +30,7 @@ const nodeLive = () => {
 };
 const EX = {
   node: {
-    rule: 'Giren akım = Çıkan akım', name: "Kirchhoff’un Akımlar Yasası", say: 'Kabloların birleştiği nokta <b>düğümdür</b>. Düğüme ne kadar akım girerse o kadar akım çıkar. En çok <b>paralel</b> devrelerde kullanılır.', live: nodeLive,
+    rule: 'Giren akım = Çıkan akım', name: "Kirchhoff’un Akımlar Yasası", say: 'En az üç kablonun birleştiği nokta <b>düğümdür</b>. Düğüme ne kadar akım girerse o kadar akım çıkar. En çok <b>paralel</b> devrelerde kullanılır.', live: nodeLive,
     list: NODES, u: 'A', col: CI, rows: ['Giren', 'Çıkan'], hl: ['in', 'out'], get: (e) => e,
     fig: (e, o) => figNode({ in: e[0], out: e[1], u: 'A' }, o),
   },

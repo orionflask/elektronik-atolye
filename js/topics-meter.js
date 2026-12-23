@@ -96,6 +96,7 @@ const JOBS = [
     rows: ['mA', V, 'Bir kabloyu çıkar, araya <b>seri</b>', '18,6 mA'],
     tips: ['Önce <b>enerjiyi kes</b>. Bu kademe en çok yaklaşık 200 mA ölçer.', 'Daha büyük akımda kırmızı prob <b>10A</b> soketine geçer.', '!Probları pilin iki ucuna <b>asla</b> değdirme, kısa devre olur.', 'Enerjiyi ver ve oku. Akım multimetrenin <b>içinden</b> geçer.'],
     pic: (k) => `${loop(k > 2, '<path d="M288 130h16l-8 12zM288 143h16" fill="#e53935" stroke="#e53935" stroke-width="2"/>', true)}<text x="236" y="138" font-size="15" font-weight="700" fill="currentColor">R</text>${cap('LED devresi')}`,
+    warn: '<b>Kademeyi mA’de unutma</b>Unutup gerilim ölçersen kısa devre olur, multimetrenin sigortası atar.',
   },
   {
     k: 'acv', n: 'AC gerilim', dial: 'acv', red: 'v', read: '12.4', unit: 'V~', p: [246, 274, 138],
@@ -204,7 +205,7 @@ const TASKS = [
 const FIXED = [
   ['Direnç ölçerken ekranda <b>OL</b> yazıyor. Neden?', 'Değer kademeyi aşıyor ya da direnç kopuk', ['Multimetrenin pili bitmiş', 'Problar ters bağlı', 'Direnç 0 Ω'], 'Önce bir büyük kademeyi dene. Hâlâ OL ise direnç kopuktur.'],
   ['Pili ölçtün, ekranda <b>−9.1</b> yazıyor. Neden?', 'Problar ters bağlı', ['Pil bitmiş', 'Kademe yanlış', 'Multimetre bozuk'], 'DC ölçümde eksi işareti ters bağlantıyı gösterir. Zararı yoktur.'],
-  ['Akım ölçümü bitti. İlk ne yaparsın?', 'Kırmızı probu VΩmA soketine alırım', ['Probları pile değdiririm', 'Siyah probu 10A soketine alırım', 'Kademeyi mA konumunda bırakırım'], 'Prob 10A soketinde unutulursa sonraki gerilim ölçümünde kısa devre olur.'],
+  ['<b>10A</b> soketiyle akım ölçtün, işin bitti. İlk ne yaparsın?', 'Kırmızı probu VΩmA soketine alırım', ['Probları pile değdiririm', 'Siyah probu 10A soketine alırım', 'Kademeyi mA konumunda bırakırım'], 'Prob 10A soketinde unutulursa sonraki gerilim ölçümünde kısa devre olur.'],
   ['Süreklilik testinde ses gelmiyor. Ne anlarsın?', 'Yol kopuk', ['Yol sağlam', 'Gerilim çok yüksek', 'Akım çok büyük'], 'Bip sesi yalnız sağlam yolda gelir.'],
   ['Gerilimin kaç volt olduğunu bilmiyorsun. Hangi kademeden başlarsın?', 'En büyük kademeden', ['En küçük kademeden', 'Ω kademesinden', 'mA kademesinden'], 'Büyükten başlar, değeri görünce küçültürsün.'],
   ['12 V’luk aküyü hangi kademede ölçersin?', '20 V', ['2 V', '200 mV', '600 V'], '12 V’tan büyük olan en yakın kademe 20 V’tur.'],

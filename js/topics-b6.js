@@ -216,6 +216,20 @@ export function foyBoard({ res, probes, cols, aria }) {
     ${probe(probes[0], '#d32f2f', -1)}${probe(probes[1], '#2b2f31', 1)}</svg>`;
 }
 
+// Kaynağı bağlı föy tahtası: w = [delik, delik, renk], probes = [kırmızı, siyah, kırmızının eğimi, siyahın eğimi], E = kaynak yazısı
+export function foyLive({ res, w, probes, cols, E, aria }) {
+  const P = (id) => { const h = bcHole(id); return { x: h.x, y: h.y }; };
+  const bands = (v) => { const e = Math.floor(Math.log10(v) + 1e-9), t = String(Math.round(v / 10 ** (e - 1))); return [BAND_HEX[t[0]], BAND_HEX[t[1]], BAND_HEX[e - 1] || '#c9a227']; };
+  const tag = (x, y, t) => `<rect x="${x - 11}" y="${y - 7}" width="22" height="14" rx="5" fill="#fff" stroke="#b9b3a5"/><text x="${x}" y="${y + 4}" font-size="10" font-weight="700" fill="#17211d" text-anchor="middle">${t}</text>`;
+  const probe = (id, c, dir) => { const { x, y } = P(id), q = (d) => `${x + dir * d * 0.42} ${y + d}`; return `<path d="M${q(0)}L${q(14)}" stroke="#7d868c" stroke-width="3"/><path d="M${q(14)}L${q(60)}" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M${q(24)}L${q(54)}" stroke="#fff" stroke-opacity=".3" stroke-width="2.4"/>`; };
+  return `<svg class="fy-bb" viewBox="0 0 310 220" role="img" aria-label="${aria}"><defs>${RES_DEFS}</defs>${bbHalf(cols)}
+    <rect x="114" y="4" width="82" height="15" rx="4" fill="#fff"/><text x="155" y="15.500" font-size="10.500" font-weight="700" fill="#b3261e" text-anchor="middle">Kaynak ${E}</text>
+    ${res.map(([a, b, v]) => drawRes(P(a), P(b), bands(v))).join('')}
+    ${res.map(([a, b, , side, n], i) => (side ? tag(P(b).x + 20, P(b).y, n || `R${i + 1}`) : tag((P(a).x + P(b).x) / 2, P(a).y + 17, n || `R${i + 1}`))).join('')}
+    ${w.map(([a, b, c]) => drawWire(P(a), P(b), c)).join('')}
+    ${probe(probes[0], '#d32f2f', probes[2] ?? -1)}${probe(probes[1], '#2b2f31', probes[3] ?? 1)}</svg>`;
+}
+
 // Örneklerin devre şemaları; yeşil noktalar tahtadaki yeşil sütunlardır
 function bbSchema(kind, plain) {
   const node = (x, y) => plain ? '' : `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--accent)" stroke="none"/>`;
@@ -795,7 +809,7 @@ const RK_GROUPS = {
     ['karbon', 'Karbon direnç', 'sabit', 'Ucuz ve en yaygın olanı. Toleransı genelde ±%5.', 'Genel amaçlı devreler'],
     ['metal', 'Metal film direnç', 'sabit', 'Daha hassas: toleransı ±%1 ve altı. Çoğu 5 bantlıdır.', 'Ölçü aletleri'],
     ['telli', 'Telli (taş) direnç', 'sabit', 'Seramik gövdenin içinde krom-nikel tel sarılıdır. Yüksek güce dayanır, ısınır.', 'Güç kaynakları'],
-    ['smd', 'SMD direnç', 'sabit', 'Bacaksızdır, kartın yüzeyine lehimlenir. Değeri sayıyla yazar: 103 → 10 ve üç sıfır → 10 kΩ.', 'Telefon ve bilgisayar kartları']]],
+    ['smd', 'SMD direnç', 'sabit', 'Bacaksızdır, kartın yüzeyine lehimlenir. Değeri sayıyla yazar: 103 → 10 ve üç sıfır → 10 kΩ. Dört haneliyse ilk üçü sayıdır: 1002 → 100 ve iki sıfır → 10 kΩ.', 'Telefon ve bilgisayar kartları']]],
   ayarli: ['Ayarlı', 'Değerini biz ayarlarız. Üç uçludur; ortadaki uç hareketlidir.', [
     ['trimpot', 'Trimpot', 'trimpot', 'Devre kurulurken tornavidayla bir kez ayarlanır, sonra dokunulmaz.', 'Elektronik kartlar'],
     ['pot', 'Potansiyometre', 'pot', 'Mili elle çevrilir, sık sık ayarlanır.', 'Ses ve ışık ayarı'],
@@ -1252,11 +1266,12 @@ function mountColorBuild(el) {
 // Boya: verilen değerin renklerini öğrenci seçer
 function mountColorPaint(el) {
   const box = $('#rkPaint', el);
-  let want, b, sel, checked, shown, last = 0, N = 5;
+  let want, b, sel, checked, shown, last = 0, N = 5, no = 0;
   const start = () => {
     N = N === 4 ? 5 : 4;      // sırayla 4 ve 5 bantlı
+    const easy = no++ < 4;    // ilk dört soruda ondalıklı değer çıkmaz
     let d, k;
-    do { d = E12D[Math.floor(Math.random() * E12D.length)]; k = Math.random() < 1 / 3 ? (N === 5 || Math.random() < 0.4 ? -2 : -1) : Math.floor(Math.random() * (N === 4 ? 5 : 4)); } while (d * 10 + k === last);
+    do { d = E12D[Math.floor(Math.random() * E12D.length)]; k = !easy && Math.random() < 1 / 3 ? (N === 5 || Math.random() < 0.4 ? -2 : -1) : Math.floor(Math.random() * (N === 4 ? 5 : 4)); } while (d * 10 + k === last);
     last = d * 10 + k;
     want = [byD(Math.floor(d / 10)), byD(d % 10), ...(N === 5 ? [byD(0)] : []), multColor(k), byK(N === 5 ? 'kahve' : 'altin')];
     b = want.map(() => null); sel = 0; checked = false; shown = false; draw();
@@ -1287,9 +1302,9 @@ function mountColorPaint(el) {
 }
 
 let rbNamesOn = false;   // Oku: renk adları görünsün mü, sorular boyunca hatırlanır
-function newColorQ() {
+function newColorQ(easy) {
   const d = E12D[Math.floor(Math.random() * E12D.length)], five = Math.random() < 0.3;
-  const small = Math.random() < 1 / 3;      // 10 Ω'dan küçük, ondalıklı değer
+  const small = !easy && Math.random() < 1 / 3;      // 10 Ω'dan küçük, ondalıklı değer
   const p = small ? (five || Math.random() < 0.6 ? -1 : -2) : Math.floor(Math.random() * (five ? 4 : 5)) + (five ? 1 : 0);
   const v = d * Math.pow(10, p);
   const dg = [Math.floor(d / 10), d % 10, ...(five ? [0] : [])], mul = multColor(five ? p - 1 : p);
@@ -1343,7 +1358,8 @@ function mountColorTopic(el) {
   $$('[data-rb]', el).forEach((x) => { x.innerHTML = bigRes(x.dataset.rb.split(',').map(byK)); });
   mountColorHow(el);
   mountColorBuild(el);
-  mountMcq($('#rkRead', el), newColorQ);
+  let no = 0;
+  mountMcq($('#rkRead', el), () => newColorQ(no++ < 4));      // ilk dört soru kolay
   mountColorPaint(el);
   mountTabs(el);
 }
@@ -1754,7 +1770,7 @@ export const BREADBOARD_TOPIC = {
       ${SK_TASKS.map((T) => `<div data-kp="${T.kind}"></div>`).join('')}
       <details class="fold"><summary>Kurarken dikkat</summary>
         <ul>
-          <li>Bir elemanın <b>iki bacağını aynı sütuna takma</b>; eleman kısa devre olur.</li>
+          <li>Bir elemanın iki bacağını, oluğun <b>aynı tarafında aynı sütuna takma</b>; eleman kısa devre olur.</li>
           <li>Parçaların yeri değişse de <b>bağlantılar aynıysa devre aynıdır</b>.</li>
           <li>Seri bağlanacak iki elemanın birer bacağı <b>aynı sütunda</b> olmalı.</li>
           <li>Kaynağı bağlamadan önce devreyi kontrol et; artı ve eksi hatları karıştırma.</li>
@@ -1917,6 +1933,12 @@ export const COLOR_TOPIC = {
         <p class="rb-ezber">So·Ka·K·Ta Sa·Ya·Ma·M Gi·Bi</p>
         <p class="center"><b>“Sokakta Sayamam Gibi”</b><br>Her hecenin ilk harfi, sırayla bir rengin ilk harfidir.</p>
         <div class="rb-hece" id="rkHece"></div></details>
+      <details class="fold"><summary>Ek bilgi: Neden 5 kΩ değil de 4,7 kΩ?</summary>
+        <p>Dirençler her değerde üretilmez. En yaygın <b>standart değerler</b> şunlardır:</p>
+        <p class="center"><b>10 · 12 · 15 · 18 · 22 · 27<br>33 · 39 · 47 · 56 · 68 · 82</b></p>
+        <p>Bu 12 değere <b>E12 serisi</b> denir. Bunların 10, 100, 1000… katları da bulunur: 47 Ω, 470 Ω, 4,7 kΩ, 47 kΩ.</p>
+        <p>Seri, <b>±%10</b> toleransa göre seçilmiştir. 4,7 kΩ direnç 4,23–5,17 kΩ arasında çıkabilir, yani 5 kΩ da bu aralıktadır.</p>
+        <p>5 kΩ gerekirse en yakın değer olan <b>4,7 kΩ</b> kullanılır.</p></details>
     </section>
     <section data-p="oku"><div id="rkRead"></div></section>
     <section data-p="boya"><div id="rkPaint"></div></section>

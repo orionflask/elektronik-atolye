@@ -417,7 +417,7 @@ function renderDivider(el) {
       <path d="M60 15h60v20M120 70v35M120 140v15H60"/>
       <path d="M120 35l-8 3 16 5-16 5 16 5-16 5 16 5-8 3" /><path d="M120 105l-8 3 16 5-16 5 16 5-16 5 16 5-8 3"/>
       <path d="M120 88h60" /><circle cx="180" cy="88" r="4" fill="currentColor"/><circle cx="60" cy="15" r="4" fill="currentColor"/><circle cx="60" cy="155" r="4" fill="currentColor"/>
-      <g fill="currentColor" stroke="none" font-size="14" font-weight="700"><text x="28" y="20">V<tspan font-size="10">giriş</tspan></text><text x="140" y="58">R1</text><text x="140" y="128">R2</text><text x="160" y="80">V<tspan font-size="10">çıkış</tspan></text><text x="30" y="160">0 V</text></g>
+      <g fill="currentColor" stroke="none" font-size="14" font-weight="700"><text x="50" y="20" text-anchor="end">V<tspan font-size="10">giriş</tspan></text><text x="140" y="58">R1</text><text x="140" y="128">R2</text><text x="160" y="80">V<tspan font-size="10">çıkış</tspan></text><text x="50" y="160" text-anchor="end">0 V</text></g>
     </svg></div>
     <div class="card" id="f">
       ${unitField('vin', 'Giriş gerilimi', 'V', 'V', '12')}
