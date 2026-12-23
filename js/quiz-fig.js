@@ -45,7 +45,7 @@ import { turFig, sigFig as uartFig, bolFig, irFig, rfFig, rfPin } from './topics
 import { linkFig } from './topics-seri.js';
 import { segFig, SEG } from './topics-dizi.js';
 import { kom, vav, dim, imp, led } from './topics-lamba.js';
-import { front, two, home, ALL, KINDS } from './topics-priz.js';
+import { sorti, front, two, home, ALL, KINDS } from './topics-priz.js';
 import { room, sign, body } from './topics-isg.js';
 import { aid, water, kacFig } from './topics-acil.js';
 import { who } from './topics-kkd.js';
@@ -302,6 +302,7 @@ export const QF = [
   { t: 'priz-tesisati', q: 'Prizde faz-nötr 230 V, faz-toprak 0 V ölçüldü. Sonuç nedir?', a: ['Toprak bağlı değil', 'Nötr kopuk', 'Faz gelmiyor', 'Priz sağlam'], e: 'Sağlam prizde faz ile toprak arasında da 230 V ölçülür.' },
   { t: 'priz-tesisati', q: 'Prizde faz-nötr 0 V, faz-toprak 230 V ölçüldü. Sonuç nedir?', a: ['Nötr kopuk', 'Toprak bağlı değil', 'Sigorta inik', 'Priz sağlam'], e: 'Faz geliyor ama dönüş yolu yok.' },
   { t: 'priz-tesisati', q: 'Bu priz nerede kullanılır?', f: () => KINDS[2][0], a: ['Banyo ve bahçe gibi nemli yerlerde', 'Yalnız telefon şarjında', 'Dağıtım tablosunun içinde', 'Zil tesisatında'], e: 'Etanj prizin kapağı suya ve toza karşı korur.' },
+  { t: 'priz-tesisati', q: 'Bu şemada kaç linye, kaç sorti var?', f: () => sorti('top', 3, 1), a: ['1 linye, 3 sorti', '3 linye, 1 sorti', '3 linye, 3 sorti', '1 linye, 1 sorti'], e: 'Sigortadan çıkan hat linyedir. Buatlardan prizlere ayrılan her hat bir sortidir.' },
   { t: 'priz-tesisati', q: 'Priz linyesinde genellikle hangi sigorta ve kablo kullanılır?', a: ['16 A ve 2,5 mm²', '10 A ve 1,5 mm²', '25 A ve 1,5 mm²', '16 A ve 0,75 mm²'], e: 'Prize çok akım çeken aletler takılır.' },
   { t: 'sayactan-prize', q: 'Kırmızı hattın adı nedir?', f: () => home(ALL, 'kolon'), a: ['Kolon hattı', 'Ana kolon', 'Linye hattı', 'Sorti hattı'], e: 'Sayaçtan dağıtım tablosuna giden hattır.' },
   { t: 'sayactan-prize', q: 'Hangisi çalışır?', f: () => home({ ...ALL, R: 0 }, '', 1), a: ['Hiçbiri', 'Yalnız lamba', 'Yalnız prizler', 'Hepsi'], e: 'Röle inik, arkasındaki bütün hatlar kesik.' },

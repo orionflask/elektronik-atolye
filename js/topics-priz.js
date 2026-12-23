@@ -4,7 +4,7 @@ import { svg, mountTabs, mountMcq } from './topics-b6.js';
 import { chips, rows } from './topics-diode.js';
 import { pic, t, line, stepper, bindStep } from './topics-solder.js';
 import { L, dotAt, RED, BGC } from './topics-devre.js';
-import { deckOf, tabs, pick } from './topics-vam.js';
+import { deckOf, tabs, pick, choose } from './topics-vam.js';
 import { example } from './topics-guc.js';
 import { SY } from './topics-kor.js';
 
@@ -44,6 +44,14 @@ function two(s, b) {
     ${brk(54, 107, L(54, 88, '30 mA') + L(54, 136, 'Röle'), s.R)}${brk(142, 52, L(142, 30, 'F1 16 A'), s.F1)}${brk(142, 162, L(142, 190, 'F2 16 A'), s.F2)}${SY.bua[2](206, 52)}${SY.bua[2](206, 162)}
     ${Object.entries(PZ).map(([n, [x, y]]) => `${SY.top[2](x, y + 34)}${L(x, y + 68, n, 'middle', !b && live(s, n) ? RED : '')}`).join('')}${hit('R', 30, 74, 50, 68)}${hit('F1', 112, 14, 62, 56)}${hit('F2', 112, 142, 62, 56)}`, ` role="img" aria-label="Röle, iki sigorta ve dört prizden oluşan iki linyeli tesisat"`);
 }
+// Bir linye ve sortileri. k: 'top' priz | 'lam' lamba, n: sorti sayısı, q: hatların adı ve rengi gizli (soru)
+function sorti(k, n, q) {
+  const X = [...Array(n)].map((_, i) => 122 + (i * 166) / (n - 1)), r = q ? '' : ` stroke="${RED}" stroke-width="4.5"`, b = q ? '' : ` stroke="${BL}" stroke-width="4.5"`;
+  return svg('0 0 320 176', `<path d="M8 66H31"/><path d="M65 66H${X.at(-1)}"${r}/>${X.map((x) => `<path d="M${x} 66V112"${b}/>`).join('')}${brk(48, 66, L(48, 48, 'Sigorta'), 1)}${X.map((x, i) => `${SY.bua[2](x, 66)}${SY[k][2](x, 112)}${L(x, k === 'lam' ? 160 : 148, `${k === 'lam' ? 'L' : 'P'}${i + 1}`)}`).join('')}
+    ${q ? '' : `${L((X[0] + X.at(-1)) / 2, 40, 'Linye', 'middle', RED)}${L(X[0] - 14, 96, 'Sorti', 'end', BL)}`}`, ` role="img" aria-label="Sigortadan çıkan bir linye ve buatlardan ayrılan ${n} ${k === 'lam' ? 'lamba' : 'priz'} sortisi"`);
+}
+const SORTI = { top: ['Priz', 'prize', ['En çok 7', 'En az 2,5 mm²', '16 A']], lam: ['Lamba', 'lambaya', ['En çok 9', 'En az 1,5 mm²', '10 A']] };
+const sortiQ = () => { const k = pick(['top', 'lam']), n = pick([2, 3, 4]); return ['Bu şemada kaç sorti var?', `${n}`, ['1', '2', '3', '4', '5'].filter((x) => x !== `${n}`).slice(0, 3), `Linye 1 tanedir. Buatlardan ayrılan her ${k === 'top' ? 'priz' : 'lamba'} hattı bir sortidir: ${n} sorti.`, sorti(k, n, 1)]; };
 const sufx = { F1: ['F1’i', 1], F2: ['F2’yi', 1], R: ['Röleyi', 1], e1: ['e1’i', 1], e3: ['e3’ü', 1], e4: ['e4’ü', 1], e5: ['e5’i', 1] };
 // Açılıp kapanan sigortalar. view(s) => [çizim, satırlar ve not]
 function toggles(box, s, view) {
@@ -68,6 +76,9 @@ const olcRows = ([a, b, c]) => [['Faz – nötr', a], ['Faz – toprak', b], ['N
 const olcQ = (i) => () => { const r = OLC[i]; return [`Prizde ölçülen: faz-nötr ${r[0]}, faz-toprak ${r[1]}, nötr-toprak ${r[2]}. Sonuç nedir?`, r[3], shuffle(OLC.filter((_, k) => k !== i)).slice(0, 3).map((x) => x[3]), r[4].replace(/<[^>]+>/g, '')]; };
 const liveQ = () => { const s = pick([{ R: 1, F1: 0, F2: 1 }, { R: 1, F1: 1, F2: 0 }, { R: 0, F1: 1, F2: 1 }, { R: 1, F1: 1, F2: 1 }]), n = (x) => (x.length === 4 ? 'Hepsi' : x.length ? x.join(' ve ') : 'Hiçbiri'); return ['Hangi prizlerde enerji var?', n(on4(s)), ['Hepsi', 'P1 ve P2', 'P3 ve P4', 'Hiçbiri'].filter((x) => x !== n(on4(s))), s.R ? 'Röle kapalı. Sigortası inik olan linyede enerji yok.' : 'Röle inik, arkasındaki hiçbir hatta enerji yok.', two(s, 1)]; };
 const pNext = deckOf(() => [
+  sortiQ, sortiQ,
+  () => ['Linyeden bir buatta ayrılıp tek bir prize giden hatta ne denir?', 'Sorti', ['Linye', 'Kolon hattı', 'Ana kolon'], 'Linye sigortadan çıkıp buatları dolaşır, sorti ondan ayrılır.', sorti('top', 3, 1)],
+  () => ['Bir sigortaya 4 priz bağlı. Kaç linye, kaç sorti vardır?', '1 linye, 4 sorti', ['4 linye, 1 sorti', '4 linye, 4 sorti', '1 linye, 1 sorti'], 'Bir sigortadan bir linye çıkar. Her priz için bir sorti ayrılır.'],
   liveQ, liveQ, liveQ, ...OLC.map((_, i) => olcQ(i)),
   () => ['Prizin ortadaki ucuna hangi tel bağlanır?', 'Sarı-yeşil', ['Kahverengi', 'Mavi', 'Siyah'], 'Orta uç topraktır.', front(1)],
   () => ['Bahçeye hangi priz takılır?', 'Etanj', ['USB', 'Topraksız', 'Normal sıva altı'], 'Kapağı ve contası suyu içeri almaz.', KINDS[2][0]],
@@ -77,12 +88,12 @@ const pNext = deckOf(() => [
   () => ['Priz gerilimi ölçülürken multimetre hangi kademededir?', 'AC gerilim (V~)', ['DC gerilim', 'Direnç (Ω)', 'Akım (A)'], 'Şebeke alternatif akımdır, 230 V.'],
 ]);
 export const SOCKET_TOPIC = {
-  id: 'priz-tesisati', title: 'Priz Tesisatı', short: 'Üç uç, iki linye, ölçerek kontrol',
-  html: tabs([['bag', 'Bağla', P_BAG], ['lin', 'Linye'], ['olc', 'Ölç'], ['soru', 'Alıştırma']], 'pz'),
+  id: 'priz-tesisati', title: 'Priz Tesisatı', short: 'Üç uç, linye ve sorti, ölçerek kontrol',
+  html: tabs([['bag', 'Bağla', P_BAG], ['lin', 'Linye ve sorti'], ['olc', 'Ölç'], ['soru', 'Alıştırma']], 'pz'),
   mount: (el) => {
-    $('#pzlin', el).insertAdjacentHTML('beforebegin', '<p>Tablodan prizlere giden her hatta <b>linye</b> denir. Her linyenin kendi sigortası vardır.</p>');
+    $('#pzlin', el).insertAdjacentHTML('beforebegin', `<p><b>Linye:</b> Dağıtım tablosundaki sigortadan çıkıp buatları dolaşan hattır. Bir linye birden çok lambayı ya da prizi besler.</p><p><b>Sorti:</b> Linyeden bir buatta ayrılıp <b>tek bir</b> lambaya ya da prize giden hattır.</p><div id="pzsor"></div><h3>İki linyeli tesisat</h3><p>Her linyenin kendi sigortası vardır.</p>`);
+    choose($('#pzsor', el), [['s', [['top', 'Priz'], ['lam', 'Lamba']]]], ([k], c) => { const [, y, r] = SORTI[k], n = k === 'top' ? 4 : 3; return `${c(0)}${fig(sorti(k, n))}<p>Bir sigortadan <b>1 linye</b> çıkıyor. Ondan ${n} ${y} <b>${n} sorti</b> ayrılıyor.</p>${rows([['Sorti sayısı', r[0]], ['Linye kablosu', r[1]], ['Sigorta', r[2]]])}`; });
     toggles($('#pzlin', el), { R: 1, F1: 1, F2: 0 }, (s) => { const n = on4(s); return [fig(two(s)), `${rows([['Enerjili', n.length ? n.join(', ') : 'Hiçbiri', 1]])}<p>${!s.R ? 'Röle iki linyenin <b>önündedir</b>. İnince bütün prizler kesilir.' : n.length === 4 ? 'İki linye de çalışıyor. Yük iki sigortaya <b>paylaşılır</b>.' : n.length ? 'Bir linye kesik, <b>öbürü çalışıyor</b>.' : 'İki sigorta da inik.'} Kırmızı, enerji olan hattır.</p>`]; });
-    $('#pzlin', el).insertAdjacentHTML('afterend', rows([['Kablo', 'En az 2,5 mm²'], ['Sigorta', '16 A'], ['Bir linyede', 'En çok 7 priz']]));
     example($('#pzolc', el), OLC[1], () => pick(OLC), (r, o) => `<p>Multimetre <b>AC gerilimde</b> (V~). Prizin uçları ölçülmüş. Sonuç nedir?</p>${rows([...olcRows(r), ...(o ? [['Sonuç', r[3], 1]] : [])])}${o ? `<p>${r[4]}</p>` : ''}`);
     $('#pzolc', el).insertAdjacentHTML('afterend', '<div class="warn"><b>Enerji varken ölçüm</b>Yalnız öğretmeninin yanında ölç. Probların metal ucuna dokunma.</div>');
     mountMcq($('#pzsoru', el), pNext); mountTabs(el);
@@ -149,4 +160,4 @@ export const HOME_TOPIC = {
 };
 
 // Test soruları da kullanır
-export { face, front, two, home, ALL, KINDS };
+export { sorti, face, front, two, home, ALL, KINDS };
