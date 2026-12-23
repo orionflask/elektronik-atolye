@@ -1,4 +1,5 @@
 // Öğretmen paneli: giriş, sınıflar, öğrenciler, ödevler, konu analizi, sonuçlar
+import { PROJELER } from './proje-veri.js';
 import { $, $$, esc } from './util.js';
 import { KITAPLAR } from './kitap.js';
 import { TOPICS, COURSES } from './topics.js';
@@ -194,17 +195,22 @@ async function classPage(el, id, tab) {
         ${co.ids.map((tid) => `<option value="${tid}">${TOPICS.find((t) => t.id === tid).title}</option>`).join('')}
         ${birimT(KITAPLAR.find((k) => k.id === co.kitap))}
       </optgroup>`).join('');
+    const projeler = [9, 11].map((s) => `<optgroup label="${s}. sınıf projeleri">${PROJELER.filter((p) => p.s === s).map((p) => `<option value="proje:${p.id}">Proje: ${p.ad}</option>`).join('')}</optgroup>`).join('');
     tc.innerHTML = `
       <form class="card" id="hwF">
         <b>Yeni ödev</b>
-        <label class="field" style="margin-top:10px"><span class="lbl">Konu</span><select id="hwK">${opts}<option value="hepsi">Tüm konular</option></select></label>
+        <label class="field" style="margin-top:10px"><span class="lbl">Konu ya da proje</span><select id="hwK">${opts}<option value="hepsi">Tüm konular</option>${projeler}</select></label>
         <div class="ui">
-          <label class="field" style="flex:1"><span class="lbl">Soru sayısı</span><select id="hwN" style="width:100%"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+          <label class="field" id="hwNk" style="flex:1"><span class="lbl">Soru sayısı</span><select id="hwN" style="width:100%"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
           <label class="field" style="flex:2"><span class="lbl">Son gün (isteğe bağlı)</span><input type="datetime-local" id="hwD"></label>
         </div>
         <button class="btn block">Ödevi ver</button>
       </form>
       <div class="list" style="margin-top:14px">${hws.length ? hws.map((h) => {
+        if (h.konu.startsWith('proje:')) return `<details class="card st"><summary><span class="num">P</span><div><b>${esc(topicName(h.konu))}</b><small>${h.son_tarih ? 'son gün ' + fmtDate(h.son_tarih) : 'süresiz'}</small></div></summary>
+          <p class="small muted">Projeyi elden teslim alırsınız. Puanlama tablosu proje kâğıdındadır.</p>
+          <a class="btn ghost block" href="#/yazdir/proje/${encodeURIComponent(h.konu.slice(6))}">Proje kâğıdını aç</a>
+          <button class="btn ghost danger" data-delhw="${h.id}" style="margin-top:10px">Ödevi sil</button></details>`;
         const rs = results.filter((r) => r.odev_id === h.id);
         const best = {};
         rs.forEach((r) => { best[r.ogrenci_id] = Math.max(best[r.ogrenci_id] ?? -1, pct(r.dogru, r.toplam)); });
@@ -221,6 +227,7 @@ async function classPage(el, id, tab) {
           <button class="btn ghost danger" data-delhw="${h.id}" style="margin-top:10px">Ödevi sil</button>
         </details>`;
       }).join('') : '<p class="muted small">Henüz ödev vermediniz. Verdiğiniz ödevler öğrencilerin "Sınıfım" sayfasında görünür.</p>'}</div>`;
+    $('#hwK', tc).addEventListener('change', (e) => { $('#hwNk', tc).hidden = e.target.value.startsWith('proje:'); });
     $('#hwF', tc).addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const d = $('#hwD', tc).value;

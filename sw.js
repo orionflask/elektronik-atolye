@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: önce ağdan dene (güncel içerik), ağ yoksa önbellekten ver.
 // Dosya eklenince ya da çıkarılınca VERSION'ı artır.
-const VERSION = 'ea-v261';
+const VERSION = 'ea-v262';
 const FILES = [
   './',
   './index.html',
@@ -101,7 +101,7 @@ const FILES = [
   './js/foy11.js',
   './js/foy12.js',
   './js/foy10.js',
-  './js/foy.js', './js/foy-yaz.js', './js/arama.js', './js/arama-dizin.js', './js/sozluk.js', './js/ariza.js', './js/ariza-veri.js', './js/sozluk-veri.js',
+  './js/foy.js', './js/foy-yaz.js', './js/arama.js', './js/arama-dizin.js', './js/sozluk.js', './js/ariza.js', './js/proje.js', './js/proje-veri.js', './js/ariza-veri.js', './js/sozluk-veri.js',
   './js/quiz-fig.js',
   './js/kitap.js',
   './js/dersler.js',

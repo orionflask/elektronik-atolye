@@ -1003,3 +1003,22 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .az-s .az-dogru { border-color: var(--accent); background: var(--accent-soft); opacity: 1; }
 .az-s .az-yanlis { border-color: var(--bad); }
 #azO .note + .btn, #azO [data-yeni] { margin-top: 12px; }
+
+/* Proje ödevleri */
+.pj h1 { margin: 2px 0 12px; }
+.pj section h2 { font-size: 1.08rem; margin: 18px 0 6px; }
+.pj section[hidden], .field[hidden] { display: none; }
+.pj-malz { margin: 0; padding-left: 20px; }
+.pj-malz li { padding: 2px 0; }
+.pj-sema svg { width: 100%; max-width: 460px; }
+.pj .fy-chk span b { white-space: nowrap; }
+.pj .tbl td { vertical-align: top; }
+.pj section > .btn { margin-top: 16px; text-align: center; }
+.pj-t td:first-child, .pj-t th { overflow-wrap: anywhere; }
+.yz-kagit .pj-p th:not(:first-child), .yz-kagit .pj-p td:not(:first-child) { width: 17%; }
+.yz-kagit .pj-t td { height: auto; }
+.pj-yz svg { max-width: 460px; }
+@media print {
+  .pj-blok { break-inside: avoid; }
+  .pj-yz svg { max-height: 62mm !important; }
+}

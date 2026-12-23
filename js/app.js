@@ -9,6 +9,7 @@ import { ready } from './supa.js';
 import { renderAra } from './arama.js';
 import { renderSozluk } from './sozluk.js';
 import { renderAriza } from './ariza.js';
+import { renderProje, mountProjeYazdir } from './proje.js';
 import { TERIMLER } from './sozluk-veri.js';
 import { renderDers, renderBirim, renderUygulama, renderYazdir } from './dersler.js';
 
@@ -63,6 +64,10 @@ function renderHome(el) {
             <span class="mini-bar"><i style="width:${(done / c.ids.length) * 100}%"></i></span></div>
           <span class="chev">›</span></a>`;
       }).join('')}
+      <a class="row-link course-link" href="#/proje">
+        <span class="ico copper">${icon('proje')}</span>
+        <div><b>Proje Ödevleri</b><small>Kendin tasarla, yap, teslim et</small></div>
+        <span class="chev">›</span></a>
       <a class="row-link course-link" href="#/ariza">
         <span class="ico copper">${icon('ariza')}</span>
         <div><b>Arıza Bulma</b><small>Devren çalışmıyorsa sırayla kontrol et</small></div>
@@ -158,7 +163,8 @@ function route() {
   else if (a === 'ders') { tab = 'konular'; renderDers(view, b); }
   else if (a === 'birim') { tab = 'konular'; renderBirim(view, b); }
   else if (a === 'uygulama') { tab = 'konular'; renderUygulama(view, b, parts[2]); }
-  else if (a === 'yazdir') { tab = 'konular'; renderYazdir(view, b, parts[2]); }
+  else if (a === 'proje') { tab = 'home'; renderProje(view, params); }
+  else if (a === 'yazdir') { tab = 'konular'; if (b === 'proje') mountProjeYazdir(view, parts[2]); else renderYazdir(view, b, parts[2]); }
   else if (a === 'ara') { tab = ''; renderAra(view, params); }
   else if (a === 'ariza') { tab = 'home'; renderAriza(view, params); }
   else if (a === 'sozluk') { tab = 'konular'; renderSozluk(view, params); }

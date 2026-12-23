@@ -2,6 +2,7 @@
 import { $, store, esc } from './util.js';
 import { birimById, kitapOf } from './kitap.js';
 import { TOPICS, COURSES } from './topics.js';
+import { PROJELER } from './proje-veri.js';
 import { ready, rpc } from './supa.js';
 
 // Kayıtlı öğrenci: { id, key, numara, ad, sinif, kod }
@@ -23,6 +24,7 @@ function deviceKey() {
 export function topicName(k) {
   if (k === 'hepsi') return 'Tüm konular';
   if (k?.startsWith('birim:')) { const b = birimById(k.slice(6)); return b ? `${kitapOf(b).sinif} ${b.no}. Öğrenme Birimi testi` : k; }
+  if (k?.startsWith('proje:')) return `Proje: ${PROJELER.find((p) => 'proje:' + p.id === k)?.ad || k.slice(6)}`;
   if (k?.startsWith('ders:')) return (COURSES.find((c) => 'ders:' + c.id === k)?.title || 'Ders') + ' (tamamı)';
   return TOPICS.find((t) => t.id === k)?.title || (k === 'arduino' ? 'Arduino Temelleri' : k);
 }
@@ -124,14 +126,15 @@ async function classView(el, s) {
     const d = await rpc('ogrenci_durum', { p_ogrenci: s.id, p_anahtar: s.key });
     if (d.sinif_ad !== s.sinif || d.ad_soyad !== s.ad) store.set('student', { ...s, sinif: d.sinif_ad, ad: d.ad_soyad });
     const now = Date.now();
-    const pending = d.odevler.filter((h) => h.en_iyi == null && (!h.son_tarih || new Date(h.son_tarih) > now));
+    const pending = d.odevler.filter((h) => h.en_iyi == null && (h.son_tarih ? new Date(h.son_tarih) > now : !h.konu.startsWith('proje:')));
     store.set('pendingHw', pending.length);
     $('#hw', el).innerHTML = d.odevler.length ? `<div class="list">${d.odevler.map((h) => {
       const late = h.son_tarih && new Date(h.son_tarih) < now;
+      const proje = h.konu.startsWith('proje:');
       const status = h.en_iyi != null ? `<span class="badge">%${h.en_iyi}</span>`
         : late ? '<span class="badge bad-badge">Süre doldu</span>' : '<span class="chev">›</span>';
-      return `<a class="row-link" href="#/test?odev=${h.id}&k=${encodeURIComponent(h.konu)}&n=${h.soru_sayisi}">
-          <span class="num">${h.soru_sayisi}</span>
+      return `<a class="row-link" href="${proje ? `#/proje?p=${h.konu.slice(6)}` : `#/test?odev=${h.id}&k=${encodeURIComponent(h.konu)}&n=${h.soru_sayisi}`}">
+          <span class="num">${proje ? 'P' : h.soru_sayisi}</span>
           <div><b>${esc(topicName(h.konu))}</b>
             <small>${h.son_tarih ? 'Son gün: ' + fmtDate(h.son_tarih) : 'Süresiz'}${h.en_iyi != null ? ' · Yaptın, istersen tekrar çöz' : ''}</small></div>
           ${status}</a>`;

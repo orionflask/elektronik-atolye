@@ -56,9 +56,9 @@ function mountKontrol(el, B) {
 }
 
 /* ---------- Ölçerek bul ---------- */
-const nokta = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="currentColor" stroke="none"/>`;
-const gnd = (x, y) => `${nokta(x, y)}<path d="M${x} ${y}V${y + 12}M${x - 11} ${y + 12}h22M${x - 7} ${y + 17}h14M${x - 3} ${y + 22}h6"/>`;
-const kutu = (x, y, w, h, t) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>${label(x + w / 2, y + h / 2 + 5, t, 13)}`;
+export const nokta = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="currentColor" stroke="none"/>`;
+export const gnd = (x, y) => `${nokta(x, y)}<path d="M${x} ${y}V${y + 12}M${x - 11} ${y + 12}h22M${x - 7} ${y + 17}h14M${x - 3} ${y + 22}h6"/>`;
+export const kutu = (x, y, w, h, t) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>${label(x + w / 2, y + h / 2 + 5, t, 13)}`;
 const SEMA = [
   { // pil, anahtar, direnç, LED
     p: [[66, 40], [152, 40], [262, 40]],
