@@ -1,11 +1,23 @@
 // Zil ve kapı otomatiği sesi. Ses dosyası yok, dalga hesaplanır
-const HZ = 22050, SURE = 1.2, EN_UZUN = 3;
-// zil: çekiç saniyede 20 kez metale vurur. ko: 100 Hz bobin vızıltısı. Döngüde ek yeri duyulmasın diye süre tam sayıda vuruş içerir
+const HZ = 22050, EN_UZUN = 3;
+// Kuş ötüşü: [başlangıç sn, süre sn, ilk, orta, son frekans]. Üç uzun cik, ardından hızlı şakıma, sonra kısa sessizlik
+const KUS = [
+  ...[0, 0.17, 0.34].map((b) => [b, 0.11, 2500, 3900, 2900]),
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => [0.54 + k * 0.065, 0.05, 3900 - k * 60, 3300 - k * 60, 2600 - k * 40]),
+  [1.09, 0.16, 2400, 3500, 3900],
+];
+// zil: kuş sesli zil. ko: 100 Hz bobin vızıltısı, döngüde ek yeri duyulmasın diye tam sayıda titreşim içerir
 export function dalga(tur) {
-  const n = Math.round(HZ * SURE), d = new Float32Array(n);
+  const n = Math.round(HZ * (tur === 'zil' ? 1.5 : 1.2)), d = new Float32Array(n);
   if (tur === 'zil') {
-    const P = [[1850, 1, 7], [2790, 0.7, 9], [4130, 0.45, 13], [5480, 0.25, 18]], ara = HZ / 20;
-    for (let v = 0; v < SURE * 20; v++) for (let i = 0; i < HZ * 0.4; i++) { const t = i / HZ; let x = 0; for (const [f, g, k] of P) x += g * Math.exp(-k * t) * Math.sin(2 * Math.PI * f * t); d[(Math.round(v * ara) + i) % n] += x; }
+    for (const [b, s, f1, f2, f3] of KUS) {
+      const i0 = Math.round(b * HZ), m = Math.round(s * HZ); let faz = 0;
+      for (let i = 0; i < m; i++) {
+        const u = i / m, f = u < 0.5 ? f1 + (f2 - f1) * u * 2 : f2 + (f3 - f2) * (u * 2 - 1);
+        faz += (2 * Math.PI * f) / HZ;
+        d[i0 + i] += Math.sin(Math.PI * u) ** 0.7 * (Math.sin(faz) + 0.18 * Math.sin(2 * faz));
+      }
+    }
   } else for (let i = 0; i < n; i++) { const t = i / HZ; for (let h = 1; h <= 9; h += 1) d[i] += Math.sin(2 * Math.PI * 100 * h * t) / (h % 2 ? h : h * 2); }
   const enb = d.reduce((a, x) => Math.max(a, Math.abs(x)), 0);
   return d.map((x) => x / enb);
