@@ -3,6 +3,7 @@ import { $, $$, num, shuffle, animate, calm } from './util.js';
 import { mountDcAc } from './topics-dcac.js';
 import { svg, label, zigH, mountTabs, mountMcq } from './topics-b6.js';
 import { sym, leg, tx, dot, ECAP, CDISC } from './topics-sym.js';
+import { mountCapTest, CAPQ } from './topics-saglam.js';
 
 /* ---------- Tanı ---------- */
 // Levhaların içi: pil bağlı, pil çıkarılmış, lambaya bağlı. q: yer değiştiren elektron sayısı (0-NQ)
@@ -289,6 +290,7 @@ const FIXED = [
   ['Şarj olan kondansatör <b>5τ</b> sonra ne durumdadır?', 'Dolmuş sayılır', ['Yarı doludur', 'Boşalmıştır'], '1τ sonunda %63, 5τ sonunda %99 dolar.'],
   ['Kondansatör dolarken gerilimi nasıl yükselir?', 'Önce hızlı, sonra yavaş', ['Önce yavaş, sonra hızlı', 'Hep aynı hızda'], 'Kondansatör doldukça akım azalır, yükseliş yavaşlar.'],
   ['Kondansatörün <b>görevi</b> nedir?', 'Elektrik yükünü depolamak', ['Akımı tek yönde geçirmek', 'Gerilimi yükseltmek'], 'Depoladığı yükü gerektiğinde geri verir.'],
+  ...CAPQ,
 ];
 const JQ = [[10, 10], [100, 100], [30, 30, 30], [20, 20], [15, 10], [12, 6, 4]];
 let deck = [];
@@ -303,10 +305,10 @@ function capQ() {
 }
 
 export const CAP_TOPIC = {
-  id: 'kondansator', title: 'Kondansatör', short: 'Türleri, dolma ve boşalma, DC ve AC, kod okuma, seri ve paralel bağlama',
+  id: 'kondansator', title: 'Kondansatör', short: 'Türleri, dolma ve boşalma, DC ve AC, kod okuma, seri ve paralel bağlama, sağlamlık kontrolü',
   html: `
-    <div class="seg bb-tabs tab6" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="dcac" data-full="DC ve AC’ye tepkisi">DC-AC</button><button role="tab" data-t="kod" data-full="Kod oku">Kod</button><button role="tab" data-t="bagla">Bağla</button><button role="tab" data-t="soru">Alıştırma</button>
+    <div class="seg bb-tabs tab6 tab7" role="tablist" aria-label="Sayfa bölümleri">
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="dcac" data-full="DC ve AC’ye tepkisi">DC-AC</button><button role="tab" data-t="kod" data-full="Kod oku">Kod</button><button role="tab" data-t="bagla">Bağla</button><button role="tab" data-t="test" data-full="Sağlam mı?">Ölç</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">
       <p><b>Kondansatör</b>, elektrik yükünü depolayan devre elemanıdır. <b>C</b> harfi ile temsil edilir.</p>
@@ -321,8 +323,9 @@ export const CAP_TOPIC = {
     <section data-p="dcac"><div id="cpD"></div></section>
     <section data-p="kod"><div id="cpA"></div></section>
     <section data-p="bagla"><div id="cpB"></div></section>
+    <section data-p="test"><div id="cpT"></div></section>
     <section data-p="soru"><div id="cpQ"></div></section>`,
-  mount: (el) => { mountPlates($('#cpP', el)); mountCode($('#cpA', el)); mountWork($('#cpW', el)); mountCurve($('#cpC', el)); mountDcAc($('#cpD', el), 'kondansator'); mountMcq($('#cpQ', el), capQ); mountJoin($('#cpB', el)); mountTabs(el); },
+  mount: (el) => { mountPlates($('#cpP', el)); mountCode($('#cpA', el)); mountWork($('#cpW', el)); mountCurve($('#cpC', el)); mountDcAc($('#cpD', el), 'kondansator'); mountMcq($('#cpQ', el), capQ); mountJoin($('#cpB', el)); mountCapTest($('#cpT', el)); mountTabs(el); },
 };
 
 // Test soruları da kullanır

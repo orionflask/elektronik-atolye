@@ -76,10 +76,10 @@ export function mountOpampCalc(box) {
         <div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--muted)"></div>
         <div style="position:absolute;top:1px;bottom:1px;border-radius:99px;background:${clipped ? 'var(--bad)' : 'var(--accent)'};left:${Math.min(50, pct)}%;width:${Math.abs(pct - 50)}%"></div></div>
       <div class="small muted" style="display:flex;justify-content:space-between"><span>−${vcc} V</span><span>0</span><span>+${vcc} V</span></div>
-      ${clipped ? `<div style="margin-top:8px"><b>Doyum!</b> Hesaplanan ${si(ideal, 'V')} besleme sınırını aşıyor. Çıkış yaklaşık ±${num(sat)} V'ta kırpılır.</div>` : ''}
+      ${clipped ? `<div style="margin-top:8px"><b>Doyum!</b> Hesaplanan ${eksi(si(ideal, 'V'))} besleme sınırını aşıyor. Çıkış yaklaşık ±${num(sat)} V'ta kırpılır.</div>` : ''}
       <div class="steps">
         <div>A<sub>v</sub> = ${st.mode === 'inv' ? `−R<sub>f</sub> / R<sub>giriş</sub> = −${si(rf, 'Ω')} / ${si(rin, 'Ω')}` : `1 + R<sub>f</sub> / R1 = 1 + ${si(rf, 'Ω')} / ${si(rin, 'Ω')}`} = ${eksi(num(av, 4))}</div>
-        <div>V<sub>çıkış</sub> = A<sub>v</sub> × V<sub>giriş</sub> = ${eksi(num(av, 4))} × ${eksi(si(vin, 'V'))} = ${eksi(si(ideal, 'V'))}</div></div></div>`;
+        <div>U<sub>çıkış</sub> = A<sub>v</sub> × U<sub>giriş</sub> = ${eksi(num(av, 4))} × ${eksi(si(vin, 'V'))} = ${eksi(si(ideal, 'V'))}</div></div></div>`;
   };
   $$('#om button', box).forEach((b) => b.addEventListener('click', () => { st.mode = b.dataset.v; upd(); }));
   box.addEventListener('input', upd);
@@ -108,7 +108,7 @@ export const OPAMP_TOPIC = {
     <div class="warn"><b>Doyum</b>Çıkış, besleme geriliminden büyük olamaz. ±12 V ile beslenen 741'in çıkışı yaklaşık ±10,5 V'ta kırpılır.</div>
     <h2>Eviren yükselteç</h2>
     <figure class="figure">${FIG_INV}</figure>
-    <div class="formula">A<sub>v</sub> = −R<sub>f</sub> / R<sub>giriş</sub> &nbsp;&nbsp; V<sub>çıkış</sub> = A<sub>v</sub> × V<sub>giriş</sub></div>
+    <div class="formula">A<sub>v</sub> = −R<sub>f</sub> / R<sub>giriş</sub> &nbsp;&nbsp; U<sub>çıkış</sub> = A<sub>v</sub> × U<sub>giriş</sub></div>
     <div class="example"><b>Örnek</b>R<sub>giriş</sub> = 10 kΩ, R<sub>f</sub> = 100 kΩ → A<sub>v</sub> = −10. Girişe 0,5 V verilirse çıkış <b>−5 V</b> olur.</div>
     <h2>Evirmeyen yükselteç</h2>
     <figure class="figure">${FIG_NONINV}</figure>
@@ -120,13 +120,13 @@ export const OPAMP_TOPIC = {
     <h2>Karşılaştırıcı (geri beslemesiz)</h2>
     <p>Geri besleme yoksa kazanç çok büyük olduğu için çıkış hep doyumdadır:</p>
     <ul>
-      <li>V<sub>+</sub> &gt; V<sub>−</sub> ise çıkış ≈ <b>+V<sub>doyum</sub></b></li>
-      <li>V<sub>+</sub> &lt; V<sub>−</sub> ise çıkış ≈ <b>−V<sub>doyum</sub></b></li>
+      <li>U<sub>+</sub> &gt; U<sub>−</sub> ise çıkış ≈ <b>+U<sub>doyum</sub></b></li>
+      <li>U<sub>+</sub> &lt; U<sub>−</sub> ise çıkış ≈ <b>−U<sub>doyum</sub></b></li>
     </ul>
     <div class="example"><b>Örnek: alacakaranlık anahtarı</b>LDR ve dirençle kurulan gerilim bölücü bir girişe, potansiyometreyle ayarlanan referans gerilimi diğer girişe bağlanır. Ortam kararınca çıkış durum değiştirir ve bir transistör üzerinden lambayı yakar.</div>
     <h2>Toplayıcı</h2>
     <p>Eviren girişe birden çok direnç bağlanırsa girişler toplanır (ses mikserlerinde kullanılır):</p>
-    <div class="formula">V<sub>çıkış</sub> = −R<sub>f</sub> × (V1/R1 + V2/R2 + …)</div>
+    <div class="formula">U<sub>çıkış</sub> = −R<sub>f</sub> × (U1/R1 + U2/R2 + …)</div>
     <p><a class="btn ghost block" href="#/hesapla/opamp">Op-amp hesaplayıcısını aç</a></p>`,
   mount: (el) => mountOpampCalc($('#opampCalc', el)),
 };

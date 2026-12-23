@@ -7,6 +7,7 @@ import { Q, part } from './topics-bjt.js';
 import { figDrive } from './topics-relay.js';
 import { coil, trafo, figRect, figFil } from './topics-rect.js';
 import { figReg, pinPic } from './topics-regu.js';
+import { bosFig, BOS } from './topics-saglam.js';
 
 const BLK = 'currentColor';
 export const nd = (x, y) => `<circle cx="${x}" cy="${y}" r="3.500" fill="currentColor" stroke="none"/>`;
@@ -55,7 +56,7 @@ const same = (u, sum, inv) => (m) => {
 };
 
 /* ---------- U4: diyotlar ---------- */
-const figD = (kind, t, fill) => svg('0 0 320 196', `${BAT}<path d="M36 60H95M155 60H180V97M180 123V160H36M180 60H262V79M262 141V160H180"/>${kind === 'd' ? Rs.replace('1 kΩ', '470 Ω') : Rs}${D(180, 110, kind === 'z' ? -90 : 90, kind, '')}${fill ? `<circle cx="180" cy="109" r="5" fill="${fill}" stroke="none"/>` : ''}${label(156, 116, t, 14, 'end')}${nd(180, 60)}${nd(180, 160)}${lead('M262 60V79', RED)}${lead('M262 160V141', BLK)}${dmm(262, 110, '')}`, ` role="img" aria-label="12 volt, 1 kilohm direnç ve ${kind === 'z' ? `ters bağlı ${t} zener` : `${t} LED`}; multimetre uçlarında"`);
+const figD = (kind, t, fill) => svg('0 0 320 196', `${BAT}<path d="M36 60H95M155 60H180V97M180 123V160H36M180 60H262V79M262 141V160H180"/>${Rs}${D(180, 110, kind === 'z' ? -90 : 90, kind, '')}${fill ? `<circle cx="180" cy="109" r="5" fill="${fill}" stroke="none"/>` : ''}${label(156, 116, t, 14, 'end')}${nd(180, 60)}${nd(180, 160)}${lead('M262 60V79', RED)}${lead('M262 160V141', BLK)}${dmm(262, 110, '')}`, ` role="img" aria-label="12 volt, 1 kilohm direnç ve ${kind === 'z' ? `ters bağlı ${t} zener` : `${t} LED`}; multimetre uçlarında"`);
 const ZEN = [['3V3', '3,3 V', [3.0, 3.6]], ['5V1', '5,1 V', [4.8, 5.4]], ['9V1', '9,1 V', [8.6, 9.6]]];
 const LEDS = [['Kırmızı', '#ff4436', [1.6, 2.2]], ['Sarı', '#ffc928', [1.8, 2.4]], ['Mavi', '#3d8bff', [2.7, 3.5]]];
 
@@ -104,7 +105,7 @@ export const UYG7 = {
     title: 'Kondansatörlerde Eşdeğer Kapasite Ölçümü', short: 'Seri ve paralel bağlamayı LCR metreyle ölçme',
     amac: 'İki kondansatörü seri ve paralel bağlayıp eşdeğer kapasiteyi ölçmek.',
     malzeme: ['Breadboard', '2 kondansatör (100 nF)', 'LCR metre', 'Bağlantı kabloları'],
-    warn: 'Bu uygulamada <b class="in">kaynak bağlanmaz</b>. Daha önce kullanılmış kondansatörü ölçmeden boşalt.',
+    warn: `Bu uygulamada <b class="in">kaynak bağlanmaz</b>. Daha önce kullanılmış kondansatörü ölçmeden boşalt.<span class="fy-bos">${bosFig()}</span>${BOS}`,
     inputs: [['C1', 'C', 'nF', '100', 'C1 (üstünde yazan)'], ['C2', 'C', 'nF', '100', 'C2 (üstünde yazan)']],
     rows: (v) => [
       ['C1 tek başına', 'C', v.C1, 'C1', 'LCR metreyi <b>C</b> (kapasite) ölçümüne al. C1\'in iki ucuna bağla.', () => figLcr('C', 'tek', 'C1'), 'Üstünde yazan', { tol: [20, 30] }],
@@ -135,13 +136,13 @@ export const UYG7 = {
   4: {
     title: 'Diyotlu Devreler', short: 'Kristal diyot, zener ve LED\'in devrede denenmesi',
     amac: 'Diyodun akımı tek yönde geçirdiğini görmek, zener ve LED gerilimlerini ölçmek.',
-    malzeme: ['Breadboard', '12 V DC güç kaynağı', '1N4001', '12 V lamba', '1 kΩ direnç (zener)', '470 Ω direnç (LED)', 'Zener: 3,3 V, 5,1 V, 9,1 V', 'LED: kırmızı, sarı, mavi', 'Multimetre'],
+    malzeme: ['Breadboard', '12 V DC güç kaynağı', '1N4001', '12 V lamba', '1 kΩ direnç', 'Zener: 3,3 V, 5,1 V, 9,1 V', 'LED: kırmızı, sarı, mavi', 'Multimetre'],
     inputs: [],
     rows: () => [
       ['Doğru polarma', 'G', 1, 'Doğru polarma', 'Diyodun anodunu artı tarafa bağla, enerjiyi ver. Lambaya ne oldu?', () => figLamp(true, true), ['Yandı', 'Yanmadı'], { bad: 'Yanması gerekirdi. Diyodun yönünü, lambayı ve kaynağı kontrol et.' }],
       ['Ters polarma', 'G', 2, 'Ters polarma', 'Enerjiyi kes, diyodu <b>ters çevir</b>, enerjiyi ver. Lambaya ne oldu?', () => figLamp(false, true), ['Yandı', 'Yanmadı'], { bad: 'Yanmaması gerekirdi. Diyot ters değil ya da kısa devre.' }],
       ...ZEN.map(([t, n, range], i) => [`Zener ${n}`, 'V', range[0], t, `Enerjiyi kes, ${i ? `${n} zeneri tak` : `devreyi ${n} zenerle kur`}. Zener <b>ters</b> bağlanır. Uçlarını ölç. Kademe: <b>DCV</b>.`, () => figD('z', t), '', { range, far: 'Zenerin yönünü ve modelini kontrol et. 0,7 V okuyorsan zener düz bağlanmıştır.' }]),
-      ...LEDS.map(([n, c, range], i) => [`${n} LED`, 'V', range[0], `${n} LED`, `Enerjiyi kes, ${i ? `yerine ${n.toLocaleLowerCase('tr')} LED tak` : 'zeneri çıkar, direnci <b>470 Ω</b> yap, kırmızı LED tak'}. Uzun bacak artı tarafa gelir. LED yanarken uçlarını ölç.`, () => figD('d', n, c), '', { range, far: 'LED yanıyor mu? Yanmıyorsa ters bağlıdır.' }]),
+      ...LEDS.map(([n, c, range], i) => [`${n} LED`, 'V', range[0], `${n} LED`, `Enerjiyi kes, ${i ? `yerine ${n.toLocaleLowerCase('tr')} LED tak` : 'zeneri çıkar, yerine kırmızı LED tak'}. Uzun bacak artı tarafa gelir. LED yanarken uçlarını ölç.`, () => figD('d', n, c), '', { range, far: 'LED yanıyor mu? Yanmıyorsa ters bağlıdır.' }]),
     ],
     extra: (m) => (m[5] > 0 && m[7] > 0 ? `<span>Kırmızı LED <b>${si(m[5], 'V')}</b>, mavi LED <b>${si(m[7], 'V')}</b>. ${m[7] > m[5] ? 'Renge göre LED\'in gerilimi değişir.' : 'Mavi daha yüksek çıkmalıydı. Yeniden ölç.'}</span>` : ''),
     why: 'Zener ve LED\'in gerilimi modele ve akıma göre biraz değişir. Bu yüzden tek değer değil, <b>aralık</b> verilir.',
@@ -149,7 +150,7 @@ export const UYG7 = {
   5: {
     title: 'Transistörle Röle Kontrolü', short: 'Uçları bulma, sağlamlık ve röleyi çektirme',
     amac: 'Transistörün uçlarını ve tipini bulmak, röleyi potansiyometreyle çalıştırmak.',
-    malzeme: ['Breadboard', '12 V DC güç kaynağı', 'BC237', '12 V röle', '1N4001', 'Potansiyometre 10 kΩ (P1)', 'Dirençler: 10 kΩ (R1), 330 Ω (R2), 1 kΩ (R3)', 'Kırmızı LED', 'Multimetre'],
+    malzeme: ['Breadboard', '12 V DC güç kaynağı', 'BC237', '12 V röle', '1N4001', 'Potansiyometre 10 kΩ (P1)', '10 kΩ direnç (R1)', '1 kΩ direnç (R2)', 'Kırmızı LED', 'Multimetre'],
     inputs: [],
     rows: () => [
       ['2 kırmızı, 1 siyah', 'V', 0.5, '2–1 arası', 'Multimetreyi <b>diyot</b> kademesine al. Yazılı yüz sana baksın. Kırmızıyı 2\'ye, siyahı 1\'e değdir.', () => figT(2, 1), '', JUN],
@@ -168,7 +169,7 @@ export const UYG7 = {
   6: {
     title: 'Doğrultma Devreleri', short: 'Üç doğrultma devresini osiloskopla inceleme',
     amac: 'Yarım dalga, orta uçlu ve köprü doğrultmanın çıkışını osiloskopta görmek.',
-    malzeme: ['Trafo 230 / 12 V', 'Trafo 230 / 2 × 12 V (orta uçlu)', '1N4007 (D1)', '2 × 1N4001 (D2–D3)', 'Köprü diyot (BR1)', '10 kΩ direnç (R)', 'Osiloskop', 'Multimetre', 'Breadboard'],
+    malzeme: ['Trafo 230 / 12 V', 'Trafo 230 / 2 × 12 V (orta uçlu)', '1N4007 (yarım dalga: D1)', '2 × 1N4001 (orta uçlu: D1, D2)', 'Köprü diyot (D1–D4)', '10 kΩ direnç (R)', 'Osiloskop', 'Multimetre', 'Breadboard'],
     warn: HVP, hv: HV, inputs: [],
     rows: (v, g) => {
       const U = g(0) || 12, pk = U * Math.SQRT2, t = { tol: [10, 20], ph: 'Hesapladığın değer' };

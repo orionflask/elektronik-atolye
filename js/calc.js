@@ -301,7 +301,7 @@ export function solveOhm(k) {
 /* ===================== LED direnci ===================== */
 const LEDS = [
   ['Kırmızı', 2.0, '#e53935'], ['Turuncu', 2.0, '#fb8c00'], ['Sarı', 2.1, '#fdd835'], ['Yeşil', 2.2, '#43a047'],
-  ['Mavi', 3.2, '#1e88e5'], ['Beyaz', 3.2, '#eeeeee'], ['Kızılötesi (IR)', 1.3, '#6d4c41'],
+  ['Mavi', 3.1, '#1e88e5'], ['Beyaz', 3.1, '#eeeeee'], ['Kızılötesi (IR)', 1.3, '#6d4c41'],
 ];
 const RATINGS = [[0.25, '1/4 W'], [0.5, '1/2 W'], [1, '1 W'], [2, '2 W'], [5, '5 W']];
 
@@ -312,13 +312,13 @@ function renderLed(el) {
       ${unitField('vs', 'Kaynak gerilimi', 'V', 'V', '5')}
       <label class="field"><span class="lbl">LED rengi</span>
         <select id="col">${LEDS.map(([n, vf], i) => `<option value="${i}">${n} (yaklaşık ${num(vf)} V)</option>`).join('')}</select></label>
-      <label class="field"><span class="lbl">LED ileri gerilimi (Vf)</span><span class="ui"><input id="vf" type="text" inputmode="decimal" value="2"><select disabled><option>V</option></select></span></label>
+      <label class="field"><span class="lbl">LED ileri gerilimi (U<sub>f</sub>)</span><span class="ui"><input id="vf" type="text" inputmode="decimal" value="2"><select disabled><option>V</option></select></span></label>
       ${unitField('if', 'LED akımı', 'A', 'mA', '20')}
       <label class="field"><span class="lbl">Seri bağlı LED sayısı</span>
         <select id="cnt">${[1, 2, 3, 4, 5].map((n) => `<option>${n}</option>`).join('')}</select></label>
     </div>
     <div id="out"></div>
-    <div class="note"><b>Formül</b>R = (V<sub>kaynak</sub> − n × V<sub>f</sub>) / I<sub>LED</sub></div>
+    <div class="note"><b>Formül</b>R = (U<sub>kaynak</sub> − n × U<sub>f</sub>) / I<sub>LED</sub></div>
     <div class="tip"><b>Bilgi</b>Standart 5 mm LED'ler genelde 10–20 mA ile çalışır. Datasheet'teki değer her zaman önceliklidir.</div>`;
 
   const f = $('#f', el);
@@ -446,16 +446,32 @@ function renderDivider(el) {
 /* ===================== Kondansatör kodu ===================== */
 const TOL = { B: '±0,1 pF', C: '±0,25 pF', D: '±0,5 pF', F: '±%1', G: '±%2', J: '±%5', K: '±%10', M: '±%20', Z: '+%80 / −%20' };
 
+// Harfli ve noktalı kodlar: 5n6, 47p, n47, 4µ7, 0.1
+function harfli(s) {
+  const m = s.match(/^(\d*)([PNUµΜ.,])(\d*)([BCDFGJKMZ])?$/);
+  if (!m || !(m[1] || m[3])) return null;
+  const k = m[2], v = Number(`${m[1] || 0}.${m[3] || 0}`), [birim, kat] = k === 'P' ? ['pF', 1] : k === 'N' ? ['nF', 1e3] : ['µF', 1e6];
+  if (!(v > 0)) return null;
+  return { pf: +(v * kat).toPrecision(9), tol: m[4], why: `${/[.,]/.test(k) ? 'Noktalı değer µF’dır' : `Harf ${birim} demektir`}: ${num(v, 6)} ${birim}` };
+}
+const sonuc = (pf, tol, why) => `<div class="result"><div class="lbl">Kapasite</div><div class="big">${si(pf * 1e-12, 'F')}</div>
+      <div class="kv" style="margin-top:12px">
+        <div class="calc"><div class="k">pF</div><div class="v">${num(pf, 6)}</div></div>
+        <div class="calc"><div class="k">nF</div><div class="v">${num(pf / 1e3, 6)}</div></div>
+        <div class="calc"><div class="k">µF</div><div class="v">${num(pf / 1e6, 6)}</div></div>
+        <div class="calc"><div class="k">Tolerans</div><div class="v">${tol ? TOL[tol] : '—'}</div></div></div>
+      <div class="steps"><div>${why}</div></div></div>`;
+
 function renderCap(el) {
   el.innerHTML = `
     <p class="page-sub">Seramik ve polyester kondansatörlerin üzerindeki sayı kodunu çözer.</p>
     <div class="card">
       <label class="field"><span class="lbl">Kondansatör kodu</span>
         <span class="ui"><input id="code" type="text" autocomplete="off" autocapitalize="characters" placeholder="örn. 104 ya da 473J" value="104"></span></label>
-      <div class="chips">${['101', '102', '103', '104', '105', '223', '474', '22'].map((c) => `<button class="chip" data-c="${c}">${c}</button>`).join('')}</div>
+      <div class="chips">${['101', '102', '103', '104', '105', '223', '474', '22', '5n6', '47p', '0.1'].map((c) => `<button class="chip" data-c="${c}">${c}</button>`).join('')}</div>
       <div id="out"></div>
     </div>
-    <div class="note"><b>Nasıl okunur?</b>İlk iki rakam sayıdır, üçüncü rakam arkasına kaç sıfır geleceğini söyler. Sonuç <b>pikofarad (pF)</b> cinsindendir.<br>104 → 10 ve 4 sıfır → 100 000 pF = 100 nF = 0,1 µF</div>
+    <div class="note"><b>Nasıl okunur?</b>İlk iki rakam sayıdır, üçüncü rakam arkasına kaç sıfır geleceğini söyler. Sonuç <b>pikofarad (pF)</b> cinsindendir.<br>104 → 10 ve 4 sıfır → 100 000 pF = 100 nF = 0,1 µF<br><b class="in">Harfli kod:</b> n ve p hem birimdir hem virgülün yerini tutar: 5n6 = 5,6 nF, 47p = 47 pF. <b class="in">Noktalı kod</b> µF’dır: 0.1 = 0,1 µF.</div>
     <div class="tbl-wrap"><table class="tbl"><tr><th>Harf</th><th>Tolerans</th></tr>
       ${Object.entries(TOL).map(([k, v]) => `<tr><td><b>${k}</b></td><td>${v}</td></tr>`).join('')}</table></div>
     <div class="tip"><b>Elektrolitik kondansatörler</b>Kod kullanmaz; değeri (örn. 100 µF 25 V) doğrudan yazar. Kutupludur: şeritli bacak eksidir.</div>`;
@@ -464,9 +480,10 @@ function renderCap(el) {
   const update = () => {
     const s = inp.value.trim().toUpperCase().replace(/\s/g, '');
     const out = $('#out', el);
-    const m = s.match(/^(\d)(\d)(\d)?([BCDFGJKMZ])?$/);
-    $$('.chip', el).forEach((c) => c.classList.toggle('on', c.dataset.c === s));
-    if (!m) { out.innerHTML = `<div class="result ${s ? 'bad' : 'empty'}">${s ? 'Kodu anlayamadım. Örnek: 104, 473J' : 'Bir kod yaz'}</div>`; return; }
+    const m = s.match(/^(\d)(\d)(\d)?([BCDFGJKMZ])?$/), h = m ? null : harfli(s);
+    $$('.chip', el).forEach((c) => c.classList.toggle('on', c.dataset.c.toUpperCase() === s));
+    if (h) { out.innerHTML = sonuc(h.pf, h.tol, h.why); return; }
+    if (!m) { out.innerHTML = `<div class="result ${s ? 'bad' : 'empty'}">${s ? 'Kodu anlayamadım. Örnek: 104, 473J, 5n6, 0.1' : 'Bir kod yaz'}</div>`; return; }
     const base = Number(m[1] + m[2]);
     let mul = 1;
     if (m[3] != null) {
@@ -478,14 +495,7 @@ function renderCap(el) {
       return;
     }
     const pf = base * mul;
-    const F = pf * 1e-12;
-    out.innerHTML = `<div class="result"><div class="lbl">Kapasite</div><div class="big">${si(F, 'F')}</div>
-      <div class="kv" style="margin-top:12px">
-        <div class="calc"><div class="k">pF</div><div class="v">${num(pf, 6)}</div></div>
-        <div class="calc"><div class="k">nF</div><div class="v">${num(pf / 1e3, 6)}</div></div>
-        <div class="calc"><div class="k">µF</div><div class="v">${num(pf / 1e6, 6)}</div></div>
-        <div class="calc"><div class="k">Tolerans</div><div class="v">${m[4] ? TOL[m[4]] : '—'}</div></div></div>
-      <div class="steps"><div>${m[3] != null ? `${base} × ${num(mul, 6)} = ${num(pf, 6)} pF` : `İki rakamlı kod doğrudan pF: ${base} pF`}</div></div></div>`;
+    out.innerHTML = sonuc(pf, m[4], m[3] != null ? `${base} × ${num(mul, 6)} = ${num(pf, 6)} pF` : `İki rakamlı kod doğrudan pF: ${base} pF`);
   };
   inp.addEventListener('input', update);
   $$('.chip', el).forEach((c) => c.addEventListener('click', () => { inp.value = c.dataset.c; update(); }));

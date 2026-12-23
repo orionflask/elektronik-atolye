@@ -166,7 +166,7 @@ const FIXED = [
   ['Zener regüle devresinde zener nasıl bağlanır?', 'Yüke paralel ve ters', ['Yüke seri ve düz', 'Yüke paralel ve düz'], 'Katodu artıya bakar, gerilimi sabit tutar.'],
   ['Transistörlü seri regülede yük akımını hangi eleman taşır?', 'Transistör', ['Zener', 'Beyz direnci'], 'Zener yalnız beyzi sabit tutar.'],
   ['LM317 devresinde potansiyometre ne yapar?', 'Çıkış gerilimini ayarlar', ['Girişi doğrultur', 'Dalgalanmayı süzer', 'Kısa devreyi önler'], 'R2 büyüdükçe çıkış artar.'],
-  ['Gerilimi belirli bir değerde sabit tutma işlemine ne denir?', 'Regülasyon', ['Doğrultma', 'Filtreleme', 'Yükseltme'], 'Bu işi yapan elemana regülatör denir.'],
+  ['Gerilimi belirli bir değerde sabit tutma işlemine ne denir?', 'Regülasyon', ['Doğrultma', 'Filtreleme', 'Yükseltme'], 'Bu işi yapan devre katına regülatör denir.'],
   ['7805 entegresinin çıkışı kaç volttur?', '+5 V', ['−5 V', '+78 V', '+7,8 V'], '78 artı demektir, 05 ise 5 volttur.'],
   ['Negatif sabit çıkış için hangi seri kullanılır?', '79xx', ['78xx', 'LM317'], '79 eksi demektir.'],
   ['Ayarlı negatif çıkış için hangi entegre kullanılır?', 'LM337', ['LM317', '7805', '7905'], 'LM317 ayarlı artı, LM337 ayarlı eksi çıkış verir.'],

@@ -103,7 +103,7 @@ export function mountZener(P) {
     box(XZ - 13, 66, 26, 48, 5, '#d8713a'); box(XZ - 13, 72, 26, 8, 0, '#1f2325'); g.save(); g.translate(XZ + 1, 98); txt(`${Math.floor(vz)}V${Math.round((vz % 1) * 10)}`, 0, 0, '#26120a', 11); g.restore();
     txt('katot', XZ - 20, 74, ink, 13, 'right'); txt('anot', XZ - 20, 108, ink, 13, 'right');
     // Voltmetre
-    box(XM - 34, 58, 68, 62, 8, '#e0a81f'); box(XM - 29, 63, 58, 52, 5, '#2b3338'); box(XM - 24, 68, 48, 24, 3, '#c9d8b0'); txt(vt(vo), XM, 81, '#1d2a14', 15); txt('V', XM, 104, '#fff', 14); txt('çıkış', XM - 48, 90, acc, 13);
+    box(XM - 34, 58, 68, 62, 8, '#e0a81f'); box(XM - 29, 63, 58, 52, 5, '#2b3338'); box(XM - 24, 68, 48, 24, 3, '#c9d8b0'); txt(vt(vo), XM, 81, '#1d2a14', 15); txt('V', XM, 104, '#fff', 14); txt('çıkış', XM - 41, 90, acc, 13, 'right');
     // Giriş-çıkış eğrisi
     const GX = 34, GY = 190, GW = 296, GH = 98, X = (v) => GX + (v / 15) * GW, Yv = (v) => GY + GH - (v / 11) * GH;
     g.fillStyle = card; g.strokeStyle = line; g.lineWidth = 1.2; g.beginPath(); g.rect(GX, GY, GW, GH); g.fill(); g.stroke();

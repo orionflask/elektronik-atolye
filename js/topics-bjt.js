@@ -164,8 +164,8 @@ export const BJT_TOPIC = {
     <section data-p="ic"><div id="bjI"></div></section>
     <section data-p="calis"><div id="bjM"></div><div id="bjA"></div><div id="bjD" hidden></div><div id="bjY" hidden></div>
       <details class="fold"><summary>Ek bilgi: akım hesabı</summary><div class="formula">${sub('I', 'C')} = β × ${sub('I', 'B')}</div>
-        <p>β akım kazancıdır. β = 100 ise beyzden geçen 1 mA, kollektörden 100 mA geçirebilir.</p>
-        <p><b>Beyz direnci:</b> 5 V giriş ve 100 mA yük için 1 mA gerekir. Tam iletim için 2 mA alınır: (5 − 0,7) / 0,002 = 2150 Ω, standart <b>2,2 kΩ</b>.</p></details>
+        <p>β akım kazancıdır. β = 100 ise beyzden geçen 0,5 mA, kollektörden 50 mA geçirebilir.</p>
+        <p><b>Beyz direnci:</b> 5 V giriş ve 50 mA yük için 0,5 mA gerekir. Tam iletim için 3 katı, 1,5 mA alınır: (5 − 0,7) / 0,0015 ≈ 2870 Ω, standart <b>2,7 kΩ</b>.</p></details>
       <details class="fold"><summary>Ek bilgi: yükseltme</summary><p><b>Aktif bölge:</b> Beyz akımı azsa transistör tam açılmaz. Küçük sinyali büyütür, yükselteç olur.</p></details>
       <div class="warn"><span>Röle ya da motor sürerken ters gerilim için diyot gerekir. <a href="#/konu/role">Röle konusuna git</a></span></div></section>
     <section data-p="uc"><div id="bjB"></div>${SUM}</section>

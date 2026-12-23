@@ -5,6 +5,7 @@ import { sym, leg, dot } from './topics-sym.js';
 import { frac } from './topics-cap.js';
 import { mountField, mountRise } from './topics-bobin.js';
 import { mountDcAc } from './topics-dcac.js';
+import { mountCoilTest, COILQ } from './topics-saglam.js';
 
 /* ---------- Çizimler ---------- */
 const CU = '#c9803c', CU2 = '#8a5220';
@@ -101,6 +102,7 @@ const FIXED = [
   ['Bobinden uzun süre fazla akım geçerse ne olur?', 'Yalıtım yanar, sarımlar kısa devre olur', ['Endüktansı kalıcı olarak artar', 'Kondansatöre dönüşür', 'Hiçbir şey olmaz'], 'Isınan telin yalıtımı bozulur.'],
   ['Bu sembol hangi elemanın?', 'Bobin', ['Kondansatör', 'Direnç', 'Sigorta'], 'Yarım daireler sarılmış teli gösterir.', pair('bobin')],
   ['Bu sembol hangi elemanın?', 'Kondansatör', ['Bobin', 'Direnç', 'Sigorta'], 'İki çizgi, karşılıklı iki levhayı gösterir.', pair('kon')],
+  ...COILQ,
 ];
 const WHY = { hava: 'Yarım dairelerin üstünde çizgi yoktur; içi boştur.', ferrit: 'Üstteki kesikli çizgiler ferrit nüveyi gösterir.', demir: 'Üstteki düz çizgiler demir nüveyi gösterir.' };
 let deck = [];
@@ -122,10 +124,10 @@ function nextQ() {
 }
 
 export const COIL_TOPIC = {
-  id: 'bobin', title: 'Bobin', short: 'Çeşitleri, manyetik alan, DC ve AC, seri ve paralel bağlama',
+  id: 'bobin', title: 'Bobin', short: 'Çeşitleri, manyetik alan, DC ve AC, seri ve paralel bağlama, sağlamlık kontrolü',
   html: `
-    <div class="seg bb-tabs" role="tablist" aria-label="Sayfa bölümleri">
-      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="dcac" data-full="DC ve AC’ye tepkisi">DC-AC</button><button role="tab" data-t="bagla">Bağla</button><button role="tab" data-t="soru">Alıştırma</button>
+    <div class="seg bb-tabs tab6" role="tablist" aria-label="Sayfa bölümleri">
+      <button role="tab" data-t="tani">Tanı</button><button role="tab" data-t="calis">Çalışma</button><button role="tab" data-t="dcac" data-full="DC ve AC’ye tepkisi">DC-AC</button><button role="tab" data-t="bagla">Bağla</button><button role="tab" data-t="test" data-full="Sağlam mı?">Ölç</button><button role="tab" data-t="soru">Alıştırma</button>
     </div>
     <section data-p="tani">
       <p><b>Bobin</b>, iletken telin bir gövde üzerine sarılmasıyla oluşan devre elemanıdır. <b>L</b> harfi ile temsil edilir.</p>
@@ -138,8 +140,9 @@ export const COIL_TOPIC = {
     <section data-p="calis"><div id="coW"></div></section>
     <section data-p="dcac"><div id="coD"></div></section>
     <section data-p="bagla"><div id="coB"></div></section>
+    <section data-p="test"><div id="coT"></div></section>
     <section data-p="soru"><div id="coQ"></div></section>`,
-  mount: (el) => { mountField($('#coA', el)); mountRise($('#coW', el)); mountDcAc($('#coD', el), 'bobin'); mountJoin($('#coB', el)); mountMcq($('#coQ', el), nextQ); mountTabs(el); },
+  mount: (el) => { mountField($('#coA', el)); mountRise($('#coW', el)); mountDcAc($('#coD', el), 'bobin'); mountJoin($('#coB', el)); mountCoilTest($('#coT', el), PIC.demir); mountMcq($('#coQ', el), nextQ); mountTabs(el); },
 };
 
 // Test soruları da kullanır

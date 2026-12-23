@@ -143,7 +143,7 @@ export function mountDrive(P) {
     for (const k in X) $(`[data-x=${k}]`, P).textContent = X[k];
     $('[data-glow]', P).setAttribute('opacity', (r.ic / r.max * 0.75).toFixed(2));
     $$('.tr-zone > div', P).forEach((d, i) => d.classList.toggle('on', i === r.z));
-    $('[data-t]', P).innerHTML = rows([['I<sub>B</sub>', mA(r.ib)], ['I<sub>C</sub>', mA(r.ic), 1], ['V<sub>CE</sub>', `${num(r.vce, 1)} V`]]);
+    $('[data-t]', P).innerHTML = rows([['I<sub>B</sub>', mA(r.ib)], ['I<sub>C</sub>', mA(r.ic), 1], ['U<sub>CE</sub>', `${num(r.vce, 1)} V`]]);
     $('[data-s]', P).innerHTML = [`Beyz kaynağı 0,7 V’u geçmedi. Beyz akımı yok, lamba da yanmaz.`,
       `I<sub>C</sub> = β × I<sub>B</sub> = ${p.beta} × ${mA(r.ib)}. Beyz akımı arttıkça lamba parlar.`,
       `Lamba en çok ${mA(r.max)} çekebilir. Beyz akımını artırsan da I<sub>C</sub> artmaz.`][r.z];

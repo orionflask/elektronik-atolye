@@ -880,3 +880,7 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .ky-v { display: block; margin-bottom: 8px; }
 .ky-skip { display: block; margin: 12px auto 0; padding: 8px 12px; min-height: 40px; background: none; border: 0; font: inherit; font-size: .88rem; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .rl-cv { aspect-ratio: 340 / 300; margin: 10px 0; }
+.warn .fy-bos { display: block; max-width: 170px; margin: 8px auto; }
+.warn .fy-bos svg { display: block; width: 100%; height: auto; }
+@media (max-width: 400px) { .bb-tabs.tab7 button { font-size: .74rem; padding: 9px 1px; } }
+@media (max-width: 350px) { .bb-tabs.tab7 button { font-size: .66rem; padding: 9px 0; } }

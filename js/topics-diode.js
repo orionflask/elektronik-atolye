@@ -61,7 +61,7 @@ function mountLed(P) {
       ${rows([['Kaynak', '12 V'], ['Dirençte', `yaklaşık ${num(12 - +v.replace(',', '.'))}\u00a0V`], [`${n} LED’de`, `yaklaşık ${v}\u00a0V`, 1]])}
       <div class="warn"><b>Dirençsiz bağlanmaz</b>Direnç olmazsa akım çok artar, LED yanar.</div>
       <h3>Direnç nasıl bulunur?</h3>
-      <div class="formula">R = (V<sub>kaynak</sub> − V<sub>LED</sub>) ÷ I</div>
+      <div class="formula">R = (U<sub>kaynak</sub> − U<sub>LED</sub>) ÷ I</div>
       <p>Örnek: 5 V kaynak, 2 V’luk kırmızı LED, 20 mA akım.<br>R = (5 − 2) ÷ 0,02 = <b>150 Ω</b></p>
       <h3>5 V için ön dirençler</h3>
       <div class="tbl-wrap"><table class="tbl"><tr><th>Renk</th><th>Gerilim</th><th>20 mA</th><th>10 mA</th></tr>${Object.entries(GLOW).map(([k, [t, , x]]) => `<tr class="${k === led ? 'hl' : ''}"><td><b>${t}</b></td><td>${x} V</td><td>${E12[k][0]} Ω</td><td>${E12[k][1]} Ω</td></tr>`).join('')}</table></div>

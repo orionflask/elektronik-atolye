@@ -37,14 +37,14 @@ export function mountRegCalc(box) {
       if (!(r1 > 0) || !(r2 >= 0)) { out.innerHTML = '<div class="result empty">Değerleri gir</div>'; return; }
       vout = 1.25 * (1 + r2 / r1);
       need = vout + 3;
-      steps.push(`V<sub>çıkış</sub> = 1,25 × (1 + R2 / R1) = 1,25 × (1 + ${si(r2, 'Ω')} / ${si(r1, 'Ω')}) = ${si(vout, 'V')}`);
+      steps.push(`U<sub>çıkış</sub> = 1,25 × (1 + R2 / R1) = 1,25 × (1 + ${si(r2, 'Ω')} / ${si(r1, 'Ω')}) = ${si(vout, 'V')}`);
     } else {
       vout = Math.abs(+$('#rType', box).value);
       need = vout + 2;
     }
     if (!(vin > 0) || !(i >= 0)) { out.innerHTML = '<div class="result empty">Değerleri gir</div>'; return; }
     const p = (vin - vout) * i;
-    steps.push(`P = (V<sub>giriş</sub> − V<sub>çıkış</sub>) × I = (${si(vin, 'V')} − ${si(vout, 'V')}) × ${si(i, 'A')} = ${si(Math.max(0, p), 'W')}`);
+    steps.push(`P = (U<sub>giriş</sub> − U<sub>çıkış</sub>) × I = (${si(vin, 'V')} − ${si(vout, 'V')}) × ${si(i, 'A')} = ${si(Math.max(0, p), 'W')}`);
     const low = vin < need;
     const heat = p > 1 ? `<div class="warn small" style="margin:10px 0 0"><b>Soğutucu şart</b>${si(p, 'W')} ısı açığa çıkıyor. Soğutucusuz TO-220 kılıf yaklaşık 1 W'ı güvenle atabilir; daha fazlasında alüminyum soğutucu kullan ya da giriş gerilimini düşür.</div>`
       : p > 0.5 ? '<div class="tip small" style="margin:10px 0 0"><b>Ilık çalışır</b>Elle dokunulamayacak kadar ısınabilir; küçük bir soğutucu iyi olur.</div>' : '';

@@ -9,10 +9,10 @@ function mountAcDemo(el) {
   const box = $('#acDemo', el);
   box.innerHTML = `
     <div class="figure" style="margin-top:0" id="acFig"></div>
-    <label class="field"><span class="lbl">Tepe değeri (V<sub>tepe</sub>): <b id="vpVal"></b></span><input id="vpS" type="range" min="5" max="325" step="5" value="325"></label>
+    <label class="field"><span class="lbl">Tepe değeri (U<sub>tepe</sub>): <b id="vpVal"></b></span><input id="vpS" type="range" min="5" max="325" step="5" value="325"></label>
     <label class="field"><span class="lbl">Frekans (f): <b id="fVal"></b></span><input id="fS" type="range" min="10" max="200" step="5" value="50"></label>
     <div class="result"><div class="kv">
-      <div class="calc"><div class="k">Etkin (V<sub>rms</sub>)</div><div class="v" id="rmsV"></div></div>
+      <div class="calc"><div class="k">Etkin (U<sub>rms</sub>)</div><div class="v" id="rmsV"></div></div>
       <div class="calc"><div class="k">Tepeden tepeye</div><div class="v" id="ppV"></div></div>
       <div class="calc"><div class="k">Periyot T = 1 / f</div><div class="v" id="tV"></div></div>
       <div class="calc"><div class="k">Grafikteki süre</div><div class="v">40 ms</div></div></div></div>
@@ -33,7 +33,7 @@ function mountAcDemo(el) {
       <path d="M20 ${mid}H${W - 6}M20 10V${H - 10}" stroke="var(--muted)" stroke-width="1.2"/>
       <path d="M20 ${mid - yr}H${W - 10}M20 ${mid + yr}H${W - 10}" stroke="var(--copper)" stroke-width="1.4" stroke-dasharray="5 5"/>
       <path d="${d}" stroke="var(--accent)" stroke-width="2.8"/>
-      ${label(16, 14, 'V', 12, 'end')}${label(W - 6, mid + 16, 't', 12, 'end')}
+      ${label(16, 14, 'U', 12, 'end')}${label(W - 6, mid + 16, 't', 12, 'end')}
       </svg>`;
     $('#vpVal', box).textContent = vp + ' V';
     $('#fVal', box).textContent = f + ' Hz';
@@ -52,7 +52,7 @@ function mountTrafoCalc(el) {
   const field = (id, lbl, val, unit) => `<label class="field"><span class="lbl">${lbl}</span><span class="ui">
     <input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${val}">${unit ? `<select disabled><option>${unit}</option></select>` : ''}</span></label>`;
   box.innerHTML = `
-    ${field('tVp', 'Primer gerilimi (V<sub>p</sub>)', '230', 'V')}
+    ${field('tVp', 'Primer gerilimi (U<sub>p</sub>)', '230', 'V')}
     ${field('tNp', 'Primer sarım sayısı (N<sub>p</sub>)', '1150', '')}
     ${field('tNs', 'Sekonder sarım sayısı (N<sub>s</sub>)', '60', '')}
     ${field('tIs', 'Sekonder akımı (I<sub>s</sub>)', '1', 'A')}
@@ -71,7 +71,7 @@ function mountTrafoCalc(el) {
         <div class="calc"><div class="k">Tür</div><div class="v">${ratio > 1.0001 ? 'Düşürücü' : ratio < 0.9999 ? 'Yükseltici' : 'Yalıtım (1:1)'}</div></div>
         <div class="calc"><div class="k">Primer akımı (ideal)</div><div class="v">${si(ip, 'A')}</div></div>
         <div class="calc"><div class="k">Güç</div><div class="v">${si(vs * is, 'W')}</div></div></div>
-      <div class="steps"><div>V<sub>s</sub> = V<sub>p</sub> × N<sub>s</sub> / N<sub>p</sub> = ${num(vp)} × ${num(ns)} / ${num(np)} = ${si(vs, 'V')}</div>
+      <div class="steps"><div>U<sub>s</sub> = U<sub>p</sub> × N<sub>s</sub> / N<sub>p</sub> = ${num(vp)} × ${num(ns)} / ${num(np)} = ${si(vs, 'V')}</div>
         ${is > 0 ? `<div>I<sub>p</sub> = I<sub>s</sub> × N<sub>s</sub> / N<sub>p</sub> = ${si(is, 'A')} × ${num(ns)} / ${num(np)} = ${si(ip, 'A')}</div>` : ''}</div></div>`;
   };
   box.addEventListener('input', upd);
@@ -134,13 +134,13 @@ export const AC_TOPIC = {
     <h2>Temel değerler</h2>
     <div class="tbl-wrap"><table class="tbl">
       <tr><th>Değer</th><th>Formül</th><th>Şebekede</th></tr>
-      <tr><td>Tepe değeri (V<sub>tepe</sub>)</td><td>—</td><td>≈ 325 V</td></tr>
-      <tr><td>Tepeden tepeye (V<sub>tt</sub>)</td><td>2 × V<sub>tepe</sub></td><td>≈ 650 V</td></tr>
-      <tr><td>Etkin değer (V<sub>rms</sub>)</td><td>V<sub>tepe</sub> × 0,707</td><td>230 V</td></tr>
-      <tr><td>Ortalama değer (yarım periyot)</td><td>V<sub>tepe</sub> × 0,637</td><td>≈ 207 V</td></tr>
+      <tr><td>Tepe değeri (U<sub>tepe</sub>)</td><td>—</td><td>≈ 325 V</td></tr>
+      <tr><td>Tepeden tepeye (U<sub>tt</sub>)</td><td>2 × U<sub>tepe</sub></td><td>≈ 650 V</td></tr>
+      <tr><td>Etkin değer (U<sub>rms</sub>)</td><td>U<sub>tepe</sub> × 0,707</td><td>230 V</td></tr>
+      <tr><td>Ortalama değer (yarım periyot)</td><td>U<sub>tepe</sub> × 0,637</td><td>≈ 207 V</td></tr>
     </table></div>
     <div class="note"><b>Etkin değer nedir?</b>Bir dirençte, aynı büyüklükteki doğru akım kadar ısı üreten AC değeridir. "Şebeke 230 V" dediğimizde etkin değeri söyleriz. Multimetrenin AC kademesi de etkin değeri gösterir.</div>
-    <div class="formula">V<sub>rms</sub> = V<sub>tepe</sub> / √2 ≈ 0,707 × V<sub>tepe</sub></div>
+    <div class="formula">U<sub>rms</sub> = U<sub>tepe</sub> / √2 ≈ 0,707 × U<sub>tepe</sub></div>
     <h2>Frekans ve periyot</h2>
     <p><b>Frekans (f)</b> bir saniyedeki dalga sayısıdır, birimi hertz (Hz). <b>Periyot (T)</b> bir dalganın süresidir.</p>
     <div class="formula">T = 1 / f &nbsp;&nbsp; f = 1 / T</div>
@@ -149,15 +149,15 @@ export const AC_TOPIC = {
     <div id="acDemo"></div>
     <h2>AC devrede elemanlar</h2>
     <ul>
-      <li><b>Direnç:</b> Akım ve gerilim <b>aynı fazdadır</b>. Ohm kanunu etkin değerlerle aynen kullanılır.</li>
-      <li><b>Bobin:</b> Akım, gerilimden <b>90° geride</b>. Endüktif reaktans: X<sub>L</sub> = 2πfL. Frekans arttıkça direnci artar.</li>
-      <li><b>Kondansatör:</b> Akım, gerilimden <b>90° ileride</b>. Kapasitif reaktans: X<sub>C</sub> = 1 / (2πfC). Frekans arttıkça direnci azalır; DC'yi geçirmez.</li>
+      <li><b>Direnç:</b> Akım ve gerilim <b>aynı fazdadır</b>. Ohm Kanunu etkin değerlerle aynen kullanılır.</li>
+      <li><b>Bobin:</b> Akım, gerilimden <b>90° geride</b>. Endüktif reaktans: X<sub>L</sub> = 2πfL. Frekans arttıkça reaktansı artar.</li>
+      <li><b>Kondansatör:</b> Akım, gerilimden <b>90° ileride</b>. Kapasitif reaktans: X<sub>C</sub> = 1 / (2πfC). Frekans arttıkça reaktansı azalır; DC'yi geçirmez.</li>
     </ul>
     <div class="example"><b>Örnek</b>100 Ω dirence 230 V etkin gerilim uygulanıyor: I = 230 / 100 = <b>2,3 A</b> (etkin)</div>
     <h2>Ölçme</h2>
     <ul>
       <li><b>Multimetre</b> (V~ kademesi): etkin değeri ölçer.</li>
-      <li><b>Osiloskop:</b> dalganın şeklini gösterir; ekrandan V<sub>tt</sub> ve periyot okunur, frekans hesaplanır.</li>
+      <li><b>Osiloskop:</b> dalganın şeklini gösterir; ekrandan U<sub>tt</sub> ve periyot okunur, frekans hesaplanır.</li>
     </ul>
     <div class="warn"><b>Hayati tehlike</b>Şebeke gerilimi öldürücüdür. Şebekeye bağlı devrelerde enerji varken çalışma. Evlerde ve atölyede <b>30 mA kaçak akım rölesi</b> hayat kurtarır.</div>`,
   mount: mountAcDemo,
@@ -177,7 +177,7 @@ export const TRAFO_TOPIC = {
     <p>Primerden geçen alternatif akım nüvede <b>sürekli değişen</b> bir manyetik alan oluşturur. Bu değişen alan sekonder sargıda gerilim <b>indükler</b>.</p>
     <div class="warn"><b>Trafo DC ile çalışmaz</b>Doğru akımda manyetik alan değişmez, sekonderde gerilim oluşmaz. Primer, düşük direnci yüzünden aşırı akım çeker ve yanar.</div>
     <h2>Dönüştürme oranı</h2>
-    <div class="formula">V<sub>p</sub> / V<sub>s</sub> = N<sub>p</sub> / N<sub>s</sub> = I<sub>s</sub> / I<sub>p</sub></div>
+    <div class="formula">U<sub>p</sub> / U<sub>s</sub> = N<sub>p</sub> / N<sub>s</sub> = I<sub>s</sub> / I<sub>p</sub></div>
     <p>Gerilim sarım sayısıyla <b>doğru</b>, akım <b>ters</b> orantılıdır. İdeal trafoda güç korunur: P<sub>p</sub> = P<sub>s</sub>.</p>
     <ul>
       <li><b>Düşürücü trafo:</b> N<sub>p</sub> &gt; N<sub>s</sub> (örn. 230 V → 12 V adaptör).</li>
@@ -185,7 +185,7 @@ export const TRAFO_TOPIC = {
       <li><b>Yalıtım trafosu:</b> 1 : 1, gerilimi değiştirmez; şebekeden elektriksel olarak ayırır.</li>
     </ul>
     <div class="example"><b>Örnek</b>230 V primerde 1150 sarım var. 12 V almak için sekonder kaç sarım olmalı?<br>
-      N<sub>s</sub> = N<sub>p</sub> × V<sub>s</sub> / V<sub>p</sub> = 1150 × 12 / 230 = <b>60 sarım</b><br>
+      N<sub>s</sub> = N<sub>p</sub> × U<sub>s</sub> / U<sub>p</sub> = 1150 × 12 / 230 = <b>60 sarım</b><br>
       Sekonderden 1 A çekilirse primer akımı: 1 × 60 / 1150 ≈ <b>52 mA</b></div>
     <h2>Dene: Trafo hesabı</h2>
     <div class="card" id="trafoCalc"></div>

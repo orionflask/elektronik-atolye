@@ -37,7 +37,7 @@ export function stage(P, H) {
     const css = getComputedStyle(P), c = (n) => css.getPropertyValue(n).trim(), k = cv.clientWidth * (window.devicePixelRatio || 1) / W;
     if (Math.abs(cv.width - Math.round(k * W)) > 1) { cv.width = Math.round(k * W); cv.height = Math.round(k * H); }
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = 1;
-    return { ink: c('--ink'), mut: c('--muted'), card: c('--card'), line: c('--line'), acc: c('--accent') };
+    return { ink: c('--ink'), mut: c('--muted'), card: c('--card'), bg: c('--card-2'), line: c('--line'), acc: c('--accent') };
   }, txt(s, x, y, c, z = 13, a = 'center') { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(s, x, y); },
   box(x, y, w, h, r, c) { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); } };
 }
@@ -74,7 +74,7 @@ export function mountField(P) {
     cur = still ? to : cur + (to - cur) * Math.min(1, dt / 0.35); off += cur * 34 * dt; flow += cur * 26 * dt;
   };
   const draw = () => {
-    const { ink, mut } = begin(), n = many ? 9 : 5, y = CY + R, a = Math.min(1, Math.abs(cur) * 1.1);
+    const { ink, mut, bg } = begin(), n = many ? 9 : 5, y = CY + R, a = Math.min(1, Math.abs(cur) * 1.1);
     // Alan çizgileri: bobinin içinden geçip dışarıdan kapanır; akım sol uçtan girerse alan sola bakar
     const N = LOOPS[core][many], ring = (i, s) => {
       const h = 12 + i * 11, e = 20 + i * 13, yi = CY + s * (4 + i * 4), yo = CY + s * (R + 6 + h);
@@ -106,7 +106,7 @@ export function mountField(P) {
       box(-50, -7, 10, 14, 2, '#c9a227'); box(-43, -17, 88, 34, 6, '#2b3338'); box(-43, -17, 28, 34, 6, '#c9782b'); g.restore();
       txt('+', f ? 199 : 141, YB + 1, '#fff', 19); txt('9 V', f ? 164 : 176, YB + 1, '#fff', 14); txt('−', f ? 136 : 204, YB, '#fff', 19);
     }
-    txt('bobin', 170, YB - 34, ink);
+    box(147, YB - 43, 46, 18, 5, bg); txt('bobin', 170, YB - 34, ink);
   };
   for (const [a, set] of [['m', (v) => { mode = v; }], ['n', (v) => { many = +v; }], ['core', (v) => { core = v; }]]) $$(`[data-${a}]`, P).forEach((b) => b.addEventListener('click', () => { set(b.dataset[a]); ui(); }));
   ui(); animate(cv, (dt) => { step(dt); draw(); });
