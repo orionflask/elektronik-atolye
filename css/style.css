@@ -1036,3 +1036,8 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
 .kur-x { width: 44px; color: var(--muted); font-size: 1.4rem !important; line-height: 1; }
 .kur p { flex-basis: 100%; margin: 0 10px 10px 0; }
 @media (min-width: 640px) { .ev-dort { grid-template-columns: repeat(4, 1fr); } }
+.dil-btn { font-weight: 700; font-size: .85rem; }
+.dil-not { max-width: 720px; margin: 12px auto 0; padding: 10px 16px; border-radius: 12px; background: var(--copper-soft); font-size: .9rem; }
+.dil-not[hidden] { display: none; }
+@media (max-width: 752px) { .dil-not { margin: 12px 16px 0; } }
+@media (max-width: 350px) { .brand span { white-space: nowrap; font-size: .92rem; } .topbar { gap: 6px; padding-left: 10px; padding-right: 10px; } }

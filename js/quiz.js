@@ -1,5 +1,6 @@
 // Mini test. Her sorunun ilk şıkkı doğru cevaptır; şıklar gösterilirken karıştırılır.
 import { $, $$, store, shuffle } from './util.js';
+import { dilTemizle, turkceKalir } from './dil.js';
 import { TOPICS, COURSES, courseOf } from './topics.js';
 import { sendResult, student, topicName } from './sinif.js';
 import { Q6 } from './topics-b6.js';
@@ -172,6 +173,7 @@ export function renderQuiz(el, params) {
   }
 
   function menu() {
+    dilTemizle(el);
     const best = store.get('quizBest', {});
     if (isBirim()) {
       const b = birimById(sel.slice(6));
@@ -234,6 +236,7 @@ export function renderQuiz(el, params) {
           <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${o}</span></button>`).join('')}</div>
           <div id="exp"></div>
         </div>`;
+      $$('.q-text, .q-fig, .opts', el).forEach((x) => turkceKalir(x));
       $$('.opt', el).forEach((b) => b.addEventListener('click', () => answer(+b.dataset.k)));
     }
     function answer(k) {
@@ -247,7 +250,7 @@ export function renderQuiz(el, params) {
       });
       if (navigator.vibrate && !right) navigator.vibrate(60);
       $('#exp', el).innerHTML = `
-        <div class="explain ${right ? 'note' : 'warn'}"><b>${right ? 'Doğru!' : 'Yanlış'}</b>${q.e}</div>
+        <div class="explain ${right ? 'note' : 'warn'}"><b>${right ? 'Doğru!' : 'Yanlış'}</b><span data-tr>${q.e}</span></div>
         <button class="btn block" id="nx">${i + 1 < qs.length ? 'Sonraki soru' : 'Sonucu gör'}</button>`;
       $('#nx', el).addEventListener('click', () => { i++; i < qs.length ? show() : finish(); });
       $('#nx', el).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -278,7 +281,8 @@ export function renderQuiz(el, params) {
           return n ? `<a class="row-link" href="#/konu/${id}?birim=${sel.slice(6)}"><div><b>${TOPICS.find((t) => t.id === id).title}</b><small>${n} sorudan ${ok} doğru</small></div>
             <span class="badge ${ok === n ? '' : 'bad'}">${ok === n ? 'Tamam' : 'Tekrar et'}</span></a>` : '';
         }).join('')}</div>` : ''}
-        ${wrong.length ? `<h2>Yanlış yaptıkların</h2>${wrong.map((q) => `<div class="card"><b>${q.q}</b>${q.f ? `<div class="figure q-fig">${q.f()}</div>` : ''}<p style="margin:.4em 0 0">Doğru cevap: <b style="color:var(--good)">${q.a[0]}</b></p><p class="small muted" style="margin:.3em 0 0">${q.e}</p></div>`).join('')}` : ''}`;
+        ${wrong.length ? `<h2>Yanlış yaptıkların</h2>${wrong.map((q) => `<div class="card q-son"><b>${q.q}</b>${q.f ? `<div class="figure q-fig">${q.f()}</div>` : ''}<p style="margin:.4em 0 0">Doğru cevap: <b style="color:var(--good)">${q.a[0]}</b></p><p class="small muted" style="margin:.3em 0 0">${q.e}</p></div>`).join('')}` : ''}`;
+      $$('.q-son', el).forEach((x) => turkceKalir(x));
       $('#again', el).addEventListener('click', start);
       $('#menu', el)?.addEventListener('click', menu);
       if (sending) {

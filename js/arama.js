@@ -7,6 +7,7 @@ import { uygOf } from './foy.js';
 import { BELIRTI } from './ariza-veri.js';
 import { PROJELER } from './proje-veri.js';
 import { TERIMLER } from './sozluk-veri.js';
+import { EN, cevir } from './dil.js';
 
 // Türkçe harfler ve büyük küçük farkı aramayı etkilemez: "Direnç", "DIRENC" ve "direnc" aynıdır
 export const sade = (s) => s.toLocaleLowerCase('tr').normalize('NFKC')
@@ -48,8 +49,10 @@ function kayitlar() {
   CALCS.forEach((c) => liste.push({ tur: 'hesap', ad: c.title, alt: c.desc, kisa: c.desc, href: `#/hesapla/${c.id}`, ek: 'hesaplama', ico: c.icon }));
   BELIRTI.forEach((x) => liste.push({ tur: 'ariza', ad: x.ad, alt: x.alt, kisa: x.alt, href: `#/ariza?b=${x.id}`, ek: `${x.ek} arıza bozuk çalışmıyor sorun`, no: '?' }));
   PROJELER.forEach((p) => liste.push({ tur: 'proje', ad: p.ad, alt: `${p.s}. Sınıf · ${p.alt}`, kisa: p.alt, href: `#/proje?p=${p.id}`, ek: `${p.ek} ${p.malz.join(' ')} proje ödev`, no: 'P' }));
-  TERIMLER.forEach(([ad, en, tanim, , , es]) => liste.push({ tur: 'terim', ad, alt: tanim, href: `#/sozluk?q=${encodeURIComponent(ad.replace(/ \(.*/, ''))}`, ek: `${en} ${es || ''}`, no: 'A–Z' }));
-  liste.forEach((x) => { x.kAd = kelimeler(x.ad); x.kKisa = kelimeler(x.kisa || ''); x.kEk = kelimeler(x.ek); });
+  TERIMLER.forEach(([ad, en, tanim, , , es]) => liste.push({ tur: 'terim', ad: EN ? `${en[0].toUpperCase()}${en.slice(1)}` : ad, alt: EN ? ad : tanim, href: `#/sozluk?q=${encodeURIComponent(ad.replace(/ \(.*/, ''))}`, ek: `${en} ${es || ''}`, no: 'A–Z' }));
+  liste.forEach((x) => { x.kAd = kelimeler(x.ad); x.kKisa = kelimeler(x.kisa || ''); x.kEk = kelimeler(x.ek);
+    // İngilizce sürümde İngilizce adla da aranır
+    if (EN) { x.kAd.push(...kelimeler(cevir(x.ad))); x.kKisa.push(...kelimeler(cevir(x.kisa || ''))); } });
   return liste;
 }
 
@@ -114,7 +117,7 @@ export function ara(metin) {
 
 const GRUP = [['konu', 'Konular'], ['ariza', 'Arıza bulma'], ['terim', 'Terimler'], ['uyg', 'Uygulamalar'], ['proje', 'Proje ödevleri'], ['hesap', 'Hesaplayıcılar'], ['birim', 'Öğrenme birimleri']];
 const ILK = { terim: 3 }, COK = 6;
-const ORNEK = ['LED', 'multimetre', 'breadboard', 'kumpas', 'zener', 'lehim', 'servo'];
+const ORNEK = EN ? ['LED', 'multimeter', 'breadboard', 'caliper', 'zener', 'soldering', 'servo'] : ['LED', 'multimetre', 'breadboard', 'kumpas', 'zener', 'lehim', 'servo'];
 
 export function renderAra(el, params) {
   el.innerHTML = `
@@ -125,7 +128,7 @@ export function renderAra(el, params) {
   let acik = {};
   const satir = ({ x, sec }) => `<a class="row-link" href="${x.href}${sec ? `&bolum=${encodeURIComponent(sec.p)}` : ''}">
     <span class="${x.ico ? 'ico' : `num${x.tur === 'uyg' || x.tur === 'terim' || x.tur === 'ariza' || x.tur === 'proje' ? ' copper' : ''}`}">${x.ico ? icon(x.ico) : x.no}</span>
-    <div><b>${x.ad}</b><small>${sec ? `<span class="ar-bol">${sec.ad} bölümü</span> · ` : ''}${x.alt}</small></div><span class="chev">›</span></a>`;
+    <div><b>${x.ad}</b><small>${!EN && sec ? `<span class="ar-bol">${sec.ad} bölümü</span> · ` : ''}${x.alt}</small></div><span class="chev">›</span></a>`;
   const ciz = () => {
     const r = ara(giris.value);
     if (!r) {

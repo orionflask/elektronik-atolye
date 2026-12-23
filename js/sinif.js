@@ -4,6 +4,7 @@ import { birimById, kitapOf } from './kitap.js';
 import { TOPICS, COURSES } from './topics.js';
 import { PROJELER } from './proje-veri.js';
 import { ready, rpc } from './supa.js';
+import { EN, cevir } from './dil.js';
 
 // Kayıtlı öğrenci: { id, key, numara, ad, sinif, kod }
 export const student = () => store.get('student', null);
@@ -29,7 +30,7 @@ export function topicName(k) {
   return TOPICS.find((t) => t.id === k)?.title || (k === 'arduino' ? 'Arduino Temelleri' : k);
 }
 
-export const fmtDate = (d) => new Date(d).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+export const fmtDate = (d) => new Date(d).toLocaleString(EN ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 // Test bitince çağrılır. Sınıfa katılmamışsa hiçbir şey yapmaz.
 export async function sendResult({ konu, dogru, toplam, odev }) {
@@ -117,7 +118,7 @@ async function classView(el, s) {
     <div class="note small" style="margin-top:16px"><b>Sonuçların</b>Çözdüğün her test (ödev olsun olmasın) öğretmenine gönderilir.</div>
     <p style="margin-top:16px"><button class="btn ghost block" id="leave">Bu sınıftan çık</button></p>`;
   $('#leave', el).addEventListener('click', () => {
-    if (!confirm('Bu telefondaki sınıf kaydın silinsin mi? Sonuçların öğretmende kalır.')) return;
+    if (!confirm(cevir('Bu telefondaki sınıf kaydın silinsin mi? Sonuçların öğretmende kalır.'))) return;
     store.set('student', null);
     store.set('pendingHw', 0);
     location.hash = '#/sinif';

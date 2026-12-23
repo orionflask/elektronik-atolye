@@ -1,0 +1,124 @@
+// İngilizce sürüm: sayfa Türkçe çizilir, bu katman yazıları js/en/ sözlüklerinden çevirir.
+// Anahtar: öğenin yazısı. Sayılar (birimiyle birlikte) "#", satır içi etiketler "<0>…</0>", kendi başına çevrilen öğeler "<0/>" olur.
+import { store } from './util.js';
+
+export const EN = store.get('dil', 'tr') === 'en';
+const D = new Map(), cikti = new Set();
+export const eksik = new Set(); // sözlükte bulunmayanlar (araç kullanır)
+
+export function sozlukEkle(o) { for (const k in o) { D.set(k, o[k]); cikti.add(o[k]); } }
+export async function dilYukle() { for (const m of await Promise.all([import('./en/arayuz.js'), import('./en/liste.js')])) sozlukEkle(m.default); }
+export function dilDegis() { store.set('dil', EN ? 'tr' : 'en'); location.reload(); }
+
+const S = String.raw`\d+(?:[.,]\d+)*(?: (?:[pnµmkMG]?(?:Ω|V|A|W|F|Hz|H|s)|kWh|°C)(?![\wçğıöşüÇĞİÖŞÜ]))?`;
+const SAYI = new RegExp(S, 'g'), ETIKET = new RegExp(String.raw`<\/?\d+\/?>|` + S, 'g');
+const sade = (s) => s.replace(/\s+/g, ' ').trim();
+// 4.700 -> 4,700 ve 0,7 -> 0.7 (1.2 gibi bölüm numaraları aynı kalır)
+const sayi = (s) => s.replace(/^\S+/, sayi1);
+const sayi1 = (s) => /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) ? s.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.')) : /^\d+,\d+$/.test(s) ? s.replace(',', '.') : s;
+
+let sessiz = 0;
+function bul(key) {
+  const v = D.get(key);
+  if (v == null && !sessiz && /[a-zçğıöşü]{2}/i.test(key.replace(/<\/?\d+\/?>/g, '')) && !cikti.has(key)) eksik.add(key);
+  return v;
+}
+function doldur(v, nums) {
+  let i = 0;
+  return v.replace(/#(?:\{(\d)\})?/g, (_, n) => sayi(nums[n ? n - 1 : i++] ?? ''));
+}
+// Yazısız değerler ("4,7 kΩ") sözlük istemez, yalnız virgülü değişir
+const birimMi = (s) => !/[a-zçğıöşü]{4}/i.test(s) && !/[çğışö]/i.test(s);
+
+// Düz bir yazıyı çevir (uyarı kutuları ve öznitelikler için de)
+export function cevir(s) {
+  if (!EN || !s) return s;
+  const k = sade(s);
+  if (!k) return s;
+  if (k.endsWith(' birimi')) return cevir(k.slice(0, -7)) + ' unit';
+  let m;
+  if ((m = k.match(/^(Sonraki|Son gün|Proje|Hesapla|Ödev): (.+?)( ›)?$/)) && !D.has(k.replace(SAYI, '#'))) return `${{ Sonraki: 'Next', 'Son gün': 'Due', Proje: 'Project', Hesapla: 'Calculate', 'Ödev': 'Homework' }[m[1]]}: ${cevir(m[2])}${m[3] || ''}`;
+  if (k.includes(' – ') && k.split(' – ').every((x) => D.has(x))) return k.split(' – ').map((x) => D.get(x)).join(' – ');
+  if ((m = k.match(/^(.+) \(tamamı\)$/))) return cevir(m[1]) + ' (whole course)';
+  if ((m = k.match(/^(\d+)\. Öğrenme Birimi: (.+)$/))) return `Learning Unit ${m[1]}: ${cevir(m[2])}`;
+  if ((m = k.match(/^(.+) bölümü$/))) return cevir(m[1]) + ' section';
+  if ((m = k.match(/^(\d+)\. Sınıf (.+)$/)) && D.has(m[2])) return `Grade ${m[1]} ${cevir(m[2])}`;
+  const nums = k.match(SAYI) || [], v = bul(k.replace(SAYI, '#'));
+  if (v == null) return nums.length && birimMi(k) ? s.replace(SAYI, sayi) : s;
+  return s.match(/^\s*/)[0] + doldur(v, nums) + s.match(/\s*$/)[0];
+}
+
+const ICI = new Set(['b', 'i', 'em', 'strong', 'small', 'sub', 'sup', 'span', 'a', 'u', 'mark', 'abbr', 'kbd', 'br', 'tspan', 's', 'code']);
+const ATLA = new Set(['script', 'style', 'pre', 'textarea', 'code']);
+const saydam = (e) => ICI.has(e.localName) && !e.id && [...e.children].every(saydam);
+
+function anahtar(el, kids) {
+  let s = '';
+  for (const n of el.childNodes) {
+    if (n.nodeType === 3) s += n.data;
+    else if (n.nodeType === 1) {
+      const i = kids.push(n) - 1;
+      s += saydam(n) && n.firstChild ? `<${i}>${anahtar(n, kids)}</${i}>` : `<${i}/>`;
+    }
+  }
+  return s;
+}
+function yerlestir(el, v, kids) {
+  const yigin = [[el, []]];
+  for (const p of v.split(/(<\/?\d+\/?>)/)) {
+    const m = p.match(/^<(\/?)(\d+)(\/?)>$/);
+    if (!m) { if (p) yigin.at(-1)[1].push(document.createTextNode(p)); } else if (m[3]) yigin.at(-1)[1].push(kids[m[2]]);
+    else if (!m[1]) yigin.push([kids[m[2]], []]);
+    else { const [e, c] = yigin.pop(); e.replaceChildren(...c); yigin.at(-1)[1].push(e); }
+  }
+  el.replaceChildren(...yigin[0][1]);
+}
+
+const OZN = ['aria-label', 'placeholder', 'title', 'alt'];
+function ogeCevir(el) {
+  if (ATLA.has(el.localName) || el.hasAttribute('data-tr')) return;
+  for (const a of OZN) if (el.hasAttribute(a)) { const s = el.getAttribute(a), y = cevir(s); if (y !== s) el.setAttribute(a, y); }
+  if (el.localName === 'input' && el.inputMode === 'decimal' && /^\d+,\d+$/.test(el.value)) el.value = el.value.replace(',', '.');
+  // Cümle birkaç parçaya bölünmüşse bütün olarak çevrilir
+  const yazi = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).length;
+  let yok = 0;
+  if (yazi > 1 || (yazi && [...el.children].some((e) => saydam(e) && !/^su[bp]$/.test(e.localName) && /[a-zçğıöşü]{2}/i.test(e.textContent)))) {
+    const kids = [], k = sade(anahtar(el, kids));
+    // Etiket numaraları sayı sayılmasın
+    const nums = [], key = k.replace(ETIKET, (m) => (m[0] === '<' ? m : (nums.push(m), '#')));
+    const v = bul(key);
+    if (v != null) { yerlestir(el, doldur(v, nums), kids); for (const e of kids) if (!saydam(e)) ogeCevir(e); return; }
+    yok = 1;
+  }
+  sessiz += yok;
+  for (const n of [...el.childNodes]) {
+    if (n.nodeType === 1) ogeCevir(n);
+    else if (n.nodeType === 3 && n.data.trim()) { const y = cevir(n.data); if (y !== n.data) n.data = y; }
+  }
+  sessiz -= yok;
+}
+
+// Henüz çevrilmemiş içerik: Türkçe kalır, üstte not görünür
+export const HAZIR = new Set();
+export function turkceKalir(el, not = true) {
+  if (!EN) return;
+  el?.setAttribute('data-tr', '');
+  document.getElementById('dilNot').hidden = !not;
+}
+export function dilTemizle(view) { if (EN) { view.removeAttribute('data-tr'); document.getElementById('dilNot').hidden = true; } }
+
+export function dilBaslat() {
+  document.documentElement.lang = 'en';
+  document.title = cevir(document.title);
+  ogeCevir(document.body);
+  const ayar = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: OZN };
+  const g = new MutationObserver((l) => {
+    const s = new Set();
+    for (const m of l) {
+      if (m.type === 'childList') { for (const n of m.addedNodes) s.add(n.nodeType === 1 ? n : m.target); } else s.add(m.type === 'characterData' ? m.target.parentElement : m.target);
+    }
+    for (const e of s) if (e?.isConnected && !e.closest('pre,code,[data-tr]')) ogeCevir(e);
+    g.takeRecords();
+  });
+  g.observe(document.body, ayar);
+}

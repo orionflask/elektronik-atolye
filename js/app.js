@@ -1,5 +1,6 @@
 // Uygulama kabuğu: yönlendirme (#/...), ana sayfa, tema
 import { $, $$, store, icon } from './util.js';
+import { EN, HAZIR, dilYukle, dilBaslat, dilDegis, dilTemizle, turkceKalir } from './dil.js';
 import { CALCS, renderCalcList, renderCalc } from './calc.js';
 import { TOPICS, COURSES, renderTopicList, renderTopic } from './topics.js';
 import { renderQuiz } from './quiz.js';
@@ -134,6 +135,7 @@ function route() {
   const [a, b] = parts;
   let tab = 'home';
   view.innerHTML = '';
+  dilTemizle(view);
   // Kâğıt koyu temada da açık renk çizilsin
   document.body.classList.toggle('yz', a === 'yazdir');
   if (a === 'yazdir') document.documentElement.dataset.theme = 'light';
@@ -157,6 +159,8 @@ function route() {
   else if (a === 'ogretmen') renderTeacher(view, b, params);
   else renderHome(view);
 
+  if (EN && a === 'konu' && !HAZIR.has(b)) turkceKalir($('article', view));
+  if (EN && ['uygulama', 'proje', 'ariza', 'sozluk', 'yazdir', 'ogretmen'].includes(a)) turkceKalir(view, a !== 'yazdir');
   $$('.tabbar a').forEach((t) => t.classList.toggle('on', t.dataset.tab === tab));
   window.scrollTo(0, 0);
 }
@@ -170,7 +174,9 @@ document.addEventListener('click', (e) => {
   route();
 });
 window.addEventListener('hashchange', route);
-route();
+if (EN) dilYukle().then(() => { dilBaslat(); route(); }); else route();
+$('#dilBtn').addEventListener('click', dilDegis);
+$('#dilBtn').textContent = EN ? 'TR' : 'EN';
 
 // ---- Tema ----
 $('#themeBtn').addEventListener('click', () => {
