@@ -1,4 +1,5 @@
 // Kart yapımı: öğrenci R1 + LED kartını temizlemekten çalıştırmaya kadar kendisi yapar
+import { cevir } from './dil.js';
 import { $, $$ } from './util.js';
 import { INK, CU } from './topics-solder.js';
 import { CARD, BOARD } from './topics-pcb.js';
@@ -22,7 +23,7 @@ const layer = () => { const c = document.createElement('canvas'); c.width = W * 
 const box = (g, x, y, w, h, r, f, s, lw = 1.5) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (f) { g.fillStyle = f; g.fill(); } if (s) { g.strokeStyle = s; g.lineWidth = lw; g.stroke(); } };
 const disc = (g, x, y, r, f, s, lw = 1.5) => { g.beginPath(); g.arc(x, y, r, 0, 7); if (f) { g.fillStyle = f; g.fill(); } if (s) { g.strokeStyle = s; g.lineWidth = lw; g.stroke(); } };
 const path = (g, p, c, w) => { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
-const word = (g, s, x, y, z = 14, c = INK, a = 'center') => { g.font = `800 ${z}px system-ui, sans-serif`; g.textAlign = a; g.fillStyle = c; g.fillText(s, x, y); };
+const word = (g, s, x, y, z = 14, c = INK, a = 'center') => { g.font = `800 ${z}px system-ui, sans-serif`; g.textAlign = a; g.fillStyle = c; g.fillText(cevir(s), x, y); };
 const plate = (g, f) => box(g, 18, 14, 284, 172, 6, f, '#8f7740', 2);
 
 // Üstten görünen elemanlar: [ad, deliklerin yeri, çizim]. x, y iki deliğin ortası

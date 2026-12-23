@@ -1,4 +1,5 @@
 // Kondansatörün ve bobinin DC ve AC'ye tepkisi: kaynak, seri eleman, hoparlör ve iki gerilim eğrisi
+import { cevir } from './dil.js';
 import { $, $$, animate, calm } from './util.js';
 import { coil, helix, electrons } from './topics-bobin.js';
 
@@ -109,7 +110,7 @@ export function mountDcAc(P, kind) {
     const k = cv.clientWidth * (window.devicePixelRatio || 1) / W, M = MODE[mode];
     if (Math.abs(cv.width - Math.round(k * W)) > 1) { cv.width = Math.round(k * W); cv.height = Math.round(k * H); }
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
-    const txt = (s, x, y, c, z = 13, a = 'center') => { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+    const txt = (s, x, y, c, z = 13, a = 'center') => { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(cevir(s), x, y); };
     const box = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
     // Teller ve elektronlar
     g.lineJoin = 'round'; g.lineCap = 'butt';

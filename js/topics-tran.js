@@ -1,4 +1,5 @@
 // Transistörün içi (elektron animasyonu), akım ayarı ve yükselteç denemesi
+import { cevir } from './dil.js';
 import { $, $$, animate, calm } from './util.js';
 import { svg, label, zigH } from './topics-b6.js';
 import { chips, rows } from './topics-diode.js';
@@ -58,7 +59,7 @@ export function mountInside(P) {
     const w = cv.clientWidth, k = w * (window.devicePixelRatio || 1) / W;
     if (Math.abs(cv.width - Math.round(k * W)) > 1) { cv.width = Math.round(k * W); cv.height = Math.round(k * H); }
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
-    const txt = (t, x, y, c, s = 13, a = 'center') => { g.fillStyle = c; g.font = `700 ${s}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+    const txt = (t, x, y, c, s = 13, a = 'center') => { g.fillStyle = c; g.font = `700 ${s}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(cevir(t), x, y); };
     const ball = (x, y, r, a = 1) => { g.globalAlpha = a; g.fillStyle = EL; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; };
     const hole = (x, y) => { g.fillStyle = card; g.strokeStyle = CB; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x - 2.5, y); g.lineTo(x + 2.5, y); g.moveTo(x, y - 2.5); g.lineTo(x, y + 2.5); g.stroke(); };
     g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(0, WY); g.lineTo(X0, WY); g.moveTo(X1, WY); g.lineTo(W, WY); g.moveTo(MID, Y1); g.lineTo(MID, H); g.stroke();

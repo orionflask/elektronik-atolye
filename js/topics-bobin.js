@@ -1,4 +1,5 @@
 // Bobin animasyonları: manyetik alan (Tanı) ve akımın yavaş artması, koruma diyodu (Çalışma)
+import { cevir } from './dil.js';
 import { $, $$, animate, calm } from './util.js';
 
 const EL = '#2f7de0', RED = '#d33a2c', W = 340;
@@ -38,7 +39,7 @@ export function stage(P, H) {
     if (Math.abs(cv.width - Math.round(k * W)) > 1) { cv.width = Math.round(k * W); cv.height = Math.round(k * H); }
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = 1;
     return { ink: c('--ink'), mut: c('--muted'), card: c('--card'), bg: c('--card-2'), line: c('--line'), acc: c('--accent') };
-  }, txt(s, x, y, c, z = 13, a = 'center') { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(s, x, y); },
+  }, txt(s, x, y, c, z = 13, a = 'center') { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(cevir(s), x, y); },
   box(x, y, w, h, r, c) { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); } };
 }
 export const chip = (a, k, t, on) => `<button class="chip ${on ? 'on' : ''}" data-${a}="${k}" aria-pressed="${!!on}">${t}</button>`;

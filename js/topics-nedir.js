@@ -1,4 +1,5 @@
 // Direnç nedir? Devrede akan elektronlar ve büyütülmüş direncin içi
+import { cevir } from './dil.js';
 import { $, $$, animate, calm } from './util.js';
 import { mountGorev } from './topics-gorev.js';
 
@@ -55,7 +56,7 @@ function scene(cv, state) {
     const k = (cv.clientWidth * (window.devicePixelRatio || 1)) / W;
     if (Math.abs(cv.width - Math.round(k * W)) > 1) { cv.width = Math.round(k * W); cv.height = Math.round(k * H); }
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.translate(0, TOP);
-    const txt = (t, x, y, c, s = 15, a = 'center') => { g.fillStyle = c; g.font = `700 ${s}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+    const txt = (t, x, y, c, s = 15, a = 'center') => { g.fillStyle = c; g.font = `700 ${s}px system-ui, sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(cevir(t), x, y); };
     const disc = (x, y, r, c, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; };
     const line = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
     // Teller, pil, lamba

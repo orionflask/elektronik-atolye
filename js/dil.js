@@ -14,7 +14,8 @@ export function sozlukEkle(o, birim) {
   if (birim) B.set(birim, new Map(Object.entries(o)));
   for (const k in o) { if (!birim || !G.has(k)) G.set(k, o[k]); cikti.add(o[k]); if (k.includes('</') && !/<\d+\/>/.test(k)) DUZ.set(soy(k), soy(o[k])); }
 }
-export async function dilYukle() { for (const m of await Promise.all([import('./en/arayuz.js'), import('./en/liste.js'), import('./en/ortak.js')])) sozlukEkle(m.default); }
+let kural = () => null; // js/en/kural.js
+export async function dilYukle() { kural = (await import('./en/kural.js')).kural; for (const m of await Promise.all([import('./en/arayuz.js'), import('./en/liste.js'), import('./en/ortak.js')])) sozlukEkle(m.default); }
 export function dilDegis() { store.set('dil', EN ? 'tr' : 'en'); location.reload(); }
 
 const S = String.raw`\d+(?:[.,]\d+)*(?: (?:[pnµmkMG]?(?:Ω|V|A|W|F|Hz|H|s)|kWh|°C)(?![\wçğıöşüÇĞİÖŞÜ]))?`;
@@ -35,6 +36,9 @@ const kaydir = (s, n) => s.replace(/<(\/?)(\d+)(\/?)>/g, (_, a, i, z) => `<${a}$
 const ara = (x) => { const v = D.get(x) ?? DUZ.get(x); if (v == null && /\p{L}{3}/u.test(x.replace(/<[^>]*>/g, ''))) eksik.add(x); return v ?? x; };
 function parcali(key) {
   if (D.has(key)) return null;
+  // Satır sonuyla birleşmiş iki ayrı söz: "Fark %3.<br>İşin bitince cihazı kapat."
+  const iki = key.match(/^(.+)<(\d+)\/>(.+)$/);
+  if (iki) { const n = +iki[2] + 1, a = D.get(iki[1]), z = D.get(kaydir(iki[3], -n)); if (a && z && !(a + z).includes('#{')) return `${a}<${iki[2]}/>${kaydir(z, n)}`; }
   // Föydeki değer satırları: "Beklenen: <0>X</0> · <1>Y</1>", "Hesaplanan: <0><1>#</1></0> <2>Y</2>"
   let b = key.match(/^(Beklenen|Hesaplanan|Etiket): <0>((?:<1>)?)(.*?)((?:<\/1>)?)<\/0>(?:( · | )<(\d)>(.*)<\/\6>)?$/);
   if (b) return `${D.get(b[1] + ':')} <0>${b[2]}${ara(b[3])}${b[4]}</0>${b[6] ? `${b[5]}<${b[6]}>${ara(b[7])}</${b[6]}>` : ''}`;
@@ -73,17 +77,17 @@ export function cevir(s, oz) {
   if ((m = k.match(/^(.+) =$/)) && D.has(m[1])) return `${D.get(m[1])} = `;
   if ((m = k.match(/^Fark %(\S+) · (.+)$/))) return `Difference ${sayi(m[1])}% · ${cevir(m[2])}`;
   if ((m = k.match(/^(.+): (.+), (\d+)\. adım$/)) && D.has(m[2])) return `${cevir(m[1])}: ${cevir(m[2])}, step ${m[3]}`;
-  if ((m = k.match(/^(.+):$/)) && !D.has(k.replace(SAYI, '#')) && D.has(m[1].replace(SAYI, '#'))) return cevir(m[1]) + ':';
+  if ((m = k.match(/^(.+):$/)) && !D.has(k.replace(SAYI, '#')) && D.has(m[1].replace(SAYI, '#'))) return cevir(m[1]) + ':' + s.match(/\s*$/)[0];
   { const b = k.match(/^(\d+)\. Öğrenme Birimi · ([\d.]+ )?(.+)$/); if (b && !b[3].startsWith('Uygulama ')) return `Learning Unit ${b[1]} · ${b[2] || ''}${cevir(b[3])}`; }
   if (oz && k.endsWith(' birimi')) return cevir(k.slice(0, -7)) + ' unit';
-  if ((m = k.match(/^(Sonraki|Son gün|Proje|Hesapla|Ödev): (.+?)( ›)?$/)) && !D.has(k.replace(SAYI, '#'))) return `${{ Sonraki: 'Next', 'Son gün': 'Due', Proje: 'Project', Hesapla: 'Calculate', 'Ödev': 'Homework' }[m[1]]}: ${cevir(m[2])}${m[3] || ''}`;
+  if ((m = k.match(/^(Sonraki|Sıradaki|Son gün|Proje|Hesapla|Ödev): (.+?)( ›)?$/)) && !D.has(k.replace(SAYI, '#'))) return `${{ Sonraki: 'Next', 'Sıradaki': 'Next', 'Son gün': 'Due', Proje: 'Project', Hesapla: 'Calculate', 'Ödev': 'Homework' }[m[1]]}: ${cevir(m[2])}${m[3] || ''}`;
   if (k.includes(' – ') && k.split(' – ').every((x) => D.has(x))) return k.split(' – ').map((x) => D.get(x)).join(' – ');
   if ((m = k.match(/^(.+) \(tamamı\)$/))) return cevir(m[1]) + ' (whole course)';
   if ((m = k.match(/^(\d+)\. Öğrenme Birimi: (.+)$/))) return `Learning Unit ${m[1]}: ${cevir(m[2])}`;
   if ((m = k.match(/^(.+) bölümü$/))) return cevir(m[1]) + ' section';
   if ((m = k.match(/^(\d+)\. Sınıf (.+)$/)) && D.has(m[2])) return `Grade ${m[1]} ${cevir(m[2])}`;
-  const nums = k.match(SAYI) || [], v = bul(k.replace(SAYI, '#'));
-  if (v == null) return nums.length && birimMi(k) ? s.replace(SAYI, sayi) : s;
+  const nums = k.match(SAYI) || [], key = k.replace(SAYI, '#'), v = (D.has(key) ? null : kural(key, D)) ?? bul(key);
+  if (v == null) return nums.length && birimMi(k) ? s.replace(/%(\d+(?:,\d+)?)/g, '$1%').replace(SAYI, sayi) : s;
   return s.match(/^\s*/)[0] + doldur(v, nums) + s.match(/\s*$/)[0];
 }
 
@@ -136,7 +140,7 @@ export function ogeCevir(el) {
     const kids = [], k = sade(anahtar(el, kids));
     // Etiket numaraları sayı sayılmasın
     const nums = [], key = k.replace(ETIKET, (m) => (m[0] === '<' ? m : (nums.push(m), '#')));
-    const v = parcali(key) ?? bul(key);
+    const v = parcali(key) ?? (D.has(key) ? null : kural(key, D)) ?? bul(key);
     if (v != null) { yerlestir(el, doldur(v, nums), kids); if (el.localName === 'text') sigdir(el); for (const e of kids) if (!saydam(e)) ogeCevir(e); return; }
     yok = 1;
   }
@@ -149,7 +153,7 @@ export function ogeCevir(el) {
 }
 
 // Çevirisi biten öğrenme birimleri; sözlükleri js/en/<birim>.js, ilk gerektiğinde yüklenir
-export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5'];
+export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6'];
 const yuklu = new Set(), inen = new Map(); // inen: indirmesi süren sözlükler
 export function birimYukle(ids) {
   const g = ids.filter((x) => BIRIM_EN.includes(x) && !yuklu.has(x));
@@ -175,7 +179,7 @@ export function dilBaslat() {
   const g = new MutationObserver((l) => {
     const s = new Set();
     for (const m of l) {
-      if (m.type === 'childList') { for (const n of m.addedNodes) s.add(n.nodeType === 1 ? n : m.target); } else s.add(m.type === 'characterData' ? m.target.parentElement : m.target);
+      if (m.type === 'childList') { for (const n of m.addedNodes) s.add(n.nodeType === 1 && !(ICI.has(n.localName) && m.target.localName !== 'body') ? n : m.target); } else s.add(m.type === 'characterData' ? m.target.parentElement : m.target);
     }
     for (const e of s) if (e?.isConnected && !e.closest('pre,code,[data-tr]')) ogeCevir(e);
     g.takeRecords();

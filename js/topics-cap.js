@@ -1,4 +1,5 @@
 // Kondansatör: tanıma, dolma ve boşalma, kod okuma, seri ve paralel bağlama, alıştırma
+import { cevir } from './dil.js';
 import { $, $$, num, shuffle, animate, calm } from './util.js';
 import { mountDcAc } from './topics-dcac.js';
 import { svg, label, zigH, mountTabs, mountMcq } from './topics-b6.js';
@@ -35,7 +36,7 @@ function mountPlates(P) {
     const k = cv.clientWidth * (window.devicePixelRatio || 1) / W;
     if (Math.abs(cv.width - Math.round(k * W)) > 1) { cv.width = Math.round(k * W); cv.height = Math.round(k * H); }
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
-    const txt = (t, x, y, c, z = 13) => { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+    const txt = (t, x, y, c, z = 13) => { g.fillStyle = c; g.font = `700 ${z}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cevir(t), x, y); };
     const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
     const ball = (x, y) => { disc(x, y, 5, EL); g.fillStyle = '#fff'; g.fillRect(x - 2.6, y - 0.7, 5.2, 1.4); };
     const box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
