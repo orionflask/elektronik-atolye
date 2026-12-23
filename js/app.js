@@ -1,7 +1,7 @@
 // Uygulama kabuğu: yönlendirme (#/...), ana sayfa, tema
 import { $, $$, store, icon } from './util.js';
 import { CALCS, renderCalcList, renderCalc } from './calc.js';
-import { COURSES, renderTopicList, renderTopic } from './topics.js';
+import { TOPICS, COURSES, renderTopicList, renderTopic } from './topics.js';
 import { renderQuiz } from './quiz.js';
 import { renderClass, homeRow } from './sinif.js';
 import { renderTeacher } from './ogretmen.js';
@@ -36,53 +36,40 @@ function renderHome(el) {
   const last = store.get('quizLast', null);
   const read = store.get('readTopics', []);
 
-  el.innerHTML = `
-    <section class="card hero fade-in">
-      <h1>Merhaba! ⚡</h1>
-      <p>Hesapla, öğren, kendini dene. Elektronik dersinin cep yardımcısı.</p>
-    </section>
-    <a class="ar-kutu" href="#/ara" data-ara>${icon('ara')}<span>Konu ya da uygulama ara</span></a>
-    <div id="install"></div>
-    ${ready() ? `<div class="list" style="margin-top:14px">${homeRow()}</div>` : ''}
+  const son = store.get('sonKonu', null), sonT = son && TOPICS.find((t) => t.id === son.id);
+  const kutu = (href, ic, ad, alt, renk = '') => `<a class="tile${renk}" href="${href}"><span class="ico">${icon(ic)}</span><b>${ad}</b><span>${alt}</span></a>`;
 
-    <h2>Hesaplayıcılar</h2>
-    <div class="tiles">
-      ${CALCS.map((c) => `
-        <a class="tile" href="#/hesapla/${c.id}">
-          <span class="ico">${icon(c.icon)}</span>
-          <b>${c.title}</b><span>${c.desc}</span>
-        </a>`).join('')}
-    </div>
+  el.innerHTML = `
+    <h1 class="ev-bas">Merhaba! <small>Bugün ne öğrenmek istersin?</small></h1>
+    <a class="ar-kutu" href="#/ara" data-ara>${icon('ara')}<span>Konu ya da uygulama ara</span></a>
+    ${sonT ? `<a class="ev-son" href="#/konu/${sonT.id}?birim=${encodeURIComponent(son.birim)}${son.bolum ? `&bolum=${encodeURIComponent(son.bolum)}` : ''}"><span><small>Kaldığın yer</small><b>${sonT.title}</b></span><i>›</i></a>` : ''}
 
     <h2>Dersler</h2>
     <div class="list">
       ${COURSES.map((c) => {
         const done = c.ids.filter((id) => read.includes(id)).length;
         return `<a class="row-link course-link" href="#/ders/${c.kitap}">
-          <span class="ico copper">${icon(c.kitap === 'mk11' ? 'chip' : 'book')}</span>
+          <span class="ico">${icon(c.kitap === 'mk11' ? 'chip' : 'book')}</span>
           <div><b>${c.title}</b><small>${c.ids.length} konu · ${done} okundu</small>
             <span class="mini-bar"><i style="width:${(done / c.ids.length) * 100}%"></i></span></div>
           <span class="chev">›</span></a>`;
       }).join('')}
-      <a class="row-link course-link" href="#/proje">
-        <span class="ico copper">${icon('proje')}</span>
-        <div><b>Proje Ödevleri</b><small>Kendin tasarla, yap, teslim et</small></div>
-        <span class="chev">›</span></a>
-      <a class="row-link course-link" href="#/ariza">
-        <span class="ico copper">${icon('ariza')}</span>
-        <div><b>Arıza Bulma</b><small>Devren çalışmıyorsa sırayla kontrol et</small></div>
-        <span class="chev">›</span></a>
-      <a class="row-link course-link" href="#/sozluk">
-        <span class="ico copper">${icon('sozluk')}</span>
-        <div><b>Terimler Sözlüğü</b><small>${TERIMLER.length} terimin kısa tanımı</small></div>
-        <span class="chev">›</span></a>
-      <a class="row-link course-link" href="#/test">
-        <span class="ico copper">${icon('check')}</span>
-        <div><b>Kendini Dene</b><small>${last ? `Son test: ${last.score} / ${last.total}` : '10 soruluk mini test'}</small></div>
-        <span class="chev">›</span></a>
+    </div>
+    ${ready() ? `<h2>Sınıfım</h2><div class="list">${homeRow()}</div>` : ''}
+
+    <h2>Yardımcılar</h2>
+    <div class="tiles ev-dort">
+      ${kutu('#/proje', 'proje', 'Proje Ödevleri', 'Tasarla, yap, teslim et', ' copper')}
+      ${kutu('#/ariza', 'ariza', 'Arıza Bulma', 'Devren çalışmıyor mu?', ' copper')}
+      ${kutu('#/sozluk', 'sozluk', 'Terimler Sözlüğü', `${TERIMLER.length} terim`, ' copper')}
+      ${kutu('#/test', 'check', 'Kendini Dene', last ? `Son test: ${last.score} / ${last.total}` : '10 soruluk test', ' copper')}
     </div>
 
+    <div class="ev-h"><h2>Hesaplayıcılar</h2><a href="#/hesapla">Hepsini gör ›</a></div>
+    <div class="tiles ev-dort">${CALCS.slice(0, 4).map((c) => kutu(`#/hesapla/${c.id}`, c.icon, c.title, c.desc)).join('')}</div>
+
     <div class="tip"><b>Günün ipucu</b>${tip}</div>
+    <div id="install"></div>
     ${ready() ? '<p class="center small" style="margin-top:22px"><a href="#/ogretmen" class="muted">Öğretmen paneli</a></p>' : ''}
   `;
   drawInstall();

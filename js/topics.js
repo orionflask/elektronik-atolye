@@ -289,6 +289,9 @@ export function renderTopic(el, id, params = {}) {
         : `<a class="btn ghost" href="#/birim/${b.id}">${b.uygulamalar.length ? (b.testYok ? 'Uygulamalar' : 'Uygulamalar ve birim testi') : 'Birime dön'} ›</a>`}
     </div>`;
   if (t.mount) t.mount(el);
+  // Ana sayfadaki "Kaldığın yer" için konu ve açık sekme
+  const kal = () => store.set('sonKonu', { id: t.id, birim: b.id, bolum: $('.bb-tabs [data-t].on', el)?.dataset.t || '' });
+  kal(); $('article', el).addEventListener('click', kal); $('.bb-next', el)?.addEventListener('click', kal);
   if (params.bolum) [...el.querySelectorAll('.bb-tabs [data-t]')].find((x) => x.dataset.t === params.bolum)?.click(); // aramadan gelen bölüm
   const read = store.get('readTopics', []);
   if (!read.includes(t.id)) { read.push(t.id); store.set('readTopics', read); }

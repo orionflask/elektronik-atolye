@@ -1022,3 +1022,15 @@ pre.code .hl-now { background: #8a5a00; border-radius: 4px; box-shadow: 0 0 0 3p
   .pj-blok { break-inside: avoid; }
   .pj-yz svg { max-height: 62mm !important; }
 }
+
+/* Ana sayfa */
+.ev-bas { margin: 4px 0 12px; font-size: 1.5rem; }
+.ev-bas small { display: block; margin-top: 2px; font-size: .95rem; font-weight: 400; color: var(--muted); }
+.ev-son { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.ev-son small { display: block; font-size: .8rem; color: var(--muted); }
+.ev-son i { font-style: normal; font-size: 1.6rem; line-height: 1; }
+.ev-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ev-h a { flex: none; padding: 8px 0; font-size: .9rem; font-weight: 600; }
+.ev-dort { grid-template-columns: repeat(2, 1fr); }
+#install:not(:empty) { margin-top: 14px; }
+@media (min-width: 640px) { .ev-dort { grid-template-columns: repeat(4, 1fr); } }
