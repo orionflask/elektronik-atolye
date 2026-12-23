@@ -26,8 +26,8 @@ const brk = (s = 'B16') => pic(150, 130, `<rect x="46" y="6" width="58" height="
 /* ===================== Kaçak akım ve topraklama sahnesi ===================== */
 // m: norm | kacak | toprakli | topraksiz
 const person = (x, c, arm) => `<circle cx="${x}" cy="88" r="11" fill="${c}"/><path d="M${x} 102V136M${x} 136L${x - 9} 170M${x} 136L${x + 9} 170${arm ? `M${x} 110L264 118` : `M${x} 110L${x - 13} 130`}M${x} 110L${x + 12} 130" stroke="${c}" stroke-width="8"/>`;
-// Çarpılma animasyonu bir kez çalışır. 3 sn akım insandan geçer. Röle varsa atar ve akım kesilir, yoksa resim çarpılma anında durur
-const SN = 3, SAR = `repeatDur="${SN}s"`;
+// Çarpılma animasyonu bir kez çalışır. 2 sn akım insandan geçer. Röle varsa atar ve akım kesilir, yoksa resim çarpılma anında durur
+const SN = 2, SAR = `repeatDur="${SN}s"`;
 const faz = (at, x, y) => `<animate attributeName="${at}" values="${x};${y}" keyTimes="0;.5" calcMode="discrete" dur="${SN * 2}s" fill="freeze"/>`;
 const bolt = (x, y, s, on) => `<path d="M${x} ${y}l${6 * s} 9h${-5 * s}l${5 * s} 10" stroke="#e08a00" stroke-width="5"/><path d="M${x} ${y}l${6 * s} 9h${-5 * s}l${5 * s} 10" stroke="#ffd83a" stroke-width="2.5"/>`.replace(/^/, `<g opacity="${on}"><animate attributeName="opacity" values="${on};${1 - on}" calcMode="discrete" dur=".8s" ${SAR}/>`) + '</g>';
 const carp = (f, role) => `<g>${role ? faz('opacity', 1, 0) : ''}
