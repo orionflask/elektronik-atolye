@@ -35,7 +35,7 @@ function bul(key) {
 }
 // "<0>Malzemeler:</0> X · Y" gibi başlıklı satırlar: başlık ve parçalar ayrı ayrı sözlükten
 const kaydir = (s, n) => s.replace(/<(\/?)(\d+)(\/?)>/g, (_, a, i, z) => `<${a}${+i + n}${z}>`);
-const ara = (x) => { const v = D.get(x) ?? DUZ.get(x); if (v == null && /\p{L}{3}/u.test(x.replace(/<[^>]*>/g, ''))) eksik.add(x); return v ?? x; };
+const ara = (x) => { const v = D.get(x) ?? DUZ.get(x) ?? kural(x, D); if (v == null && /\p{L}{3}/u.test(x.replace(/<[^>]*>/g, ''))) eksik.add(x); return v ?? x; };
 function parcali(key) {
   if (D.has(key)) return null;
   // Satır sonuyla birleşmiş iki ayrı söz: "Fark %3.<br>İşin bitince cihazı kapat."
@@ -54,13 +54,13 @@ function parcali(key) {
     const q = m[2].slice(k.length - 14), n = Math.min(...[...q.matchAll(/<(\d+)>/g)].map((x) => +x[1]), 99), z = D.get(n < 99 ? kaydir(q, -n) : q);
     if (z != null) return `<0>${D.get(m[1])}</0> ${y.replace(/^<0>.*?<\/0>/, '')} ${n < 99 ? kaydir(z, n) : z}`;
   }
-  const r = kaydir(m[2], -1), v = D.get(r) ?? (r.includes(' · ') || !r.includes('<') ? r.split(' · ').map((x) => { if (!D.has(x) && /\p{L}{3}/u.test(x)) eksik.add(x); return D.get(x) ?? x; }).join(' · ') : null);
+  const r = kaydir(m[2], -1), v = D.get(r) ?? (r.includes(' · ') || !r.includes('<') ? r.split(' · ').map((x) => { const y = D.get(x) ?? kural(x, D); if (y == null && /\p{L}{3}/u.test(x)) eksik.add(x); return y ?? x; }).join(' · ') : null);
   return v == null ? null : `<0>${D.get(m[1])}</0> ${kaydir(v, 1)}`;
 }
 function doldur(v, nums) {
   let i = 0;
   return v.replace(/#(?:\{(\d)\})?/g, (_, n) => sayi(nums[n ? n - 1 : i++] ?? ''))
-    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|second|millisecond|turn|millimetre|layer|volt|step|pulse|coil|hole|button|bell|fuse|lamp|switch|two-way switch|junction box|outlet|circuit|resistor|LED|diode|capacitor|transistor)(?:e?)s\b/g, '$11 $2');
+    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|row|box|variable|bit|term|letter|segment|column|gate|input|second|millisecond|turn|millimetre|layer|volt|step|pulse|coil|hole|button|bell|fuse|lamp|switch|two-way switch|junction box|outlet|circuit|resistor|LED|diode|capacitor|transistor)(?:e?)s\b/g, '$11 $2');
 }
 // Yazısız değerler ("4,7 kΩ") sözlük istemez, yalnız virgülü değişir
 const birimMi = (s) => !/[a-zçğıöşü]{4}/i.test(s) && !/[çğışö]/i.test(s);
@@ -157,7 +157,7 @@ export function ogeCevir(el) {
 }
 
 // Çevirisi biten öğrenme birimleri; sözlükleri js/en/<birim>.js, ilk gerektiğinde yüklenir
-export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6', 'tee9-7', 'tee9-8'];
+export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6', 'tee9-7', 'tee9-8', 'mk11-1'];
 const yuklu = new Set(), inen = new Map(); // inen: indirmesi süren sözlükler
 export function birimYukle(ids) {
   const g = ids.filter((x) => BIRIM_EN.includes(x) && !yuklu.has(x));

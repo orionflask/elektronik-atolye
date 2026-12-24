@@ -403,7 +403,7 @@ export default {
   "# anahtar, # LED ile sayı yazma ve okuma": "Writing and reading numbers with # switches and # LEDs",
   "Yarım Toplayıcı": "Half Adder",
   "# ve # ile iki biti toplama": "Adding two bits with # and #",
-  "Panik Butonlu Alarm": "Alarm with Panic Button",
+  "Panik Butonlu Alarm": "Panic-Button Alarm",
   "Cümleden ifadeye, ifadeden çalışan devreye": "From sentence to expression, from expression to a working circuit",
   "Sadeleştir ve Kur": "Simplify and Build",
   "Karnaugh haritasıyla kısalt, iki entegreyle dene": "Shorten with a Karnaugh map, test with two ICs",

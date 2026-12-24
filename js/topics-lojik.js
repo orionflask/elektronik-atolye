@@ -7,6 +7,7 @@ import { deckOf, tabs, choose, pick } from './topics-vam.js';
 import { example } from './topics-guc.js';
 import { fig, tw } from './topics-sim.js';
 
+const KG = 'Kapı\u200b'; // lojik kapı etiketi: görünmez ek, İngilizcede "Door" yerine "Gate" çıksın diye
 const BL = '#1f62a8', RED = '#c0392b', GR = '#1c8a4c', GY = '#8b949a', OR = '#e07b1f', ON = '#fbd3a6', YL = '#ffc928';
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const kar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = rnd(0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -212,8 +213,8 @@ const kSoru = (ks) => [
   ...Array(2).fill(0).map(() => () => { const k = pick(ks.filter((x) => !KP[x].bir)); return ['Bu tablo hangi kapınındır?' + tabloH(k), kA(k), kd(['and', 'or', 'nand', 'nor', 'xor', 'xnor'].filter((x) => x !== k)).slice(0, 3).map((x) => kA(x)), KP[k].d]; }),
 ];
 const kapiMk = (ks) => () => ({ k: pick(ks), a: rnd(0, 1), b: rnd(0, 1) });
-const kapiOrn = (r, o) => { const K = KP[r.k]; return `<p>Çıkışı bul.</p>${fig(kapiFig(r.k, r.a, r.b, !o))}${o ? rows([['Kapı', kA(r.k)], ['İfade', `Y = ${K.y}`], ['Çıkış', K.f(r.a, r.b), 1]]) : ''}`; };
-const gunluk = (box, l, mk, ks) => example(box, { k: ks[0], a: 1, b: 1 }, () => (Math.random() < 0.4 ? { i: rnd(0, l.length - 1) } : mk()), (r, o) => (r.i === undefined ? kapiOrn(r, o) : `<p>${l[r.i][0]} Hangi kapı kullanılır?</p>${o ? `${fig(semFig(l[r.i][1]))}${rows([['Kapı', kA(l[r.i][1]), 1]])}<p>${l[r.i][2]}</p>` : ''}`));
+const kapiOrn = (r, o) => { const K = KP[r.k]; return `<p>Çıkışı bul.</p>${fig(kapiFig(r.k, r.a, r.b, !o))}${o ? rows([[KG, kA(r.k)], ['İfade', `Y = ${K.y}`], ['Çıkış', K.f(r.a, r.b), 1]]) : ''}`; };
+const gunluk = (box, l, mk, ks) => example(box, { k: ks[0], a: 1, b: 1 }, () => (Math.random() < 0.4 ? { i: rnd(0, l.length - 1) } : mk()), (r, o) => (r.i === undefined ? kapiOrn(r, o) : `<p>${l[r.i][0]} Hangi kapı kullanılır?</p>${o ? `${fig(semFig(l[r.i][1]))}${rows([[KG, kA(l[r.i][1]), 1]])}<p>${l[r.i][2]}</p>` : ''}`));
 
 /* ===================== 7. Lojik kapılar ===================== */
 const K1 = ['not', 'and', 'or', 'buf'];

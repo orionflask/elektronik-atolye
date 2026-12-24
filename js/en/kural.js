@@ -22,6 +22,93 @@ const YER = {
   'artı (+) ve eksi (−) hatlarına': 'the plus (+) and minus (−) rails', 'R#’in iki ucuna (#. ve #. sütun)': 'the two ends of R# (columns # and #)', 'R#’nin iki ucuna (#. ve #. sütun)': 'the two ends of R# (columns # and #)',
   'sarı kablonun çıktığı iki sütuna (#. ve #.)': 'the two columns where the yellow wire was (# and #)',
 };
+// --- 11. sınıf: sayı sistemleri ve lojik devreler ---
+const KP = { 'ÖZEL VEYA DEĞİL': 'XNOR', 'ÖZEL VEYA': 'XOR', 'VEYA DEĞİL': 'NOR', 'VE DEĞİL': 'NAND', VEYA: 'OR', VE: 'AND', DEĞİL: 'NOT', TAMPON: 'BUFFER' };
+const G = `(${Object.keys(KP).join('|')})`;
+const TB = { ikilik: 'binary', onaltılık: 'hexadecimal', ikiliğe: 'binary', onaltılığa: 'hexadecimal', onluğa: 'decimal', onluk: 'decimal' };
+const NE = {
+  Kapı: 'Door', Sistem: 'System', Alarm: 'Alarm', 'Sürücü kapısı': "Driver's door", 'Yolcu kapısı': "Passenger's door", Lamba: 'Lamp', Hava: 'Sky', Sürücü: 'Driver', Yolcu: 'Passenger', Uyarı: 'Warning', '#. yer': 'Space #',
+  Gaz: 'Gas', Duman: 'Smoke', Makine: 'Machine', 'Kabin kapısı': 'Cabin door', 'Kat kapısı': 'Landing door', Asansör: 'Lift', 'Alt kat': 'Downstairs', 'Üst kat': 'Upstairs', 'Kayıtlı bit': 'Stored bit', 'Girilen bit': 'Entered bit', Kilit: 'Lock',
+  Gönderilen: 'Sent', Alınan: 'Received', Hata: 'Error', İçerisi: 'Inside', Dışarısı: 'Outside', Mağaza: 'Shop', Depo: 'Tank', Anahtar: 'Switch', Pompa: 'Pump', Buton: 'Button',
+};
+const HAL = {
+  Açık: 'Open', Kapalı: 'Closed', Kurulu: 'Armed', 'Kurulu değil': 'Not armed', Çalar: 'Sounds', Çalmaz: 'Silent', Yanar: 'On', Yanmaz: 'Off', Aydınlık: 'Bright', Karanlık: 'Dark', Takılı: 'Fastened', 'Takılı değil': 'Not fastened', Susar: 'Silent',
+  Dolu: 'Taken', Boş: 'Free', 'Gaz var': 'Gas', 'Gaz yok': 'No gas', 'Duman var': 'Smoke', 'Duman yok': 'No smoke', Çalışır: 'Runs', Durur: 'Stops', Gider: 'Moves', Bekler: 'Waits', Sağda: 'Right', Solda: 'Left', Açılır: 'Opens', Açılmaz: 'Stays shut',
+  Bir: 'One', Sıfır: 'Zero', Var: 'Yes', Yok: 'No', 'Biri var': 'Someone', 'Kimse yok': 'No one', 'Dolu değil': 'Not full', Basılı: 'Pressed', Boşta: 'Released', 'Depo:Dolu': 'Full', 'Anahtar:Açık': 'On', 'Anahtar:Kapalı': 'Off',
+};
+const hal = (n, h) => HAL[`${n}:${h}`] || HAL[h];
+const durum = (s) => { const o = s.split('. ').reduce((a, x) => { if (/^#$/.test(a[a.length - 1] || '')) a[a.length - 1] += '. ' + x; else a.push(x); return a; }, []).map((x) => { const [n, h] = x.split(': '); return NE[n] && hal(n, h) ? `${NE[n]}: ${hal(n, h)}` : null; }); return o.includes(null) ? null : o.join('. '); };
+const kaydir = (s, n) => s.replace(/<(\/?)(\d+)(\/?)>/g, (_, a, i, b) => `<${a}${+i + n}${b}>`);
+const DEVRELER = { 'Su pompası': 'Water pump', 'Panik butonlu alarm': 'Panic-button alarm', 'Otomatik kapı': 'Automatic door', 'VE KAPISI': 'AND GATE' };
+const DA = `(${Object.keys(DEVRELER).join('|')})`;
+const UC = { 'GND</#>’ye': 'GND', '+#</#>’a': '+#' };
+function kuralLojik(k, D) {
+  let m; const ad = (x) => D.get(x);
+  if (/^\(?[#A-F]{2,5}\)?$/.test(k) && k.includes('#')) return k;
+  if ((m = k.match(/^Basamaklar: ([#A-F·]+)$/))) return `Digits: ${m[1]}`;
+  if ((m = k.match(/^([#A-F]+(?: #)*) (ikilik|onaltılık) karşılığı (nedir|[#A-F]+(?: #)*)$/))) return m[3] === 'nedir' ? `What is ${m[1]} in ${TB[m[2]]}?` : `${m[1]} in ${TB[m[2]]} is ${m[3]}`;
+  if ((m = k.match(/^(<0>\([#A-F]+\)<1>#<\/1><\/0>) sayısını (ikiliğe|onaltılığa|onluğa) çevir\.$/))) return `Convert ${m[1]} to ${TB[m[2]]}.`;
+  if ((m = k.match(/^(<0>\([#A-F]+\)<1>#<\/1><\/0>) sayısı onluk sistemde kaçtır\?$/))) return `What is ${m[1]} in decimal?`;
+  // Kapı adları
+  if ((m = k.match(re(`^${G} (KAPISI|kapısı)(\\.?)( Çıkıştaki yuvarlak “değil” demektir\\.)?$`)))) return `${KP[m[1]]} ${m[2] === 'KAPISI' ? 'GATE' : 'gate'}${m[3]}${m[4] ? ' The circle at the output means “not”.' : ''}`;
+  if ((m = k.match(re(`^# tane ${G} KAPISI$`)))) return `# ${KP[m[1]]} GATES`;
+  if ((m = k.match(re(`^#: # tane ${G} KAPISI vardır\\.$`)))) return `#: it has # ${KP[m[1]]} GATES.`;
+  if ((m = k.match(re(`^${G} KAPISI: (.+)$`))) && ad(m[2])) return `${KP[m[1]]} GATE: ${ad(m[2])}`;
+  if ((m = k.match(re(`^${G} kapısı( ve anahtarlı eşdeğeri)?((?:, A #)(?:, B #)?)(, çıkış #)?$`)))) return `${KP[m[1]]} gate${m[2] ? ' and its switch equivalent' : ''}${m[3]}${m[4] ? ', output #' : ''}`;
+  if ((m = k.match(re(`^${G} kapısı\\. (.+: .+)$`)))) { const d = durum(m[2]); if (d) return `${KP[m[1]]} gate. ${d}`; }
+  if ((m = k.match(re(`^<0>Neden ${G} KAPISI\\?</0>(.+)$`))) && ad(m[2])) return `<0>Why ${/^[OAXN](?!OT|OR)/.test(KP[m[1]]) ? 'an' : 'a'} ${KP[m[1]]} GATE?</0>${ad(m[2])}`;
+  if ((m = k.match(re(`^#\\. kapı: ${G}$`)))) return `Gate #: ${KP[m[1]]}`;
+  if ((m = k.match(re(`^${G}:$`)))) return `${KP[m[1]]}:`;
+  if ((m = k.match(/^([AB]) · (.+)$/)) && NE[m[2]]) return `${m[1]} · ${NE[m[2]]}`;
+  if ((m = k.match(/^C · (.+)$/)) && NE[m[1]]) return `C · ${NE[m[1]]}`;
+  if ((m = k.match(/^(.+): (.+), #$/)) && NE[m[1]] && hal(m[1], m[2])) return `${NE[m[1]]}: ${hal(m[1], m[2])}, #`;
+  if ((m = k.match(/^(.+) \(#\)$/)) && HAL[m[1]]) return `${HAL[m[1]]} (#)`;
+  // Devre adları ve durumları
+  if ((m = k.match(re(`^${DA} devresi\\. (.+)$`)))) { const d = durum(m[2]); if (d) return `${DEVRELER[m[1]]} circuit. ${d}`; }
+  if ((m = k.match(re(`^${DA} devresi, LED (sönük|yanıyor)$`)))) return `${DEVRELER[m[1]]} circuit, LED ${m[2] === 'sönük' ? 'off' : 'on'}`;
+  if ((m = k.match(re(`^${DA} devresi, breadboard, #\\. adım$`)))) return `${DEVRELER[m[1]]} circuit, breadboard, step #`;
+  if ((m = k.match(re(`^${DA} şeması, bacak numaralı$`)))) return `${DEVRELER[m[1]]} diagram with pin numbers`;
+  if ((m = k.match(/^(.+) LED <0>(yanar|yanmaz) \(#\)<\/0>\.$/)) && ad(m[1])) return `${ad(m[1])} The LED is <0>${m[2] === 'yanar' ? 'on' : 'off'} (#)</0>.`;
+  if ((m = k.match(re(`^<0>#\\. adım:</0> Bu bir ${G} KAPISI\\. Girişlerinde (.+?) ile (.+?) var, aralarına (<\\d>.</\\d>) koy\\.( Ucunda yuvarlak var, bütün ifadenin üstüne <2>çizgi</2> çek\\.)?$`)))) return `<0>Step #:</0> This is ${/^[AXO]/.test(KP[m[1]]) || KP[m[1]] === 'XOR' ? 'an' : 'a'} ${KP[m[1]]} GATE. Its inputs are ${m[2]} and ${m[3]}; put ${m[4]} between them.${m[5] ? ' There is a circle at its end; draw a <2>bar</2> over the whole expression.' : ''}`;
+  if ((m = k.match(/^<0>#\. adım:<\/0> DEĞİL KAPISI girişini tersler\. ([A-D]) harfinin üstüne <1>çizgi<\/1> çek\.$/))) return `<0>Step #:</0> A NOT GATE inverts its input. Draw a <1>bar</1> over the letter ${m[1]}.`;
+  if ((m = k.match(/^<0>#\. adım:<\/0> ([A-D]) harfinin üstünde <1>çizgi<\/1> var\. Çizgi “değil” demektir\. \1 girişine DEĞİL KAPISI bağla\.$/))) return `<0>Step #:</0> There is a <1>bar</1> over the letter ${m[1]}. The bar means “not”. Connect a NOT GATE to input ${m[1]}.`;
+  if ((m = k.match(re(`^<0>#\\. adım:</0> (En son bu işlem kaldı|Çarpma \\(·\\), toplamadan \\(\\+\\) önce yapılır|Parantezin içi önce yapılır)\\. (.+) ile (.+) arasında (<\\d>.</\\d>) işareti var\\. ${G} KAPISI çiz\\.$`)))) return `<0>Step #:</0> ${m[1][0] === 'E' ? 'This is the last operation left' : m[1][0] === 'P' ? 'The inside of the brackets is done first' : 'Multiplication (·) is done before addition (+)'}. There is a ${m[4]} sign between ${m[2]} and ${m[3]}. Draw ${/^[AXO]/.test(KP[m[5]]) ? 'an' : 'a'} ${KP[m[5]]} GATE.`;
+  // Çözüm satırları: yalnız kapı adları, harfler ve etiketler
+  if (/(^|>)(#\. )?(ÖZEL |VE|DEĞİL|grup)/.test(k)) {
+    const s = k.replace(re(`(^|>)(#\\. )?${G}( çıkışı #|: )`), (x) => x).replace(new RegExp(`(^|>)(#\\. )?${G}(?: çıkışı #|: )`, 'g'), (x, a, n, g) => (x.endsWith(': ') ? `${a}${n || ''}${KP[g]}: ` : `${a}${n || ''}${KP[g]} output #`)).replace(/(^|>)#\. grup: /g, '$1Group #: ');
+    if (s !== k && /^(?:AND|OR|NOT|NAND|NOR|XOR|XNOR|BUFFER|Group|output|[A-DY#0-9<>/ .:+·⊕()])+$/.test(s)) return s;
+  }
+  if ((m = k.match(/^Bu grubun ifadesi (<0>[^çğışöü]+<\/0>) olur\.$/))) return `The expression of this group is ${m[1]}.`;
+  if ((m = k.match(/^<0>Sonuç<\/0>(Y = .+)$/))) return `<0>Result</0>${m[1]}`;
+  if ((m = k.match(/^(Doğru|Yanlış) gruplama: (.+)$/)) && ad(m[2])) return `${m[1] === 'Doğru' ? 'Correct' : 'Wrong'} grouping: ${ad(m[2])}`;
+  if ((m = k.match(/^Giriş <0>#<\/0> = #\. Göstergede <1>#<\/1> yazar\. # olan çıkışlar: (<2>[a-g, ]+<\/2>)\.$/))) return `The input is <0>#</0> = #. The display shows <1>#</1>. Outputs that are #: ${m[1]}.`;
+  if ((m = k.match(/^(.+) Hata nedir\?$/)) && ad(m[1])) return `${ad(m[1])} What is the fault?`;
+  if ((m = k.match(/^<0>(Belirti|İş bitince):<\/0> (.+)$/))) { const n = m[2].replace(/<(\/?)(\d+)>/g, (_, a, i) => `<${a}${i - 1}>`), c = ad(n); if (c) return `<0>${m[1] === 'Belirti' ? 'Symptom' : 'When you finish'}:</0> ${kaydir(c, 1)}`; }
+  // Föyler
+  if ((m = k.match(re(`^# entegresiyle ${G} kapısını kurup doğruluk tablosunu çıkarmak\\.$`)))) return `To build ${/^[AXO]/.test(KP[m[1]]) ? 'an' : 'a'} ${KP[m[1]]} gate with a # IC and find its truth table.`;
+  if ((m = k.match(re(`^${G} kapısının tablosuna uymuyor\\. Kırmızı satırların bağlantısını yeniden dene\\.$`)))) return `It does not match the table of ${/^[AXO]/.test(KP[m[1]]) ? 'an' : 'a'} ${KP[m[1]]} gate. Try the connections of the red rows again.`;
+  if ((m = k.match(/^(Kaynağı aç\. )?A anahtarını <0>(GND|\+#)<\/0>’(?:ye|a)(?:, B anahtarını <1>(GND|\+#)<\/1>’(?:ye|a))? al\.( Giriş LED’i yanar\.)?(?: <(\d)>Çıkış<\/\5> LED’ine bak\.| (LED’lere bak\.))( Önce kaynağı aç\.)?$/))) return `${m[1] ? 'Switch the supply on. ' : ''}Set switch A to <0>${m[2]}</0>${m[3] ? ` and switch B to <1>${m[3]}</1>` : ''}.${m[4] ? ' The input LED lights.' : ''} Look at ${m[6] ? 'the LEDs' : `the <${m[5]}>output</${m[5]}> LED`}.${m[7] ? ' Switch the supply on first.' : ''}`;
+  if ((m = k.match(/^(Kaynağı aç\. )?Kapı <0>(açık|kapalı)<\/0>, sistem <1>(kurulu|kurulu değil)<\/1>, butona <2>(basıldı|basılmadı)<\/2>\. Anahtarları buna göre ayarla, LED’e bak\.$/))) return `${m[1] ? 'Switch the supply on. ' : ''}The door is <0>${m[2] === 'açık' ? 'open' : 'closed'}</0>, the system is <1>${m[3] === 'kurulu' ? 'armed' : 'not armed'}</1> and the button is <2>${m[4] === 'basıldı' ? 'pressed' : 'not pressed'}</2>. Set the switches accordingly and look at the LED.`;
+  if ((m = k.match(/^([ABCS] anahtarının orta ucu|#, #\. bacak) → #, #\. bacak\.$/))) return m[1][0] === '#' ? '#, pin # → #, pin #.' : `Centre terminal of switch ${m[1][0]} → #, pin #.`;
+  if ((m = k.match(/^<0>(İfade tamam|Sağlama|Aşağıdan yukarı oku|Sonuç)<\/0>([^ğışöüçİ]+?)(?:, sonuç (<1>.+))?$/))) return `<0>${{ 'İfade tamam': 'The expression is complete', Sağlama: 'Check', 'Aşağıdan yukarı oku': 'Read from bottom to top', Sonuç: 'Result' }[m[1]]}</0>${m[2]}${m[3] ? `, result ${m[3]}` : ''}`;
+  if ((m = k.match(/^İfade doğrudur ama uzundur\. Sadeleşince (<0>.+<\/0>) olur\. Nasıl olduğunu sonraki bölümlerde göreceksin\.$/))) return `The expression is correct but long. When simplified it becomes ${m[1]}. You will see how in the next sections.`;
+  if ((m = k.match(/^<0>#\. adım: ([ABC]) anahtarını bağla\.<\/0> Anahtarın kenar uçlarından biri <1>\+#<\/1>’a, öbürü <2>GND<\/2>’ye gider\. Orta uç kapının girişine bağlanır \((mavi|sarı|mor|turuncu|yeşil) kablo\)\.$/))) return `<0>Step #: Connect switch ${m[1]}.</0> One of the side terminals of the switch goes to <1>+#</1> and the other to <2>GND</2>. The centre terminal is connected to the input of the gate (${{ mavi: 'blue', sarı: 'yellow', mor: 'purple', turuncu: 'orange', yeşil: 'green' }[m[2]]} wire).`;
+  if ((m = k.match(/^#’nin <0>([a-g])<\/0> çıkışı hangi bacaktadır\?$/))) return `Which pin is output <0>${m[1]}</0> of the #?`;
+  if ((m = k.match(/^#’ın <0>(Q[A-D])<\/0> çıkışı hangi bacaktadır\?$/))) return `Which pin is the <0>${m[1]}</0> output of the #?`;
+  if ((m = k.match(/^#’da <0>(Q[A-D])<\/0> çıkışının basamak değeri kaçtır\?$/))) return `What is the place value of the <0>${m[1]}</0> output on the #?`;
+  if ((m = k.match(/^<0>(\([A-F#]+\)<1>#<\/1>)<\/0> ikilik sistemde nasıl yazılır\?$/))) return `How is <0>${m[1]}</0> written in binary?`;
+  if ((m = k.match(/^Doğrusu: ([^ğışöüçİ]+)$/))) return `Correct answer: ${m[1].replace(/ ile /g, ' and ')}`;
+  if ((m = k.match(/^<0>#\. adım:<\/0> (.+) Toplama, çarpmaya girdiği için <(\d)>parantez<\/\2> içine alınır\.$/))) { const x = kuralLojik(`<0>#. adım:</0> ${m[1]}`, D); if (x) return `${x} The addition goes into a multiplication, so it is put in <${m[2]}>brackets</${m[2]}>.`; }
+  // Yedi parçalı gösterge
+  if ((m = k.match(/^Yanan parçalar: (<0>)?([a-g, ]+|hiçbiri)(<\/0>)?\.$/))) return `Lit segments: ${m[1] || ''}${m[2] === 'hiçbiri' ? 'none' : m[2]}${m[3] || ''}.`;
+  if ((m = k.match(/^<0>#<\/0> için yanan parçalar: <1>([a-g, ]+)<\/1>\.$/))) return `Segments lit for <0>#</0>: <1>${m[1]}</1>.`;
+  if ((m = k.match(/^(?:Yanması gereken: <(\d)>([a-g, ]+)<\/\1>\.)?(?: ?Sönmesi gereken: <(\d)>([a-g, ]+)<\/\3>\.)?$/)) && (m[2] || m[4])) return [m[2] && `Should be on: <${m[1]}>${m[2]}</${m[1]}>.`, m[4] && `Should be off: <${m[3]}>${m[4]}</${m[3]}>.`].filter(Boolean).join(' ');
+  if ((m = k.match(/^Yanan parçalar ([a-g, ]+)\. Ortak (anot|katot)ta yanan parçaya <0>#<\/0> verilir\.$/))) return `The lit segments are ${m[1]}. In common ${m[2] === 'anot' ? 'anode' : 'cathode'}, <0>#</0> is given to a lit segment.`;
+  // SR tutucu
+  if ((m = k.match(/^Başta Q = #’dır\. Sırayla şu butonlara basılıp bırakılıyor: <0>([SR, ]+)<\/0>\. Her adımda Q kaç olur\?$/))) return `At first Q = #. These buttons are pressed and released in turn: <0>${m[1]}</0>. What is Q at each step?`;
+  if (/^Tutucuda sırayla şunlar yapıldı:/.test(k) && (m = k.match(/^Tutucuda sırayla şunlar yapıldı:((?:<\d+\/>[SR]’y?e basıldı, bırakıldı\.)+)<(\d+)\/>Şimdi (<\d+>Q<\/\d+>) kaçtır\?$/))) return `These were done to the latch in turn:${m[1].replace(/([SR])’y?e basıldı, bırakıldı\./g, '$1 was pressed and released.')}<${m[2]}/>What is ${m[3]} now?`;
+  return null;
+}
 export function kural(k, D) {
   let m;
   if ((m = k.match(BANT))) return m[1].includes(',') ? `Resistor with ${ren(m[1]).toLowerCase()} bands` : `Resistor with one ${ren(m[1]).toLowerCase()} band`;
@@ -59,5 +146,5 @@ export function kural(k, D) {
   if ((m = k.match(/^(<0>.+<\/0>.*?)Probları (.+) değdir\.$/)) && UYARI[m[1].trim()] && YER[m[2]]) return `${UYARI[m[1].trim()]}Touch the probes to ${YER[m[2]]}.`;
   // "Dirençleri topla: # + # =" gibi: başlık sözlükten, işlem aynen
   if ((m = k.match(/^([^:<]+): ([^\p{L}]*)$/u))) { const b = D.get(m[1] + ':') ?? (D.has(m[1]) ? D.get(m[1]) + ':' : null); if (b) return `${b} ${m[2]}`; }
-  return null;
+  return kuralLojik(k, D);
 }

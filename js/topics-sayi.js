@@ -65,7 +65,7 @@ export const islFig = (a, b, op, son = 99) => {
 const bolS = (n) => { const r = []; do { r.push([n, n >> 1, n & 1]); n >>= 1; } while (n); return r; };
 export const bolFig = (n, k = 99) => {
   const S = bolS(n), h = 40 + S.length * 34, bit = k >= S.length;
-  return pic(320, h + 6, `${tw(80, 22, 'Bölme', 15, BL)}${tw(170, 22, 'Bölüm', 15, BL)}${tw(236, 22, 'Kalan', 15, BL)}${S.slice(0, k).map(([a, b, c], i) => { const y = 56 + i * 34; return `${t(80, y, `${a} : 2`, 'middle', 20)}${t(170, y, b, 'middle', 20)}<rect x="220" y="${y - 22}" width="32" height="29" rx="5" fill="${c ? ON : '#fff'}" stroke="${INK}" stroke-width="2"/>${t(236, y, c, 'middle', 20)}`; }).join('')}${bit ? line(`M280 ${h - 6}V40M271 51L280 39L289 51`, RED, 4) : ''}`, `${n} sayısını 2’ye bölme${bit ? `, kalanlar aşağıdan yukarı ${bin(n)}` : ''}`);
+  return pic(320, h + 6, `${tw(80, 22, 'Bölme', 15, BL)}${tw(163, 22, 'Bölüm', 15, BL)}${tw(243, 22, 'Kalan', 15, BL)}${S.slice(0, k).map(([a, b, c], i) => { const y = 56 + i * 34; return `${t(80, y, `${a} : 2`, 'middle', 20)}${t(170, y, b, 'middle', 20)}<rect x="220" y="${y - 22}" width="32" height="29" rx="5" fill="${c ? ON : '#fff'}" stroke="${INK}" stroke-width="2"/>${t(236, y, c, 'middle', 20)}`; }).join('')}${bit ? line(`M280 ${h - 6}V40M271 51L280 39L289 51`, RED, 4) : ''}`, `${n} sayısını 2’ye bölme${bit ? `, kalanlar aşağıdan yukarı ${bin(n)}` : ''}`);
 };
 // Adım adım: view(i) → [çizim, yazı]; düğme çizimin hemen altında
 function adimla(box, n, view, ust = '') {
