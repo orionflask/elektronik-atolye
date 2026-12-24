@@ -1,4 +1,5 @@
 // Küçük Arduino yorumlayıcısı, satır satır çalıştırma ve pin devresi çizimleri
+import { kodYazi } from './dil.js';
 import { $, $$, num } from './util.js';
 import { chips, rows } from './topics-diode.js';
 import { pic, t, line, INK } from './topics-solder.js';
@@ -373,7 +374,7 @@ export const relayFig = (pin, on, o = {}) => pic(320, 262, `<rect x="6" y="6" wi
 export const codeBox = (src) => `<div class="cd-box">${codeN(src)}<button class="btn ghost block" data-copy="${encodeURIComponent(src.trim())}">Kodu kopyala</button></div>`;
 document.addEventListener('click', async (e) => {
   const b = e.target.closest?.('[data-copy]'); if (!b) return;
-  try { await navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy)); b.textContent = 'Kopyalandı'; } catch { b.textContent = 'Kopyalanamadı, elle yaz'; }
+  try { await navigator.clipboard.writeText(kodYazi(decodeURIComponent(b.dataset.copy))); b.textContent = 'Kopyalandı'; } catch { b.textContent = 'Kopyalanamadı, elle yaz'; }
   setTimeout(() => { b.textContent = 'Kodu kopyala'; }, 1800);
 });
 export { WIRE, fig, PCB, BLK, tw };

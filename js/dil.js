@@ -59,8 +59,8 @@ function parcali(key) {
 }
 function doldur(v, nums) {
   let i = 0;
-  return v.replace(/#(?:\{(\d)\})?/g, (_, n) => sayi(nums[n ? n - 1 : i++] ?? ''))
-    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|row|box|variable|bit|term|letter|segment|column|gate|input|second|millisecond|turn|millimetre|layer|volt|step|pulse|coil|hole|button|bell|fuse|lamp|switch|two-way switch|junction box|outlet|circuit|resistor|LED|diode|capacitor|transistor)(?:e?)s\b/g, '$11 $2');
+  return v.replace(/#(?:\{(\d)\})?/g, (_, n) => sayi(nums[n ? n - 1 : i++] ?? '#'))
+    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|row|box|variable|bit|term|letter|segment|column|gate|input|byte|cell|wave|character|second|millisecond|turn|millimetre|layer|volt|step|pulse|coil|hole|button|bell|fuse|lamp|switch|two-way switch|junction box|outlet|circuit|resistor|LED|diode|capacitor|transistor)(?:e?)s\b/g, '$11 $2');
 }
 // Yazısız değerler ("4,7 kΩ") sözlük istemez, yalnız virgülü değişir
 const birimMi = (s) => !/[a-zçğıöşü]{4}/i.test(s) && !/[çğışö]/i.test(s);
@@ -86,7 +86,7 @@ export function cevir(s, oz) {
   if (k.includes(' – ') && k.split(' – ').every((x) => D.has(x))) return k.split(' – ').map((x) => D.get(x)).join(' – ');
   if ((m = k.match(/^(.+) \(tamamı\)$/))) return cevir(m[1]) + ' (whole course)';
   if ((m = k.match(/^(\d+)\. Öğrenme Birimi: (.+)$/))) return `Learning Unit ${m[1]}: ${cevir(m[2])}`;
-  if ((m = k.match(/^(.+) bölümü$/))) return cevir(m[1]) + ' section';
+  if ((m = k.match(/^(.+) bölümü$/)) && !D.has(k)) return cevir(m[1]) + ' section';
   if ((m = k.match(/^(\d+)\. Sınıf (.+)$/)) && D.has(m[2])) return `Grade ${m[1]} ${cevir(m[2])}`;
   const nums = k.match(SAYI) || [], key = k.replace(SAYI, '#'), v = (D.has(key) ? null : kural(key, D)) ?? bul(key);
   if (v == null) return nums.length && birimMi(k) ? s.replace(/%(\d+(?:,\d+)?)/g, '$1%').replace(SAYI, sayi) : s;
@@ -130,9 +130,18 @@ function sigdir(t) {
   t.style.fontSize = `${parseFloat(cs.fontSize) * Math.max(0.65, k)}px`;
 }
 
+// Programın yalnız açıklama satırları çevrilir; komutlar ve adlar aynı kalır. Sözlük anahtarı "// …" ile başlar.
+function kodCevir(e) {
+  const y = e.localName === 'pre' ? e : e.closest('pre');
+  for (const c of y.querySelectorAll('.c')) { const v = cevir(c.textContent); if (v !== c.textContent) c.textContent = v; }
+}
+export const kodYazi = (s) => (EN ? s.split('\n').map((l) => l.replace(/(^|[^:])(\/\/.*)$/, (_, a, b) => a + cevir(b))).join('\n') : s);
+
 const OZN = ['aria-label', 'placeholder', 'title', 'alt'];
 export function ogeCevir(el) {
-  if (ATLA.has(el.localName) || el.hasAttribute('data-tr')) return;
+  if (el.hasAttribute('data-tr')) return;
+  if (el.localName === 'pre') return kodCevir(el);
+  if (ATLA.has(el.localName)) return;
   for (const a of OZN) if (el.hasAttribute(a)) { const s = el.getAttribute(a), y = cevir(s, true); if (y !== s) el.setAttribute(a, y); }
   if (el.localName === 'input' && el.inputMode === 'decimal' && /^\d+,\d+$/.test(el.value)) el.value = el.value.replace(',', '.');
   // Cümle birkaç parçaya bölünmüşse bütün olarak çevrilir
@@ -157,7 +166,7 @@ export function ogeCevir(el) {
 }
 
 // Çevirisi biten öğrenme birimleri; sözlükleri js/en/<birim>.js, ilk gerektiğinde yüklenir
-export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6', 'tee9-7', 'tee9-8', 'mk11-1'];
+export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6', 'tee9-7', 'tee9-8', 'mk11-1', 'mk11-2'];
 const yuklu = new Set(), inen = new Map(); // inen: indirmesi süren sözlükler
 export function birimYukle(ids) {
   const g = ids.filter((x) => BIRIM_EN.includes(x) && !yuklu.has(x));
@@ -185,7 +194,7 @@ export function dilBaslat() {
     for (const m of l) {
       if (m.type === 'childList') { for (const n of m.addedNodes) s.add(n.nodeType === 1 && !(ICI.has(n.localName) && m.target.localName !== 'body') ? n : m.target); } else s.add(m.type === 'characterData' ? m.target.parentElement : m.target);
     }
-    for (const e of s) if (e?.isConnected && !e.closest('pre,code,[data-tr]')) ogeCevir(e);
+    for (const e of s) if (e?.isConnected && !e.closest('[data-tr]')) { if (e.closest('pre')) kodCevir(e); else if (!e.closest('code')) ogeCevir(e); }
     g.takeRecords();
   });
   g.observe(document.body, ayar);

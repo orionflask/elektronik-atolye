@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: önce ağdan dene (güncel içerik), ağ yoksa önbellekten ver.
 // Dosya eklenince ya da çıkarılınca VERSION'ı artır.
-const VERSION = 'ea-v273';
+const VERSION = 'ea-v274';
 const FILES = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const FILES = [
   './js/en/tee9-7.js',
   './js/en/tee9-8.js',
   './js/en/mk11-1.js',
+  './js/en/mk11-2.js',
   './js/en/kural.js',
   './js/calc.js',
   './js/topics.js',

@@ -14,7 +14,7 @@ const LED = [[13, 'k']];
 
 /* ===================== Çizimler ===================== */
 // d: 'tx' karttan bilgisayara, 'rx' bilgisayardan karta
-export const linkFig = (d) => pic(320, 168, `<rect x="10" y="30" width="112" height="76" rx="6" fill="#3b444a" stroke="${INK}" stroke-width="2"/><rect x="17" y="37" width="98" height="62" fill="#fff"/>${tw(66, 58, 'Seri ekran', 14, INK)}${tw(66, 82, d === 'tx' ? '25' : 'A', 18, '#007c82')}<path d="M0 112H132L124 126H8Z" fill="#8b949a" stroke="${INK}" stroke-width="2"/>
+export const linkFig = (d) => pic(320, 168, `<rect x="10" y="30" width="112" height="76" rx="6" fill="#3b444a" stroke="${INK}" stroke-width="2"/><rect x="17" y="37" width="98" height="62" fill="#fff"/>${tw(66, 58, 'Seri ekran\u200b', 14, INK)}${tw(66, 82, d === 'tx' ? '25' : 'A', 18, '#007c82')}<path d="M0 112H132L124 126H8Z" fill="#8b949a" stroke="${INK}" stroke-width="2"/>
   ${line('M132 118H198', '#2f6fb0', 8)}${t(165, 146, 'USB', 'middle', 15)}${d === 'tx' ? line('M194 84H138M150 74L138 84L150 94', '#e07b1f', 5) : line('M138 84H194M182 74L194 84L182 94', '#e07b1f', 5)}
   <rect x="200" y="34" width="114" height="96" rx="8" fill="${PCB}" stroke="#075a60" stroke-width="2"/>${tw(257, 60, 'UNO', 17, '#fff')}${[['0 RX', 228, 'rx'], ['1 TX', 286, 'tx']].map(([s, x, k]) => `<rect x="${x - 26}" y="84" width="52" height="28" rx="4" fill="${k === d ? '#e07b1f' : BLK}"/>${tw(x, 104, s, 15, '#fff')}`).join('')}`, d === 'tx' ? 'Uno USB kablosuyla bilgisayara veri gönderiyor' : 'Bilgisayar USB kablosuyla Uno’ya veri gönderiyor');
 

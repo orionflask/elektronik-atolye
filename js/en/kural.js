@@ -109,8 +109,21 @@ function kuralLojik(k, D) {
   if (/^Tutucuda sırayla şunlar yapıldı:/.test(k) && (m = k.match(/^Tutucuda sırayla şunlar yapıldı:((?:<\d+\/>[SR]’y?e basıldı, bırakıldı\.)+)<(\d+)\/>Şimdi (<\d+>Q<\/\d+>) kaçtır\?$/))) return `These were done to the latch in turn:${m[1].replace(/([SR])’y?e basıldı, bırakıldı\./g, '$1 was pressed and released.')}<${m[2]}/>What is ${m[3]} now?`;
   return null;
 }
+// Program benzetiminin adım iletileri: adlar programdaki gibi kalır
+function kuralProg(k) {
+  let m;
+  if ((m = k.match(/^([^ğışöüçİ]+) doğru, içine girer$/))) return `${m[1]} is true, goes in`;
+  if ((m = k.match(/^([^ğışöüçİ]+) yanlış, (atlar|else’e geçer|döngü biter)$/))) return `${m[1]} is false, ${{ atlar: 'skips it', 'else’e geçer': 'goes to else', 'döngü biter': 'the loop ends' }[m[2]]}`;
+  if ((m = k.match(/^Ekrana yazar: (.*?)(, alt satıra geçer)?$/))) return `Prints: ${m[1]}${m[2] ? ', goes to the next line' : ''}`;
+  if ((m = k.match(/^(\w+) (dizisi kuruldu|çağrıldı|bitti, çağrıldığı yere döner)$/))) return { d: `The ${m[1]} array is set up`, ç: `${m[1]} is called`, b: `${m[1]} has finished and returns to where it was called` }[m[2][0]];
+  if ((m = k.match(/^# numaralı pine kesme kuruldu: (\w+)$/))) return `An interrupt is set up on pin #: ${m[1]}`;
+  if ((m = k.match(/^(Yedi segment gösterge, y|Y)anan segmentler: ([a-g, ]+|yok)(\.?)$/))) return `${m[1] === 'Y' ? 'Segments' : 'Seven-segment display, segments'} on: ${m[2] === 'yok' ? 'none' : m[2]}${m[3]}`;
+  if ((m = k.match(/^Sırayla: ([-#→ ]+)$/))) return `In order: ${m[1]}`;
+  return null;
+}
 export function kural(k, D) {
   let m;
+  if ((m = k.match(/^Doğrusu: (.*<0>.*)$/)) && D.has(m[1])) return `Correct answer: ${D.get(m[1])}`;
   if ((m = k.match(BANT))) return m[1].includes(',') ? `Resistor with ${ren(m[1]).toLowerCase()} bands` : `Resistor with one ${ren(m[1]).toLowerCase()} band`;
   if (NOKTA.test(k)) return ren(k);
   if ((m = k.match(RAKAM))) return `Digit #: ${RENK[m[1]]}, #`;
@@ -146,5 +159,5 @@ export function kural(k, D) {
   if ((m = k.match(/^(<0>.+<\/0>.*?)Probları (.+) değdir\.$/)) && UYARI[m[1].trim()] && YER[m[2]]) return `${UYARI[m[1].trim()]}Touch the probes to ${YER[m[2]]}.`;
   // "Dirençleri topla: # + # =" gibi: başlık sözlükten, işlem aynen
   if ((m = k.match(/^([^:<]+): ([^\p{L}]*)$/u))) { const b = D.get(m[1] + ':') ?? (D.has(m[1]) ? D.get(m[1]) + ':' : null); if (b) return `${b} ${m[2]}`; }
-  return kuralLojik(k, D);
+  return kuralLojik(k, D) ?? kuralProg(k);
 }
