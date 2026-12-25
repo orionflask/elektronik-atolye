@@ -1,7 +1,7 @@
 // Uygulama kabuğu: yönlendirme (#/...), ana sayfa, tema
 import { $, $$, store, icon } from './util.js';
 import { birimById, birimTopics } from './kitap.js';
-import { EN, HAZIR, dilYukle, dilBaslat, dilDegis, dilTemizle, turkceKalir, BIRIM_EN, birimYukle, birimSec } from './dil.js';
+import { EN, HAZIR, dilYukle, dilBaslat, dilDegis, dilTemizle, turkceKalir, BIRIM_EN, BOLUM_EN, birimYukle, birimSec } from './dil.js';
 import { CALCS, renderCalcList, renderCalc } from './calc.js';
 import { TOPICS, COURSES, renderTopicList, renderTopic } from './topics.js';
 import { renderQuiz } from './quiz.js';
@@ -138,9 +138,9 @@ function route() {
   let tab = 'home';
   // İngilizce: açılan içeriğin çevirisi önce yüklenir
   const kb = a === 'konu' ? BIRIM_EN.filter((x) => birimTopics(birimById(x)).includes(b)) : [];
-  const yuk = EN && birimYukle(a === 'konu' ? kb : a === 'uygulama' || a === 'yazdir' ? [b] : a === 'test' ? BIRIM_EN : []);
+  const yuk = EN && birimYukle(a === 'konu' ? kb : a === 'uygulama' || a === 'yazdir' ? [b] : a === 'test' ? BIRIM_EN : BOLUM_EN.includes(a) ? [a] : []);
   if (yuk) { yuk.then(route); return; }
-  birimSec(a === 'konu' ? (kb.includes(params.birim) ? params.birim : kb[0]) : a === 'uygulama' || a === 'yazdir' ? b : null);
+  birimSec(a === 'konu' ? (kb.includes(params.birim) ? params.birim : kb[0]) : a === 'uygulama' || a === 'yazdir' ? b : BOLUM_EN.includes(a) ? a : null);
   view.innerHTML = '';
   dilTemizle(view);
   // Kâğıt koyu temada da açık renk çizilsin
@@ -167,7 +167,7 @@ function route() {
   else renderHome(view);
 
   if (EN && a === 'konu' && !HAZIR.has(b)) turkceKalir($('article', view));
-  if (EN && (['proje', 'ariza', 'sozluk', 'ogretmen'].includes(a) || (['uygulama', 'yazdir'].includes(a) && !BIRIM_EN.includes(b)))) turkceKalir(view, a !== 'yazdir');
+  if (EN && (a === 'ogretmen' || (['uygulama', 'yazdir'].includes(a) && !BIRIM_EN.includes(b) && b !== 'proje'))) turkceKalir(view, a !== 'yazdir');
   $$('.tabbar a').forEach((t) => t.classList.toggle('on', t.dataset.tab === tab));
   window.scrollTo(0, 0);
 }

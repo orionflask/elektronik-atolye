@@ -1,15 +1,18 @@
 // Terimler sözlüğü sayfası (#/sozluk, #/sozluk?q=diyot)
 import { $, $$, esc, icon } from './util.js';
-import { TERIMLER } from './sozluk-veri.js';
+import { TERIMLER, enAd } from './sozluk-veri.js';
+import { EN, cevir } from './dil.js';
 import { TOPICS, courseOf } from './topics.js';
 import { kelimeler, sade } from './arama.js';
 
-const SIRALI = [...TERIMLER].sort((a, b) => a[0].localeCompare(b[0], 'tr'));
-const harf = (t) => t[0][0].toLocaleUpperCase('tr');
-const HARFLER = [...new Set(SIRALI.map(harf))];
+const DIL = EN ? 'en' : 'tr', harf = (t) => t[0][0].toLocaleUpperCase(DIL);
+const sirala = (l) => [...l].sort((a, b) => a[0].localeCompare(b[0], DIL));
 
 export function renderSozluk(el, params) {
   let sec = '';
+  // İngilizce sürümde başlık İngilizce, altında Türkçesi; sıralama ve harfler İngilizceye göre
+  const SIRALI = sirala(EN ? TERIMLER.map(([ad, en, tanim, kid, b, es]) => [enAd(ad, en), ad, cevir(tanim), kid, b, `${en} ${es || ''}`]) : TERIMLER);
+  const HARFLER = [...new Set(SIRALI.map(harf))];
   el.innerHTML = `
     <a class="back" href="#/konular">← Konular</a>
     <h1 class="page-title">Terimler Sözlüğü</h1>
@@ -20,7 +23,7 @@ export function renderSozluk(el, params) {
   const giris = $('#szQ', el), liste = $('#szL', el);
   const kart = ([ad, en, tanim, kid, bolum]) => {
     const t = TOPICS.find((x) => x.id === kid);
-    return `<div class="sz-t"><h3>${ad}</h3>${sade(en) === sade(ad) ? '' : `<p class="sz-en" lang="en">${en}</p>`}<p>${tanim}</p>
+    return `<div class="sz-t"><h3${EN ? ' data-tr' : ''}>${ad}</h3>${sade(en) === sade(ad) ? '' : `<p class="sz-en" ${EN ? 'lang="tr" data-tr' : 'lang="en"'}>${en}</p>`}<p>${tanim}</p>
       <a href="#/konu/${kid}${bolum ? `?bolum=${bolum}` : ''}">${t.title} <span class="muted">· ${courseOf(kid).short}</span></a></div>`;
   };
   const ciz = () => {

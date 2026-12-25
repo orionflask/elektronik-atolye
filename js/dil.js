@@ -60,7 +60,7 @@ function parcali(key) {
 function doldur(v, nums) {
   let i = 0;
   return v.replace(/#(?:\{(\d)\})?/g, (_, n) => sayi(nums[n ? n - 1 : i++] ?? '#'))
-    .replace(/(^|[^\d.,])1 (cycle|time|hour|day|minute|metre|line|item|row|box|variable|bit|term|letter|segment|column|gate|input|byte|cell|wave|character|second|millisecond|turn|millimetre|layer|volt|step|pulse|coil|hole|button|bell|fuse|lamp|switch|two-way switch|junction box|outlet|circuit|resistor|LED|diode|capacitor|transistor)(?:e?)s\b/g, '$11 $2');
+    .replace(/(^|[^\d.,])1 (week|cycle|time|hour|day|minute|metre|line|item|row|box|variable|bit|term|letter|segment|column|gate|input|byte|cell|wave|character|second|millisecond|turn|millimetre|layer|volt|step|pulse|coil|hole|button|bell|fuse|lamp|switch|two-way switch|junction box|outlet|circuit|resistor|LED|diode|capacitor|transistor)(?:e?)s\b/g, '$11 $2').replace(/^1 people$|(· )1 people\b/, '$11 person');
 }
 // Yazısız değerler ("4,7 kΩ") sözlük istemez, yalnız virgülü değişir
 const birimMi = (s) => !/[a-zçğıöşü]{4}/i.test(s) && !/[çğışö]/i.test(s);
@@ -172,9 +172,10 @@ export function ogeCevir(el) {
 
 // Çevirisi biten öğrenme birimleri; sözlükleri js/en/<birim>.js, ilk gerektiğinde yüklenir
 export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6', 'tee9-7', 'tee9-8', 'mk11-1', 'mk11-2', 'mk11-3'];
+export const BOLUM_EN = ['proje', 'ariza', 'sozluk']; // birim dışı bölümlerin sözlükleri
 const yuklu = new Set(), inen = new Map(); // inen: indirmesi süren sözlükler
 export function birimYukle(ids) {
-  const g = ids.filter((x) => BIRIM_EN.includes(x) && !yuklu.has(x));
+  const g = ids.filter((x) => (BIRIM_EN.includes(x) || BOLUM_EN.includes(x)) && !yuklu.has(x));
   if (!EN || !g.length) return null;
   for (const x of g) if (!inen.has(x)) inen.set(x, import(`./en/${x}.js`).then((m) => sozlukEkle(m.default, x), () => {}).then(() => { yuklu.add(x); inen.delete(x); }));
   return Promise.all(g.map((x) => inen.get(x)));

@@ -144,6 +144,39 @@ function kuralProg(k, D) {
   if (k === '# noktasında') return '#';
   return null;
 }
+// Proje ödevleri, arıza bulma ve sözlük sayfalarının birleşik satırları
+const kayikSayi = (s, n) => s.replace(/#\{(\d)\}/g, (_, i) => `#{${+i + n}}`);
+function kuralProje(k, D) {
+  let m;
+  if (k === '# kişi') return '# people';
+  if (k === '# ya da # kişi') return '# or # people';
+  if (k === '# hafta') return '# weeks';
+  if ((m = k.match(/^(?:(.+)<0\/>)?(Kolay|Orta|Zor) · # hafta · (#(?: ya da #)? kişi)( · <\d>.*)?$/)) && (!m[1] || D.has(m[1]))) {
+    // Alt başlıktaki sayılar başta kalır; kalanlar sırayla dolsun diye yerleri numarayla yazılır
+    let i = 0;
+    return `${m[1] ? `${D.get(m[1])}<0/>` : ''}${{ Kolay: 'Easy', Orta: 'Medium', Zor: 'Hard' }[m[2]]} · # weeks · ${kuralProje(m[3], D)}${m[4] ? m[4].replace(' tamam', ' done') : ''}`.replace(/<[^>]*>|#\{\d\}|#/g, (x) => (x[0] === '<' ? x : x === '#' ? `#{${++i}}` : (i++, x)));
+  }
+  if ((m = k.match(/^# hafta · (# (?:ya da # )?kişi)$/))) return `# weeks · ${kuralProje(m[1], D)}`;
+  if (k === '# / # tamam') return '# / # done';
+  if (k === '#. sınıf') return 'Grade #';
+  if (k === '#. sınıf projesi') return 'Grade # project';
+  if (k === '#. Sınıf · Proje Ödevi') return 'Grade # · Project Assignment';
+  if ((m = k.match(/^<0>#\. hafta:<\/0> (.+)$/)) && D.has(m[1])) { const v = D.get(m[1]); return `<0>Week ${v.includes('#{') ? '#{1}' : '#'}:</0> ${kayikSayi(v, 1)}`; }
+  if ((m = k.match(/^(.+) <0>Belirti:<\/0> (.+)$/)) && D.has(m[1]) && D.has(m[2])) return `${D.get(m[1])} <0>Symptom:</0> ${D.get(m[2])}`;
+  if ((m = k.match(/^Kontrol # \/ #$/))) return 'Check # / #';
+  if ((m = k.match(/^Nasıl yapılır\? (.+)$/)) && D.has(m[1])) return `How is it done? ${D.get(m[1])}`;
+  if ((m = k.match(/^<0>([ABC])<\/0> (.+)$/)) && D.has(m[2])) return `<0>${m[1]}</0> ${D.get(m[2])}`;
+  if ((m = k.match(/^([ABC]) noktasını ölç$/))) return `Measure point ${m[1]}`;
+  if ((m = k.match(/^(.+) şeması, ölçüm noktaları A, B ve C$/)) && D.has(m[1])) return `Diagram: ${D.get(m[1])}, measuring points A, B and C`;
+  if ((m = k.match(/^(O zaman belirti şu olurdu|Öyle olsaydı A’da) ?:? (.+?)( Ölçmediğin noktalar var\.)?$/))) {
+    const son = m[3] ? ' There are points you have not measured.' : '';
+    if (m[1][0] === 'O' && D.has(m[2])) return `The symptom would then be: ${D.get(m[2])}${son}`;
+    const o = m[2].match(/^(\S+), B’de (\S+), C’de (\S+) okurdun\.$/);
+    if (o) return `In that case you would read ${o[1]} at A, ${o[2]} at B and ${o[3]} at C.${son}`;
+  }
+  return null;
+}
+
 export function kural(k, D) {
   let m;
   if ((m = k.match(/^Doğrusu: (.*<0>.*)$/)) && D.has(m[1])) return `Correct answer: ${D.get(m[1])}`;
@@ -182,5 +215,5 @@ export function kural(k, D) {
   if ((m = k.match(/^(<0>.+<\/0>.*?)Probları (.+) değdir\.$/)) && UYARI[m[1].trim()] && YER[m[2]]) return `${UYARI[m[1].trim()]}Touch the probes to ${YER[m[2]]}.`;
   // "Dirençleri topla: # + # =" gibi: başlık sözlükten, işlem aynen
   if ((m = k.match(/^([^:<]+): ([^\p{L}]*)$/u))) { const b = D.get(m[1] + ':') ?? (D.has(m[1]) ? D.get(m[1]) + ':' : null); if (b) return `${b} ${m[2]}`; }
-  return kuralLojik(k, D) ?? kuralProg(k, D);
+  return kuralLojik(k, D) ?? kuralProg(k, D) ?? kuralProje(k, D);
 }

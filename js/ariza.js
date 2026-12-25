@@ -3,6 +3,7 @@ import { $, icon, shuffle } from './util.js';
 import { BELIRTI, GRUPLAR, CALISMA, DEVRE } from './ariza-veri.js';
 import { TOPICS } from './topics.js';
 import { svg, label, zigH } from './topics-b6.js';
+import { EN } from './dil.js';
 
 const yol = (kid, b) => `#/konu/${kid}${b ? `?bolum=${b}` : ''}`;
 const satir = (href, ic, ad, alt, bakir) => `<a class="row-link" href="${href}"><span class="ico${bakir ? ' copper' : ''}">${icon(ic)}</span><div><b>${ad}</b><small>${alt}</small></div><span class="chev">›</span></a>`;
@@ -69,7 +70,7 @@ const SEMA = [
   },
   { // trafo, köprü, C, 7805
     p: [[90, 40], [190, 40], [310, 40]],
-    c: `<path d="M68 40H112M68 130H112M168 40H226M290 40H330M168 130H330M258 62V130"/>${kutu(14, 26, 54, 118, 'Trafo')}${kutu(112, 26, 56, 118, 'Köprü')}${kutu(226, 24, 64, 38, '7805')}
+    c: `<path d="M68 40H112M68 130H112M168 40H226M290 40H330M168 130H330M258 62V130"/>${EN ? `${kutu(14, 26, 54, 118, '')}<g transform="rotate(-90 41 85)">${label(41, 90, 'Trafo', 13)}</g>` : kutu(14, 26, 54, 118, 'Trafo')}${kutu(112, 26, 56, 118, 'Köprü')}${kutu(226, 24, 64, 38, '7805')}
       <path d="M190 40V78M190 88V130"/><path d="M174 78H206" stroke-width="3"/><path d="M174 90Q190 82 206 90"/>${label(168 + 48, 88, 'C1', 13, 'start')}${label(314, 72, 'Çıkış', 13)}${gnd(258, 130)}`,
   },
   { // giriş, beyz direnci, NPN, lamba

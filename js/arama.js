@@ -6,7 +6,7 @@ import { KITAPLAR } from './kitap.js';
 import { uygOf } from './foy.js';
 import { BELIRTI } from './ariza-veri.js';
 import { PROJELER } from './proje-veri.js';
-import { TERIMLER } from './sozluk-veri.js';
+import { TERIMLER, enAd } from './sozluk-veri.js';
 import { EN, cevir } from './dil.js';
 
 // Türkçe harfler ve büyük küçük farkı aramayı etkilemez: "Direnç", "DIRENC" ve "direnc" aynıdır
@@ -49,7 +49,7 @@ function kayitlar() {
   CALCS.forEach((c) => liste.push({ tur: 'hesap', ad: c.title, alt: c.desc, kisa: c.desc, href: `#/hesapla/${c.id}`, ek: 'hesaplama', ico: c.icon }));
   BELIRTI.forEach((x) => liste.push({ tur: 'ariza', ad: x.ad, alt: x.alt, kisa: x.alt, href: `#/ariza?b=${x.id}`, ek: `${x.ek} arıza bozuk çalışmıyor sorun`, no: '?' }));
   PROJELER.forEach((p) => liste.push({ tur: 'proje', ad: p.ad, alt: `${p.s}. Sınıf · ${p.alt}`, kisa: p.alt, href: `#/proje?p=${p.id}`, ek: `${p.ek} ${p.malz.join(' ')} proje ödev`, no: 'P' }));
-  TERIMLER.forEach(([ad, en, tanim, , , es]) => liste.push({ tur: 'terim', ad: EN ? `${en[0].toUpperCase()}${en.slice(1)}` : ad, alt: EN ? ad : tanim, href: `#/sozluk?q=${encodeURIComponent(ad.replace(/ \(.*/, ''))}`, ek: `${en} ${es || ''}`, no: 'A–Z' }));
+  TERIMLER.forEach(([ad, en, tanim, , , es]) => liste.push({ tur: 'terim', ad: EN ? enAd(ad, en) : ad, alt: EN ? `<span lang="tr" data-tr>${ad}</span>` : tanim, href: `#/sozluk?q=${encodeURIComponent((EN ? enAd(ad, en) : ad).replace(/ \(.*/, ''))}`, ek: `${en} ${es || ''}`, no: 'A–Z' }));
   liste.forEach((x) => { x.kAd = kelimeler(x.ad); x.kKisa = kelimeler(x.kisa || ''); x.kEk = kelimeler(x.ek);
     // İngilizce sürümde İngilizce adla da aranır
     if (EN) { x.kAd.push(...kelimeler(cevir(x.ad))); x.kKisa.push(...kelimeler(cevir(x.kisa || ''))); } });

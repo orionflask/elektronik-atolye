@@ -1,4 +1,12 @@
 // Terimler sözlüğü: [terim, İngilizcesi, tanım, konu, konunun bölümü (varsa), aramada geçerli başka yazılışlar (varsa)]
+// İngilizce sürümde terimin başlığı: ad kısaltmaysa kısaltma başta yazılır
+const KISA = { Analog: 'Analogue', cosφ: 'Power factor (cosφ)', 'AC': 'AC (alternating current)', DC: 'DC (direct current)', kWh: 'kWh (kilowatt-hour)' };
+export const enAd = (ad, en) => {
+  const k = ad.replace(/ \(.*/, '');
+  if (KISA[k]) return KISA[k];
+  if (/^[A-Z]{2,4}$/.test(k) && en !== k) return k === 'GND' ? 'Ground (GND)' : `${k} (${en})`;
+  return `${en[0].toUpperCase()}${en.slice(1)}`;
+};
 export const TERIMLER = [
   ['AC (alternatif akım)', 'alternating current', 'Yönü ve değeri zamanla sürekli değişen akımdır. Prizdeki elektrik AC’dir.', 'ac', '', 'dalgalı akım'],
   ['Açık devre', 'open circuit', 'Akımın yolu bir yerde kesik olan devredir. Akım geçmez, alıcı çalışmaz.', 'elektrik-devresi', 'durum'],
