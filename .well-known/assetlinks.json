@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.elektronikatolye.app",
+      "sha256_cert_fingerprints": ["F2:1A:46:A5:53:96:94:C2:30:FD:55:A4:E6:16:1C:82:99:EE:21:B6:DB:AE:2A:B6:15:60:22:7E:19:E0:98:CC"]
+    }
+  }
+]
