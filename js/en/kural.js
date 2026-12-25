@@ -110,7 +110,7 @@ function kuralLojik(k, D) {
   return null;
 }
 // Program benzetiminin adım iletileri: adlar programdaki gibi kalır
-function kuralProg(k) {
+function kuralProg(k, D) {
   let m;
   if ((m = k.match(/^([^ğışöüçİ]+) doğru, içine girer$/))) return `${m[1]} is true, goes in`;
   if ((m = k.match(/^([^ğışöüçİ]+) yanlış, (atlar|else’e geçer|döngü biter)$/))) return `${m[1]} is false, ${{ atlar: 'skips it', 'else’e geçer': 'goes to else', 'döngü biter': 'the loop ends' }[m[2]]}`;
@@ -119,6 +119,29 @@ function kuralProg(k) {
   if ((m = k.match(/^# numaralı pine kesme kuruldu: (\w+)$/))) return `An interrupt is set up on pin #: ${m[1]}`;
   if ((m = k.match(/^(Yedi segment gösterge, y|Y)anan segmentler: ([a-g, ]+|yok)(\.?)$/))) return `${m[1] === 'Y' ? 'Segments' : 'Seven-segment display, segments'} on: ${m[2] === 'yok' ? 'none' : m[2]}${m[3]}`;
   if ((m = k.match(/^Sırayla: ([-#→ ]+)$/))) return `In order: ${m[1]}`;
+  // Kart, ekran ve modül iletileri
+  if ((m = k.match(/^(\w+) nesnesi kuruldu$/))) return `The ${m[1]} object is set up`;
+  if ((m = k.match(/^(.+) seçildi, program sıradaki okumada alır$/))) return `${D.get(m[1]) ?? m[1]} chosen, the program gets it at the next reading`;
+  if ((m = k.match(/^Telefon (\/\w*) adresini istedi, (\w+) çalışır$/))) return `The phone asked for the address ${m[1]}, ${m[2]} runs`;
+  if ((m = k.match(/^(\/\w*) adresi (\w+) işlevine bağlandı$/))) return `The address ${m[1]} was linked to the function ${m[2]}`;
+  if ((m = k.match(/^([^ğışöüçİ ]+) ağı kuruldu$/))) return `The ${m[1]} network is set up`;
+  if ((m = k.match(/^(\w+) = boş$/))) return `${m[1]} = empty`;
+  if ((m = k.match(/^(Telefona gönderir|Belleğe yazar): (.*)$/))) return `${m[1][0] === 'T' ? 'Sends to the phone' : 'Writes to the memory'}: ${m[2]}`;
+  if ((m = k.match(/^(Gelen|Okunan): ([−#, ]+)$/))) return `${m[1] === 'Gelen' ? 'Received' : 'Read'}: ${m[2]}`;
+  if ((m = k.match(/^Gönderildi: ([−#, ]+)\. (Alıcı aldı|Alan yok)$/))) return `Sent: ${m[1]}. ${m[2] === 'Alan yok' ? 'No one got it' : 'The receiver got it'}`;
+  if ((m = k.match(/^#\. satır, #\. sütun: (.+)$/))) return `Row #, column #: ${m[1]}`;
+  // Tuş, kumanda, kart ve robot soruları
+  if ((m = k.match(/^Kablolar doğru ama (<0>.<\/0>) tuşu ekrana (<1>.<\/1>) yazıyor\. Hatayı nerede ararsın\?$/))) return `The wires are correct, but key ${m[1]} prints ${m[2]}. Where do you look for the fault?`;
+  if ((m = k.match(/^Seri ekranda (<0>[#A-F]+<\/0>) yazdı\. Bu tuşla # numaralı LED’i yakan satır nasıl yazılır\?$/))) return `The Serial Monitor printed ${m[1]}. How is the line that lights the LED on pin # with this key written?`;
+  if ((m = k.match(/^(Tuşun kodu|Kimliğin ilk sayısı) (<0>#x[#A-F]+<\/0>)\. (?:Bu sayı o|O)nlukta kaçtır\?$/))) return `The ${m[1][0] === 'T' ? 'code of the key' : 'first number of the ID'} is ${m[2]}. What is it in decimal?`;
+  if ((m = k.match(/^Seri ekranda kimlik (<0>[#A-F ]+<\/0>)\. Programa nasıl yazılır\?$/))) return `The ID on the Serial Monitor is ${m[1]}. How is it written in the program?`;
+  if ((m = k.match(/^Alıcıya (<0>[−#, ]+<\/0>) geldi\. Robot ne yapar\?$/))) return `The receiver got ${m[1]}. What does the robot do?`;
+  // Ekran okuyucu parçaları
+  if ((m = k.match(/^LCD ekran\. Üst satır: (.*)\. Alt satır: (.*)$/))) return `LCD screen. Upper row: ${m[1] === 'boş' ? 'empty' : m[1]}. Lower row: ${m[2] === 'boş' ? 'empty' : m[2]}`;
+  if ((m = k.match(/^(gönderilen|gelen) (\S.*)$/))) return `${m[1] === 'gelen' ? 'received' : 'sent'} ${m[2]}`;
+  if ((m = k.match(/^(\S+) tuşu basılı$/))) return `key ${m[1]} pressed`;
+  if ((m = k.match(/^kod (\S+)$/))) return `code ${m[1]}`;
+  if (k === '# noktasında') return '#';
   return null;
 }
 export function kural(k, D) {
@@ -159,5 +182,5 @@ export function kural(k, D) {
   if ((m = k.match(/^(<0>.+<\/0>.*?)Probları (.+) değdir\.$/)) && UYARI[m[1].trim()] && YER[m[2]]) return `${UYARI[m[1].trim()]}Touch the probes to ${YER[m[2]]}.`;
   // "Dirençleri topla: # + # =" gibi: başlık sözlükten, işlem aynen
   if ((m = k.match(/^([^:<]+): ([^\p{L}]*)$/u))) { const b = D.get(m[1] + ':') ?? (D.has(m[1]) ? D.get(m[1]) + ':' : null); if (b) return `${b} ${m[2]}`; }
-  return kuralLojik(k, D) ?? kuralProg(k);
+  return kuralLojik(k, D) ?? kuralProg(k, D);
 }

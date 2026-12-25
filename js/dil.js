@@ -89,6 +89,11 @@ export function cevir(s, oz) {
   if ((m = k.match(/^(.+) bölümü$/)) && !D.has(k)) return cevir(m[1]) + ' section';
   if ((m = k.match(/^(\d+)\. Sınıf (.+)$/)) && D.has(m[2])) return `Grade ${m[1]} ${cevir(m[2])}`;
   const nums = k.match(SAYI) || [], key = k.replace(SAYI, '#'), v = (D.has(key) ? null : kural(key, D)) ?? bul(key);
+  // Ekran okuyucu yazısı parça parça çevrilir: "Telefon ekranı, gelen 5, LED yanıyor"
+  if (v == null && oz) {
+    const p = key.split(/(, |\. |: |; | \/ )/).map((x, i) => (i % 2 ? x : D.get(x) ?? kural(x, D) ?? x.replace(/^%#$/, '#%'))).join('');
+    if (p !== key) return doldur(p, nums);
+  }
   if (v == null) return nums.length && birimMi(k) ? s.replace(/%(\d+(?:,\d+)?)/g, '$1%').replace(SAYI, sayi) : s;
   return s.match(/^\s*/)[0] + doldur(v, nums) + s.match(/\s*$/)[0];
 }
@@ -166,7 +171,7 @@ export function ogeCevir(el) {
 }
 
 // Çevirisi biten öğrenme birimleri; sözlükleri js/en/<birim>.js, ilk gerektiğinde yüklenir
-export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6', 'tee9-7', 'tee9-8', 'mk11-1', 'mk11-2'];
+export const BIRIM_EN = ['tee9-1', 'tee9-2', 'tee9-3', 'tee9-4', 'tee9-5', 'tee9-6', 'tee9-7', 'tee9-8', 'mk11-1', 'mk11-2', 'mk11-3'];
 const yuklu = new Set(), inen = new Map(); // inen: indirmesi süren sözlükler
 export function birimYukle(ids) {
   const g = ids.filter((x) => BIRIM_EN.includes(x) && !yuklu.has(x));
