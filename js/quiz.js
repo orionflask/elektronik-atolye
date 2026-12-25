@@ -36,7 +36,7 @@ export const Q = [
   { t: 'ohm', q: '220 Ω dirençten 0,1 A geçerse uçlarındaki gerilim kaçtır?', a: ['22 V', '2,2 V', '220 V', '2200 V'], e: 'V = I × R = 0,1 × 220 = 22 V.' },
   { t: 'ohm', q: '100 Ω dirençten 0,2 A geçiyor. Harcanan güç kaçtır?', a: ['4 W', '20 W', '2 W', '0,4 W'], e: 'P = I² × R = 0,2² × 100 = 0,04 × 100 = 4 W.' },
   { t: 'ohm', q: 'Gerilim sabitken direnç iki katına çıkarsa akım ne olur?', a: ['Yarıya iner', 'İki katına çıkar', 'Değişmez', 'Dört katına çıkar'], e: 'I = V / R. Direnç ile akım ters orantılıdır.' },
-  { t: 'ohm', q: 'Direncin üzerinde 0,2 W harcanıyor. Hangi güçte direnç seçmek uygun olur?', a: ['1/2 W', '1/8 W', '1/4 W', 'Fark etmez'], e: 'Güç değeri harcanan gücün en az 2 katı seçilmeli: 0,4 W → 1/2 W.' },
+  { t: 'ohm', q: 'Direncin üzerinde 0,2 W harcanıyor. Güç değeri en az 2 katı seçilecek. Hangi direnç uygundur?', a: ['1/2 W', '1/8 W', '1/4 W', 'Fark etmez'], e: 'Güç değeri harcanan gücün en az 2 katı seçilmeli: 0,4 W → 1/2 W.' },
   // seri-paralel
   { t: 'seri-paralel', q: '100 Ω, 220 Ω ve 680 Ω seri bağlanırsa eşdeğer direnç kaçtır?', a: ['1000 Ω', '58 Ω', '680 Ω', '320 Ω'], e: 'Seride dirençler toplanır: 100 + 220 + 680 = 1000 Ω.' },
   { t: 'seri-paralel', q: 'İki adet 10 kΩ direnç paralel bağlanırsa eşdeğer direnç kaçtır?', a: ['5 kΩ', '20 kΩ', '10 kΩ', '1 kΩ'], e: 'n eşit direnç paralelde R / n: 10 / 2 = 5 kΩ.' },
@@ -94,7 +94,7 @@ export const Q = [
   { t: 'sensorler', q: 'LM35\'in çıkışında 320 mV ölçülüyor. Sıcaklık kaç °C\'dir?', a: ['32 °C', '3,2 °C', '320 °C', '16 °C'], e: 'LM35: 10 mV/°C. 320 / 10 = 32 °C.' },
   { t: 'sensorler', q: 'İnsan hareketini algılamak için en uygun sensör hangisidir?', a: ['PIR', 'LDR', 'LM35', 'Reed röle'], e: 'PIR, vücudun yaydığı kızılötesi ışınımdaki değişimi algılar.' },
   { t: 'sensorler', q: 'HC-SR04\'te Echo ucu 1160 µs boyunca 1 kaldı. Mesafe yaklaşık kaç cm\'dir?', a: ['20 cm', '40 cm', '10 cm', '116 cm'], e: 'Mesafe = 1160 × 0,0343 / 2 ≈ 20 cm. Ses gidip döndüğü için 2\'ye bölünür.' },
-  { t: 'sensorler', q: 'Metal cisimleri dokunmadan algılayan endüstriyel sensör hangisidir?', a: ['Endüktif yaklaşım sensörü', 'Kapasitif yaklaşım sensörü', 'LDR', 'DHT11'], e: 'Endüktif sensör yalnız metali algılar; kapasitif sensör plastik ve sıvı gibi her maddeyi algılayabilir.' },
+  { t: 'sensorler', q: 'Yalnız metal cisimleri dokunmadan algılayan endüstriyel sensör hangisidir?', a: ['Endüktif yaklaşım sensörü', 'Kapasitif yaklaşım sensörü', 'LDR', 'DHT11'], e: 'Endüktif sensör yalnız metali algılar; kapasitif sensör plastik ve sıvı gibi her maddeyi algılayabilir.' },
   // role
   { t: 'role', q: 'Röle çekmediği (bobinde akım olmadığı) durumda COM ucu hangi uca bağlıdır?', a: ['NC', 'NO', 'Hiçbirine', 'Bobine'], e: 'NC: normalde kapalı. Röle bırakmışken COM–NC bağlıdır; çekince COM–NO bağlanır.' },
   { t: 'role', q: 'Röle bobinine ters paralel diyot neden bağlanır?', a: ['Bobin akımı kesilince oluşan ters gerilimden transistörü korumak için', 'Röleyi daha hızlı çekmek için', 'Kontakların ark yapmasını önlemek için', 'Bobin gerilimini yükseltmek için'], e: 'Bobin akımı kesilince yüksek ters gerilim oluşur; diyot bu enerjiyi söndürür.' },

@@ -51,13 +51,14 @@ const CIR = {
     flow: { '+': ['M60 160V36H175L237 98H290V204H96V166a6 6 0 0 1 0 -12V98H113L175 160Z', [[110, 36, 0], [264, 98, 0], [190, 204, 180], [96, 122, -90], [120, 160, 180]], ['D1', 'D2']],
       '−': ['M60 36V160H175L237 98H290V204H96V166a6 6 0 0 1 0 -12V98H113L175 36Z', [[130, 160, 0], [264, 98, 0], [190, 204, 180], [96, 122, -90], [110, 36, 180]], ['D3', 'D4']] } },
 };
-function figRect(k, half, ask) {
-  const c = CIR[k], [d, ar, on] = half && !ask ? c.flow[half] : ['', [], null];
-  return svg(`0 0 320 ${c.h}`, `${trafo(c.a, c.b)}${k === 'orta' ? coil(60, c.a, 104, 0) + coil(60, 104, c.b, 0) : coil(60, c.a, c.b, 0)}
+// fil: köprünün çıkışına, yüke paralel filtre kondansatörü çizer (yalnız 'kopru')
+function figRect(k, half, ask, fil) {
+  const c = fil ? { ...CIR[k], wire: CIR[k].wire.replace('H290V118M290 178', 'H338V118M338 178').concat('M278 98V138M278 149V204'), R: [338, 118] } : CIR[k], [d, ar, on] = half && !ask ? c.flow[half] : ['', [], null];
+  return svg(`0 0 ${fil ? 364 : 320} ${c.h}`, `${trafo(c.a, c.b)}${fil ? ecap(278, 138, 'C', 34) : ''}${k === 'orta' ? coil(60, c.a, 104, 0) + coil(60, 104, c.b, 0) : coil(60, c.a, c.b, 0)}
     <path d="${c.wire}"/>${load(...c.R)}${d ? `<path d="${d}" stroke="${CI}" stroke-width="5" stroke-opacity=".55"/>` : ''}${load(...c.R)}
     ${c.D.map(([n, x, y, r, lx, ly]) => `${dio(x, y, r, on ? (on.includes(n) ? 'on' : 'off') : '', c.s)}${label(lx, ly, n, 15)}`).join('')}${ar.map(chev).join('')}
     ${label(c.R[0] - 16, c.R[1] + 35, 'R', 16, 'end')}${pol(c.a, c.b, half)}`,
-  ` role="img" aria-label="${c.n} ile ${c.w === 'yarim' ? 'yarım' : 'tam'} dalga doğrultma devresi${half ? `, ${half === '+' ? 'pozitif' : 'negatif'} alternans` : ''}${on ? `, iletimde: ${on.join(', ') || 'yok'}` : ''}"`);
+  ` role="img" aria-label="${c.n} ile ${c.w === 'yarim' ? 'yarım' : 'tam'} dalga doğrultma devresi${fil ? ', yüke paralel filtre kondansatörü' : ''}${half ? `, ${half === '+' ? 'pozitif' : 'negatif'} alternans` : ''}${on ? `, iletimde: ${on.join(', ') || 'yok'}` : ''}"`);
 }
 const ecap = (x, y, n, dy = 14) => `<path d="M${x - 17} ${y}H${x + 17}" stroke-width="4"/><path d="M${x - 17} ${y + 17}Q${x} ${y + 5} ${x + 17} ${y + 17}" stroke-width="4"/>${label(x - 24, y - 4, '+', 17)}${label(x + (dy > 20 ? 8 : 24), y + dy, n, 15, 'start')}`;
 const src = `<rect x="6" y="28" width="66" height="104" rx="6" fill="var(--card-2)"/><path d="M28 64L54 80L28 96Z" transform="translate(-2 0)"/><path d="M52 64V96" stroke-width="4"/>${label(39, 122, 'Köprü', 14)}${label(82, 36, '+', 17)}${label(82, 124, '−', 17)}`;
